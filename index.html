@@ -163,7 +163,7 @@ input:focus{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c25}
  .broadcast-screen .video{height:auto;aspect-ratio:16/9;min-height:0}
 }
 
-.mode-switch{display:flex;gap:6px;margin:0 0 10px}
+#loadGtWorldLive{background:#351719;border-bottom-color:#da291c;font-weight:900}.mode-switch{display:flex;gap:6px;margin:0 0 10px}
 .mode-button{background:#17191f;border:1px solid #343740;border-bottom:2px solid #555;padding:9px 14px;font-weight:800;letter-spacing:.06em;color:#aeb2bb}
 .mode-button.selected{color:#fff;border-color:#da291c;border-bottom-color:#da291c;background:#211416}
 .live-timing-panel{margin:0 0 12px;border-top-color:#da291c}
@@ -187,7 +187,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 <body>
 <header><div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">A multiclass timing tower for fans coming from F1</div></div><div class="status">● GTWC RACE CONTROL <span style="color:#777">/</span> HISTORICAL DATA</div></header>
 <main>
-<section class="top"><div><div class="eyebrow">GT World Challenge Australia · Powered by AWS</div><h1>Race Control</h1><div class="sub">2026 Adelaide Grand Final · Race 1 · Official final classification · 28 November 2026</div></div><div class="controls"><input id="youtubeUrl" value="" placeholder="Paste YouTube URL..." aria-label="YouTube video URL"><button id="loadVideo">LOAD EMBED</button><a id="openYoutube" class="youtube-open" href="#" target="_blank" rel="noopener" hidden>OPEN ON YOUTUBE ↗</a></div></section>
+<section class="top"><div><div class="eyebrow">GT World Challenge Australia · Powered by AWS</div><h1>Race Control</h1><div class="sub">2026 Adelaide Grand Final · Race 1 · Official final classification · 28 November 2026</div></div><div class="controls"><input id="youtubeUrl" value="" placeholder="Paste YouTube URL..." aria-label="YouTube video URL"><button id="loadGtWorldLive" type="button">GTWORLD LIVE</button><button id="loadVideo">LOAD EMBED</button><a id="openYoutube" class="youtube-open" href="#" target="_blank" rel="noopener" hidden>OPEN ON YOUTUBE ↗</a></div></section>
 <div class="mode-switch" role="group" aria-label="Dashboard mode">
  <button type="button" class="mode-button selected" data-mode="replay">REPLAY / HISTORICAL</button>
  <button type="button" class="mode-button" data-mode="live">LIVE TIMING</button>
@@ -384,11 +384,27 @@ setInterval(()=>{
  if(!playerReady||!ytPlayer||typeof ytPlayer.getCurrentTime!=='function')return;
  const t=ytPlayer.getCurrentTime();if(Number.isFinite(t)){lastVideoTime=t;videoClock.textContent=fmtClock(t);applyAutomaticSync(t);}
 },500);
+document.getElementById('loadGtWorldLive').addEventListener('click',()=>{
+ const channelId='UC-yHapH6mW1ceZ_5PDUf1_g';
+ const liveUrl='https://www.youtube.com/@GTWorld/live';
+ const playerHost=document.getElementById('videoPlayer');
+ if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(e){}}
+ ytPlayer=null;playerReady=false;pendingVideoId='gtworld-live';syncAnchors=[];autoSync=false;updateAnchorUI();
+ playerHost.innerHTML='<iframe title="Official GTWorld live broadcast" src="https://www.youtube.com/embed/live_stream?channel='+channelId+'&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0"></iframe>';
+ const link=document.getElementById('openYoutube');link.href=liveUrl;link.hidden=false;
+ document.getElementById('youtubeUrl').value=liveUrl;
+ document.getElementById('videoClock').textContent='LIVE';
+ setPlayerStatus('GTWorld official channel stream. Playback time sync is unavailable in channel-live mode.');
+ syncStatus.textContent='Official GTWorld stream loaded. Use LOAD EMBED with a specific video URL for replay controls.';
+ document.getElementById('autoSyncToggle').disabled=true;
+ document.getElementById('setSyncAnchor').disabled=true;
+ document.getElementById('clearSyncAnchors').disabled=true;
+});
 document.getElementById('loadVideo').addEventListener('click',()=>{
  const raw=document.getElementById('youtubeUrl').value.trim();if(!raw)return;
  try{const u=new URL(raw);let id='';if(u.hostname==='youtu.be'||u.hostname.endsWith('.youtu.be'))id=u.pathname.split('/').filter(Boolean)[0]||'';else if(u.hostname==='youtube.com'||u.hostname.endsWith('.youtube.com')){if(u.searchParams.get('v'))id=u.searchParams.get('v');else{const parts=u.pathname.split('/').filter(Boolean);if(['live','embed','shorts'].includes(parts[0]))id=parts[1]||'';}}
  if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
- pendingVideoId=id;document.getElementById('openYoutube').href='https://www.youtube.com/watch?v='+id;document.getElementById('openYoutube').hidden=false;loadAnchors();
+ document.getElementById('autoSyncToggle').disabled=false;document.getElementById('setSyncAnchor').disabled=false;document.getElementById('clearSyncAnchors').disabled=false;const host=document.getElementById('videoPlayer');if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='';onYouTubeIframeAPIReady();}pendingVideoId=id;document.getElementById('openYoutube').href='https://www.youtube.com/watch?v='+id;document.getElementById('openYoutube').hidden=false;loadAnchors();
  if(playerReady&&ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
  else{setPlayerStatus('YouTube player is still loading.');}
  }catch(e){alert('Please paste a complete YouTube URL.');}
