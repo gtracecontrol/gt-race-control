@@ -185,354 +185,121 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 @media(max-width:900px){.live-intro{align-items:flex-start;flex-direction:column}.live-frame-wrap{height:70vh;min-height:420px}}
 </style></head>
 <body>
-<header><div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">A multiclass timing tower for fans coming from F1</div></div><div class="status">● GTWC RACE CONTROL <span style="color:#777">/</span> HISTORICAL DATA</div></header>
+<header>
+ <div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">A global multiclass race control dashboard</div></div>
+ <div class="status" id="headerStatus">● GTWC RACE CONTROL <span style="color:#777">/</span> AWAITING EVENT</div>
+</header>
 <main>
-<section class="top"><div><div class="eyebrow">GT World Challenge Australia · Powered by AWS</div><h1>Race Control</h1><div class="sub">2026 Adelaide Grand Final · Race 1 · Official final classification · 28 November 2026</div></div><div class="controls"><input id="youtubeUrl" value="" placeholder="Paste a YouTube replay URL..." aria-label="YouTube video URL"><button id="loadGtWorldLive" type="button">GTWORLD LIVE</button><button id="loadVideo">LOAD EMBED</button><a id="openYoutube" class="youtube-open" href="#" target="_blank" rel="noopener" hidden>OPEN ON YOUTUBE ↗</a></div></section>
-<div class="mode-switch" role="group" aria-label="Dashboard mode">
- <button type="button" class="mode-button selected" data-mode="replay">REPLAY / HISTORICAL</button>
- <button type="button" class="mode-button" data-mode="live">LIVE TIMING</button>
-</div>
-<section class="panel broadcast-panel" id="broadcastPanel">
- <div class="head"><strong>WORLD FEED · LIVE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
- <aside class="driver-sidebar" id="driverSidebar">
-  <button class="driver-toggle" id="driverToggle" type="button" aria-expanded="true">HIDE DRIVER INFO</button>
-  <div class="driver-overlay" id="driverOverlay">
-   <div class="driver-overlay-head"><span>RACE ORDER</span><small id="driverLapLabel">LAP 1 / 37</small></div>
-   <div class="driver-column-head"><span>POS</span><span>CAR</span><span>DRIVER / TEAM</span><span>CLASS</span></div>
-   <div id="driverOverlayRows"></div>
-   <div class="driver-overlay-foot">TOP 12 · HISTORICAL LAP CHART</div>
+ <section class="top">
+  <div><div class="eyebrow">GT WORLD CHALLENGE · ALL SERIES</div><h1>Race Control</h1><div class="sub">No event selected. Event discovery and timing integrations are being developed.</div></div>
+  <div class="controls">
+   <input id="youtubeUrl" value="" placeholder="Paste a YouTube race URL..." aria-label="YouTube video URL">
+   <button id="loadGtWorldLive" type="button">GTWORLD LIVE</button>
+   <button id="loadVideo" type="button">LOAD VIDEO</button>
+   <a id="openYoutube" class="youtube-open" href="#" target="_blank" rel="noopener" hidden>OPEN ON YOUTUBE ↗</a>
   </div>
- </aside>
- <div class="broadcast-screen">
-  <div class="video" id="video"><div id="videoPlayer"></div></div>
-  <button class="map-toggle" id="mapToggle" type="button" aria-expanded="true">HIDE TRACK MAP</button>
-  <div class="track-overlay" id="trackOverlay">
-   <div class="map-resize-nw" id="mapResizeNW" title="Resize track map from top-left" aria-label="Resize track map"></div>
-   <div class="overlay-head" id="mapDragHandle"><span><i></i> ADELAIDE · TRACK MAP</span><div class="overlay-tools"><button id="mapSolid" type="button" aria-pressed="false" title="Toggle solid background">SOLID</button><button id="mapReset" type="button" title="Reset map size and position">RESET</button><button id="mapClose" type="button" aria-label="Hide track map">×</button></div></div>
-   <div class="overlay-map"><svg class="track-svg overlay-track-svg" viewBox="0 0 900 610" role="img" aria-label="Compact schematic Adelaide Parklands Circuit overlay with 15 numbered turns">
-    <defs>
-     <filter id="trackGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-     <linearGradient id="trackFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f1ed"/><stop offset="1" stop-color="#aeb2b4"/></linearGradient>
-    </defs>
-    <g opacity=".22" fill="none" stroke="#59605d" stroke-width="1">
-     <path d="M30 80H870M30 125H870M30 170H870M30 215H870M30 260H870M30 305H870M30 350H870M30 395H870M30 440H870M30 485H870M30 530H870"/>
-     <path d="M80 40V570M150 40V570M220 40V570M290 40V570M360 40V570M430 40V570M500 40V570M570 40V570M640 40V570M710 40V570M780 40V570"/>
-    </g>
-    <g fill="#313b35" opacity=".5"><path d="M420 260h280v220H420z"/><path d="M90 390h220v160H90z"/><path d="M670 110h180v130H670z"/></g>
-    <g fill="#69776c" opacity=".2" font-size="12" letter-spacing="2"><text x="520" y="365">VICTORIA PARK</text><text x="115" y="470">RUNDLE PARK</text><text x="690" y="205">PARKLANDS</text></g>
-    <path d="M210 112 L650 112 Q710 112 725 145 L745 185 Q750 210 720 225 L635 250 Q580 267 520 250 L410 215 Q375 205 350 232 L280 300 Q255 325 260 360 L270 430 Q275 470 245 500 L195 535 Q165 555 140 530 L130 490 Q125 455 145 420 L205 330 Q225 300 230 265 L230 210 Q230 160 210 112 Z" fill="none" stroke="#050607" stroke-width="27" stroke-linejoin="round"/>
-    <path d="M210 112 L650 112 Q710 112 725 145 L745 185 Q750 210 720 225 L635 250 Q580 267 520 250 L410 215 Q375 205 350 232 L280 300 Q255 325 260 360 L270 430 Q275 470 245 500 L195 535 Q165 555 140 530 L130 490 Q125 455 145 420 L205 330 Q225 300 230 265 L230 210 Q230 160 210 112 Z" fill="none" stroke="url(#trackFill)" stroke-width="17" stroke-linejoin="round"/>
-    <path id="trackRoute" d="M210 112 L650 112 Q710 112 725 145 L745 185 Q750 210 720 225 L635 250 Q580 267 520 250 L410 215 Q375 205 350 232 L280 300 Q255 325 260 360 L270 430 Q275 470 245 500 L195 535 Q165 555 140 530 L130 490 Q125 455 145 420 L205 330 Q225 300 230 265 L230 210 Q230 160 210 112 Z" fill="none" stroke="#d9dcda" stroke-width="3" stroke-linejoin="round" stroke-dasharray="10 7" opacity=".7"/>
-    <g stroke="#da291c" stroke-width="3"><path d="M545 99v26M555 99v26"/></g>
-    <g fill="#f4f4f1" font-size="10" font-weight="800" letter-spacing="2"><text x="500" y="82">START / FINISH</text><text x="610" y="82">PIT STRAIGHT</text></g>
-    <g fill="#da291c" stroke="#fff" stroke-width="1.5" font-size="11" font-weight="900" text-anchor="middle">
-     <circle cx="718" cy="145" r="13"/><circle cx="736" cy="205" r="13"/><circle cx="610" cy="253" r="13"/><circle cx="410" cy="215" r="13"/><circle cx="355" cy="239" r="13"/><circle cx="263" cy="355" r="13"/><circle cx="270" cy="430" r="13"/><circle cx="235" cy="505" r="13"/><circle cx="145" cy="515" r="13"/><circle cx="132" cy="470" r="13"/><circle cx="155" cy="402" r="13"/><circle cx="220" cy="280" r="13"/><circle cx="230" cy="210" r="13"/><circle cx="250" cy="140" r="13"/><circle cx="210" cy="112" r="13"/>
-    </g>
-    <g fill="#fff" font-size="10" font-weight="900" text-anchor="middle" dominant-baseline="central">
-     <text x="718" y="145">1</text><text x="736" y="205">2</text><text x="610" y="253">3</text><text x="410" y="215">4</text><text x="355" y="239">5</text><text x="263" y="355">6</text><text x="270" y="430">7</text><text x="235" y="505">8</text><text x="145" y="515">9</text><text x="132" y="470">10</text><text x="155" y="402">11</text><text x="220" y="280">12</text><text x="230" y="210">13</text><text x="250" y="140">14</text><text x="210" y="112">15</text>
-    </g>
-    <circle id="trackCursorHalo" cx="210" cy="112" r="15" fill="#da291c" opacity=".25" filter="url(#trackGlow)"/>
-    <circle id="trackCursor" cx="210" cy="112" r="7" fill="#ff3b30" stroke="#fff" stroke-width="2" filter="url(#trackGlow)"/>
-    <g fill="#9ba19e" font-size="10" letter-spacing="1.5"><text x="40" y="585">ADELAIDE PARKLANDS · AUSTRALIA</text><text x="720" y="585">CLOCKWISE</text></g>
-   </svg></div>
-   <div class="overlay-foot"><span><b id="trackLapValue">01 / 37</b> · REPLAY LAP</span><span>15 TURNS</span><span class="overlay-live">HISTORICAL DATA</span></div>
+ </section>
+ <div class="mode-switch" role="group" aria-label="Dashboard mode">
+  <button type="button" class="mode-button selected" data-mode="replay">EVENT / REPLAY</button>
+  <button type="button" class="mode-button" data-mode="live">LIVE</button>
+ </div>
+ <section class="panel broadcast-panel" id="broadcastPanel">
+  <div class="head"><strong>RACE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
+  <div class="broadcast-screen">
+   <div class="video" id="video"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div>
   </div>
+  <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
+ </section>
+ <div id="replayWorkspace">
+  <section class="panel" style="margin-top:16px">
+   <div class="head"><strong>EVENT INFORMATION</strong><span class="chip">AWAITING EVENT</span></div>
+   <div class="guide">
+    <p><b>No event data is currently loaded.</b></p>
+    <p>This dashboard is being rebuilt to support GT World Challenge Australia, Europe, America, and Asia without relying on one preloaded race.</p>
+    <p>When an event is selected, this area will show the circuit, session, schedule, entry list, class structure, and event-specific information.</p>
+   </div>
+  </section>
+  <section class="panel" style="margin-top:16px">
+   <div class="head"><strong>OVERALL AND CLASS TIMING</strong><span class="chip">NO DATA SOURCE CONNECTED</span></div>
+   <div class="guide"><p>Timing positions, gaps, lap counts, and class standings will appear here when an authorized timing feed is available.</p></div>
+  </section>
+  <section class="panel" style="margin-top:16px">
+   <div class="head"><strong>TRACK MAP AND RACE PROGRESSION</strong><span class="chip">AWAITING EVENT</span></div>
+   <div class="guide"><p>The circuit map and position history will load from the selected event. No circuit or race has been assumed.</p></div>
+  </section>
  </div>
- <div class="sync-bar" id="syncBar">
-  <div class="sync-readout"><span class="sync-kicker">VIDEO POSITION</span><strong id="videoClock">00:00</strong><small id="playerStatus">Connecting to YouTube player...</small></div>
-  <div class="sync-actions"><button id="autoSyncToggle" type="button" aria-pressed="false">AUTO SYNC OFF</button><button id="setSyncAnchor" type="button">SET ANCHOR AT SELECTED LAP</button><button id="clearSyncAnchors" type="button">CLEAR ANCHORS</button></div>
-  <div class="sync-meta"><span id="syncStatus">Add at least two anchors to begin automatic lap matching.</span><span id="anchorCount">0 SYNC POINTS</span></div>
- </div>
- <div class="hint"><b>HOW VIDEO SYNC WORKS:</b> Paste a YouTube URL and load it. Pause at a point where you know the lap, select that lap, and set an anchor. Repeat at a different lap. Once the second anchor is saved, auto-sync turns on automatically. The driver order then follows the historical lap chart as you play or scrub the embedded video. More anchors improve accuracy, especially around pit stops or safety cars. The dashboard cannot identify cars or read live positions from the video itself.</div>
-</section>
-<section class="panel live-timing-panel" id="liveTimingPanel" hidden>
- <div class="head"><strong>OFFICIAL GT WORLD LIVE TIMING</strong><span class="chip live-chip">LIVE SOURCE</span></div>
- <div class="live-intro"><div><b>Live sessions only</b><p>When SRO publishes timing for an event, it is shown through the official event timing page. Replay videos do not provide this live feed.</p></div><a class="live-open" href="https://www.gt-world-challenge-australia.com/watch-live" target="_blank" rel="noopener">OPEN OFFICIAL TIMING ↗</a></div>
- <div class="live-frame-wrap"><iframe id="officialTimingFrame" title="GT World Challenge Australia official live page" src="https://www.gt-world-challenge-australia.com/watch-live" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
- <div class="live-note"><b>NOTE:</b> SRO's public website may block being displayed inside another website. If the panel is blank, use OPEN OFFICIAL TIMING. The official GT World app also provides detailed live timing. This dashboard does not yet have a direct, authorized timing-data feed, so it will not invent live positions or gaps.</div>
- <div class="live-links"><a href="https://apps.apple.com/gb/app/gt-world-powered-by-sro/id980280832" target="_blank" rel="noopener">GT World app for iPhone / iPad</a><a href="https://play.google.com/store/apps/details?id=com.sromg.bpgt" target="_blank" rel="noopener">GT World app for Android</a></div>
-</section>
-<div id="replayWorkspace"><section class="panel race-format-panel" id="raceFormat">
- <div class="head"><strong>RACE FORMAT · WHAT ARE WE WATCHING?</strong><span class="chip">SPRINT FORMAT</span></div>
- <div class="format-grid">
-  <div class="format-main">
-   <div class="format-kicker">2026 GT WORLD CHALLENGE AUSTRALIA</div>
-   <div class="format-title">A one-hour GT3 sprint</div>
-   <p>This is not a long-distance endurance race. Each car races for about an hour and must complete a mandatory pit stop. Most entries share the car between two drivers, who swap during that stop.</p>
-   <div class="format-tags"><span>GT3 cars</span><span>2 races per event</span><span>1 mandatory driver-change stop</span></div>
-  </div>
-  <div class="format-facts">
-   <div class="format-fact"><small>RACE DURATION</small><strong>58 min + 1 lap</strong><span>Scheduled format for this race. The chequered flag falls after the leader completes the lap when time expires.</span></div>
-   <div class="format-fact"><small>MANDATORY STOP</small><strong>1 pit stop</strong><span>Every car must stop. Two-driver entries change drivers; approved solo entries follow the solo-driver procedure. The required pit-lane time is set by the event bulletin.</span></div>
-   <div class="format-fact"><small>PIT WINDOW · AM / TROPHY</small><strong>25:00 to 29:59</strong><span>Car must cross pit entry during this window.</span></div>
-   <div class="format-fact"><small>PIT WINDOW · PRO-AM</small><strong>30:00 to 34:59</strong><span>Car must cross pit entry during this window.</span></div>
-  </div>
- </div>
- <div class="format-steps">
-  <div><b>01 · START</b><span>All cars start together and race for position.</span></div>
-  <div><b>02 · PIT WINDOW</b><span>Each car must enter the pits in its class window and complete the required stop. Two-driver crews swap drivers.</span></div>
-  <div><b>03 · FINISH</b><span>After the time expires, the leader completes the lap and takes the flag.</span></div>
- </div>
- <div class="format-foot">Tyre changes are optional during the mandatory stop. Pit stop minimum time and any compensation time are event-specific, so do not assume every team spends exactly the same amount of time in the pit lane. <a href="https://motorsport.org.au/wpblob0fe832abcb/wp-content/uploads/2025/03/2026-GT-World-Challenge-Australia-powered-by-AWS-Sporting-Regulations-FINAL-23MARCH26.pdf" target="_blank" rel="noopener">2026 sporting regulations</a> · <a href="https://www.gt-world-challenge-australia.com/documents/notice/779/Final%2BResults%2BRace%2B1%2BGTWC%2BAustralia%2Bpowered%2Bby%2BAWS%2BR6.pdf" target="_blank" rel="noopener">Adelaide Race 1 final result</a></div>
-</section>
-<div class="layout">
-<section class="panel"><div class="head"><strong>OVERALL TIMING</strong><div class="filters" id="filters"><button class="selected" data-class="ALL">ALL</button><button data-class="PRO-AM">PRO-AM</button><button data-class="AM">AM</button><button data-class="TROPHY">TROPHY</button></div></div>
-<div class="leaderstrip" id="classLeaders"></div><div class="stripe"></div><div class="scroll"><table><thead><tr><th>OVERALL</th><th>CAR</th><th>DRIVER / TEAM</th><th>CLASS</th><th>CLASS POS</th><th>LAPS</th><th>FASTEST LAP</th><th>GAP AHEAD</th><th>TO CLASS LEADER</th></tr></thead><tbody id="timingRows"></tbody></table></div>
-<div class="stats"><div class="stat"><small>Classified cars</small><strong id="carCount">16</strong></div><div class="stat"><small>Classes</small><strong>3</strong></div><div class="stat"><small>Race distance</small><strong>37 laps</strong></div><div class="stat"><small>Fastest lap · #66</small><strong>1:17.7785</strong></div></div>
-<div class="demo">HISTORICAL RESULT - Official final classification from Adelaide Race 1. Not live timing. <a href="https://www.gt-world-challenge-australia.com/documents/notice/779/Final%2BResults%2BRace%2B1%2BGTWC%2BAustralia%2Bpowered%2Bby%2BAWS%2BR6.pdf" target="_blank" rel="noopener" style="color:#d9dce3">Open official result PDF</a></div></section>
-</div>
-<section class="panel replay-panel" id="replayPanel">
- <div class="head"><strong>RACE REPLAY · LAP-BY-LAP RUNNING ORDER</strong><span class="chip">HISTORICAL DATA</span></div>
- <div class="replay-controls">
-  <button id="prevLap" aria-label="Previous lap">&#9664;</button>
-  <div class="lap-control"><div class="lap-title"><span>SELECTED LAP</span><strong id="lapReadout">LAP 1 / 37</strong></div><input id="lapSlider" type="range" min="1" max="37" value="1" step="1"></div>
-  <button id="nextLap" aria-label="Next lap">&#9654;</button>
-  <select id="replayClass" aria-label="Filter replay by class"><option value="ALL">All classes</option><option value="PRO-AM">Pro-Am</option><option value="AM">Am</option><option value="TROPHY">Trophy</option></select>
- </div>
- <div class="replay-summary" id="replaySummary"></div>
- <div class="scroll"><table><thead><tr><th>POSITION</th><th>CAR</th><th>DRIVER / TEAM</th><th>CLASS</th><th>CLASS POS</th><th>CHANGE VS PREVIOUS LAP</th></tr></thead><tbody id="replayRows"></tbody></table></div>
- <div class="demo">The lap chart records running order at each lap, not live time gaps. Pit stops and retirements can change the order. Source: NATSOFT Race 1 lap chart, Adelaide 2026. <a href="https://sportscar365.com/wp-content/uploads/2026/11/Provisional-Results-Race-1-GTWC-Australia-powered-by-AWS-R6.pdf#page=5" target="_blank" rel="noopener" style="color:#d9dce3">Open lap chart PDF</a></div>
-</section>
-
-
-<section class="panel position-panel" id="positionPanel">
- <div class="head"><strong>POSITION HISTORY · RACE PROGRESSION</strong><span class="chip">LAP 1 TO 37</span></div>
- <div class="position-tools"><div class="position-readout" id="positionReadout">CURSOR: <b>LAP 1</b> · Select cars to compare their race</div><div class="filters" id="positionQuick"><button class="selected" data-preset="leaders">KEY BATTLES</button><button data-preset="all">ALL CARS</button><button data-preset="clear">CLEAR</button></div></div>
- <div class="position-tools" style="border-top:0"><div class="muted">Choose cars to display. Colors identify class, not team.</div><div class="car-toggles" id="carToggles"></div></div>
- <div class="position-chart-wrap"><svg class="position-chart" id="positionChart" viewBox="0 0 920 390" role="img" aria-label="Race position history chart. Position one is at the top. Horizontal axis is lap number."></svg></div>
- <div class="chart-legend"><span class="legend-item"><i class="legend-swatch" style="background:#ff8a00"></i>Pro-Am</span><span class="legend-item"><i class="legend-swatch" style="background:#d4ff00"></i>Am</span><span class="legend-item"><i class="legend-swatch" style="background:#00dcff"></i>Trophy</span><span class="legend-item">Higher on chart = better position</span></div>
- <div class="chart-note">Each point shows the car's recorded running position at the end of that lap. This is not a lap-time or gap chart. The official lap chart is used for the running order. The vertical cursor follows the lap selector above.</div>
-</section>
-<div class="callout"><b>The big F1-to-GT adjustment:</b> there is an overall order and separate class battles happening at the same time. For example, the #45 finished 10th overall and won the Am class, while the #24 finished 11th overall and won Trophy. That is why the class position matters just as much as overall position.</div>
-<div class="foot">Data source: SRO GT World Challenge Australia, Final Results Race 1, Adelaide Grand Final, 28 November 2026. The event featured 2 safety car periods covering 3 laps. The event used NATSOFT timing. This is a historical dashboard, not a live timing feed. A live version would require an authorised timing-data feed.</div>
-</div>
+ <section class="panel live-timing-panel" id="liveTimingPanel" hidden>
+  <div class="head"><strong>OFFICIAL GT WORLD LIVE</strong><span class="chip live-chip">OFFICIAL SOURCE</span></div>
+  <div class="live-intro"><div><b>GT World broadcasts and timing</b><p>Open the official GT World live page to see currently available broadcasts. This dashboard will display integrated timing when an authorized feed is connected.</p></div><a class="live-open" href="https://www.youtube.com/@GTWorld/live" target="_blank" rel="noopener">OPEN GTWORLD LIVE ↗</a></div>
+  <div class="live-note">No live timing feed is connected yet. The dashboard will not display estimated or fabricated positions as official timing.</div>
+  <div class="live-links"><a href="https://apps.apple.com/gb/app/gt-world-powered-by-sro/id980280832" target="_blank" rel="noopener">GT World app for iPhone / iPad</a><a href="https://play.google.com/store/apps/details?id=com.sromg.bpgt" target="_blank" rel="noopener">GT World app for Android</a></div>
+ </section>
 </main>
-<script src="data/events/adelaide-2026-r1.js"></script>
 <script>
-// Official final classification: 2026 Adelaide Grand Final, Race 1.
-// Gaps are taken from the published final classification. Lapped cars are shown by lap deficit.
-const sample=window.GTWC_EVENT_DATA.sample;
-const classCss={'PRO-AM':'proam','AM':'am','TROPHY':'trophy'};
-function draw(filter='ALL'){
- const list=sample.filter(x=>filter==='ALL'||x.cls===filter);
- document.getElementById('carCount').textContent=list.filter(x=>!x.notClassified).length;
- const classOrder=['PRO-AM','AM','TROPHY'];
- const leaders=classOrder.map(cls=>sample.find(x=>x.cls===cls&&x.classPos===1)).filter(Boolean);
- document.getElementById('classLeaders').innerHTML=leaders.map(x=>`<div class="leadercard ${classCss[x.cls]}card"><div class="label">${x.cls} LEADER</div><strong>#${x.car} · ${x.drivers.split(' / ')[0]}</strong><small>${x.team} · P${x.overall} overall</small></div>`).join('');
- document.getElementById('timingRows').innerHTML=list.map(x=>`<tr style="${x.notClassified?'opacity:.55':''}"><td class="position">${x.overall}</td><td class="number">#${x.car}</td><td><div class="driver">${x.drivers}</div><div class="team">${x.team}</div></td><td><span class="class ${classCss[x.cls]}">${x.cls}</span></td><td class="classpos">${x.classPos?'P'+x.classPos:'NC'}</td><td>${x.laps}</td><td>${x.fastest}</td><td class="gap">${x.gap}</td><td class="classgap">${x.classGap}</td></tr>`).join('');
-}
-document.querySelectorAll('#filters button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#filters button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');draw(btn.dataset.class)}));
 let ytPlayer=null;
 let pendingVideoId='';
 let playerReady=false;
-let autoSync=false;
-let syncAnchors=[];
-let lastVideoTime=0;
-const videoClock=document.getElementById('videoClock');
 const playerStatus=document.getElementById('playerStatus');
-const syncStatus=document.getElementById('syncStatus');
-const anchorCount=document.getElementById('anchorCount');
-function fmtClock(sec){if(!Number.isFinite(sec)||sec<0)return '00:00';const n=Math.floor(sec);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
-function setPlayerStatus(msg){playerStatus.textContent=msg;}
-function updateAnchorUI(){anchorCount.textContent=syncAnchors.length+' SYNC POINT'+(syncAnchors.length===1?'':'S');}
-function saveAnchors(){try{localStorage.setItem('gtRaceControlSyncAnchors:'+pendingVideoId,JSON.stringify(syncAnchors));}catch(e){}}
-function loadAnchors(){try{syncAnchors=JSON.parse(localStorage.getItem('gtRaceControlSyncAnchors:'+pendingVideoId)||'[]');if(!Array.isArray(syncAnchors))syncAnchors=[];}catch(e){syncAnchors=[];}autoSync=syncAnchors.length>=2;const b=document.getElementById('autoSyncToggle');if(b){b.setAttribute('aria-pressed',String(autoSync));b.textContent=autoSync?'AUTO SYNC ON':'AUTO SYNC OFF';}updateAnchorUI();}
-function applyAutomaticSync(t){
- if(!autoSync||syncAnchors.length<2)return;
- const pts=[...syncAnchors].sort((a,b)=>a.time-b.time);
- let a=pts[0],b=pts[1];
- if(t>=pts[pts.length-1].time){a=pts[pts.length-2];b=pts[pts.length-1];}
- else if(t>pts[0].time){for(let i=0;i<pts.length-1;i++){if(t>=pts[i].time&&t<=pts[i+1].time){a=pts[i];b=pts[i+1];break;}}}
- const duration=b.time-a.time;
- if(duration<1){syncStatus.textContent='Sync points need to be at least one second apart. Adjust your anchors.';return;}
- const fraction=(t-a.time)/duration;
- const estimated=a.lap+fraction*(b.lap-a.lap);
- const lap=Math.max(1,Math.min(37,Math.round(estimated)));
- if(Number(replaySlider.value)!==lap){replaySlider.value=lap;renderReplay();updateTrackCursor();renderPositionChart();}
- syncStatus.textContent='AUTO MATCH: LAP '+lap+' · Estimated from your sync points. Add more anchors around pit stops or safety cars for better accuracy.';
-}
+function setPlayerStatus(message){playerStatus.textContent=message;}
 function onYouTubeIframeAPIReady(){
  if(ytPlayer)return;
- ytPlayer=new YT.Player('videoPlayer',{host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1},events:{
-  onReady:()=>{playerReady=true;setPlayerStatus('Player ready. Paste a YouTube URL above to load a race.');if(pendingVideoId&&pendingVideoId!=='gtworld-live'&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(pendingVideoId);setPlayerStatus('Loading selected YouTube video...');}},
-  onStateChange:e=>{const labels={[-1]:'Player ready',0:'Video ended',1:'Playing',2:'Paused',3:'Buffering',5:'Video cued'};setPlayerStatus(labels[e.data]||'Player status changed');},
-  onError:e=>{const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'Player could not load'));syncStatus.textContent='Automatic sync requires a working embedded player. Use OPEN ON YOUTUBE if embedding is unavailable.';}
- }});
+ const host=document.getElementById('videoPlayer');
+ if(!host)return;
+ ytPlayer=new YT.Player('videoPlayer',{
+  host:'https://www.youtube-nocookie.com',
+  playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1},
+  events:{
+   onReady:()=>{
+    playerReady=true;
+    setPlayerStatus('YouTube player ready.');
+    if(pendingVideoId&&pendingVideoId!=='gtworld-live')ytPlayer.loadVideoById(pendingVideoId);
+   },
+   onError:e=>{
+    const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};
+    setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'The player could not load this video.'));
+   }
+  }
+ });
 }
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
-if(window.YT&&window.YT.Player)onYouTubeIframeAPIReady();
-const ytApi=document.createElement('script');ytApi.src='https://www.youtube.com/iframe_api';document.head.appendChild(ytApi);
-setInterval(()=>{
- if(!playerReady||!ytPlayer||typeof ytPlayer.getCurrentTime!=='function')return;
- const t=ytPlayer.getCurrentTime();if(Number.isFinite(t)){lastVideoTime=t;videoClock.textContent=fmtClock(t);applyAutomaticSync(t);}
-},500);
+const ytApi=document.createElement('script');
+ytApi.src='https://www.youtube.com/iframe_api';
+document.head.appendChild(ytApi);
 document.getElementById('loadGtWorldLive').addEventListener('click',()=>{
- const channelId='UC-yHapH6mW1ceZ_5PDUf1_g';
- const liveUrl='https://www.youtube.com/@GTWorld/live';
- const playerHost=document.getElementById('videoPlayer');
+ const host=document.getElementById('videoPlayer');
  if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(e){}}
- ytPlayer=null;playerReady=false;pendingVideoId='gtworld-live';syncAnchors=[];autoSync=false;updateAnchorUI();
- playerHost.innerHTML='<iframe title="Official GTWorld live broadcast" src="https://www.youtube.com/embed/live_stream?channel='+channelId+'&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0"></iframe>';
- const link=document.getElementById('openYoutube');link.href=liveUrl;link.hidden=false;
- document.getElementById('youtubeUrl').value=liveUrl;
- document.getElementById('videoClock').textContent='LIVE';
- setPlayerStatus('GTWorld official channel stream. Playback time sync is unavailable in channel-live mode.');
- syncStatus.textContent='Official GTWorld stream loaded. Use LOAD EMBED with a specific video URL for replay controls.';
- document.getElementById('autoSyncToggle').disabled=true;
- document.getElementById('setSyncAnchor').disabled=true;
- document.getElementById('clearSyncAnchors').disabled=true;
+ ytPlayer=null;playerReady=false;pendingVideoId='gtworld-live';
+ host.innerHTML='<iframe title="Official GTWorld live broadcast" src="https://www.youtube.com/embed/live_stream?channel=UC-yHapH6mW1ceZ_5PDUf1_g&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0"></iframe>';
+ document.getElementById('youtubeUrl').value='https://www.youtube.com/@GTWorld/live';
+ const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/@GTWorld/live';link.hidden=false;
+ setPlayerStatus('Official GTWorld channel selected. If no broadcast is live, YouTube may show the channel as unavailable.');
 });
 document.getElementById('loadVideo').addEventListener('click',()=>{
  const raw=document.getElementById('youtubeUrl').value.trim();if(!raw)return;
- try{const u=new URL(raw);let id='';if(u.hostname==='youtu.be'||u.hostname.endsWith('.youtu.be'))id=u.pathname.split('/').filter(Boolean)[0]||'';else if(u.hostname==='youtube.com'||u.hostname.endsWith('.youtube.com')){if(u.searchParams.get('v'))id=u.searchParams.get('v');else{const parts=u.pathname.split('/').filter(Boolean);if(['live','embed','shorts'].includes(parts[0]))id=parts[1]||'';}}
- if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
- document.getElementById('autoSyncToggle').disabled=false;document.getElementById('setSyncAnchor').disabled=false;document.getElementById('clearSyncAnchors').disabled=false;const host=document.getElementById('videoPlayer');if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='';onYouTubeIframeAPIReady();}pendingVideoId=id;document.getElementById('openYoutube').href='https://www.youtube.com/watch?v='+id;document.getElementById('openYoutube').hidden=false;loadAnchors();
- if(playerReady&&ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
- else{setPlayerStatus('YouTube player is still loading.');}
+ try{
+  const u=new URL(raw);let id='';
+  if(u.hostname==='youtu.be'||u.hostname.endsWith('.youtu.be'))id=u.pathname.split('/').filter(Boolean)[0]||'';
+  else if(u.hostname==='youtube.com'||u.hostname.endsWith('.youtube.com')){
+   if(u.searchParams.get('v'))id=u.searchParams.get('v');
+   else{const parts=u.pathname.split('/').filter(Boolean);if(['live','embed','shorts'].includes(parts[0]))id=parts[1]||'';}
+  }
+  if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
+  const host=document.getElementById('videoPlayer');
+  if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='';}
+  pendingVideoId=id;
+  const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
+  if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
+  else if(playerReady===false){host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
  }catch(e){alert('Please paste a complete YouTube URL.');}
 });
-document.getElementById('autoSyncToggle').addEventListener('click',()=>{
- if(syncAnchors.length<2){syncStatus.textContent='Set at least two anchors at different video times before enabling automatic sync.';return;}
- autoSync=!autoSync;const b=document.getElementById('autoSyncToggle');b.setAttribute('aria-pressed',String(autoSync));b.textContent=autoSync?'AUTO SYNC ON':'AUTO SYNC OFF';
- syncStatus.textContent=autoSync?'Automatic lap matching is active.':'Automatic lap matching is paused.';
-});
-document.getElementById('setSyncAnchor').addEventListener('click',()=>{
- if(!playerReady||!ytPlayer||typeof ytPlayer.getCurrentTime!=='function'){syncStatus.textContent='The embedded YouTube player is not ready. Automatic sync cannot read a separate browser tab.';return;}
- const t=ytPlayer.getCurrentTime(),lap=Number(replaySlider.value);
- if(!Number.isFinite(t)){syncStatus.textContent='Could not read the current video position.';return;}
- const existing=syncAnchors.findIndex(a=>Math.abs(a.time-t)<2);
- const point={time:t,lap};if(existing>=0)syncAnchors[existing]=point;else syncAnchors.push(point);
- syncAnchors.sort((a,b)=>a.time-b.time);saveAnchors();updateAnchorUI();
- if(syncAnchors.length>=2){autoSync=true;const b=document.getElementById('autoSyncToggle');b.setAttribute('aria-pressed','true');b.textContent='AUTO SYNC ON';syncStatus.textContent='Saved anchor: '+fmtClock(t)+' = lap '+lap+'. Auto-sync is on. Scrub or play the video and the driver order will follow the estimated lap.';}else{syncStatus.textContent='Saved anchor: video '+fmtClock(t)+' = lap '+lap+'. Set a second anchor at a different lap to start automatic race-order updates.';}
-});
-document.getElementById('clearSyncAnchors').addEventListener('click',()=>{syncAnchors=[];autoSync=false;document.getElementById('autoSyncToggle').setAttribute('aria-pressed','false');document.getElementById('autoSyncToggle').textContent='AUTO SYNC OFF';saveAnchors();updateAnchorUI();syncStatus.textContent='Sync points cleared. Add at least two new anchors.';});
-loadAnchors();
-
-const trackOverlay=document.getElementById('trackOverlay');
-const mapToggle=document.getElementById('mapToggle');
-const mapSolid=document.getElementById('mapSolid');
-function setTrackMapVisible(visible){trackOverlay.classList.toggle('hidden',!visible);mapToggle.setAttribute('aria-expanded',String(visible));mapToggle.textContent=visible?'HIDE TRACK MAP':'SHOW TRACK MAP';}
-mapToggle.addEventListener('click',()=>setTrackMapVisible(trackOverlay.classList.contains('hidden')));
-document.getElementById('mapClose').addEventListener('click',()=>setTrackMapVisible(false));
-const driverOverlay=document.getElementById('driverOverlay'),driverToggle=document.getElementById('driverToggle');
-driverToggle.addEventListener('click',()=>{const hidden=!driverOverlay.classList.contains('hidden');driverOverlay.classList.toggle('hidden',hidden);driverToggle.textContent=hidden?'SHOW TIMING':'HIDE TIMING';driverToggle.setAttribute('aria-expanded',String(!hidden));});
-mapSolid.addEventListener('click',()=>{const solid=!trackOverlay.classList.contains('solid');trackOverlay.classList.toggle('solid',solid);mapSolid.setAttribute('aria-pressed',String(solid));mapSolid.textContent=solid?'TRANSPARENT':'SOLID';});
-// Reset returns the map to its compact floating default. Resize from the top-left corner while keeping the opposite corner anchored.
-document.getElementById('mapReset').addEventListener('click',()=>{trackOverlay.style.width='330px';trackOverlay.style.height='260px';trackOverlay.style.right='14px';trackOverlay.style.bottom='14px';trackOverlay.style.left='';trackOverlay.style.top='';trackOverlay.classList.remove('solid');mapSolid.setAttribute('aria-pressed','false');mapSolid.textContent='SOLID';});
-const mapResizeNW=document.getElementById('mapResizeNW');let resizeState=null;
-mapResizeNW.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const r=trackOverlay.getBoundingClientRect(),p=trackOverlay.parentElement.getBoundingClientRect();resizeState={x:e.clientX,y:e.clientY,width:r.width,height:r.height,left:r.left-p.left,top:r.top-p.top,parent:p,right:r.right-p.left,bottom:r.bottom-p.top};mapResizeNW.setPointerCapture(e.pointerId);});
-mapResizeNW.addEventListener('pointermove',e=>{if(!resizeState)return;const s=resizeState,dx=e.clientX-s.x,dy=e.clientY-s.y;const width=Math.max(180,Math.min(s.right,s.width-dx)),height=Math.max(140,Math.min(s.bottom,s.height-dy));trackOverlay.style.width=width+'px';trackOverlay.style.height=height+'px';trackOverlay.style.left=(s.right-width)+'px';trackOverlay.style.top=(s.bottom-height)+'px';trackOverlay.style.right='auto';trackOverlay.style.bottom='auto';});
-function endMapResize(){resizeState=null;}mapResizeNW.addEventListener('pointerup',endMapResize);mapResizeNW.addEventListener('pointercancel',endMapResize);
-// Drag the map by its small title bar. The resize grip remains available in the top-left corner.
-const dragHandle=document.getElementById('mapDragHandle');let dragState=null;
-dragHandle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=trackOverlay.getBoundingClientRect(),parent=trackOverlay.parentElement.getBoundingClientRect();dragState={x:e.clientX,y:e.clientY,left:r.left-parent.left,top:r.top-parent.top,parent};trackOverlay.classList.add('dragging');dragHandle.setPointerCapture(e.pointerId);});
-dragHandle.addEventListener('pointermove',e=>{if(!dragState)return;const p=dragState.parent,w=trackOverlay.offsetWidth,h=trackOverlay.offsetHeight;const left=Math.max(0,Math.min(p.width-w,dragState.left+e.clientX-dragState.x));const top=Math.max(0,Math.min(p.height-h,dragState.top+e.clientY-dragState.y));trackOverlay.style.left=left+'px';trackOverlay.style.top=top+'px';trackOverlay.style.right='auto';trackOverlay.style.bottom='auto';});
-function endMapDrag(){dragState=null;trackOverlay.classList.remove('dragging');}dragHandle.addEventListener('pointerup',endMapDrag);dragHandle.addEventListener('pointercancel',endMapDrag);
-
-// Lap chart data is transcribed from the published NATSOFT Race 1 lap chart.
-// Each array is one running-order position, with entries for laps 1 through 30.
-const chartRows=window.GTWC_EVENT_DATA.chartRows;
-const lateLaps=window.GTWC_EVENT_DATA.lateLaps;
-const carByNumber=new Map(sample.map(x=>[x.car,x]));
-const replaySlider=document.getElementById('lapSlider');
-function updateTrackCursor(){
- const lap=Number(replaySlider.value),route=document.getElementById('trackRoute');
- if(!route)return;
- const length=route.getTotalLength(),point=route.getPointAtLength(length*((lap-1)/36));
- for(const id of ['trackCursor','trackCursorHalo']){const el=document.getElementById(id);el.setAttribute('cx',point.x);el.setAttribute('cy',point.y);}
- const label=document.getElementById('trackLapValue');if(label)label.textContent=String(lap).padStart(2,'0')+' / 37';
-}
-function orderAtLap(lap){
- if(lap>=31)return lateLaps[lap]||[];
- return chartRows.map(row=>row[lap-1]).filter(n=>n!==null&&n!==undefined);
-}
-function renderReplay(){
- const lap=Number(replaySlider.value),order=orderAtLap(lap),filter=document.getElementById('replayClass').value;
- const prior=lap>1?orderAtLap(lap-1):[];
- const shown=order.map((num,index)=>({num,index,car:carByNumber.get(num)})).filter(x=>x.car&&(filter==='ALL'||x.car.cls===filter));
- const classCounts={};shown.forEach(x=>{classCounts[x.car.cls]=(classCounts[x.car.cls]||0)+1;x.classPos=classCounts[x.car.cls]});
- document.getElementById('lapReadout').textContent=`LAP ${lap} / 37`;
- document.getElementById('replaySummary').innerHTML=`<span><b>${order.length}</b> cars on chart</span><span><b>${shown.length}</b> shown</span><span>Running order from official lap chart</span>`;
- document.getElementById('replayRows').innerHTML=shown.map(x=>{
-   const previous=prior.indexOf(x.num),change=lap===1?'START':previous<0?'NEW':previous>x.index?`▲ ${previous-x.index}`:previous<x.index?`▼ ${x.index-previous}`:'-';
-   const moveClass=change.startsWith('▲')?'up':change.startsWith('▼')?'down':'same';
-   return `<tr class="${x.index===0?'replay-row-leader':''}"><td class="position">P${x.index+1}</td><td class="number">#${x.num}</td><td><div class="driver">${x.car.drivers}</div><div class="team">${x.car.team}</div></td><td><span class="class ${classCss[x.car.cls]}">${x.car.cls}</span></td><td class="classpos">P${x.classPos}</td><td class="movement ${moveClass}">${change}</td></tr>`;
- }).join('');
- // Compact broadcast timing tower: same lap-by-lap order, showing the first seven crews.
- document.getElementById('driverLapLabel').textContent=`LAP ${lap} / 37`;
- document.getElementById('driverOverlayRows').innerHTML=order.slice(0,12).map((num,index)=>{const c=carByNumber.get(num);if(!c)return '';const clsColor={'PRO-AM':'#ff9b36','AM':'#d4ff00','TROPHY':'#00dcff'}[c.cls]||'#fff';return `<div class="driver-line ${index===0?'leader':''}"><span class="p">P${index+1}</span><span class="carno">#${num}</span><span class="crew"><b>${c.drivers}</b><small>${c.team}</small></span><span class="cls" style="color:${clsColor}">${c.cls}</span></div>`;}).join('');
-}
-replaySlider.addEventListener('input',()=>{renderReplay();updateTrackCursor();});
-document.getElementById('prevLap').addEventListener('click',()=>{replaySlider.value=Math.max(1,Number(replaySlider.value)-1);renderReplay();updateTrackCursor();});
-document.getElementById('nextLap').addEventListener('click',()=>{replaySlider.value=Math.min(37,Number(replaySlider.value)+1);renderReplay();updateTrackCursor();});
-document.getElementById('replayClass').addEventListener('change',renderReplay);
-
-// Position history uses the same official lap-chart transcription as the replay above.
-const graphColors={'PRO-AM':'#ff8a00','AM':'#d4ff00','TROPHY':'#00dcff'};
-const graphDefaults=[92,268,181,45,24];
-let selectedGraphCars=new Set(graphDefaults);
-function positionsForCar(num){
- const positions=[];
- for(let lap=1;lap<=37;lap++){
-  const order=orderAtLap(lap),idx=order.indexOf(num);
-  positions.push(idx<0?null:idx+1);
- }
- return positions;
-}
-function renderCarToggles(){
- const host=document.getElementById('carToggles');
- host.innerHTML=sample.filter(x=>!x.notClassified).map(x=>`<label class="car-toggle"><input type="checkbox" data-car="${x.car}" ${selectedGraphCars.has(x.car)?'checked':''}><span>#${x.car}</span></label>`).join('');
- host.querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{
-  const num=Number(el.dataset.car);if(el.checked)selectedGraphCars.add(num);else selectedGraphCars.delete(num);renderPositionChart();
- }));
-}
-function renderPositionChart(){
- const svg=document.getElementById('positionChart'),W=920,H=390,L=52,R=18,T=22,B=42,plotW=W-L-R,plotH=H-T-B;
- const x=lap=>L+(lap-1)*plotW/36, y=pos=>T+(pos-1)*plotH/17;
- let out='';
- for(let pos=1;pos<=18;pos++){
-  const yy=y(pos);out+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#252a32" stroke-width="1"/><text x="${L-12}" y="${yy+4}" fill="#858d99" font-size="10" text-anchor="end">P${pos}</text>`;
- }
- for(let lap=1;lap<=37;lap++)if(lap===1||lap%5===0||lap===37){const xx=x(lap);out+=`<line x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}" stroke="#1d222a" stroke-width="1"/><text x="${xx}" y="${H-15}" fill="#858d99" font-size="10" text-anchor="middle">${lap}</text>`;}
- const cursorLap=Number(replaySlider.value),cx=x(cursorLap);
- out+=`<line x1="${cx}" y1="${T-5}" x2="${cx}" y2="${H-B}" stroke="#f3f4f6" stroke-width="1.3" stroke-dasharray="4 4" opacity=".7"/>`;
- const dash=['','7 3','2 3','10 3 2 3','5 2'];
- for(const num of selectedGraphCars){
-  const car=carByNumber.get(num);if(!car)continue;
-  const vals=positionsForCar(num);let segment=[];
-  const flush=()=>{if(segment.length>1){const d=segment.map((pt,i)=>`${i?'L':'M'} ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`).join(' ');out+=`<path d="${d}" fill="none" stroke="${graphColors[car.cls]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash[num%dash.length]}" opacity=".95"/>`;}};
-  vals.forEach((pos,i)=>{if(pos===null){flush();segment=[];}else segment.push([x(i+1),y(pos)]);});flush();
-  const current=vals[cursorLap-1];if(current!==null&&current!==undefined)out+=`<circle cx="${cx}" cy="${y(current)}" r="4.5" fill="${graphColors[car.cls]}" stroke="#090a0d" stroke-width="1.5"><title>#${num}: P${current} on lap ${cursorLap}</title></circle>`;
-  const last=vals.map((v,i)=>v===null?null:{v,i}).filter(Boolean).slice(-1)[0];
-  if(last)out+=`<text x="${Math.min(W-R-34,x(last.i+1)+7)}" y="${y(last.v)-5}" fill="${graphColors[car.cls]}" font-size="10" font-weight="800">#${num}</text>`;
- }
- svg.innerHTML=out;
- document.getElementById('positionReadout').innerHTML=`CURSOR: <b>LAP ${cursorLap}</b> · ${selectedGraphCars.size} car${selectedGraphCars.size===1?'':'s'} selected`;
-}
-document.querySelectorAll('#positionQuick button').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('#positionQuick button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');
- const preset=btn.dataset.preset;
- if(preset==='leaders')selectedGraphCars=new Set(graphDefaults);
- else if(preset==='all')selectedGraphCars=new Set(sample.filter(x=>!x.notClassified).map(x=>x.car));
- else selectedGraphCars.clear();
- renderCarToggles();renderPositionChart();
-}));
-replaySlider.addEventListener('input',renderPositionChart);
-renderCarToggles();
-renderPositionChart();
-
-
 document.querySelectorAll('.mode-button').forEach(button=>{
  button.addEventListener('click',()=>{
   const live=button.dataset.mode==='live';
   document.body.classList.toggle('live-mode',live);
   document.querySelectorAll('.mode-button').forEach(item=>item.classList.toggle('selected',item===button));
-  const status=document.querySelector('header .status');
-  if(status) status.innerHTML=live?'● GTWC RACE CONTROL <span style="color:#777">/</span> OFFICIAL LIVE TIMING PAGE':'● GTWC RACE CONTROL <span style="color:#777">/</span> HISTORICAL DATA';
+  const status=document.getElementById('headerStatus');
+  status.innerHTML=live?'● GTWC RACE CONTROL <span style="color:#777">/</span> LIVE VIEW':'● GTWC RACE CONTROL <span style="color:#777">/</span> AWAITING EVENT';
  });
 });
-
-draw();
-renderReplay();
-updateTrackCursor();
-</script></body></html>
+</script>
+</body></html>
