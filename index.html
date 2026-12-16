@@ -134,6 +134,34 @@ input:focus{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c25}
 
 .sync-bar{display:grid;grid-template-columns:145px 1fr;gap:8px 14px;align-items:center;padding:10px 12px;background:#101216;border-top:1px solid #34343a;border-bottom:1px solid #34343a}.sync-readout{display:flex;flex-direction:column;gap:1px}.sync-kicker{font-size:8px;letter-spacing:.13em;color:#9299a4;font-weight:800}.sync-readout strong{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:.04em}.sync-readout small{font-size:9px;color:#a1a8b2}.sync-actions{display:flex;gap:6px;flex-wrap:wrap}.sync-actions button{font-size:9px;font-weight:850;letter-spacing:.04em;padding:7px 9px}.sync-actions button[aria-pressed="true"]{background:#302017;border-bottom-color:#d4ff00;color:#e8ff9a}.sync-meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;color:#9aa2ad;font-size:9px}.sync-meta #anchorCount{font-weight:800;letter-spacing:.08em;color:#d4ff00}@media(max-width:650px){.sync-bar{grid-template-columns:1fr}.sync-meta{grid-column:1}.sync-actions button{flex:1}}
 #videoPlayer{position:absolute;inset:0;width:100%;height:100%}
+
+/* Left-side race order rail keeps timing separate from the broadcast image. */
+.broadcast-panel{display:grid;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;align-items:stretch}
+.broadcast-panel>.head{grid-column:1/-1}
+.driver-sidebar{grid-column:1;grid-row:2;min-width:0;background:#0b0d11;border-right:1px solid #30343c;display:flex;flex-direction:column;min-height:0}
+.driver-sidebar .driver-toggle{position:static;display:block;width:calc(100% - 16px);margin:9px 8px 7px;background:#171a20;border:1px solid #45404a;color:#f4f5f7;text-align:left}
+.driver-overlay{position:static;width:auto;max-height:none;min-height:0;min-width:0;overflow:hidden;background:transparent;border:0;border-left:2px solid #da291c;box-shadow:none;backdrop-filter:none;flex:1}
+.driver-overlay.hidden{display:none}
+.driver-overlay-head{padding:9px 10px;background:#15181e;border-bottom:1px solid #30343c;cursor:default}
+.driver-overlay-head small{font-size:9px}
+.driver-column-head{display:grid;grid-template-columns:25px 34px minmax(0,1fr) 43px;gap:5px;padding:7px 8px;background:#101318;border-bottom:1px solid #30343c;color:#818a97;font-size:8px;font-weight:900;letter-spacing:.07em}
+#driverOverlayRows{max-height:calc(100% - 72px);overflow:auto}
+.driver-line{grid-template-columns:25px 34px minmax(0,1fr) 43px;gap:5px;padding:7px 8px;min-height:39px}
+.driver-line .crew b{font-size:9px}
+.driver-line .crew small{font-size:8px}
+.driver-overlay-foot{padding:8px;color:#89919d;font-size:8px;letter-spacing:.08em}
+.broadcast-screen{grid-column:2;grid-row:2;min-width:0;align-self:stretch}
+.broadcast-screen .video{max-height:none;min-height:0;height:100%;aspect-ratio:16/9}
+.broadcast-screen .video iframe{width:100%;height:100%}
+@media(max-width:900px){
+ .broadcast-panel{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+ .broadcast-panel>.head{grid-column:1}
+ .driver-sidebar{grid-column:1;grid-row:2;border-right:0;border-bottom:1px solid #30343c}
+ .driver-overlay{max-height:420px}
+ #driverOverlayRows{max-height:330px}
+ .broadcast-screen{grid-column:1;grid-row:3}
+ .broadcast-screen .video{height:auto;aspect-ratio:16/9;min-height:0}
+}
 </style></head>
 <body>
 <header><div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">A multiclass timing tower for fans coming from F1</div></div><div class="status">● GTWC RACE CONTROL <span style="color:#777">/</span> HISTORICAL DATA</div></header>
@@ -141,14 +169,17 @@ input:focus{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c25}
 <section class="top"><div><div class="eyebrow">GT World Challenge Australia · Powered by AWS</div><h1>Race Control</h1><div class="sub">2026 Adelaide Grand Final · Race 1 · Official final classification · 28 November 2026</div></div><div class="controls"><input id="youtubeUrl" value="https://www.youtube.com/watch?v=unxWmPAshGk" aria-label="YouTube video URL"><button id="loadVideo">LOAD EMBED</button><a id="openYoutube" class="youtube-open" href="https://www.youtube.com/watch?v=unxWmPAshGk" target="_blank" rel="noopener">OPEN ON YOUTUBE ↗</a></div></section>
 <section class="panel broadcast-panel" id="broadcastPanel">
  <div class="head"><strong>WORLD FEED · LIVE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
+ <aside class="driver-sidebar" id="driverSidebar">
+  <button class="driver-toggle" id="driverToggle" type="button" aria-expanded="true">HIDE DRIVER INFO</button>
+  <div class="driver-overlay" id="driverOverlay">
+   <div class="driver-overlay-head"><span>RACE ORDER</span><small id="driverLapLabel">LAP 1 / 37</small></div>
+   <div class="driver-column-head"><span>POS</span><span>CAR</span><span>DRIVER / TEAM</span><span>CLASS</span></div>
+   <div id="driverOverlayRows"></div>
+   <div class="driver-overlay-foot">TOP 12 · HISTORICAL LAP CHART</div>
+  </div>
+ </aside>
  <div class="broadcast-screen">
   <div class="video" id="video"><div id="videoPlayer"></div></div>
-  <button class="driver-toggle" id="driverToggle" type="button" aria-expanded="true">HIDE TIMING</button>
-  <div class="driver-overlay" id="driverOverlay">
-   <div class="driver-overlay-head" id="driverDragHandle"><span>RACE ORDER <i>DRAG TO MOVE</i></span><small id="driverLapLabel">LAP 1 / 37</small></div><div class="driver-resize-se" id="driverResizeSE" title="Resize timing tower" aria-label="Resize timing tower"></div>
-   <div id="driverOverlayRows"></div>
-   <div class="driver-overlay-foot">CREW LINEUP · HISTORICAL REPLAY</div>
-  </div>
   <button class="map-toggle" id="mapToggle" type="button" aria-expanded="true">HIDE TRACK MAP</button>
   <div class="track-overlay" id="trackOverlay">
    <div class="map-resize-nw" id="mapResizeNW" title="Resize track map from top-left" aria-label="Resize track map"></div>
@@ -352,15 +383,6 @@ mapToggle.addEventListener('click',()=>setTrackMapVisible(trackOverlay.classList
 document.getElementById('mapClose').addEventListener('click',()=>setTrackMapVisible(false));
 const driverOverlay=document.getElementById('driverOverlay'),driverToggle=document.getElementById('driverToggle');
 driverToggle.addEventListener('click',()=>{const hidden=!driverOverlay.classList.contains('hidden');driverOverlay.classList.toggle('hidden',hidden);driverToggle.textContent=hidden?'SHOW TIMING':'HIDE TIMING';driverToggle.setAttribute('aria-expanded',String(!hidden));});
-const driverDragHandle=document.getElementById('driverDragHandle');let driverDrag=null;
-driverDragHandle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=driverOverlay.getBoundingClientRect(),p=driverOverlay.parentElement.getBoundingClientRect();driverDrag={x:e.clientX,y:e.clientY,left:r.left-p.left,top:r.top-p.top,parent:p};driverOverlay.classList.add('dragging');driverDragHandle.setPointerCapture(e.pointerId);});
-driverDragHandle.addEventListener('pointermove',e=>{if(!driverDrag)return;const p=driverDrag.parent,w=driverOverlay.offsetWidth,h=driverOverlay.offsetHeight;const left=Math.max(0,Math.min(p.width-w,driverDrag.left+e.clientX-driverDrag.x));const top=Math.max(0,Math.min(p.height-h,driverDrag.top+e.clientY-driverDrag.y));driverOverlay.style.left=left+'px';driverOverlay.style.top=top+'px';driverOverlay.style.right='auto';driverOverlay.style.bottom='auto';});
-function endDriverDrag(){driverDrag=null;driverOverlay.classList.remove('dragging');}driverDragHandle.addEventListener('pointerup',endDriverDrag);driverDragHandle.addEventListener('pointercancel',endDriverDrag);
-const driverResizeSE=document.getElementById('driverResizeSE');let driverResize=null;
-driverResizeSE.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const r=driverOverlay.getBoundingClientRect(),p=driverOverlay.parentElement.getBoundingClientRect();driverResize={x:e.clientX,y:e.clientY,width:r.width,height:r.height,left:r.left-p.left,top:r.top-p.top,parent:p};driverResizeSE.setPointerCapture(e.pointerId);});
-driverResizeSE.addEventListener('pointermove',e=>{if(!driverResize)return;const d=driverResize;driverOverlay.style.width=Math.max(175,Math.min(d.parent.width-d.left,d.width+e.clientX-d.x))+'px';driverOverlay.style.height=Math.max(120,Math.min(d.parent.height-d.top,d.height+e.clientY-d.y))+'px';driverOverlay.style.maxHeight='none';});
-function endDriverResize(){driverResize=null;}driverResizeSE.addEventListener('pointerup',endDriverResize);driverResizeSE.addEventListener('pointercancel',endDriverResize);
-
 mapSolid.addEventListener('click',()=>{const solid=!trackOverlay.classList.contains('solid');trackOverlay.classList.toggle('solid',solid);mapSolid.setAttribute('aria-pressed',String(solid));mapSolid.textContent=solid?'TRANSPARENT':'SOLID';});
 // Reset returns the map to its compact floating default. Resize from the top-left corner while keeping the opposite corner anchored.
 document.getElementById('mapReset').addEventListener('click',()=>{trackOverlay.style.width='330px';trackOverlay.style.height='260px';trackOverlay.style.right='14px';trackOverlay.style.bottom='14px';trackOverlay.style.left='';trackOverlay.style.top='';trackOverlay.classList.remove('solid');mapSolid.setAttribute('aria-pressed','false');mapSolid.textContent='SOLID';});
@@ -432,7 +454,7 @@ function renderReplay(){
  }).join('');
  // Compact broadcast timing tower: same lap-by-lap order, showing the first seven crews.
  document.getElementById('driverLapLabel').textContent=`LAP ${lap} / 37`;
- document.getElementById('driverOverlayRows').innerHTML=order.slice(0,7).map((num,index)=>{const c=carByNumber.get(num);if(!c)return '';const clsColor={'PRO-AM':'#ff9b36','AM':'#d4ff00','TROPHY':'#00dcff'}[c.cls]||'#fff';return `<div class="driver-line ${index===0?'leader':''}"><span class="p">P${index+1}</span><span class="carno">#${num}</span><span class="crew"><b>${c.drivers}</b><small>${c.team}</small></span><span class="cls" style="color:${clsColor}">${c.cls}</span></div>`;}).join('');
+ document.getElementById('driverOverlayRows').innerHTML=order.slice(0,12).map((num,index)=>{const c=carByNumber.get(num);if(!c)return '';const clsColor={'PRO-AM':'#ff9b36','AM':'#d4ff00','TROPHY':'#00dcff'}[c.cls]||'#fff';return `<div class="driver-line ${index===0?'leader':''}"><span class="p">P${index+1}</span><span class="carno">#${num}</span><span class="crew"><b>${c.drivers}</b><small>${c.team}</small></span><span class="cls" style="color:${clsColor}">${c.cls}</span></div>`;}).join('');
 }
 replaySlider.addEventListener('input',()=>{renderReplay();updateTrackCursor();});
 document.getElementById('prevLap').addEventListener('click',()=>{replaySlider.value=Math.max(1,Number(replaySlider.value)-1);renderReplay();updateTrackCursor();});
