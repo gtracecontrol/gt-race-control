@@ -34,7 +34,7 @@ window.GTWC_EVENT_DATA = {
  {overall:16,car:62,drivers:'Jack Wallis / Adam Wallis',team:'Wallis Motorsport · Porsche 911 GT3R',cls:'TROPHY',classPos:2,laps:34,fastest:'1:19.0672',gap:'3 laps',classGap:'3 laps'},
  {overall:'NC',car:7,drivers:'Graeme Dowsett',team:'Team NZ · Mercedes-AMG GT3 EVO',cls:'PRO-AM',classPos:null,laps:8,fastest:'1:22.7769',gap:'NC',classGap:'NC',notClassified:true},
  {overall:'NC',car:71,drivers:'Nathan Halstead',team:'AED Consulting by Tigani · Porsche 911 GT3R',cls:'TROPHY',classPos:null,laps:8,fastest:'1:23.8748',gap:'NC',classGap:'NC',notClassified:true}
-];,
+],
   chartRows:[
  [268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268],
  [1,1,1,1,1,1,1,1,1,1,1,1,1,92,92,92,92,268,268,268,268,268,268,268,268,268,268,268,268,268],
