@@ -262,7 +262,7 @@ let ytPlayer=null,pendingVideoId='',playerReady=false;
 const playerStatus=document.getElementById('playerStatus');
 function setPlayerStatus(message){playerStatus.textContent=message;}
 function onYouTubeIframeAPIReady(){
- if(ytPlayer)return;
+ if(ytPlayer||pendingVideoId==='gtworld-live'||!window.YT||!YT.Player)return;
  const host=document.getElementById('videoPlayerHost');if(!host)return;
  if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';
  ytPlayer=new YT.Player('videoPlayer',{
