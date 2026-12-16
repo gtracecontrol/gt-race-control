@@ -254,7 +254,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
   <div class="live-note">The official timing page may show the broadcast and timing display. Direct car-by-car timing integration is not connected until SRO or its timing provider makes an authorized data feed available.</div>
   <div class="live-links"><a href="https://apps.apple.com/us/app/gt-world-powered-by-sro/id980280832" target="_blank" rel="noopener">GT World app for iPhone / iPad</a><a href="https://play.google.com/store/apps/details?id=com.sromg.bpgt" target="_blank" rel="noopener">GT World app for Android</a><a href="https://www.youtube.com/@GTWorld/live" target="_blank" rel="noopener">GTWorld YouTube live channel</a></div>
  </section>
- <div class="foot">Calendar dates reflect SRO's published 2027 calendars at the time of this build. Some regional dates remain provisional. Event entries, session times, driver lists, class assignments, track maps, and live timing appear only when official event information is published or a data source is connected.</div>
+ <div class="foot">Calendar dates reflect SRO's published 2027 calendars at the time of this build. America, Asia, and Australia dates are marked provisional where applicable. Event entries, session times, driver lists, class assignments, track maps, and live timing appear only when official event information is published or a data source is connected.</div>
 </main>
 <script src="data/calendar-2027.js"></script>
 <script>
@@ -320,10 +320,10 @@ function renderEvent(){
  document.getElementById('headerStatus').innerHTML='● GTWC RACE CONTROL <span style="color:#777">/</span> '+state;
  document.getElementById('eventState').textContent=state;
  document.getElementById('eventFacts').innerHTML=[
-  ['CHAMPIONSHIP',e.series],['EVENT',e.event],['LOCATION',e.country],['DATES',dateRange(e)],['ROUND',e.round],['FORMAT',e.format||'See event timetable']
+  ['CHAMPIONSHIP',e.series],['EVENT',e.event],['LOCATION',e.country],['DATES',dateRange(e)],['ROUND',e.round],['FORMAT',e.format||'See event timetable'],['CALENDAR STATUS',e.provisional?'PROVISIONAL':'PUBLISHED']
  ].map(x=>'<div class="data-fact"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
  setLinks('eventLinks',[['Official championship calendar',e.calendarUrl],['Official event and circuit information',e.calendarUrl]]);
- document.getElementById('entryInfo').textContent='Driver names, car numbers, teams, and class assignments are not prefilled. The official entry list is the source of truth and may remain unpublished until closer to the event.';
+ document.getElementById('entryInfo').textContent='Driver names, car numbers, teams, and class assignments are not prefilled. The official entry list is the source of truth and may remain unpublished until closer to the event. The dashboard will not invent driver, car-number, team, or class assignments.';
  document.getElementById('entryState').textContent='CHECK OFFICIAL ENTRY LIST';
  setLinks('entryLinks',[['Official '+series.label+' entry lists',e.entryListUrl]]);
  document.getElementById('timingInfo').textContent='Use the official event live page for broadcast and any published timing display. The dashboard does not yet have permission or a documented API to ingest car-by-car timing data.';
