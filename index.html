@@ -162,11 +162,36 @@ input:focus{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c25}
  .broadcast-screen{grid-column:1;grid-row:3}
  .broadcast-screen .video{height:auto;aspect-ratio:16/9;min-height:0}
 }
+
+.mode-switch{display:flex;gap:6px;margin:0 0 10px}
+.mode-button{background:#17191f;border:1px solid #343740;border-bottom:2px solid #555;padding:9px 14px;font-weight:800;letter-spacing:.06em;color:#aeb2bb}
+.mode-button.selected{color:#fff;border-color:#da291c;border-bottom-color:#da291c;background:#211416}
+.live-timing-panel{margin:0 0 12px;border-top-color:#da291c}
+.live-chip{color:#ff6969;border-color:#743438}
+.live-intro{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px;border-bottom:1px solid #30333b}
+.live-intro b{font-size:14px}.live-intro p{margin:4px 0 0;color:#a3a6ad}
+.live-open{white-space:nowrap;color:#fff;background:#7c211e;padding:10px 13px;text-decoration:none;font-weight:800;border-bottom:2px solid #ff414d}
+.live-frame-wrap{height:min(76vh,780px);min-height:520px;background:#08090c}
+.live-frame-wrap iframe{width:100%;height:100%;border:0;background:#08090c}
+.live-note{padding:12px 16px;color:#b6b9c1;font-size:12px;line-height:1.5}
+.live-links{display:flex;gap:18px;flex-wrap:wrap;padding:0 16px 14px}
+.live-links a{color:#ff777d}
+body.live-mode #replayWorkspace{display:none}
+body.live-mode #liveTimingPanel{display:block}
+body.live-mode #driverSidebar,body.live-mode #syncBar,body.live-mode .hint{display:none!important}
+body.live-mode .broadcast-screen{grid-column:2}
+body.live-mode .broadcast-panel{grid-template-columns:minmax(0,1fr)}
+body.live-mode .broadcast-panel>.head{grid-column:1}
+@media(max-width:900px){.live-intro{align-items:flex-start;flex-direction:column}.live-frame-wrap{height:70vh;min-height:420px}}
 </style></head>
 <body>
 <header><div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">A multiclass timing tower for fans coming from F1</div></div><div class="status">● GTWC RACE CONTROL <span style="color:#777">/</span> HISTORICAL DATA</div></header>
 <main>
 <section class="top"><div><div class="eyebrow">GT World Challenge Australia · Powered by AWS</div><h1>Race Control</h1><div class="sub">2026 Adelaide Grand Final · Race 1 · Official final classification · 28 November 2026</div></div><div class="controls"><input id="youtubeUrl" value="" placeholder="Paste YouTube URL..." aria-label="YouTube video URL"><button id="loadVideo">LOAD EMBED</button><a id="openYoutube" class="youtube-open" href="#" target="_blank" rel="noopener" hidden>OPEN ON YOUTUBE ↗</a></div></section>
+<div class="mode-switch" role="group" aria-label="Dashboard mode">
+ <button type="button" class="mode-button selected" data-mode="replay">REPLAY / HISTORICAL</button>
+ <button type="button" class="mode-button" data-mode="live">LIVE TIMING</button>
+</div>
 <section class="panel broadcast-panel" id="broadcastPanel">
  <div class="head"><strong>WORLD FEED · LIVE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
  <aside class="driver-sidebar" id="driverSidebar">
@@ -220,7 +245,14 @@ input:focus{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c25}
  </div>
  <div class="hint"><b>HOW VIDEO SYNC WORKS:</b> Paste a YouTube URL and load it. Pause at a point where you know the lap, select that lap, and set an anchor. Repeat at a different lap. Once the second anchor is saved, auto-sync turns on automatically. The driver order then follows the historical lap chart as you play or scrub the embedded video. More anchors improve accuracy, especially around pit stops or safety cars. The dashboard cannot identify cars or read live positions from the video itself.</div>
 </section>
-<section class="panel race-format-panel" id="raceFormat">
+<section class="panel live-timing-panel" id="liveTimingPanel" hidden>
+ <div class="head"><strong>OFFICIAL GT WORLD LIVE TIMING</strong><span class="chip live-chip">LIVE SOURCE</span></div>
+ <div class="live-intro"><div><b>Live sessions only</b><p>When SRO publishes timing for an event, it is shown through the official event timing page. Replay videos do not provide this live feed.</p></div><a class="live-open" href="https://www.gt-world-challenge-australia.com/watch-live" target="_blank" rel="noopener">OPEN OFFICIAL TIMING ↗</a></div>
+ <div class="live-frame-wrap"><iframe id="officialTimingFrame" title="GT World Challenge Australia official live page" src="https://www.gt-world-challenge-australia.com/watch-live" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+ <div class="live-note"><b>NOTE:</b> SRO's public website may block being displayed inside another website. If the panel is blank, use OPEN OFFICIAL TIMING. The official GT World app also provides detailed live timing. This dashboard does not yet have a direct, authorized timing-data feed, so it will not invent live positions or gaps.</div>
+ <div class="live-links"><a href="https://apps.apple.com/gb/app/gt-world-powered-by-sro/id980280832" target="_blank" rel="noopener">GT World app for iPhone / iPad</a><a href="https://play.google.com/store/apps/details?id=com.sromg.bpgt" target="_blank" rel="noopener">GT World app for Android</a></div>
+</section>
+<div id="replayWorkspace"><section class="panel race-format-panel" id="raceFormat">
  <div class="head"><strong>RACE FORMAT · WHAT ARE WE WATCHING?</strong><span class="chip">SPRINT FORMAT</span></div>
  <div class="format-grid">
   <div class="format-main">
@@ -273,6 +305,7 @@ input:focus{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c25}
 </section>
 <div class="callout"><b>The big F1-to-GT adjustment:</b> there is an overall order and separate class battles happening at the same time. For example, the #45 finished 10th overall and won the Am class, while the #24 finished 11th overall and won Trophy. That is why the class position matters just as much as overall position.</div>
 <div class="foot">Data source: SRO GT World Challenge Australia, Final Results Race 1, Adelaide Grand Final, 28 November 2026. The event featured 2 safety car periods covering 3 laps. The event used NATSOFT timing. This is a historical dashboard, not a live timing feed. A live version would require an authorised timing-data feed.</div>
+</div>
 </main>
 <script>
 // Official final classification: 2026 Adelaide Grand Final, Race 1.
@@ -516,6 +549,17 @@ document.querySelectorAll('#positionQuick button').forEach(btn=>btn.addEventList
 replaySlider.addEventListener('input',renderPositionChart);
 renderCarToggles();
 renderPositionChart();
+
+
+document.querySelectorAll('.mode-button').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const live=button.dataset.mode==='live';
+  document.body.classList.toggle('live-mode',live);
+  document.querySelectorAll('.mode-button').forEach(item=>item.classList.toggle('selected',item===button));
+  const status=document.querySelector('header .status');
+  if(status) status.innerHTML=live?'● GTWC RACE CONTROL <span style="color:#777">/</span> OFFICIAL LIVE TIMING PAGE':'● GTWC RACE CONTROL <span style="color:#777">/</span> HISTORICAL DATA';
+ });
+});
 
 draw();
 renderReplay();
