@@ -187,6 +187,22 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 /* Global event selector and data panels */
 .event-selector-panel,.data-panel{margin-bottom:14px}.event-tools{display:grid;grid-template-columns:1fr 120px minmax(260px,2fr) auto;gap:10px;padding:14px;align-items:end}.event-tools label{display:flex;flex-direction:column;gap:5px;color:#9299a4;font-size:9px;letter-spacing:.12em;font-weight:800}.event-tools select{width:100%;min-width:0;background:#15181e;color:#f4f5f7;border:1px solid #383d46;padding:10px;border-radius:3px;font:inherit;font-size:12px;letter-spacing:0}.event-tools button{height:37px}.event-detail{padding:0 14px 12px;color:#8f98a4;font-size:10px}.data-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid #292d35}.data-fact{padding:13px 15px;border-right:1px solid #292d35;border-bottom:1px solid #20242b;min-width:0}.data-fact small{display:block;color:#858d99;font-size:9px;letter-spacing:.13em;font-weight:800}.data-fact strong{display:block;margin-top:5px;font-size:13px;font-weight:650;color:#f0f2f5;overflow-wrap:anywhere}.source-links{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}.source-links a,.live-links a{color:#ff777d;text-decoration:none;font-size:11px;border:1px solid #3b3031;padding:7px 9px;border-radius:3px}.source-links a:hover,.live-links a:hover{background:#261819;border-color:#da291c}.event-list{padding:4px 12px 10px}.event-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:transparent;border:0;border-bottom:1px solid #292d35;border-radius:0;padding:11px 4px}.event-row span:first-child{display:flex;flex-direction:column;gap:3px}.event-row b{font-size:12px;color:#f1f2f4}.event-row small{font-size:10px;color:#9299a4}.event-row span:last-child{font-size:10px;color:#b7bec8;white-space:nowrap}.event-row:hover{background:#191c22}.live-timing-panel{margin-top:14px}
 @media(max-width:760px){.event-tools{grid-template-columns:1fr 1fr}.event-tools label:nth-child(3){grid-column:1/-1}.event-tools button{grid-column:1/-1}.data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.event-row{align-items:flex-start;flex-direction:column;gap:4px}}
+
+/* 2025 video library */
+.library-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
+.library-tools input{flex:1;min-width:180px;width:auto}
+.library-tools select{font:inherit;background:#101115;color:var(--white);border:1px solid #45434b;padding:8px;min-width:130px}
+.library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:12px}
+.library-card{background:#15171d;border:1px solid #30333b;min-width:0}
+.library-thumb{aspect-ratio:16/9;background:#08090c;position:relative}
+.library-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.library-meta{padding:10px}
+.library-meta strong{display:block;font-size:13px;line-height:1.35;margin:6px 0}
+.library-meta small{color:var(--muted)}
+.library-meta button{margin-top:9px;width:100%}
+.library-tag{font-size:10px;letter-spacing:.08em;color:var(--red);font-weight:800}
+.library-empty{padding:16px;color:var(--muted)}
+.library-foot{padding:0 14px 14px;color:var(--muted);font-size:11px}
 </style></head>
 <body>
 <header>
@@ -221,6 +237,17 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
   <div class="head"><strong>RACE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
   <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
+ </section>
+
+ <section class="panel video-library-panel" id="videoLibrary">
+  <div class="head"><strong>2025 VIDEO LIBRARY</strong><span class="chip" id="libraryCount">CURATED STARTER COLLECTION</span></div>
+  <div class="library-tools">
+   <input id="librarySearch" type="search" placeholder="Search circuit, series, or video..." aria-label="Search video library">
+   <select id="libraryType" aria-label="Filter video type"><option value="all">All videos</option><option value="full">Full races</option><option value="highlights">Highlights</option></select>
+   <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">Europe</option><option value="america">America</option><option value="asia">Asia</option><option value="australia">Australia</option></select>
+  </div>
+  <div class="library-grid" id="libraryGrid"></div>
+  <div class="library-foot">Videos are official GTWorld YouTube uploads. Select LOAD TO PLAYER to open one in the broadcast panel. <a href="https://www.gt-world-challenge-europe.com/videos" target="_blank" rel="noopener">Browse the official GTWC Europe video archive ↗</a> · <a href="https://www.youtube.com/@GTWorld/playlists" target="_blank" rel="noopener">GTWorld playlists ↗</a></div>
  </section>
  <div id="replayWorkspace">
   <section class="panel data-panel">
@@ -319,6 +346,30 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
   else{if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
  }catch(e){alert('Please paste a complete YouTube URL.');}
 });
+
+const VIDEO_LIBRARY_2025=[
+ {id:'UP0qpxS0uCg',title:'LIVE | Race | Monza | GT World Challenge Europe 2025 (English)',type:'full',series:'europe',circuit:'Monza',date:'2025-06-01',description:'Full race broadcast'},
+ {id:'b54HylZQKAo',title:'Extended Highlights | Race | Nürburgring 2025',type:'highlights',series:'europe',circuit:'Nürburgring',date:'2025-09-01',description:'Extended race highlights'},
+ {id:'FJ9GvuGx21o',title:'Extended Highlights | Race | Barcelona 2025',type:'highlights',series:'europe',circuit:'Barcelona',date:'2025-10-13',description:'Season finale extended highlights'}
+];
+function renderVideoLibrary(){
+ const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
+ const type=document.getElementById('libraryType').value,series=document.getElementById('librarySeries').value;
+ const videos=VIDEO_LIBRARY_2025.filter(v=>(type==='all'||v.type===type)&&(series==='all'||v.series===series)&&(!search||(v.title+' '+v.circuit+' '+v.series).toLowerCase().includes(search)));
+ document.getElementById('libraryCount').textContent=videos.length+' OF '+VIDEO_LIBRARY_2025.length+' VIDEOS';
+ const grid=document.getElementById('libraryGrid');grid.innerHTML='';
+ if(!videos.length){grid.innerHTML='<div class="library-empty">No videos match those filters.</div>';return;}
+ videos.forEach(v=>{
+  const card=document.createElement('article');card.className='library-card';
+  const kind=v.type==='full'?'FULL RACE':'HIGHLIGHTS';
+  card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · 2025</span><strong></strong><small>'+v.circuit+' · GTWC '+v.series.toUpperCase()+' · '+v.date+'</small><button type="button">LOAD TO PLAYER</button></div>';
+  card.querySelector('strong').textContent=v.title;
+  card.querySelector('button').addEventListener('click',()=>{document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});
+  grid.appendChild(card);
+ });
+}
+['librarySearch','libraryType','librarySeries'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
+
 const seriesFilter=document.getElementById('seriesFilter'),eventSelect=document.getElementById('eventSelect');
 const dateFmt=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const today=new Date();today.setHours(0,0,0,0);
@@ -379,5 +430,6 @@ document.querySelectorAll('.mode-button').forEach(button=>button.addEventListene
  else renderEvent();
 }));
 fillEventSelect();
+renderVideoLibrary();
 </script>
 </body></html>
