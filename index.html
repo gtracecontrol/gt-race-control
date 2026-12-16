@@ -321,18 +321,20 @@ function fmtClock(sec){if(!Number.isFinite(sec)||sec<0)return '00:00';const n=Ma
 function setPlayerStatus(msg){playerStatus.textContent=msg;}
 function updateAnchorUI(){anchorCount.textContent=syncAnchors.length+' SYNC POINT'+(syncAnchors.length===1?'':'S');}
 function saveAnchors(){try{localStorage.setItem('gtRaceControlSyncAnchors:'+pendingVideoId,JSON.stringify(syncAnchors));}catch(e){}}
-function loadAnchors(){try{syncAnchors=JSON.parse(localStorage.getItem('gtRaceControlSyncAnchors:'+pendingVideoId)||'[]');if(!Array.isArray(syncAnchors))syncAnchors=[];}catch(e){syncAnchors=[];}updateAnchorUI();}
+function loadAnchors(){try{syncAnchors=JSON.parse(localStorage.getItem('gtRaceControlSyncAnchors:'+pendingVideoId)||'[]');if(!Array.isArray(syncAnchors))syncAnchors=[];}catch(e){syncAnchors=[];}autoSync=syncAnchors.length>=2;const b=document.getElementById('autoSyncToggle');if(b){b.setAttribute('aria-pressed',String(autoSync));b.textContent=autoSync?'AUTO SYNC ON':'AUTO SYNC OFF';}updateAnchorUI();}
 function applyAutomaticSync(t){
  if(!autoSync||syncAnchors.length<2)return;
  const pts=[...syncAnchors].sort((a,b)=>a.time-b.time);
- let a=null,b=null;
- for(let i=0;i<pts.length-1;i++){if(t>=pts[i].time&&t<=pts[i+1].time){a=pts[i];b=pts[i+1];break;}}
- if(!a||!b){syncStatus.textContent='Video is outside the calibrated sync range. Add another anchor at the current lap.';return;}
- const fraction=(t-a.time)/(b.time-a.time);
+ let a=pts[0],b=pts[1];
+ if(t>=pts[pts.length-1].time){a=pts[pts.length-2];b=pts[pts.length-1];}
+ else if(t>pts[0].time){for(let i=0;i<pts.length-1;i++){if(t>=pts[i].time&&t<=pts[i+1].time){a=pts[i];b=pts[i+1];break;}}}
+ const duration=b.time-a.time;
+ if(duration<1){syncStatus.textContent='Sync points need to be at least one second apart. Adjust your anchors.';return;}
+ const fraction=(t-a.time)/duration;
  const estimated=a.lap+fraction*(b.lap-a.lap);
  const lap=Math.max(1,Math.min(37,Math.round(estimated)));
  if(Number(replaySlider.value)!==lap){replaySlider.value=lap;renderReplay();updateTrackCursor();renderPositionChart();}
- syncStatus.textContent='AUTO MATCH: LAP '+lap+' · Estimated between calibrated points. Add anchors for better accuracy.';
+ syncStatus.textContent='AUTO MATCH: LAP '+lap+' · Estimated from your sync points. Add more anchors around pit stops or safety cars for better accuracy.';
 }
 function onYouTubeIframeAPIReady(){
  if(ytPlayer)return;
