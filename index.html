@@ -219,7 +219,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
  </div>
  <section class="panel broadcast-panel" id="broadcastPanel">
   <div class="head"><strong>RACE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
-  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div>
+  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
  <div id="replayWorkspace">
@@ -263,7 +263,8 @@ const playerStatus=document.getElementById('playerStatus');
 function setPlayerStatus(message){playerStatus.textContent=message;}
 function onYouTubeIframeAPIReady(){
  if(ytPlayer)return;
- const host=document.getElementById('videoPlayer');if(!host)return;
+ const host=document.getElementById('videoPlayerHost');if(!host)return;
+ if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';
  ytPlayer=new YT.Player('videoPlayer',{
   host:'https://www.youtube-nocookie.com',
   playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1},
@@ -274,7 +275,7 @@ function onYouTubeIframeAPIReady(){
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
 const ytApi=document.createElement('script');ytApi.src='https://www.youtube.com/iframe_api';document.head.appendChild(ytApi);
 document.getElementById('loadGtWorldLive').addEventListener('click',()=>{
- const host=document.getElementById('videoPlayer');if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(e){}}
+ const host=document.getElementById('videoPlayerHost');if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(e){}}
  ytPlayer=null;playerReady=false;pendingVideoId='gtworld-live';
  host.innerHTML='<iframe title="Official GTWorld live broadcast" src="https://www.youtube.com/embed/live_stream?channel=UC-yHapH6mW1ceZ_5PDUf1_g&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0"></iframe>';
  document.getElementById('youtubeUrl').value='https://www.youtube.com/@GTWorld/live';
@@ -287,10 +288,11 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
   if(u.hostname==='youtu.be'||u.hostname.endsWith('.youtu.be'))id=u.pathname.split('/').filter(Boolean)[0]||'';
   else if(u.hostname==='youtube.com'||u.hostname.endsWith('.youtube.com')){if(u.searchParams.get('v'))id=u.searchParams.get('v');else{const p=u.pathname.split('/').filter(Boolean);if(['live','embed','shorts'].includes(p[0]))id=p[1]||'';}}
   if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
-  const host=document.getElementById('videoPlayer');if(host.querySelector('iframe[title="Official GTWorld live broadcast"]'))host.innerHTML='<div id="videoPlayer"></div>';
+  const host=document.getElementById('videoPlayerHost');
+  if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;playerReady=false;}
   pendingVideoId=id;const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
   if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
-  else{host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
+  else{if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
  }catch(e){alert('Please paste a complete YouTube URL.');}
 });
 const seriesFilter=document.getElementById('seriesFilter'),eventSelect=document.getElementById('eventSelect');
