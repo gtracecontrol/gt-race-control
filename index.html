@@ -166,7 +166,7 @@ input:focus{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c25}
 <body>
 <header><div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">A multiclass timing tower for fans coming from F1</div></div><div class="status">● GTWC RACE CONTROL <span style="color:#777">/</span> HISTORICAL DATA</div></header>
 <main>
-<section class="top"><div><div class="eyebrow">GT World Challenge Australia · Powered by AWS</div><h1>Race Control</h1><div class="sub">2026 Adelaide Grand Final · Race 1 · Official final classification · 28 November 2026</div></div><div class="controls"><input id="youtubeUrl" value="https://www.youtube.com/watch?v=unxWmPAshGk" aria-label="YouTube video URL"><button id="loadVideo">LOAD EMBED</button><a id="openYoutube" class="youtube-open" href="https://www.youtube.com/watch?v=unxWmPAshGk" target="_blank" rel="noopener">OPEN ON YOUTUBE ↗</a></div></section>
+<section class="top"><div><div class="eyebrow">GT World Challenge Australia · Powered by AWS</div><h1>Race Control</h1><div class="sub">2026 Adelaide Grand Final · Race 1 · Official final classification · 28 November 2026</div></div><div class="controls"><input id="youtubeUrl" value="" placeholder="Paste YouTube URL..." aria-label="YouTube video URL"><button id="loadVideo">LOAD EMBED</button><a id="openYoutube" class="youtube-open" href="#" target="_blank" rel="noopener" hidden>OPEN ON YOUTUBE ↗</a></div></section>
 <section class="panel broadcast-panel" id="broadcastPanel">
  <div class="head"><strong>WORLD FEED · LIVE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
  <aside class="driver-sidebar" id="driverSidebar">
@@ -218,7 +218,7 @@ input:focus{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c25}
   <div class="sync-actions"><button id="autoSyncToggle" type="button" aria-pressed="false">AUTO SYNC OFF</button><button id="setSyncAnchor" type="button">SET ANCHOR AT SELECTED LAP</button><button id="clearSyncAnchors" type="button">CLEAR ANCHORS</button></div>
   <div class="sync-meta"><span id="syncStatus">Add at least two anchors to begin automatic lap matching.</span><span id="anchorCount">0 SYNC POINTS</span></div>
  </div>
- <div class="hint"><b>VIDEO FALLBACK:</b> Launch this dashboard with START_GT_RACE_CONTROL.bat rather than opening the HTML file directly. This serves it from localhost so the YouTube player receives a normal page origin and referrer. The player now uses YouTube Privacy-Enhanced Mode (youtube-nocookie.com). If embedding is still blocked, select OPEN ON YOUTUBE. Automatic sync reads playback position from the embedded player. It cannot read playback position from a separate YouTube tab. Drag the timing tower header to move it, or its lower-right corner to resize it.</div>
+ <div class="hint"><b>HOW VIDEO SYNC WORKS:</b> Paste a YouTube URL and load it. Pause at a point where you know the lap, select that lap, and set an anchor. Repeat at a different lap. Once the second anchor is saved, auto-sync turns on automatically. The driver order then follows the historical lap chart as you play or scrub the embedded video. More anchors improve accuracy, especially around pit stops or safety cars. The dashboard cannot identify cars or read live positions from the video itself.</div>
 </section>
 <section class="panel race-format-panel" id="raceFormat">
  <div class="head"><strong>RACE FORMAT · WHAT ARE WE WATCHING?</strong><span class="chip">SPRINT FORMAT</span></div>
@@ -308,7 +308,7 @@ function draw(filter='ALL'){
 }
 document.querySelectorAll('#filters button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#filters button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');draw(btn.dataset.class)}));
 let ytPlayer=null;
-let pendingVideoId='unxWmPAshGk';
+let pendingVideoId='';
 let playerReady=false;
 let autoSync=false;
 let syncAnchors=[];
@@ -336,8 +336,8 @@ function applyAutomaticSync(t){
 }
 function onYouTubeIframeAPIReady(){
  if(ytPlayer)return;
- ytPlayer=new YT.Player('videoPlayer',{videoId:pendingVideoId,host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1},events:{
-  onReady:()=>{playerReady=true;setPlayerStatus('Player ready. Press play to begin.');},
+ ytPlayer=new YT.Player('videoPlayer',{host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1},events:{
+  onReady:()=>{playerReady=true;setPlayerStatus('Player ready. Paste a YouTube URL above to load a race.');},
   onStateChange:e=>{const labels={[-1]:'Player ready',0:'Video ended',1:'Playing',2:'Paused',3:'Buffering',5:'Video cued'};setPlayerStatus(labels[e.data]||'Player status changed');},
   onError:e=>{const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'Player could not load'));syncStatus.textContent='Automatic sync requires a working embedded player. Use OPEN ON YOUTUBE if embedding is unavailable.';}
  }});
@@ -353,7 +353,7 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
  const raw=document.getElementById('youtubeUrl').value.trim();if(!raw)return;
  try{const u=new URL(raw);let id='';if(u.hostname==='youtu.be'||u.hostname.endsWith('.youtu.be'))id=u.pathname.split('/').filter(Boolean)[0]||'';else if(u.hostname==='youtube.com'||u.hostname.endsWith('.youtube.com')){if(u.searchParams.get('v'))id=u.searchParams.get('v');else{const parts=u.pathname.split('/').filter(Boolean);if(['live','embed','shorts'].includes(parts[0]))id=parts[1]||'';}}
  if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
- pendingVideoId=id;document.getElementById('openYoutube').href='https://www.youtube.com/watch?v='+id;loadAnchors();
+ pendingVideoId=id;document.getElementById('openYoutube').href='https://www.youtube.com/watch?v='+id;document.getElementById('openYoutube').hidden=false;loadAnchors();
  if(playerReady&&ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
  else{setPlayerStatus('YouTube player is still loading.');}
  }catch(e){alert('Please paste a complete YouTube URL.');}
@@ -370,7 +370,7 @@ document.getElementById('setSyncAnchor').addEventListener('click',()=>{
  const existing=syncAnchors.findIndex(a=>Math.abs(a.time-t)<2);
  const point={time:t,lap};if(existing>=0)syncAnchors[existing]=point;else syncAnchors.push(point);
  syncAnchors.sort((a,b)=>a.time-b.time);saveAnchors();updateAnchorUI();
- syncStatus.textContent='Saved anchor: video '+fmtClock(t)+' = lap '+lap+'. Add another anchor at a later or earlier lap.';
+ if(syncAnchors.length>=2){autoSync=true;const b=document.getElementById('autoSyncToggle');b.setAttribute('aria-pressed','true');b.textContent='AUTO SYNC ON';syncStatus.textContent='Saved anchor: '+fmtClock(t)+' = lap '+lap+'. Auto-sync is on. Scrub or play the video and the driver order will follow the estimated lap.';}else{syncStatus.textContent='Saved anchor: video '+fmtClock(t)+' = lap '+lap+'. Set a second anchor at a different lap to start automatic race-order updates.';}
 });
 document.getElementById('clearSyncAnchors').addEventListener('click',()=>{syncAnchors=[];autoSync=false;document.getElementById('autoSyncToggle').setAttribute('aria-pressed','false');document.getElementById('autoSyncToggle').textContent='AUTO SYNC OFF';saveAnchors();updateAnchorUI();syncStatus.textContent='Sync points cleared. Add at least two new anchors.';});
 loadAnchors();
