@@ -183,15 +183,19 @@ body.live-mode .broadcast-screen{grid-column:1}
 body.live-mode .broadcast-panel{grid-template-columns:minmax(0,1fr)}
 body.live-mode .broadcast-panel>.head{grid-column:1}
 @media(max-width:900px){.live-intro{align-items:flex-start;flex-direction:column}.live-frame-wrap{height:70vh;min-height:420px}}
+
+/* Global event selector and data panels */
+.event-selector-panel,.data-panel{margin-bottom:14px}.event-tools{display:grid;grid-template-columns:1fr 120px minmax(260px,2fr) auto;gap:10px;padding:14px;align-items:end}.event-tools label{display:flex;flex-direction:column;gap:5px;color:#9299a4;font-size:9px;letter-spacing:.12em;font-weight:800}.event-tools select{width:100%;min-width:0;background:#15181e;color:#f4f5f7;border:1px solid #383d46;padding:10px;border-radius:3px;font:inherit;font-size:12px;letter-spacing:0}.event-tools button{height:37px}.event-detail{padding:0 14px 12px;color:#8f98a4;font-size:10px}.data-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid #292d35}.data-fact{padding:13px 15px;border-right:1px solid #292d35;border-bottom:1px solid #20242b;min-width:0}.data-fact small{display:block;color:#858d99;font-size:9px;letter-spacing:.13em;font-weight:800}.data-fact strong{display:block;margin-top:5px;font-size:13px;font-weight:650;color:#f0f2f5;overflow-wrap:anywhere}.source-links{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}.source-links a,.live-links a{color:#ff777d;text-decoration:none;font-size:11px;border:1px solid #3b3031;padding:7px 9px;border-radius:3px}.source-links a:hover,.live-links a:hover{background:#261819;border-color:#da291c}.event-list{padding:4px 12px 10px}.event-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:transparent;border:0;border-bottom:1px solid #292d35;border-radius:0;padding:11px 4px}.event-row span:first-child{display:flex;flex-direction:column;gap:3px}.event-row b{font-size:12px;color:#f1f2f4}.event-row small{font-size:10px;color:#9299a4}.event-row span:last-child{font-size:10px;color:#b7bec8;white-space:nowrap}.event-row:hover{background:#191c22}.live-timing-panel{margin-top:14px}
+@media(max-width:760px){.event-tools{grid-template-columns:1fr 1fr}.event-tools label:nth-child(3){grid-column:1/-1}.event-tools button{grid-column:1/-1}.data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.event-row{align-items:flex-start;flex-direction:column;gap:4px}}
 </style></head>
 <body>
 <header>
- <div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">A global multiclass race control dashboard</div></div>
- <div class="status" id="headerStatus">● GTWC RACE CONTROL <span style="color:#777">/</span> AWAITING EVENT</div>
+ <div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">Global multiclass timing and broadcast dashboard</div></div>
+ <div class="status" id="headerStatus">● GTWC RACE CONTROL <span style="color:#777">/</span> CALENDAR READY</div>
 </header>
 <main>
  <section class="top">
-  <div><div class="eyebrow">GT WORLD CHALLENGE · ALL SERIES</div><h1>Race Control</h1><div class="sub">No event selected. Event discovery and timing integrations are being developed.</div></div>
+  <div><div class="eyebrow">GT WORLD CHALLENGE · GLOBAL</div><h1>Race Control</h1><div class="sub" id="pageSub">Select a championship or event. The dashboard will adapt to the selected round.</div></div>
   <div class="controls">
    <input id="youtubeUrl" value="" placeholder="Paste a YouTube race URL..." aria-label="YouTube video URL">
    <button id="loadGtWorldLive" type="button">GTWORLD LIVE</button>
@@ -199,75 +203,78 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
    <a id="openYoutube" class="youtube-open" href="#" target="_blank" rel="noopener" hidden>OPEN ON YOUTUBE ↗</a>
   </div>
  </section>
+ <section class="panel event-selector-panel">
+  <div class="head"><strong>EVENT SELECTOR</strong><span class="chip" id="calendarStatus">2027 SEASON · 29 EVENTS</span></div>
+  <div class="event-tools">
+   <label>CHAMPIONSHIP<select id="seriesFilter"><option value="all">All GT World Challenge</option><option value="europe">Europe</option><option value="america">America</option><option value="asia">Asia</option><option value="australia">Australia</option></select></label>
+   <label>SEASON<select id="seasonFilter"><option value="2027">2027</option></select></label>
+   <label>EVENT<select id="eventSelect"></select></label>
+   <button id="selectNextEvent" type="button">NEXT EVENT</button>
+  </div>
+  <div class="event-detail" id="eventDetail"></div>
+ </section>
  <div class="mode-switch" role="group" aria-label="Dashboard mode">
   <button type="button" class="mode-button selected" data-mode="replay">EVENT / REPLAY</button>
   <button type="button" class="mode-button" data-mode="live">LIVE</button>
  </div>
  <section class="panel broadcast-panel" id="broadcastPanel">
   <div class="head"><strong>RACE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
-  <div class="broadcast-screen">
-   <div class="video" id="video"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div>
-  </div>
+  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
  <div id="replayWorkspace">
-  <section class="panel" style="margin-top:16px">
-   <div class="head"><strong>EVENT INFORMATION</strong><span class="chip">AWAITING EVENT</span></div>
-   <div class="guide">
-    <p><b>No event data is currently loaded.</b></p>
-    <p>This dashboard is being rebuilt to support GT World Challenge Australia, Europe, America, and Asia without relying on one preloaded race.</p>
-    <p>When an event is selected, this area will show the circuit, session, schedule, entry list, class structure, and event-specific information.</p>
-   </div>
+  <section class="panel data-panel">
+   <div class="head"><strong>EVENT INFORMATION</strong><span class="chip" id="eventState">SELECTED EVENT</span></div>
+   <div class="data-grid" id="eventFacts"></div>
+   <div class="source-links" id="eventLinks"></div>
   </section>
-  <section class="panel" style="margin-top:16px">
-   <div class="head"><strong>OVERALL AND CLASS TIMING</strong><span class="chip">NO DATA SOURCE CONNECTED</span></div>
-   <div class="guide"><p>Timing positions, gaps, lap counts, and class standings will appear here when an authorized timing feed is available.</p></div>
+  <section class="panel data-panel">
+   <div class="head"><strong>ENTRY LIST · DRIVERS · TEAMS · CLASSES</strong><span class="chip" id="entryState">OFFICIAL SOURCE</span></div>
+   <div class="guide" id="entryInfo">Select an event to load its official competitor information.</div>
+   <div class="source-links" id="entryLinks"></div>
   </section>
-  <section class="panel" style="margin-top:16px">
-   <div class="head"><strong>TRACK MAP AND RACE PROGRESSION</strong><span class="chip">AWAITING EVENT</span></div>
-   <div class="guide"><p>The circuit map and position history will load from the selected event. No circuit or race has been assumed.</p></div>
+  <section class="panel data-panel">
+   <div class="head"><strong>LIVE TIMING</strong><span class="chip" id="timingState">NOT CONNECTED</span></div>
+   <div class="guide" id="timingInfo">Live timing is available through SRO's official event services and app. Direct integration into this dashboard requires an authorized timing feed or documented public endpoint.</div>
+   <div class="source-links" id="timingLinks"></div>
+  </section>
+  <section class="panel data-panel">
+   <div class="head"><strong>TRACK MAP · SESSION PROGRESSION</strong><span class="chip" id="trackState">EVENT DEPENDENT</span></div>
+   <div class="guide" id="trackInfo">Circuit details and track map will be linked from the selected event's official page. No circuit geometry or lap data is invented.</div>
+   <div class="source-links" id="trackLinks"></div>
+  </section>
+  <section class="panel data-panel">
+   <div class="head"><strong>UPCOMING GLOBAL EVENTS</strong><span class="chip">2027 CALENDAR</span></div>
+   <div class="event-list" id="upcomingEvents"></div>
   </section>
  </div>
  <section class="panel live-timing-panel" id="liveTimingPanel" hidden>
   <div class="head"><strong>OFFICIAL GT WORLD LIVE</strong><span class="chip live-chip">OFFICIAL SOURCE</span></div>
-  <div class="live-intro"><div><b>GT World broadcasts and timing</b><p>Open the official GT World live page to see currently available broadcasts. This dashboard will display integrated timing when an authorized feed is connected.</p></div><a class="live-open" href="https://www.youtube.com/@GTWorld/live" target="_blank" rel="noopener">OPEN GTWORLD LIVE ↗</a></div>
-  <div class="live-note">No live timing feed is connected yet. The dashboard will not display estimated or fabricated positions as official timing.</div>
-  <div class="live-links"><a href="https://apps.apple.com/gb/app/gt-world-powered-by-sro/id980280832" target="_blank" rel="noopener">GT World app for iPhone / iPad</a><a href="https://play.google.com/store/apps/details?id=com.sromg.bpgt" target="_blank" rel="noopener">GT World app for Android</a></div>
+  <div class="live-intro"><div><b id="liveHeading">GT World broadcasts and timing</b><p id="liveDescription">Open the selected championship's official live page.</p></div><a class="live-open" id="openOfficialLive" href="https://www.youtube.com/@GTWorld/live" target="_blank" rel="noopener">OPEN OFFICIAL LIVE ↗</a></div>
+  <div class="live-note">The official timing page may show the broadcast and timing display. Direct car-by-car timing integration is not connected until SRO or its timing provider makes an authorized data feed available.</div>
+  <div class="live-links"><a href="https://apps.apple.com/us/app/gt-world-powered-by-sro/id980280832" target="_blank" rel="noopener">GT World app for iPhone / iPad</a><a href="https://play.google.com/store/apps/details?id=com.sromg.bpgt" target="_blank" rel="noopener">GT World app for Android</a><a href="https://www.youtube.com/@GTWorld/live" target="_blank" rel="noopener">GTWorld YouTube live channel</a></div>
  </section>
+ <div class="foot">Calendar dates reflect SRO's published 2027 calendars at the time of this build. Some regional dates remain provisional. Event entries, session times, driver lists, class assignments, track maps, and live timing appear only when official event information is published or a data source is connected.</div>
 </main>
+<script src="data/calendar-2027.js"></script>
 <script>
-let ytPlayer=null;
-let pendingVideoId='';
-let playerReady=false;
+let ytPlayer=null,pendingVideoId='',playerReady=false;
 const playerStatus=document.getElementById('playerStatus');
 function setPlayerStatus(message){playerStatus.textContent=message;}
 function onYouTubeIframeAPIReady(){
  if(ytPlayer)return;
- const host=document.getElementById('videoPlayer');
- if(!host)return;
+ const host=document.getElementById('videoPlayer');if(!host)return;
  ytPlayer=new YT.Player('videoPlayer',{
   host:'https://www.youtube-nocookie.com',
   playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1},
-  events:{
-   onReady:()=>{
-    playerReady=true;
-    setPlayerStatus('YouTube player ready.');
-    if(pendingVideoId&&pendingVideoId!=='gtworld-live')ytPlayer.loadVideoById(pendingVideoId);
-   },
-   onError:e=>{
-    const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};
-    setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'The player could not load this video.'));
-   }
-  }
+  events:{onReady:()=>{playerReady=true;setPlayerStatus('YouTube player ready.');if(pendingVideoId&&pendingVideoId!=='gtworld-live')ytPlayer.loadVideoById(pendingVideoId);},
+   onError:e=>{const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'The player could not load this video.'));}}
  });
 }
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
-const ytApi=document.createElement('script');
-ytApi.src='https://www.youtube.com/iframe_api';
-document.head.appendChild(ytApi);
+const ytApi=document.createElement('script');ytApi.src='https://www.youtube.com/iframe_api';document.head.appendChild(ytApi);
 document.getElementById('loadGtWorldLive').addEventListener('click',()=>{
- const host=document.getElementById('videoPlayer');
- if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(e){}}
+ const host=document.getElementById('videoPlayer');if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(e){}}
  ytPlayer=null;playerReady=false;pendingVideoId='gtworld-live';
  host.innerHTML='<iframe title="Official GTWorld live broadcast" src="https://www.youtube.com/embed/live_stream?channel=UC-yHapH6mW1ceZ_5PDUf1_g&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0"></iframe>';
  document.getElementById('youtubeUrl').value='https://www.youtube.com/@GTWorld/live';
@@ -276,30 +283,74 @@ document.getElementById('loadGtWorldLive').addEventListener('click',()=>{
 });
 document.getElementById('loadVideo').addEventListener('click',()=>{
  const raw=document.getElementById('youtubeUrl').value.trim();if(!raw)return;
- try{
-  const u=new URL(raw);let id='';
+ try{const u=new URL(raw);let id='';
   if(u.hostname==='youtu.be'||u.hostname.endsWith('.youtu.be'))id=u.pathname.split('/').filter(Boolean)[0]||'';
-  else if(u.hostname==='youtube.com'||u.hostname.endsWith('.youtube.com')){
-   if(u.searchParams.get('v'))id=u.searchParams.get('v');
-   else{const parts=u.pathname.split('/').filter(Boolean);if(['live','embed','shorts'].includes(parts[0]))id=parts[1]||'';}
-  }
+  else if(u.hostname==='youtube.com'||u.hostname.endsWith('.youtube.com')){if(u.searchParams.get('v'))id=u.searchParams.get('v');else{const p=u.pathname.split('/').filter(Boolean);if(['live','embed','shorts'].includes(p[0]))id=p[1]||'';}}
   if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
-  const host=document.getElementById('videoPlayer');
-  if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='';}
-  pendingVideoId=id;
-  const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
+  const host=document.getElementById('videoPlayer');if(host.querySelector('iframe[title="Official GTWorld live broadcast"]'))host.innerHTML='<div id="videoPlayer"></div>';
+  pendingVideoId=id;const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
   if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
-  else if(playerReady===false){host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
+  else{host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
  }catch(e){alert('Please paste a complete YouTube URL.');}
 });
-document.querySelectorAll('.mode-button').forEach(button=>{
- button.addEventListener('click',()=>{
-  const live=button.dataset.mode==='live';
-  document.body.classList.toggle('live-mode',live);
-  document.querySelectorAll('.mode-button').forEach(item=>item.classList.toggle('selected',item===button));
-  const status=document.getElementById('headerStatus');
-  status.innerHTML=live?'● GTWC RACE CONTROL <span style="color:#777">/</span> LIVE VIEW':'● GTWC RACE CONTROL <span style="color:#777">/</span> AWAITING EVENT';
- });
-});
+const seriesFilter=document.getElementById('seriesFilter'),eventSelect=document.getElementById('eventSelect');
+const dateFmt=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const today=new Date();today.setHours(0,0,0,0);
+function statusFor(ev){const start=new Date(ev.start+'T00:00:00Z'),end=new Date(ev.end+'T23:59:59Z');if(today>=start&&today<=end)return'IN EVENT WINDOW';if(today<start)return'UPCOMING';return'COMPLETED';}
+function dateRange(ev){return dateFmt.format(new Date(ev.start+'T00:00:00Z'))+' - '+dateFmt.format(new Date(ev.end+'T00:00:00Z'));}
+function visibleEvents(){const f=seriesFilter.value;return window.GTWC_CALENDAR.filter(e=>f==='all'||e.region===f);}
+function eventLabel(e){return e.event+' · '+e.series.replace('GT World Challenge ','')+' · '+dateRange(e);}
+function fillEventSelect(preferred){
+ const list=visibleEvents();eventSelect.innerHTML='';
+ list.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=eventLabel(e);eventSelect.appendChild(o);});
+ let chosen=list.find(e=>e.id===preferred);
+ if(!chosen)chosen=list.find(e=>statusFor(e)==='IN EVENT WINDOW');
+ if(!chosen)chosen=list.find(e=>statusFor(e)==='UPCOMING')||list[list.length-1];
+ if(chosen)eventSelect.value=chosen.id;
+ renderEvent();
+}
+function linkButton(label,url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=label+' ↗';return a;}
+function setLinks(id,items){const host=document.getElementById(id);host.innerHTML='';items.forEach(x=>host.appendChild(linkButton(x[0],x[1])));}
+function renderEvent(){
+ const e=window.GTWC_CALENDAR.find(x=>x.id===eventSelect.value);if(!e)return;
+ const state=statusFor(e),series=window.GTWC_SERIES[e.region];
+ document.getElementById('pageSub').textContent=e.series+' · '+e.event+' · '+e.country;
+ document.getElementById('headerStatus').innerHTML='● GTWC RACE CONTROL <span style="color:#777">/</span> '+state;
+ document.getElementById('eventState').textContent=state;
+ document.getElementById('eventFacts').innerHTML=[
+  ['CHAMPIONSHIP',e.series],['EVENT',e.event],['LOCATION',e.country],['DATES',dateRange(e)],['ROUND',e.round],['FORMAT',e.format||'See event timetable']
+ ].map(x=>'<div class="data-fact"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
+ setLinks('eventLinks',[['Official championship calendar',e.calendarUrl],['Official event and circuit information',e.calendarUrl]]);
+ document.getElementById('entryInfo').textContent='Driver names, car numbers, teams, and class assignments are not prefilled. The official entry list is the source of truth and may remain unpublished until closer to the event.';
+ document.getElementById('entryState').textContent='CHECK OFFICIAL ENTRY LIST';
+ setLinks('entryLinks',[['Official '+series.label+' entry lists',e.entryListUrl]]);
+ document.getElementById('timingInfo').textContent='Use the official event live page for broadcast and any published timing display. The dashboard does not yet have permission or a documented API to ingest car-by-car timing data.';
+ document.getElementById('timingState').textContent='OFFICIAL PAGE LINKED';
+ setLinks('timingLinks',[['Official live broadcast and timing page',e.timingUrl],['GTWorld live YouTube channel','https://www.youtube.com/@GTWorld/live']]);
+ document.getElementById('trackInfo').textContent='Circuit geometry, turn count, lap length, and session timetable will be populated from official event information when available. No generic or incorrect track map is shown.';
+ document.getElementById('trackState').textContent='OFFICIAL EVENT SOURCE';
+ setLinks('trackLinks',[['Official event page / track information',e.calendarUrl]]);
+ document.getElementById('liveHeading').textContent=e.series+' · '+e.event;
+ document.getElementById('liveDescription').textContent='Official broadcast and timing page for '+e.event+'.';
+ document.getElementById('openOfficialLive').href=e.liveUrl;
+ document.getElementById('openOfficialLive').textContent='OPEN '+series.label.toUpperCase()+' LIVE ↗';
+ renderUpcoming();
+}
+function renderUpcoming(){
+ const host=document.getElementById('upcomingEvents');host.innerHTML='';
+ const list=visibleEvents().filter(e=>statusFor(e)!=='COMPLETED').slice(0,8);
+ if(!list.length){host.textContent='No upcoming events in this filter.';return;}
+ list.forEach(e=>{const b=document.createElement('button');b.type='button';b.className='event-row';b.innerHTML='<span><b>'+e.event+'</b><small>'+e.series+' · '+e.country+'</small></span><span>'+dateRange(e)+'</span>';b.addEventListener('click',()=>{eventSelect.value=e.id;renderEvent();window.scrollTo({top:0,behavior:'smooth'});});host.appendChild(b);});
+}
+seriesFilter.addEventListener('change',()=>fillEventSelect(eventSelect.value));
+eventSelect.addEventListener('change',renderEvent);
+document.getElementById('selectNextEvent').addEventListener('click',()=>{const next=visibleEvents().find(e=>statusFor(e)==='UPCOMING');if(next){eventSelect.value=next.id;renderEvent();}});
+document.querySelectorAll('.mode-button').forEach(button=>button.addEventListener('click',()=>{
+ const live=button.dataset.mode==='live';document.body.classList.toggle('live-mode',live);
+ document.querySelectorAll('.mode-button').forEach(item=>item.classList.toggle('selected',item===button));
+ if(live){document.getElementById('headerStatus').innerHTML='● GTWC RACE CONTROL <span style="color:#777">/</span> LIVE VIEW';}
+ else renderEvent();
+}));
+fillEventSelect();
 </script>
 </body></html>
