@@ -251,6 +251,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
  <section class="panel live-timing-panel" id="liveTimingPanel" hidden>
   <div class="head"><strong>OFFICIAL GT WORLD LIVE</strong><span class="chip live-chip">OFFICIAL SOURCE</span></div>
   <div class="live-intro"><div><b id="liveHeading">GT World broadcasts and timing</b><p id="liveDescription">Open the selected championship's official live page.</p></div><a class="live-open" id="openOfficialLive" href="https://www.youtube.com/@GTWorld/live" target="_blank" rel="noopener">OPEN OFFICIAL LIVE ↗</a></div>
+  <div class="live-frame-wrap"><iframe id="officialTimingFrame" title="Official GT World event broadcast and timing" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <div class="live-note">The official timing page may show the broadcast and timing display. Direct car-by-car timing integration is not connected until SRO or its timing provider makes an authorized data feed available.</div>
   <div class="live-links"><a href="https://apps.apple.com/us/app/gt-world-powered-by-sro/id980280832" target="_blank" rel="noopener">GT World app for iPhone / iPad</a><a href="https://play.google.com/store/apps/details?id=com.sromg.bpgt" target="_blank" rel="noopener">GT World app for Android</a><a href="https://www.youtube.com/@GTWorld/live" target="_blank" rel="noopener">GTWorld YouTube live channel</a></div>
  </section>
@@ -282,6 +283,28 @@ document.getElementById('loadGtWorldLive').addEventListener('click',()=>{
  const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/@GTWorld/live';link.hidden=false;
  setPlayerStatus('Official GTWorld channel selected. If no broadcast is live, YouTube may show the channel as unavailable.');
 });
+async function identifyEventFromVideo(videoId){
+ const watchUrl='https://www.youtube.com/watch?v='+videoId;
+ let videoTitle='';
+ try{
+  const response=await fetch('https://www.youtube.com/oembed?url='+encodeURIComponent(watchUrl)+'&format=json');
+  if(!response.ok)throw new Error('oEmbed unavailable');
+  const metadata=await response.json();videoTitle=metadata.title||'';
+ }catch(error){
+  try{const response=await fetch('https://noembed.com/embed?url='+encodeURIComponent(watchUrl));if(response.ok){const metadata=await response.json();videoTitle=metadata.title||'';}}catch(ignore){}
+ }
+ if(!videoTitle){setPlayerStatus('Video loaded. Automatic event matching was unavailable. Choose the event from the selector.');return;}
+ const title=videoTitle.toLocaleLowerCase();
+ const match=window.GTWC_CALENDAR.find(event=>event.aliases.some(alias=>title.includes(alias.toLocaleLowerCase())));
+ if(match){
+  seriesFilter.value=match.region;fillEventSelect(match.id);
+  document.getElementById('eventState').textContent='MATCHED VIDEO TITLE';
+  document.getElementById('pageSub').textContent=match.series+' · '+match.event+' · matched from video title';
+  setPlayerStatus('Video title matched to '+match.series+' at '+match.event+'. Please confirm the event selection.');
+ }else{
+  setPlayerStatus('Video title: '+videoTitle+'. No matching 2027 event found. Choose the correct event manually.');
+ }
+}
 document.getElementById('loadVideo').addEventListener('click',()=>{
  const raw=document.getElementById('youtubeUrl').value.trim();if(!raw)return;
  try{const u=new URL(raw);let id='';
@@ -291,6 +314,7 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
   const host=document.getElementById('videoPlayerHost');
   if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;playerReady=false;}
   pendingVideoId=id;const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
+  identifyEventFromVideo(id);
   if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
   else{if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
  }catch(e){alert('Please paste a complete YouTube URL.');}
@@ -336,6 +360,7 @@ function renderEvent(){
  document.getElementById('liveDescription').textContent='Official broadcast and timing page for '+e.event+'.';
  document.getElementById('openOfficialLive').href=e.liveUrl;
  document.getElementById('openOfficialLive').textContent='OPEN '+series.label.toUpperCase()+' LIVE ↗';
+ const timingFrame=document.getElementById('officialTimingFrame');if(timingFrame.src!==e.liveUrl)timingFrame.src=e.liveUrl;
  renderUpcoming();
 }
 function renderUpcoming(){
