@@ -15,7 +15,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-america.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-america.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-america.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Sonoma"
+    ]
   },
   {
     "id": "asia-sepang-international-circuit-2027",
@@ -31,7 +34,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-asia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-asia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-asia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Sepang"
+    ]
   },
   {
     "id": "europe-circuit-paul-ricard-2027",
@@ -47,7 +53,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-europe.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-europe.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-europe.com/watch-live",
-    "provisional": false
+    "provisional": false,
+    "aliases": [
+      "Paul Ricard"
+    ]
   },
   {
     "id": "australia-phillip-island-grand-prix-circuit-2027",
@@ -63,7 +72,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-australia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-australia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-australia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Phillip Island"
+    ]
   },
   {
     "id": "asia-chang-international-circuit-2027",
@@ -79,7 +91,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-asia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-asia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-asia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Chang"
+    ]
   },
   {
     "id": "europe-brands-hatch-2027",
@@ -95,7 +110,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-europe.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-europe.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-europe.com/watch-live",
-    "provisional": false
+    "provisional": false,
+    "aliases": [
+      "Brands Hatch"
+    ]
   },
   {
     "id": "america-circuit-of-the-americas-2027",
@@ -111,7 +129,11 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-america.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-america.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-america.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "COTA",
+      "Texas 8 Hour"
+    ]
   },
   {
     "id": "america-watkins-glen-international-2027",
@@ -127,7 +149,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-america.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-america.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-america.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Watkins Glen"
+    ]
   },
   {
     "id": "europe-imola-2027",
@@ -143,7 +168,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-europe.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-europe.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-europe.com/watch-live",
-    "provisional": false
+    "provisional": false,
+    "aliases": [
+      "Imola"
+    ]
   },
   {
     "id": "australia-shell-v-power-motorsport-park-the-bend-2027",
@@ -159,7 +187,11 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-australia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-australia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-australia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "The Bend",
+      "Bend"
+    ]
   },
   {
     "id": "asia-suzuka-international-circuit-2027",
@@ -175,7 +207,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-asia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-asia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-asia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Suzuka"
+    ]
   },
   {
     "id": "america-michelin-raceway-road-atlanta-2027",
@@ -191,7 +226,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-america.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-america.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-america.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Road Atlanta"
+    ]
   },
   {
     "id": "europe-24-hours-of-spa-2027",
@@ -207,7 +245,11 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-europe.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-europe.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-europe.com/watch-live",
-    "provisional": false
+    "provisional": false,
+    "aliases": [
+      "24 Hours of Spa",
+      "Spa-Francorchamps"
+    ]
   },
   {
     "id": "asia-fuji-international-speedway-2027",
@@ -223,7 +265,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-asia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-asia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-asia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Fuji"
+    ]
   },
   {
     "id": "europe-misano-2027",
@@ -239,7 +284,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-europe.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-europe.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-europe.com/watch-live",
-    "provisional": false
+    "provisional": false,
+    "aliases": [
+      "Misano"
+    ]
   },
   {
     "id": "australia-sydney-motorsport-park-2027",
@@ -255,7 +303,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-australia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-australia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-australia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Sydney"
+    ]
   },
   {
     "id": "europe-magny-cours-2027",
@@ -271,7 +322,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-europe.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-europe.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-europe.com/watch-live",
-    "provisional": false
+    "provisional": false,
+    "aliases": [
+      "Magny-Cours"
+    ]
   },
   {
     "id": "america-road-america-2027",
@@ -287,7 +341,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-america.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-america.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-america.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Road America"
+    ]
   },
   {
     "id": "europe-n-rburgring-2027",
@@ -303,7 +360,11 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-europe.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-europe.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-europe.com/watch-live",
-    "provisional": false
+    "provisional": false,
+    "aliases": [
+      "Nürburgring",
+      "Nurburgring"
+    ]
   },
   {
     "id": "america-barber-motorsports-park-2027",
@@ -319,7 +380,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-america.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-america.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-america.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Barber"
+    ]
   },
   {
     "id": "europe-zandvoort-2027",
@@ -335,7 +399,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-europe.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-europe.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-europe.com/watch-live",
-    "provisional": false
+    "provisional": false,
+    "aliases": [
+      "Zandvoort"
+    ]
   },
   {
     "id": "australia-queensland-raceway-2027",
@@ -351,7 +418,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-australia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-australia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-australia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Queensland"
+    ]
   },
   {
     "id": "america-indianapolis-motor-speedway-2027",
@@ -367,7 +437,11 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-america.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-america.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-america.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Indianapolis",
+      "Indy"
+    ]
   },
   {
     "id": "asia-beijing-street-circuit-2027",
@@ -383,7 +457,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-asia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-asia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-asia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Beijing"
+    ]
   },
   {
     "id": "europe-budapest-2027",
@@ -399,7 +476,11 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-europe.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-europe.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-europe.com/watch-live",
-    "provisional": false
+    "provisional": false,
+    "aliases": [
+      "Budapest",
+      "Hungaroring"
+    ]
   },
   {
     "id": "asia-shanghai-international-circuit-2027",
@@ -415,7 +496,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-asia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-asia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-asia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Shanghai"
+    ]
   },
   {
     "id": "europe-barcelona-2027",
@@ -431,7 +515,11 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-europe.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-europe.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-europe.com/watch-live",
-    "provisional": false
+    "provisional": false,
+    "aliases": [
+      "Barcelona",
+      "Circuit de Barcelona"
+    ]
   },
   {
     "id": "australia-mount-panorama-circuit-2027",
@@ -447,7 +535,11 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-australia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-australia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-australia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Bathurst",
+      "Mount Panorama"
+    ]
   },
   {
     "id": "australia-adelaide-parklands-circuit-2027",
@@ -463,7 +555,10 @@ window.GTWC_CALENDAR = [
     "entryListUrl": "https://www.gt-world-challenge-australia.com/entry-lists",
     "liveUrl": "https://www.gt-world-challenge-australia.com/watch-live",
     "timingUrl": "https://www.gt-world-challenge-australia.com/watch-live",
-    "provisional": true
+    "provisional": true,
+    "aliases": [
+      "Adelaide"
+    ]
   }
 ];
 window.GTWC_SERIES = {
