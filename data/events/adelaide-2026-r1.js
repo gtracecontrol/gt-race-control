@@ -35,7 +35,7 @@ window.GTWC_EVENT_DATA = {
  {overall:'NC',car:7,drivers:'Graeme Dowsett',team:'Team NZ · Mercedes-AMG GT3 EVO',cls:'PRO-AM',classPos:null,laps:8,fastest:'1:22.7769',gap:'NC',classGap:'NC',notClassified:true},
  {overall:'NC',car:71,drivers:'Nathan Halstead',team:'AED Consulting by Tigani · Porsche 911 GT3R',cls:'TROPHY',classPos:null,laps:8,fastest:'1:23.8748',gap:'NC',classGap:'NC',notClassified:true}
 ];,
-  const chartRows=[
+  chartRows:[
  [268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268],
  [1,1,1,1,1,1,1,1,1,1,1,1,1,92,92,92,92,268,268,268,268,268,268,268,268,268,268,268,268,268],
  [92,92,92,92,92,92,92,92,92,92,92,92,92,268,268,268,268,268,181,181,181,181,181,181,181,181,181,181,181,181],
@@ -54,14 +54,13 @@ window.GTWC_EVENT_DATA = {
  [62,45,9,9,9,9,9,9,62,62,62,62,62,45,45,24,9,9,9,9,9,9,9,9,9,9,9,9,9,9],
  [45,62,62,62,62,62,62,62,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
  [71,71,71,71,71,71,71,71,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
-];
-const lateLaps={
+],
+lateLaps:{
  31:[92,268,181,23,26,66,1,56,666,62,45,24,44,2,47,9],
  32:[92,268,181,23,26,66,1,56,666,62,45,24,44,2,47,9],
  33:[92,268,181,23,26,66,1,56,666,62,45,24,44,2,47,9],
  34:[92,268,181,23,26,66,1,56,666,62,45,24,44,2,47,9],
  35:[92,268,181,23,26,66,1,56,666,45,24,44,2,47,9],
  36:[92,268,181,23,26,66,1,56,666,45,24,44,2,47,9],
- 37:[92,268,181,23,26,66,1,56,666,45,24,44,2]
-};
+ 37:[92,268,181,23,26,66,1,56,666,45,24,44,2]}
 };
