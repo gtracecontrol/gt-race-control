@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>GT Race Control</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0d;--panel:#111318;--panel2:#191c23;--line:#30333b;--muted:#a3a6ad;--white:#f4f2ed;--red:#ff414d;--green:#b6f34a;--amber:#ffc247;--pro:#ff2d75;--proam:#ff7a00;--am:#c8ff00;--trophy:#00e5ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:13px/1.35 "Segoe UI",Arial,sans-serif}header{height:58px;padding:0 22px;background:#101115;border-bottom:1px solid #343238;display:flex;align-items:center;justify-content:space-between}.logo{font-size:17px;font-weight:900;letter-spacing:.12em}.logo em{font-style:normal;color:var(--red)}.tagline,.muted{color:var(--muted)}.tagline{font-size:11px;margin-top:2px}.status{font-size:11px;color:var(--amber);letter-spacing:.08em}main{max-width:1500px;margin:auto;padding:16px 20px}.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--red);font-weight:800;text-transform:uppercase}h1{font-size:24px;margin:2px 0}.sub{color:var(--muted)}.controls{display:flex;gap:6px;flex-wrap:wrap}input,button{font:inherit;border-radius:2px;border:0;border-bottom:2px solid #55505a;padding:8px 9px;background:#101115;color:var(--white)}input{width:min(340px,60vw)}button{cursor:pointer;background:#242229;padding:8px 11px;border-bottom:2px solid #ff414d}button:hover{background:#34303a;border-bottom-color:#ffc247}.layout{display:grid;grid-template-columns:minmax(570px,1.12fr) minmax(350px,.88fr);gap:12px}.panel{background:var(--panel);border:0;border-top:2px solid #6a6260;border-bottom:1px solid #51464a;position:relative;overflow:hidden}.panel:before{content:"";position:absolute;top:0;left:0;width:58px;height:3px;background:linear-gradient(90deg,var(--red) 0 55%,var(--amber) 55% 100%);z-index:2}.panel:after{content:"";position:absolute;right:0;top:0;width:42px;height:3px;background:repeating-linear-gradient(135deg,#777 0 3px,transparent 3px 6px);opacity:.65}.head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #39343a;gap:8px}.head strong{font-size:12px;letter-spacing:.1em}.chip{font-size:10px;font-weight:800;letter-spacing:.08em;background:#29252b;padding:5px 8px;border-radius:1px;border-left:2px solid var(--amber)}.filters{display:flex;gap:2px;flex-wrap:wrap}.filters button{font-size:10px;font-weight:800;padding:6px 8px;background:transparent;color:#c0bac2;border-bottom:2px solid transparent}.filters button.selected{background:#2b242b;color:#fff;border-bottom-color:var(--amber)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th{font-size:9px;letter-spacing:.07em;color:var(--muted);background:#17171c;text-align:right;padding:8px 8px}td{padding:7px 8px;text-align:right;border-top:1px solid #29272d;font-variant-numeric:tabular-nums}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}.position{font-size:16px;font-weight:900}.number{font-size:16px;font-weight:900}.driver{font-weight:700}.team{font-size:11px;color:var(--muted)}.class{display:inline-block;min-width:55px;text-align:center;padding:3px 5px;border-radius:2px;font-size:9px;font-weight:900}.pro{background:#3b1023;color:#ff70a5;border-left:3px solid var(--pro);box-shadow:inset 0 0 10px #ff2d751c}.proam{background:#3d2008;color:#ffad52;border-left:3px solid var(--proam);box-shadow:inset 0 0 10px #ff7a001c}.am{background:#26320a;color:#d9ff55;border-left:3px solid var(--am);box-shadow:inset 0 0 10px #c8ff001c}.trophy{background:#082f36;color:#62f0ff;border-left:3px solid var(--trophy);box-shadow:inset 0 0 10px #00e5ff1c}.classpos{font-weight:900;color:var(--green)}.classgap{font-weight:700;color:#e4dce5}.leaderstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #39343a;background:#0d0e12}.leadercard{padding:9px 10px 8px;border-right:1px solid #39343a;position:relative;min-width:0}.leadercard:last-child{border-right:0}.leadercard:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--class-color)}.leadercard .label{font-size:9px;font-weight:900;letter-spacing:.12em;color:var(--class-color)}.leadercard strong{display:block;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leadercard small{display:block;color:var(--muted);font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leadercard.procard{--class-color:var(--pro)}.leadercard.proamcard{--class-color:var(--proam)}.leadercard.amcard{--class-color:var(--am)}.leadercard.trophycard{--class-color:var(--trophy)}.stripe{height:4px;background:repeating-linear-gradient(135deg,#555 0 4px,#17171c 4px 8px);opacity:.65}.gap{color:#d7e0ea}.demo{padding:8px 12px;color:var(--amber);font-size:10px;border-top:1px solid #293442}.video{aspect-ratio:16/9;background:#05080d;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted)}.video iframe{width:100%;height:100%;border:0}.video b{color:var(--white)}.hint{padding:8px 12px;border-top:1px solid #293442;font-size:10px;color:var(--muted)}.guide{padding:10px 13px;color:#c7d2df}.guide p{margin:6px 0}.guide b{color:#fff}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:8px 10px 4px}.stat{background:transparent;border:0;border-right:1px solid #293442;padding:4px 9px;border-radius:0}.stat:last-child{border-right:0}.stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase}.stat strong{font-size:19px}.callout{margin-top:12px;padding:10px 13px;background:#141216;border:0;border-left:4px solid var(--red);border-right:1px solid #51464a;border-radius:0;color:#d5cfd5;position:relative}.callout:before{content:"";display:block;height:3px;width:80px;background:repeating-linear-gradient(90deg,var(--amber) 0 10px,transparent 10px 15px);margin:-10px 0 9px -13px}.callout b{color:#fff}.foot{font-size:11px;color:#718095;margin:12px 2px}@media(max-width:980px){.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}@media(max-width:700px){.leaderstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.leadercard:nth-child(2){border-right:0}.leadercard:nth-child(-n+2){border-bottom:1px solid #39343a}}@media(max-width:600px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}header{padding:0 14px}}
+
+/* Sleeker broadcast-inspired visual refresh */
+:root{--bg:#08090b;--panel:#101216;--panel2:#171a20;--line:#292d34;--muted:#9299a4;--white:#f4f5f7;--pro:#ff287d;--proam:#ff8a00;--am:#d4ff00;--trophy:#00dcff}
+body{background:radial-gradient(ellipse at 50% -18%,#242027 0%,#0b0c10 43%,#08090b 78%);font-family:Inter,"Segoe UI",Arial,sans-serif;letter-spacing:.005em}
+header{height:62px;background:rgba(10,11,14,.94);border-bottom:1px solid #292b31;padding:0 clamp(14px,2.4vw,34px)}
+.logo{font-size:16px;letter-spacing:.16em}.logo em{color:#ff3b58}.tagline{letter-spacing:.025em;color:#8d929b}.status{font-size:10px;color:#ffbd4a;letter-spacing:.13em}
+main{max-width:1640px;padding:22px clamp(12px,2.2vw,30px)}
+.top{margin-bottom:18px;align-items:center}.eyebrow{font-size:10px;letter-spacing:.2em;color:#ff5268}h1{font-size:27px;letter-spacing:-.035em;font-weight:750;margin:5px 0}.sub{font-size:12px;color:#858b96}
+input{background:#111318;border:1px solid #30343d;border-radius:4px;border-bottom:1px solid #454a54;padding:9px 12px;transition:border-color .15s,box-shadow .15s}input:focus{outline:none;border-color:#ff5268;box-shadow:0 0 0 2px #ff52681c}
+button{border:1px solid #383c45;border-bottom:1px solid #555b65;border-radius:4px;background:#1b1e25;padding:8px 13px;transition:background .15s,border-color .15s,transform .15s}button:hover{background:#292d36;border-color:#ff5268}button:active{transform:translateY(1px)}
+.layout{gap:16px}.panel{background:linear-gradient(180deg,#121419 0%,#0e1014 100%);border:1px solid #292d35;border-top:1px solid #454a54;border-bottom:1px solid #252932;box-shadow:0 12px 32px #0005}.panel:before{width:74px;height:2px;background:linear-gradient(90deg,#ff3b58,#ff9b36 58%,transparent)}.panel:after{display:none}
+.head{padding:12px 14px;border-bottom:1px solid #292d35}.head strong{font-size:10px;letter-spacing:.16em;color:#e8eaf0}.chip{background:#1c2027;border-left:2px solid var(--trophy);border-radius:3px;color:#cbd3dc}
+.filters{gap:4px}.filters button{border:1px solid transparent;border-radius:3px;padding:6px 9px;color:#9299a4}.filters button.selected{background:#252830;color:#fff;border:1px solid #464b56;box-shadow:inset 0 -2px 0 var(--amber)}
+.leaderstrip{background:#0c0e12;border-bottom:1px solid #30343c}.leadercard{padding:11px 12px 10px;border-right:1px solid #282c34}.leadercard:after{height:2px;box-shadow:0 0 9px color-mix(in srgb,var(--class-color) 65%,transparent)}.leadercard .label{font-size:9px;letter-spacing:.15em}.leadercard strong{font-size:14px;letter-spacing:-.015em}.leadercard small{color:#8e95a0}.stripe{height:2px;opacity:.35}
+table{font-size:12px}th{background:#14171d;color:#858d99;font-size:9px;letter-spacing:.13em;padding:9px 10px}td{padding:8px 10px;border-top:1px solid #22262d}tbody tr{transition:background .12s}tbody tr:hover{background:#1a1e25}.position{font-size:15px;color:#e8ebef}.number{font-size:15px;letter-spacing:-.025em}.driver{font-size:12px;font-weight:650}.team{font-size:10px;color:#858d98;margin-top:1px}
+.class{min-width:59px;padding:3px 7px;border-radius:3px;font-size:9px;letter-spacing:.04em;background:transparent!important;box-shadow:none!important}.pro{color:var(--pro);border:1px solid color-mix(in srgb,var(--pro) 70%,transparent);border-left:3px solid var(--pro)}.proam{color:var(--proam);border:1px solid color-mix(in srgb,var(--proam) 70%,transparent);border-left:3px solid var(--proam)}.am{color:var(--am);border:1px solid color-mix(in srgb,var(--am) 70%,transparent);border-left:3px solid var(--am)}.trophy{color:var(--trophy);border:1px solid color-mix(in srgb,var(--trophy) 70%,transparent);border-left:3px solid var(--trophy)}
+.classpos{color:#d7e5a0}.classgap{color:#d5d9e0}.stats{padding:10px 12px 6px}.stat{padding:5px 11px;border-right:1px solid #2a2e36}.stat small{font-size:9px;letter-spacing:.13em;color:#828a96}.stat strong{font-size:18px;font-weight:650}.demo{background:#0c0e12;color:#a8aeb8;border-top:1px solid #292d35;padding:8px 12px;font-size:10px;letter-spacing:.015em}
+.video{background:#050608;padding:18px;color:#858d98}.video b{font-weight:650}.hint{background:#0c0e12;border-top:1px solid #292d35;color:#89919d;padding:9px 12px}.guide{padding:12px 14px;color:#aeb5bf;font-size:11px;line-height:1.55}.guide p{margin:7px 0}.guide b{color:#f0f2f5;font-size:10px;letter-spacing:.035em}
+.callout{margin-top:16px;background:linear-gradient(90deg,#171116,#111216 48%);border-left:2px solid #ff3b58;border-right:0;padding:12px 15px;color:#aeb4be;font-size:12px}.callout:before{display:none}.callout b{color:#f2f3f5}.foot{color:#717985;font-size:10px;line-height:1.5;margin:12px 1px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+@media(max-width:700px){.leaderstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.leadercard:nth-child(2){border-right:0}.leadercard:nth-child(-n+2){border-bottom:1px solid #292d35}}
+@media(max-width:600px){main{padding:14px 10px}.stats{grid-template-columns:repeat(2,1fr)}header{padding:0 12px}.top{gap:12px}.controls{width:100%}.controls input{min-width:0;flex:1}}
+
+
+/* Vibrant class accents with the sleeker, outlined label style */
+:root{--pro:#ff287d;--proam:#ff8a00;--am:#d4ff00;--trophy:#00dcff}
+.class{font-weight:850;background:#17191e!important;box-shadow:none!important;border:1px solid currentColor!important;border-left-width:3px!important;padding:3px 7px;color:var(--class-accent)!important}
+.pro{--class-accent:var(--pro);border-color:color-mix(in srgb,var(--pro) 72%,#252932)!important}
+.proam{--class-accent:var(--proam);border-color:color-mix(in srgb,var(--proam) 72%,#252932)!important}
+.am{--class-accent:var(--am);border-color:color-mix(in srgb,var(--am) 72%,#252932)!important}
+.trophy{--class-accent:var(--trophy);border-color:color-mix(in srgb,var(--trophy) 72%,#252932)!important}
+.class.pro{border-left-color:var(--pro)!important}.class.proam{border-left-color:var(--proam)!important}
+.class.am{border-left-color:var(--am)!important}.class.trophy{border-left-color:var(--trophy)!important}
+.leadercard .label{color:var(--class-color)}
+.leadercard:after{opacity:1;box-shadow:0 0 7px color-mix(in srgb,var(--class-color) 35%,transparent)}
+
+
+.replay-panel{margin-top:16px}.replay-controls{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #292d35}.replay-controls button{min-width:36px;padding:8px 10px}.lap-control{flex:1;min-width:130px}.lap-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.lap-title span{font-size:9px;letter-spacing:.14em;color:#858d99}.lap-title strong{font-size:12px;letter-spacing:.08em}.lap-control input{width:100%;accent-color:#ff5268;padding:0;border:0;background:transparent;box-shadow:none}.replay-controls select{background:#171a20;color:#f4f5f7;border:1px solid #383d46;padding:8px 10px;border-radius:3px}.replay-summary{display:flex;gap:18px;flex-wrap:wrap;padding:9px 14px;background:#0c0e12;border-bottom:1px solid #292d35;color:#9ba3ae;font-size:10px}.replay-summary b{color:#f4f5f7}.movement{font-size:10px;font-weight:800}.up{color:#9edb70}.down{color:#ff8a9b}.same{color:#8d96a3}.replay-row-leader{background:#171b22}.replay-row-leader td:first-child{box-shadow:inset 2px 0 0 #ffbd4a}
+@media(max-width:650px){.replay-controls{flex-wrap:wrap}.lap-control{order:0;flex-basis:calc(100% - 100px)}.replay-controls select{flex:1}}
+
+.position-panel{margin-top:16px}.position-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #292d35}.position-tools .muted{font-size:10px}.car-toggles{display:flex;gap:5px;flex-wrap:wrap}.car-toggle{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;background:#15181e;border:1px solid #303640;border-radius:3px;color:#cbd0d8;font-size:10px;cursor:pointer}.car-toggle input{width:auto;margin:0;accent-color:#ff5268}.position-chart-wrap{padding:10px 12px 4px;overflow-x:auto}.position-chart{display:block;width:100%;min-width:620px;height:auto}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;padding:8px 14px 12px;border-top:1px solid #252a32;color:#aeb5bf;font-size:10px}.legend-item{display:flex;align-items:center;gap:5px}.legend-swatch{width:17px;height:3px;display:inline-block}.chart-note{padding:8px 14px 11px;color:#8e97a3;font-size:10px;border-top:1px solid #252a32}.position-readout{font-size:10px;color:#aeb5bf;letter-spacing:.08em}.position-readout b{color:#fff}
+@media(max-width:650px){.position-tools{align-items:flex-start}.car-toggles{width:100%}}
+
+/* GT World Challenge inspired brand treatment: Pantone 485C red, 432C charcoal, 1375C orange */
+:root{--gt-red:#da291c;--gt-red-hot:#f2382b;--gt-charcoal:#25282a;--gt-orange:#ff9e1b;--red:var(--gt-red);--amber:var(--gt-orange)}
+body{background:radial-gradient(ellipse at 50% -20%,#292322 0%,#101113 42%,#08090b 78%);}
+header{background:#090a0c;border-bottom:1px solid #49302d;box-shadow:0 4px 22px #0008;position:relative}
+header:after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--gt-red) 0 24%,#6c211c 24% 76%,var(--gt-orange) 76% 100%)}
+.logo em{color:var(--gt-red-hot)}.status{color:#f0a34d}
+.eyebrow{color:#f04435}.panel{border-color:#333033;border-top-color:#5a302c;box-shadow:0 14px 38px #0007}.panel:before{background:linear-gradient(90deg,var(--gt-red) 0 65%,var(--gt-orange) 65% 100%)}
+.head{border-bottom-color:#332b2b}.chip{border-left-color:var(--gt-red);background:#251a1a;color:#f0d6d3}
+button{border-color:#403638;border-bottom-color:#7b332d}button:hover{border-color:var(--gt-red);background:#2a2020}
+input:focus{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c25}
+.filters button.selected{box-shadow:inset 0 -2px 0 var(--gt-red);border-color:#5b3431;background:#281d1d}
+.leadercard:after{box-shadow:0 0 9px color-mix(in srgb,var(--class-color) 55%,transparent)}
+.demo{border-top-color:#302525;color:#dca56c}.callout{border-left-color:var(--gt-red);background:linear-gradient(100deg,#1c1414,#111216 70%)}
+.car-toggle input{accent-color:var(--gt-red)}
+.track-panel{margin-top:16px}.track-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,.7fr);gap:0;align-items:stretch}
+.track-stage{padding:12px 16px 8px;min-width:0;background:radial-gradient(ellipse at 50% 50%,#1b1d1e 0%,#101216 75%)}
+.track-svg{display:block;width:100%;height:auto;max-height:520px}
+.track-side{border-left:1px solid #302c2c;padding:16px;display:flex;flex-direction:column;gap:12px;background:#0e1013}
+.track-stat{padding:10px 0;border-bottom:1px solid #2b2d31}.track-stat small{display:block;color:#8e949e;font-size:9px;letter-spacing:.15em;text-transform:uppercase}.track-stat strong{display:block;font-size:18px;margin-top:3px;letter-spacing:-.02em}.track-status{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.1em;color:#f2b3ac}.track-status i{width:8px;height:8px;border-radius:50%;background:var(--gt-red);box-shadow:0 0 10px #da291c;display:inline-block}.track-note{font-size:10px;line-height:1.55;color:#9299a4}.track-note b{color:#e7e8eb}.track-legend{display:flex;gap:14px;flex-wrap:wrap;padding:8px 16px 12px;border-top:1px solid #292d34;color:#9da3ac;font-size:10px}.track-key{display:flex;align-items:center;gap:6px}.track-line{width:20px;height:4px;background:#d9dadd;display:inline-block;border-radius:3px}.track-dot{width:8px;height:8px;border-radius:50%;background:var(--gt-red);display:inline-block;box-shadow:0 0 8px #da291c}
+@media(max-width:800px){.track-layout{grid-template-columns:1fr}.track-side{border-left:0;border-top:1px solid #302c2c;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.track-note{grid-column:1/-1}}
+
+
+/* Race format explainer */
+.race-format-panel{margin:0 0 16px;border-top-color:#da291c}.format-grid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.5fr);gap:18px;padding:17px 18px 14px}.format-main{padding:3px 10px 4px 2px;border-right:1px solid #30333a}.format-kicker{font-size:9px;letter-spacing:.17em;font-weight:900;color:#e65a50}.format-title{font-size:clamp(20px,2.4vw,29px);font-weight:850;letter-spacing:-.04em;margin:8px 0}.format-main p{font-size:12px;line-height:1.65;color:#aeb4bd;max-width:440px;margin:0}.format-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.format-tags span{font-size:9px;letter-spacing:.05em;color:#f0b2ac;border:1px solid #71352f;background:#251715;padding:5px 7px;border-radius:2px}.format-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.format-fact{padding:10px 12px;background:#15171c;border-left:2px solid #da291c;min-width:0}.format-fact small{display:block;font-size:9px;letter-spacing:.12em;color:#9299a4;font-weight:800}.format-fact strong{display:block;font-size:17px;margin:5px 0 3px;color:#f4f5f7}.format-fact span{display:block;font-size:10px;line-height:1.5;color:#9299a4}.format-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid #292d35;border-bottom:1px solid #292d35;background:#0d0f13}.format-steps div{padding:11px 15px;border-right:1px solid #292d35}.format-steps div:last-child{border-right:0}.format-steps b{display:block;color:#ed6258;font-size:9px;letter-spacing:.12em;margin-bottom:4px}.format-steps span{display:block;font-size:10px;line-height:1.5;color:#aab0ba}.format-foot{padding:10px 15px;font-size:10px;line-height:1.6;color:#858d98}.format-foot a{color:#e98a82;text-decoration:none}.format-foot a:hover{text-decoration:underline}@media(max-width:800px){.format-grid{grid-template-columns:1fr}.format-main{border-right:0;border-bottom:1px solid #30333a;padding:0 0 14px}.format-steps{grid-template-columns:1fr}.format-steps div{border-right:0;border-bottom:1px solid #292d35}.format-steps div:last-child{border-bottom:0}}@media(max-width:480px){.format-facts{grid-template-columns:1fr}.format-grid{padding:13px}.format-title{font-size:22px}}
+
+/* Broadcast-first layout with compact picture-in-picture circuit map */
+.layout{grid-template-columns:minmax(0,1fr);margin-top:14px}
+.broadcast-panel{margin-bottom:14px}
+.broadcast-screen{position:relative;background:#030405;isolation:isolate}
+.broadcast-screen .video{aspect-ratio:16/9;width:100%;max-height:calc(100vh - 190px);min-height:300px;padding:0;overflow:hidden;position:relative}
+.broadcast-screen .video iframe{position:absolute;inset:0;width:100%;height:100%}
+.map-toggle{position:absolute;z-index:6;right:14px;top:14px;background:#171719df;border:1px solid #da291c;color:#fff;font-size:10px;font-weight:900;letter-spacing:.09em;padding:9px 12px;backdrop-filter:blur(8px)}
+.track-overlay{position:absolute;z-index:5;right:14px;bottom:14px;width:min(31%,360px);min-width:230px;background:rgba(10,12,14,.48);border:1px solid rgba(218,41,28,.72);box-shadow:0 8px 24px #0007;backdrop-filter:blur(3px);transition:background .18s,border-color .18s;transform-origin:bottom right}.track-overlay.solid{background:rgba(10,12,14,.96);border-color:#da291c;box-shadow:0 10px 34px #000b;backdrop-filter:blur(10px)}.track-overlay.dragging{transition:none;cursor:grabbing}.overlay-head{cursor:grab;touch-action:none;user-select:none}.overlay-tools{display:flex;align-items:center;gap:6px}.overlay-tools button{font-size:8px;letter-spacing:.04em;padding:5px 7px;background:#252326cc;border:1px solid #6b3935;color:#eee}.overlay-map{padding:5px 10px 0;background:rgba(10,12,14,.12)}.track-overlay.solid .overlay-map{background:radial-gradient(ellipse at center,#202326,#0b0d10)}.overlay-track-svg{opacity:.78;transition:opacity .18s}.track-overlay.solid .overlay-track-svg{opacity:1}.map-adjust{display:flex;align-items:center;gap:8px;padding:6px 9px;border-top:1px solid #6b393555;background:#11131899;color:#c9cbd0;font-size:8px;letter-spacing:.06em}.map-adjust label{display:flex;align-items:center;gap:4px;white-space:nowrap}.map-adjust input{width:62px;padding:0;accent-color:#da291c;border:0;background:transparent}.map-adjust button{padding:4px 6px;font-size:8px;background:#252326cc;border:1px solid #6b3935;color:#eee}
+.track-overlay.hidden{display:none}
+.overlay-head{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid #512521;background:linear-gradient(90deg,#291513,#101114);font-size:9px;font-weight:900;letter-spacing:.12em;color:#f1d9d6}
+.overlay-head span{display:flex;align-items:center;gap:7px}.overlay-head i{display:inline-block;width:7px;height:7px;background:#da291c;border-radius:50%;box-shadow:0 0 8px #da291c}
+.overlay-head button{padding:0 6px;background:transparent;border:0;color:#ddd;font-size:20px;line-height:1}
+.overlay-map{padding:5px 10px 0;background:radial-gradient(ellipse at center,#202326,#0b0d10)}
+.overlay-track-svg{width:100%;height:auto;max-height:250px;display:block}
+.overlay-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px 8px;border-top:1px solid #292d34;color:#aeb4bd;font-size:8px;letter-spacing:.09em}
+.overlay-foot b{color:#fff;font-size:10px}.overlay-live{color:#f08b80}
+@media(min-width:1200px){.broadcast-screen .video{aspect-ratio:21/9;max-height:calc(100vh - 150px)}.overlay-track-svg{max-height:280px}}
+@media(max-width:760px){.broadcast-screen .video{aspect-ratio:16/9;min-height:220px;max-height:none}.track-overlay{right:8px;bottom:8px;width:min(48%,320px);min-width:190px}.overlay-track-svg{max-height:180px}.map-adjust{gap:5px}.map-adjust input{width:42px}.map-toggle{right:8px;top:8px;padding:7px 9px;font-size:9px}}
+@media(max-width:480px){.track-overlay{width:70%;min-width:0}.overlay-track-svg{max-height:130px}.overlay-head{height:29px;font-size:8px}.overlay-foot{font-size:7px;padding:5px 7px}.broadcast-screen .video{min-height:190px}}
+
+
+/* Track-only broadcast overlay: transparent by default, native corner resizing. */
+.track-overlay{width:330px;height:260px;min-width:180px;min-height:140px;max-width:72%;max-height:92%;resize:both;overflow:hidden;background:transparent;border:0;box-shadow:none;backdrop-filter:none;display:flex;flex-direction:column;}
+.track-overlay.solid{background:rgba(10,12,14,.94);border:1px solid rgba(218,41,28,.9);box-shadow:0 10px 34px #000b;backdrop-filter:blur(8px)}
+.overlay-head{height:27px;min-height:27px;flex:0 0 27px;padding:0 7px;background:rgba(8,9,11,.42);border:0;text-shadow:0 1px 3px #000;font-size:8px;}
+.track-overlay.solid .overlay-head{background:linear-gradient(90deg,#291513,#101114);border-bottom:1px solid #512521}
+.overlay-head button{font-size:16px;padding:0 5px}.overlay-tools button{font-size:7px;padding:3px 5px}
+.overlay-map{flex:1;min-height:0;padding:0;background:transparent!important;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.track-overlay.solid .overlay-map{background:radial-gradient(ellipse at center,#202326,#0b0d10)!important}
+.overlay-track-svg{width:100%;height:100%;max-height:none;display:block;opacity:1!important;overflow:visible}
+/* Remove the schematic's park/grid backdrop so only the circuit and turn markers float over video. */
+.overlay-track-svg>g:nth-of-type(1),.overlay-track-svg>g:nth-of-type(2),.overlay-track-svg>g:nth-of-type(3),.overlay-track-svg>g:nth-of-type(7){display:none}
+.overlay-foot{flex:0 0 auto;padding:3px 7px 4px;border:0;background:rgba(8,9,11,.32);text-shadow:0 1px 3px #000;font-size:7px}
+.track-overlay.solid .overlay-foot{background:#101318;border-top:1px solid #292d34}
+.track-overlay:not(.solid) .overlay-head{opacity:.8}.track-overlay:not(.solid) .overlay-foot{opacity:.82}
+.track-overlay.dragging{cursor:grabbing}.overlay-head{cursor:grab}
+@media(max-width:760px){.track-overlay{width:250px;height:200px;max-width:76%;max-height:80%;min-width:160px;min-height:120px}.overlay-track-svg{max-height:none}}
+@media(max-width:480px){.track-overlay{width:210px;height:170px;max-width:82%;min-width:140px;min-height:110px}.overlay-head{height:24px;min-height:24px;flex-basis:24px}.overlay-foot{font-size:6px}}
+
+/* Compact broadcast timing tower and top-left map resize grip */
+.track-overlay{resize:none!important;overflow:visible!important}
+.map-resize-nw{position:absolute;left:-7px;top:-7px;width:18px;height:18px;z-index:9;cursor:nwse-resize;touch-action:none;border:2px solid #fff;background:#da291c;border-radius:2px;box-shadow:0 1px 7px #000b}
+.map-resize-nw:after{content:"";position:absolute;inset:4px;border-left:1px solid #fff;border-top:1px solid #fff;opacity:.9}
+.track-overlay.solid .map-resize-nw{background:#da291c}
+.driver-toggle{position:absolute;z-index:7;left:14px;top:14px;background:#111318d9;border:1px solid #da291c;color:#fff;font-size:9px;font-weight:900;letter-spacing:.1em;padding:8px 10px;backdrop-filter:blur(5px)}
+.driver-overlay{position:absolute;z-index:6;left:14px;top:54px;width:clamp(205px,23%,290px);max-height:calc(100% - 68px);overflow:visible;background:rgba(8,10,13,.78);border-left:2px solid #da291c;box-shadow:0 8px 24px #0008;backdrop-filter:blur(3px);color:#f4f5f7;min-width:175px;min-height:120px}
+.driver-overlay.hidden{display:none}.youtube-open{display:inline-flex;align-items:center;padding:8px 11px;border:1px solid #da291c;border-radius:4px;color:#fff;background:#211416;text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.06em}.youtube-open[hidden]{display:none}.youtube-open:hover{background:#3a1b20}
+.driver-overlay.solid{background:rgba(8,10,13,.96);backdrop-filter:blur(10px)}
+.driver-overlay-head{display:flex;justify-content:space-between;align-items:center;padding:8px 9px;background:rgba(20,22,27,.92);border-bottom:1px solid #ffffff20;font-size:9px;font-weight:900;letter-spacing:.12em;cursor:grab;touch-action:none;user-select:none}.driver-overlay-head i{font-style:normal;color:#9299a4;font-size:7px;margin-left:5px;letter-spacing:.06em}.driver-overlay.dragging .driver-overlay-head{cursor:grabbing}.driver-resize-se{position:absolute;right:-6px;bottom:-6px;width:15px;height:15px;z-index:8;background:#da291c;border:2px solid #fff;box-shadow:0 1px 6px #000b;cursor:nwse-resize;touch-action:none;border-radius:2px}.driver-resize-se:after{content:"";position:absolute;right:2px;bottom:2px;width:5px;height:5px;border-right:1px solid #fff;border-bottom:1px solid #fff}
+.driver-overlay-head small{color:#f08b80;font-size:8px;letter-spacing:.08em}
+.driver-line{display:grid;grid-template-columns:25px 35px minmax(0,1fr) 42px;gap:5px;align-items:center;padding:6px 8px;border-bottom:1px solid #ffffff16;font-size:9px;min-width:0}
+.driver-line.leader{background:#da291c24;border-left:2px solid #da291c;padding-left:6px}
+.driver-line .p{font-size:12px;font-weight:900;color:#f08b80}.driver-line .carno{font-size:11px;font-weight:900}.driver-line .crew{min-width:0;overflow:hidden}.driver-line .crew b{display:block;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.driver-line .crew small{display:block;color:#a7adb7;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.driver-line .cls{font-size:7px;font-weight:900;text-align:center;padding:3px 2px;border-left:2px solid currentColor;background:#ffffff12}
+.driver-overlay-foot{padding:6px 8px;color:#aab0ba;font-size:8px;letter-spacing:.05em;border-top:1px solid #ffffff20}#driverOverlayRows{max-height:calc(100% - 58px);overflow:auto}
+@media(max-width:760px){.driver-overlay{left:8px;top:44px;width: min(42%,230px)}.driver-toggle{left:8px;top:8px;padding:6px 8px;font-size:8px}.driver-line{grid-template-columns:20px 28px minmax(0,1fr);padding:5px 6px}.driver-line .cls{display:none}.driver-line .crew b{font-size:8px}.driver-line .crew small{font-size:7px}}
+@media(max-width:480px){.driver-overlay{width:48%;max-height:70%}.driver-line{gap:3px}.driver-overlay-head{padding:6px;font-size:8px}}
+
+
+.sync-bar{display:grid;grid-template-columns:145px 1fr;gap:8px 14px;align-items:center;padding:10px 12px;background:#101216;border-top:1px solid #34343a;border-bottom:1px solid #34343a}.sync-readout{display:flex;flex-direction:column;gap:1px}.sync-kicker{font-size:8px;letter-spacing:.13em;color:#9299a4;font-weight:800}.sync-readout strong{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:.04em}.sync-readout small{font-size:9px;color:#a1a8b2}.sync-actions{display:flex;gap:6px;flex-wrap:wrap}.sync-actions button{font-size:9px;font-weight:850;letter-spacing:.04em;padding:7px 9px}.sync-actions button[aria-pressed="true"]{background:#302017;border-bottom-color:#d4ff00;color:#e8ff9a}.sync-meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;color:#9aa2ad;font-size:9px}.sync-meta #anchorCount{font-weight:800;letter-spacing:.08em;color:#d4ff00}@media(max-width:650px){.sync-bar{grid-template-columns:1fr}.sync-meta{grid-column:1}.sync-actions button{flex:1}}
+#videoPlayer{position:absolute;inset:0;width:100%;height:100%}
+</style></head>
+<body>
+<header><div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">A multiclass timing tower for fans coming from F1</div></div><div class="status">● GTWC RACE CONTROL <span style="color:#777">/</span> HISTORICAL DATA</div></header>
+<main>
+<section class="top"><div><div class="eyebrow">GT World Challenge Australia · Powered by AWS</div><h1>Race Control</h1><div class="sub">2026 Adelaide Grand Final · Race 1 · Official final classification · 28 November 2026</div></div><div class="controls"><input id="youtubeUrl" value="https://www.youtube.com/watch?v=unxWmPAshGk" aria-label="YouTube video URL"><button id="loadVideo">LOAD EMBED</button><a id="openYoutube" class="youtube-open" href="https://www.youtube.com/watch?v=unxWmPAshGk" target="_blank" rel="noopener">OPEN ON YOUTUBE ↗</a></div></section>
+<section class="panel broadcast-panel" id="broadcastPanel">
+ <div class="head"><strong>WORLD FEED · LIVE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
+ <div class="broadcast-screen">
+  <div class="video" id="video"><div id="videoPlayer"></div></div>
+  <button class="driver-toggle" id="driverToggle" type="button" aria-expanded="true">HIDE TIMING</button>
+  <div class="driver-overlay" id="driverOverlay">
+   <div class="driver-overlay-head" id="driverDragHandle"><span>RACE ORDER <i>DRAG TO MOVE</i></span><small id="driverLapLabel">LAP 1 / 37</small></div><div class="driver-resize-se" id="driverResizeSE" title="Resize timing tower" aria-label="Resize timing tower"></div>
+   <div id="driverOverlayRows"></div>
+   <div class="driver-overlay-foot">CREW LINEUP · HISTORICAL REPLAY</div>
+  </div>
+  <button class="map-toggle" id="mapToggle" type="button" aria-expanded="true">HIDE TRACK MAP</button>
+  <div class="track-overlay" id="trackOverlay">
+   <div class="map-resize-nw" id="mapResizeNW" title="Resize track map from top-left" aria-label="Resize track map"></div>
+   <div class="overlay-head" id="mapDragHandle"><span><i></i> ADELAIDE · TRACK MAP</span><div class="overlay-tools"><button id="mapSolid" type="button" aria-pressed="false" title="Toggle solid background">SOLID</button><button id="mapReset" type="button" title="Reset map size and position">RESET</button><button id="mapClose" type="button" aria-label="Hide track map">×</button></div></div>
+   <div class="overlay-map"><svg class="track-svg overlay-track-svg" viewBox="0 0 900 610" role="img" aria-label="Compact schematic Adelaide Parklands Circuit overlay with 15 numbered turns">
+    <defs>
+     <filter id="trackGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+     <linearGradient id="trackFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f1ed"/><stop offset="1" stop-color="#aeb2b4"/></linearGradient>
+    </defs>
+    <g opacity=".22" fill="none" stroke="#59605d" stroke-width="1">
+     <path d="M30 80H870M30 125H870M30 170H870M30 215H870M30 260H870M30 305H870M30 350H870M30 395H870M30 440H870M30 485H870M30 530H870"/>
+     <path d="M80 40V570M150 40V570M220 40V570M290 40V570M360 40V570M430 40V570M500 40V570M570 40V570M640 40V570M710 40V570M780 40V570"/>
+    </g>
+    <g fill="#313b35" opacity=".5"><path d="M420 260h280v220H420z"/><path d="M90 390h220v160H90z"/><path d="M670 110h180v130H670z"/></g>
+    <g fill="#69776c" opacity=".2" font-size="12" letter-spacing="2"><text x="520" y="365">VICTORIA PARK</text><text x="115" y="470">RUNDLE PARK</text><text x="690" y="205">PARKLANDS</text></g>
+    <path d="M210 112 L650 112 Q710 112 725 145 L745 185 Q750 210 720 225 L635 250 Q580 267 520 250 L410 215 Q375 205 350 232 L280 300 Q255 325 260 360 L270 430 Q275 470 245 500 L195 535 Q165 555 140 530 L130 490 Q125 455 145 420 L205 330 Q225 300 230 265 L230 210 Q230 160 210 112 Z" fill="none" stroke="#050607" stroke-width="27" stroke-linejoin="round"/>
+    <path d="M210 112 L650 112 Q710 112 725 145 L745 185 Q750 210 720 225 L635 250 Q580 267 520 250 L410 215 Q375 205 350 232 L280 300 Q255 325 260 360 L270 430 Q275 470 245 500 L195 535 Q165 555 140 530 L130 490 Q125 455 145 420 L205 330 Q225 300 230 265 L230 210 Q230 160 210 112 Z" fill="none" stroke="url(#trackFill)" stroke-width="17" stroke-linejoin="round"/>
+    <path id="trackRoute" d="M210 112 L650 112 Q710 112 725 145 L745 185 Q750 210 720 225 L635 250 Q580 267 520 250 L410 215 Q375 205 350 232 L280 300 Q255 325 260 360 L270 430 Q275 470 245 500 L195 535 Q165 555 140 530 L130 490 Q125 455 145 420 L205 330 Q225 300 230 265 L230 210 Q230 160 210 112 Z" fill="none" stroke="#d9dcda" stroke-width="3" stroke-linejoin="round" stroke-dasharray="10 7" opacity=".7"/>
+    <g stroke="#da291c" stroke-width="3"><path d="M545 99v26M555 99v26"/></g>
+    <g fill="#f4f4f1" font-size="10" font-weight="800" letter-spacing="2"><text x="500" y="82">START / FINISH</text><text x="610" y="82">PIT STRAIGHT</text></g>
+    <g fill="#da291c" stroke="#fff" stroke-width="1.5" font-size="11" font-weight="900" text-anchor="middle">
+     <circle cx="718" cy="145" r="13"/><circle cx="736" cy="205" r="13"/><circle cx="610" cy="253" r="13"/><circle cx="410" cy="215" r="13"/><circle cx="355" cy="239" r="13"/><circle cx="263" cy="355" r="13"/><circle cx="270" cy="430" r="13"/><circle cx="235" cy="505" r="13"/><circle cx="145" cy="515" r="13"/><circle cx="132" cy="470" r="13"/><circle cx="155" cy="402" r="13"/><circle cx="220" cy="280" r="13"/><circle cx="230" cy="210" r="13"/><circle cx="250" cy="140" r="13"/><circle cx="210" cy="112" r="13"/>
+    </g>
+    <g fill="#fff" font-size="10" font-weight="900" text-anchor="middle" dominant-baseline="central">
+     <text x="718" y="145">1</text><text x="736" y="205">2</text><text x="610" y="253">3</text><text x="410" y="215">4</text><text x="355" y="239">5</text><text x="263" y="355">6</text><text x="270" y="430">7</text><text x="235" y="505">8</text><text x="145" y="515">9</text><text x="132" y="470">10</text><text x="155" y="402">11</text><text x="220" y="280">12</text><text x="230" y="210">13</text><text x="250" y="140">14</text><text x="210" y="112">15</text>
+    </g>
+    <circle id="trackCursorHalo" cx="210" cy="112" r="15" fill="#da291c" opacity=".25" filter="url(#trackGlow)"/>
+    <circle id="trackCursor" cx="210" cy="112" r="7" fill="#ff3b30" stroke="#fff" stroke-width="2" filter="url(#trackGlow)"/>
+    <g fill="#9ba19e" font-size="10" letter-spacing="1.5"><text x="40" y="585">ADELAIDE PARKLANDS · AUSTRALIA</text><text x="720" y="585">CLOCKWISE</text></g>
+   </svg></div>
+   <div class="overlay-foot"><span><b id="trackLapValue">01 / 37</b> · REPLAY LAP</span><span>15 TURNS</span><span class="overlay-live">HISTORICAL DATA</span></div>
+  </div>
+ </div>
+ <div class="sync-bar" id="syncBar">
+  <div class="sync-readout"><span class="sync-kicker">VIDEO POSITION</span><strong id="videoClock">00:00</strong><small id="playerStatus">Connecting to YouTube player...</small></div>
+  <div class="sync-actions"><button id="autoSyncToggle" type="button" aria-pressed="false">AUTO SYNC OFF</button><button id="setSyncAnchor" type="button">SET ANCHOR AT SELECTED LAP</button><button id="clearSyncAnchors" type="button">CLEAR ANCHORS</button></div>
+  <div class="sync-meta"><span id="syncStatus">Add at least two anchors to begin automatic lap matching.</span><span id="anchorCount">0 SYNC POINTS</span></div>
+ </div>
+ <div class="hint"><b>VIDEO FALLBACK:</b> Launch this dashboard with START_GT_RACE_CONTROL.bat rather than opening the HTML file directly. This serves it from localhost so the YouTube player receives a normal page origin and referrer. The player now uses YouTube Privacy-Enhanced Mode (youtube-nocookie.com). If embedding is still blocked, select OPEN ON YOUTUBE. Automatic sync reads playback position from the embedded player. It cannot read playback position from a separate YouTube tab. Drag the timing tower header to move it, or its lower-right corner to resize it.</div>
+</section>
+<section class="panel race-format-panel" id="raceFormat">
+ <div class="head"><strong>RACE FORMAT · WHAT ARE WE WATCHING?</strong><span class="chip">SPRINT FORMAT</span></div>
+ <div class="format-grid">
+  <div class="format-main">
+   <div class="format-kicker">2026 GT WORLD CHALLENGE AUSTRALIA</div>
+   <div class="format-title">A one-hour GT3 sprint</div>
+   <p>This is not a long-distance endurance race. Each car races for about an hour and must complete a mandatory pit stop. Most entries share the car between two drivers, who swap during that stop.</p>
+   <div class="format-tags"><span>GT3 cars</span><span>2 races per event</span><span>1 mandatory driver-change stop</span></div>
+  </div>
+  <div class="format-facts">
+   <div class="format-fact"><small>RACE DURATION</small><strong>58 min + 1 lap</strong><span>Scheduled format for this race. The chequered flag falls after the leader completes the lap when time expires.</span></div>
+   <div class="format-fact"><small>MANDATORY STOP</small><strong>1 pit stop</strong><span>Every car must stop. Two-driver entries change drivers; approved solo entries follow the solo-driver procedure. The required pit-lane time is set by the event bulletin.</span></div>
+   <div class="format-fact"><small>PIT WINDOW · AM / TROPHY</small><strong>25:00 to 29:59</strong><span>Car must cross pit entry during this window.</span></div>
+   <div class="format-fact"><small>PIT WINDOW · PRO-AM</small><strong>30:00 to 34:59</strong><span>Car must cross pit entry during this window.</span></div>
+  </div>
+ </div>
+ <div class="format-steps">
+  <div><b>01 · START</b><span>All cars start together and race for position.</span></div>
+  <div><b>02 · PIT WINDOW</b><span>Each car must enter the pits in its class window and complete the required stop. Two-driver crews swap drivers.</span></div>
+  <div><b>03 · FINISH</b><span>After the time expires, the leader completes the lap and takes the flag.</span></div>
+ </div>
+ <div class="format-foot">Tyre changes are optional during the mandatory stop. Pit stop minimum time and any compensation time are event-specific, so do not assume every team spends exactly the same amount of time in the pit lane. <a href="https://motorsport.org.au/wpblob0fe832abcb/wp-content/uploads/2025/03/2026-GT-World-Challenge-Australia-powered-by-AWS-Sporting-Regulations-FINAL-23MARCH26.pdf" target="_blank" rel="noopener">2026 sporting regulations</a> · <a href="https://www.gt-world-challenge-australia.com/documents/notice/779/Final%2BResults%2BRace%2B1%2BGTWC%2BAustralia%2Bpowered%2Bby%2BAWS%2BR6.pdf" target="_blank" rel="noopener">Adelaide Race 1 final result</a></div>
+</section>
+<div class="layout">
+<section class="panel"><div class="head"><strong>OVERALL TIMING</strong><div class="filters" id="filters"><button class="selected" data-class="ALL">ALL</button><button data-class="PRO-AM">PRO-AM</button><button data-class="AM">AM</button><button data-class="TROPHY">TROPHY</button></div></div>
+<div class="leaderstrip" id="classLeaders"></div><div class="stripe"></div><div class="scroll"><table><thead><tr><th>OVERALL</th><th>CAR</th><th>DRIVER / TEAM</th><th>CLASS</th><th>CLASS POS</th><th>LAPS</th><th>FASTEST LAP</th><th>GAP AHEAD</th><th>TO CLASS LEADER</th></tr></thead><tbody id="timingRows"></tbody></table></div>
+<div class="stats"><div class="stat"><small>Classified cars</small><strong id="carCount">16</strong></div><div class="stat"><small>Classes</small><strong>3</strong></div><div class="stat"><small>Race distance</small><strong>37 laps</strong></div><div class="stat"><small>Fastest lap · #66</small><strong>1:17.7785</strong></div></div>
+<div class="demo">HISTORICAL RESULT - Official final classification from Adelaide Race 1. Not live timing. <a href="https://www.gt-world-challenge-australia.com/documents/notice/779/Final%2BResults%2BRace%2B1%2BGTWC%2BAustralia%2Bpowered%2Bby%2BAWS%2BR6.pdf" target="_blank" rel="noopener" style="color:#d9dce3">Open official result PDF</a></div></section>
+</div>
+<section class="panel replay-panel" id="replayPanel">
+ <div class="head"><strong>RACE REPLAY · LAP-BY-LAP RUNNING ORDER</strong><span class="chip">HISTORICAL DATA</span></div>
+ <div class="replay-controls">
+  <button id="prevLap" aria-label="Previous lap">&#9664;</button>
+  <div class="lap-control"><div class="lap-title"><span>SELECTED LAP</span><strong id="lapReadout">LAP 1 / 37</strong></div><input id="lapSlider" type="range" min="1" max="37" value="1" step="1"></div>
+  <button id="nextLap" aria-label="Next lap">&#9654;</button>
+  <select id="replayClass" aria-label="Filter replay by class"><option value="ALL">All classes</option><option value="PRO-AM">Pro-Am</option><option value="AM">Am</option><option value="TROPHY">Trophy</option></select>
+ </div>
+ <div class="replay-summary" id="replaySummary"></div>
+ <div class="scroll"><table><thead><tr><th>POSITION</th><th>CAR</th><th>DRIVER / TEAM</th><th>CLASS</th><th>CLASS POS</th><th>CHANGE VS PREVIOUS LAP</th></tr></thead><tbody id="replayRows"></tbody></table></div>
+ <div class="demo">The lap chart records running order at each lap, not live time gaps. Pit stops and retirements can change the order. Source: NATSOFT Race 1 lap chart, Adelaide 2026. <a href="https://sportscar365.com/wp-content/uploads/2026/11/Provisional-Results-Race-1-GTWC-Australia-powered-by-AWS-R6.pdf#page=5" target="_blank" rel="noopener" style="color:#d9dce3">Open lap chart PDF</a></div>
+</section>
+
+
+<section class="panel position-panel" id="positionPanel">
+ <div class="head"><strong>POSITION HISTORY · RACE PROGRESSION</strong><span class="chip">LAP 1 TO 37</span></div>
+ <div class="position-tools"><div class="position-readout" id="positionReadout">CURSOR: <b>LAP 1</b> · Select cars to compare their race</div><div class="filters" id="positionQuick"><button class="selected" data-preset="leaders">KEY BATTLES</button><button data-preset="all">ALL CARS</button><button data-preset="clear">CLEAR</button></div></div>
+ <div class="position-tools" style="border-top:0"><div class="muted">Choose cars to display. Colors identify class, not team.</div><div class="car-toggles" id="carToggles"></div></div>
+ <div class="position-chart-wrap"><svg class="position-chart" id="positionChart" viewBox="0 0 920 390" role="img" aria-label="Race position history chart. Position one is at the top. Horizontal axis is lap number."></svg></div>
+ <div class="chart-legend"><span class="legend-item"><i class="legend-swatch" style="background:#ff8a00"></i>Pro-Am</span><span class="legend-item"><i class="legend-swatch" style="background:#d4ff00"></i>Am</span><span class="legend-item"><i class="legend-swatch" style="background:#00dcff"></i>Trophy</span><span class="legend-item">Higher on chart = better position</span></div>
+ <div class="chart-note">Each point shows the car's recorded running position at the end of that lap. This is not a lap-time or gap chart. The official lap chart is used for the running order. The vertical cursor follows the lap selector above.</div>
+</section>
+<div class="callout"><b>The big F1-to-GT adjustment:</b> there is an overall order and separate class battles happening at the same time. For example, the #45 finished 10th overall and won the Am class, while the #24 finished 11th overall and won Trophy. That is why the class position matters just as much as overall position.</div>
+<div class="foot">Data source: SRO GT World Challenge Australia, Final Results Race 1, Adelaide Grand Final, 28 November 2026. The event featured 2 safety car periods covering 3 laps. The event used NATSOFT timing. This is a historical dashboard, not a live timing feed. A live version would require an authorised timing-data feed.</div>
+</main>
+<script>
+// Official final classification: 2026 Adelaide Grand Final, Race 1.
+// Gaps are taken from the published final classification. Lapped cars are shown by lap deficit.
+const sample=[
+ {overall:1,car:92,drivers:'Laurin Heinrich / Yasser Shahin',team:'The Bend EMB · Porsche 992 GT3R EVO',cls:'PRO-AM',classPos:1,laps:37,fastest:'1:17.8518',gap:'LEADER',classGap:'LEADER'},
+ {overall:2,car:268,drivers:'Alex Peroni / Mark Rosser',team:'Team BRM · Audi R8 LMS EVO II',cls:'PRO-AM',classPos:2,laps:37,fastest:'1:17.9153',gap:'+0.515',classGap:'+0.515'},
+ {overall:3,car:181,drivers:'Will Davison / Renee Gracie',team:'OnlyFans Racing · Ferrari 296 GT3',cls:'PRO-AM',classPos:3,laps:37,fastest:'1:18.1190',gap:'+0.278',classGap:'+0.793'},
+ {overall:4,car:23,drivers:'Josh Buchan / Cameron Campbell',team:'Zagame Autosport · Ferrari 296 GT3',cls:'PRO-AM',classPos:4,laps:37,fastest:'1:18.0392',gap:'+0.339',classGap:'+1.132'},
+ {overall:5,car:26,drivers:'Jaxon Evans / Elliott Schutte',team:'ARGT · Ferrari 296 GT3',cls:'PRO-AM',classPos:5,laps:37,fastest:'1:18.8219',gap:'+0.319',classGap:'+1.451'},
+ {overall:6,car:1,drivers:'Frédéric Vervisch / Brad Schumacher',team:'Kelso Electrical / Team MPC · Audi R8 LMS EVO II',cls:'PRO-AM',classPos:6,laps:37,fastest:'1:17.7943',gap:'+0.298',classGap:'+1.749'},
+ {overall:7,car:66,drivers:'Scott Andrews / Paul Lucchitti',team:'Move My Wheels by Tigani · Mercedes-AMG GT3 EVO',cls:'PRO-AM',classPos:7,laps:37,fastest:'1:17.7785',gap:'+1.330',classGap:'+3.079'},
+ {overall:8,car:56,drivers:'Oscar Targett / Shane Smollen',team:'Kollosche AMG by Tigani · Mercedes-AMG GT3 EVO',cls:'PRO-AM',classPos:8,laps:37,fastest:'1:18.3938',gap:'+0.499',classGap:'+3.578'},
+ {overall:9,car:666,drivers:'Garnett Patterson / John-Paul Drake',team:'Team BRM · Audi R8 LMS EVO II',cls:'PRO-AM',classPos:9,laps:37,fastest:'1:18.4654',gap:'+1.315',classGap:'+4.893'},
+ {overall:10,car:45,drivers:'Brett Hobson / Michael Sheargold',team:'RAM Motorsport / GWR Australia · Mercedes-AMG GT3 EVO',cls:'AM',classPos:1,laps:37,fastest:'1:18.8641',gap:'+0.577',classGap:'LEADER'},
+ {overall:11,car:24,drivers:'Hamish Fitzsimmons / Paul Stokell',team:'KFC / Team MPC · Audi R8 LMS EVO II',cls:'TROPHY',classPos:1,laps:37,fastest:'1:18.8441',gap:'+0.437',classGap:'LEADER'},
+ {overall:12,car:44,drivers:'Brendon Leitch / Sergio Pires',team:'Geyer Valmont Racing by Tigani · Mercedes-AMG GT3 EVO',cls:'PRO-AM',classPos:10,laps:37,fastest:'1:18.2832',gap:'+0.251',classGap:'+6.157'},
+ {overall:13,car:2,drivers:'Valentino Astuti / Darren Currie',team:'Team MPC · Audi R8 LMS EVO II',cls:'PRO-AM',classPos:11,laps:37,fastest:'1:17.9173',gap:'+0.439',classGap:'+6.596'},
+ {overall:14,car:47,drivers:'James Koundouris / Theo Koundouris',team:'Supabarn Supermarkets / Tigani · Mercedes-AMG GT3 EVO',cls:'AM',classPos:2,laps:36,fastest:'1:21.1580',gap:'1 lap',classGap:'1 lap'},
+ {overall:15,car:9,drivers:'Nick McBride / Marc Cini',team:'Hallmarc / Team MPC · Audi R8 LMS EVO II',cls:'PRO-AM',classPos:12,laps:36,fastest:'1:18.1239',gap:'1 lap',classGap:'1 lap'},
+ {overall:16,car:62,drivers:'Jack Wallis / Adam Wallis',team:'Wallis Motorsport · Porsche 911 GT3R',cls:'TROPHY',classPos:2,laps:34,fastest:'1:19.0672',gap:'3 laps',classGap:'3 laps'},
+ {overall:'NC',car:7,drivers:'Graeme Dowsett',team:'Team NZ · Mercedes-AMG GT3 EVO',cls:'PRO-AM',classPos:null,laps:8,fastest:'1:22.7769',gap:'NC',classGap:'NC',notClassified:true},
+ {overall:'NC',car:71,drivers:'Nathan Halstead',team:'AED Consulting by Tigani · Porsche 911 GT3R',cls:'TROPHY',classPos:null,laps:8,fastest:'1:23.8748',gap:'NC',classGap:'NC',notClassified:true}
+];
+const classCss={'PRO-AM':'proam','AM':'am','TROPHY':'trophy'};
+function draw(filter='ALL'){
+ const list=sample.filter(x=>filter==='ALL'||x.cls===filter);
+ document.getElementById('carCount').textContent=list.filter(x=>!x.notClassified).length;
+ const classOrder=['PRO-AM','AM','TROPHY'];
+ const leaders=classOrder.map(cls=>sample.find(x=>x.cls===cls&&x.classPos===1)).filter(Boolean);
+ document.getElementById('classLeaders').innerHTML=leaders.map(x=>`<div class="leadercard ${classCss[x.cls]}card"><div class="label">${x.cls} LEADER</div><strong>#${x.car} · ${x.drivers.split(' / ')[0]}</strong><small>${x.team} · P${x.overall} overall</small></div>`).join('');
+ document.getElementById('timingRows').innerHTML=list.map(x=>`<tr style="${x.notClassified?'opacity:.55':''}"><td class="position">${x.overall}</td><td class="number">#${x.car}</td><td><div class="driver">${x.drivers}</div><div class="team">${x.team}</div></td><td><span class="class ${classCss[x.cls]}">${x.cls}</span></td><td class="classpos">${x.classPos?'P'+x.classPos:'NC'}</td><td>${x.laps}</td><td>${x.fastest}</td><td class="gap">${x.gap}</td><td class="classgap">${x.classGap}</td></tr>`).join('');
+}
+document.querySelectorAll('#filters button').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#filters button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');draw(btn.dataset.class)}));
+let ytPlayer=null;
+let pendingVideoId='unxWmPAshGk';
+let playerReady=false;
+let autoSync=false;
+let syncAnchors=[];
+let lastVideoTime=0;
+const videoClock=document.getElementById('videoClock');
+const playerStatus=document.getElementById('playerStatus');
+const syncStatus=document.getElementById('syncStatus');
+const anchorCount=document.getElementById('anchorCount');
+function fmtClock(sec){if(!Number.isFinite(sec)||sec<0)return '00:00';const n=Math.floor(sec);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+function setPlayerStatus(msg){playerStatus.textContent=msg;}
+function updateAnchorUI(){anchorCount.textContent=syncAnchors.length+' SYNC POINT'+(syncAnchors.length===1?'':'S');}
+function saveAnchors(){try{localStorage.setItem('gtRaceControlSyncAnchors:'+pendingVideoId,JSON.stringify(syncAnchors));}catch(e){}}
+function loadAnchors(){try{syncAnchors=JSON.parse(localStorage.getItem('gtRaceControlSyncAnchors:'+pendingVideoId)||'[]');if(!Array.isArray(syncAnchors))syncAnchors=[];}catch(e){syncAnchors=[];}updateAnchorUI();}
+function applyAutomaticSync(t){
+ if(!autoSync||syncAnchors.length<2)return;
+ const pts=[...syncAnchors].sort((a,b)=>a.time-b.time);
+ let a=null,b=null;
+ for(let i=0;i<pts.length-1;i++){if(t>=pts[i].time&&t<=pts[i+1].time){a=pts[i];b=pts[i+1];break;}}
+ if(!a||!b){syncStatus.textContent='Video is outside the calibrated sync range. Add another anchor at the current lap.';return;}
+ const fraction=(t-a.time)/(b.time-a.time);
+ const estimated=a.lap+fraction*(b.lap-a.lap);
+ const lap=Math.max(1,Math.min(37,Math.round(estimated)));
+ if(Number(replaySlider.value)!==lap){replaySlider.value=lap;renderReplay();updateTrackCursor();renderPositionChart();}
+ syncStatus.textContent='AUTO MATCH: LAP '+lap+' · Estimated between calibrated points. Add anchors for better accuracy.';
+}
+function onYouTubeIframeAPIReady(){
+ if(ytPlayer)return;
+ ytPlayer=new YT.Player('videoPlayer',{videoId:pendingVideoId,host:'https://www.youtube-nocookie.com',playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1},events:{
+  onReady:()=>{playerReady=true;setPlayerStatus('Player ready. Press play to begin.');},
+  onStateChange:e=>{const labels={[-1]:'Player ready',0:'Video ended',1:'Playing',2:'Paused',3:'Buffering',5:'Video cued'};setPlayerStatus(labels[e.data]||'Player status changed');},
+  onError:e=>{const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'Player could not load'));syncStatus.textContent='Automatic sync requires a working embedded player. Use OPEN ON YOUTUBE if embedding is unavailable.';}
+ }});
+}
+window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
+if(window.YT&&window.YT.Player)onYouTubeIframeAPIReady();
+const ytApi=document.createElement('script');ytApi.src='https://www.youtube.com/iframe_api';document.head.appendChild(ytApi);
+setInterval(()=>{
+ if(!playerReady||!ytPlayer||typeof ytPlayer.getCurrentTime!=='function')return;
+ const t=ytPlayer.getCurrentTime();if(Number.isFinite(t)){lastVideoTime=t;videoClock.textContent=fmtClock(t);applyAutomaticSync(t);}
+},500);
+document.getElementById('loadVideo').addEventListener('click',()=>{
+ const raw=document.getElementById('youtubeUrl').value.trim();if(!raw)return;
+ try{const u=new URL(raw);let id='';if(u.hostname==='youtu.be'||u.hostname.endsWith('.youtu.be'))id=u.pathname.split('/').filter(Boolean)[0]||'';else if(u.hostname==='youtube.com'||u.hostname.endsWith('.youtube.com')){if(u.searchParams.get('v'))id=u.searchParams.get('v');else{const parts=u.pathname.split('/').filter(Boolean);if(['live','embed','shorts'].includes(parts[0]))id=parts[1]||'';}}
+ if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
+ pendingVideoId=id;document.getElementById('openYoutube').href='https://www.youtube.com/watch?v='+id;loadAnchors();
+ if(playerReady&&ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
+ else{setPlayerStatus('YouTube player is still loading.');}
+ }catch(e){alert('Please paste a complete YouTube URL.');}
+});
+document.getElementById('autoSyncToggle').addEventListener('click',()=>{
+ if(syncAnchors.length<2){syncStatus.textContent='Set at least two anchors at different video times before enabling automatic sync.';return;}
+ autoSync=!autoSync;const b=document.getElementById('autoSyncToggle');b.setAttribute('aria-pressed',String(autoSync));b.textContent=autoSync?'AUTO SYNC ON':'AUTO SYNC OFF';
+ syncStatus.textContent=autoSync?'Automatic lap matching is active.':'Automatic lap matching is paused.';
+});
+document.getElementById('setSyncAnchor').addEventListener('click',()=>{
+ if(!playerReady||!ytPlayer||typeof ytPlayer.getCurrentTime!=='function'){syncStatus.textContent='The embedded YouTube player is not ready. Automatic sync cannot read a separate browser tab.';return;}
+ const t=ytPlayer.getCurrentTime(),lap=Number(replaySlider.value);
+ if(!Number.isFinite(t)){syncStatus.textContent='Could not read the current video position.';return;}
+ const existing=syncAnchors.findIndex(a=>Math.abs(a.time-t)<2);
+ const point={time:t,lap};if(existing>=0)syncAnchors[existing]=point;else syncAnchors.push(point);
+ syncAnchors.sort((a,b)=>a.time-b.time);saveAnchors();updateAnchorUI();
+ syncStatus.textContent='Saved anchor: video '+fmtClock(t)+' = lap '+lap+'. Add another anchor at a later or earlier lap.';
+});
+document.getElementById('clearSyncAnchors').addEventListener('click',()=>{syncAnchors=[];autoSync=false;document.getElementById('autoSyncToggle').setAttribute('aria-pressed','false');document.getElementById('autoSyncToggle').textContent='AUTO SYNC OFF';saveAnchors();updateAnchorUI();syncStatus.textContent='Sync points cleared. Add at least two new anchors.';});
+loadAnchors();
+
+const trackOverlay=document.getElementById('trackOverlay');
+const mapToggle=document.getElementById('mapToggle');
+const mapSolid=document.getElementById('mapSolid');
+function setTrackMapVisible(visible){trackOverlay.classList.toggle('hidden',!visible);mapToggle.setAttribute('aria-expanded',String(visible));mapToggle.textContent=visible?'HIDE TRACK MAP':'SHOW TRACK MAP';}
+mapToggle.addEventListener('click',()=>setTrackMapVisible(trackOverlay.classList.contains('hidden')));
+document.getElementById('mapClose').addEventListener('click',()=>setTrackMapVisible(false));
+const driverOverlay=document.getElementById('driverOverlay'),driverToggle=document.getElementById('driverToggle');
+driverToggle.addEventListener('click',()=>{const hidden=!driverOverlay.classList.contains('hidden');driverOverlay.classList.toggle('hidden',hidden);driverToggle.textContent=hidden?'SHOW TIMING':'HIDE TIMING';driverToggle.setAttribute('aria-expanded',String(!hidden));});
+const driverDragHandle=document.getElementById('driverDragHandle');let driverDrag=null;
+driverDragHandle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=driverOverlay.getBoundingClientRect(),p=driverOverlay.parentElement.getBoundingClientRect();driverDrag={x:e.clientX,y:e.clientY,left:r.left-p.left,top:r.top-p.top,parent:p};driverOverlay.classList.add('dragging');driverDragHandle.setPointerCapture(e.pointerId);});
+driverDragHandle.addEventListener('pointermove',e=>{if(!driverDrag)return;const p=driverDrag.parent,w=driverOverlay.offsetWidth,h=driverOverlay.offsetHeight;const left=Math.max(0,Math.min(p.width-w,driverDrag.left+e.clientX-driverDrag.x));const top=Math.max(0,Math.min(p.height-h,driverDrag.top+e.clientY-driverDrag.y));driverOverlay.style.left=left+'px';driverOverlay.style.top=top+'px';driverOverlay.style.right='auto';driverOverlay.style.bottom='auto';});
+function endDriverDrag(){driverDrag=null;driverOverlay.classList.remove('dragging');}driverDragHandle.addEventListener('pointerup',endDriverDrag);driverDragHandle.addEventListener('pointercancel',endDriverDrag);
+const driverResizeSE=document.getElementById('driverResizeSE');let driverResize=null;
+driverResizeSE.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const r=driverOverlay.getBoundingClientRect(),p=driverOverlay.parentElement.getBoundingClientRect();driverResize={x:e.clientX,y:e.clientY,width:r.width,height:r.height,left:r.left-p.left,top:r.top-p.top,parent:p};driverResizeSE.setPointerCapture(e.pointerId);});
+driverResizeSE.addEventListener('pointermove',e=>{if(!driverResize)return;const d=driverResize;driverOverlay.style.width=Math.max(175,Math.min(d.parent.width-d.left,d.width+e.clientX-d.x))+'px';driverOverlay.style.height=Math.max(120,Math.min(d.parent.height-d.top,d.height+e.clientY-d.y))+'px';driverOverlay.style.maxHeight='none';});
+function endDriverResize(){driverResize=null;}driverResizeSE.addEventListener('pointerup',endDriverResize);driverResizeSE.addEventListener('pointercancel',endDriverResize);
+
+mapSolid.addEventListener('click',()=>{const solid=!trackOverlay.classList.contains('solid');trackOverlay.classList.toggle('solid',solid);mapSolid.setAttribute('aria-pressed',String(solid));mapSolid.textContent=solid?'TRANSPARENT':'SOLID';});
+// Reset returns the map to its compact floating default. Resize from the top-left corner while keeping the opposite corner anchored.
+document.getElementById('mapReset').addEventListener('click',()=>{trackOverlay.style.width='330px';trackOverlay.style.height='260px';trackOverlay.style.right='14px';trackOverlay.style.bottom='14px';trackOverlay.style.left='';trackOverlay.style.top='';trackOverlay.classList.remove('solid');mapSolid.setAttribute('aria-pressed','false');mapSolid.textContent='SOLID';});
+const mapResizeNW=document.getElementById('mapResizeNW');let resizeState=null;
+mapResizeNW.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const r=trackOverlay.getBoundingClientRect(),p=trackOverlay.parentElement.getBoundingClientRect();resizeState={x:e.clientX,y:e.clientY,width:r.width,height:r.height,left:r.left-p.left,top:r.top-p.top,parent:p,right:r.right-p.left,bottom:r.bottom-p.top};mapResizeNW.setPointerCapture(e.pointerId);});
+mapResizeNW.addEventListener('pointermove',e=>{if(!resizeState)return;const s=resizeState,dx=e.clientX-s.x,dy=e.clientY-s.y;const width=Math.max(180,Math.min(s.right,s.width-dx)),height=Math.max(140,Math.min(s.bottom,s.height-dy));trackOverlay.style.width=width+'px';trackOverlay.style.height=height+'px';trackOverlay.style.left=(s.right-width)+'px';trackOverlay.style.top=(s.bottom-height)+'px';trackOverlay.style.right='auto';trackOverlay.style.bottom='auto';});
+function endMapResize(){resizeState=null;}mapResizeNW.addEventListener('pointerup',endMapResize);mapResizeNW.addEventListener('pointercancel',endMapResize);
+// Drag the map by its small title bar. The resize grip remains available in the top-left corner.
+const dragHandle=document.getElementById('mapDragHandle');let dragState=null;
+dragHandle.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=trackOverlay.getBoundingClientRect(),parent=trackOverlay.parentElement.getBoundingClientRect();dragState={x:e.clientX,y:e.clientY,left:r.left-parent.left,top:r.top-parent.top,parent};trackOverlay.classList.add('dragging');dragHandle.setPointerCapture(e.pointerId);});
+dragHandle.addEventListener('pointermove',e=>{if(!dragState)return;const p=dragState.parent,w=trackOverlay.offsetWidth,h=trackOverlay.offsetHeight;const left=Math.max(0,Math.min(p.width-w,dragState.left+e.clientX-dragState.x));const top=Math.max(0,Math.min(p.height-h,dragState.top+e.clientY-dragState.y));trackOverlay.style.left=left+'px';trackOverlay.style.top=top+'px';trackOverlay.style.right='auto';trackOverlay.style.bottom='auto';});
+function endMapDrag(){dragState=null;trackOverlay.classList.remove('dragging');}dragHandle.addEventListener('pointerup',endMapDrag);dragHandle.addEventListener('pointercancel',endMapDrag);
+
+// Lap chart data is transcribed from the published NATSOFT Race 1 lap chart.
+// Each array is one running-order position, with entries for laps 1 through 30.
+const chartRows=[
+ [268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268,268],
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,92,92,92,92,268,268,268,268,268,268,268,268,268,268,268,268,268],
+ [92,92,92,92,92,92,92,92,92,92,92,92,92,268,268,268,268,268,181,181,181,181,181,181,181,181,181,181,181,181],
+ [26,26,26,26,26,26,26,26,26,26,26,26,26,181,181,181,181,181,23,23,23,23,23,23,23,23,23,23,23,23],
+ [181,181,181,181,181,181,181,181,181,181,181,181,181,26,26,26,26,26,66,66,66,66,66,66,66,66,66,66,66,66],
+ [56,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,23,66,66,66,66,66,66,66,66,66,66,66,66],
+ [23,56,66,66,66,66,66,66,66,66,66,66,66,66,66,66,2,66,1,1,1,1,1,1,1,1,1,1,1,1],
+ [24,66,66,56,56,24,24,24,24,24,24,24,24,2,2,666,1,56,56,56,56,56,56,56,56,56,56,56,56,56],
+ [66,24,24,24,24,44,44,44,44,44,44,44,44,2,666,666,66,56,666,62,62,62,62,62,62,666,666,666,666,666],
+ [44,44,44,44,44,2,2,2,2,2,2,2,2,666,56,56,56,62,62,666,666,666,666,666,62,62,62,62,62,62],
+ [2,2,2,2,2,56,56,56,56,56,56,56,56,9,9,62,2,45,45,45,45,45,45,45,45,45,45,45,45,45],
+ [666,7,7,7,7,666,666,666,666,666,666,666,666,9,44,44,47,47,47,2,24,24,24,24,24,24,24,24,24,24],
+ [7,666,47,47,47,7,7,7,47,47,47,47,47,44,24,62,45,45,2,24,47,47,44,44,44,44,44,44,44,44],
+ [9,9,666,666,666,47,47,47,45,45,45,45,45,47,47,47,24,24,24,47,44,47,47,47,2,2,2,2,2,2],
+ [47,47,45,45,45,45,45,45,9,9,9,9,9,62,62,45,44,44,44,2,2,2,2,2,47,47,47,47,47,47],
+ [62,45,9,9,9,9,9,9,62,62,62,62,62,45,45,24,9,9,9,9,9,9,9,9,9,9,9,9,9,9],
+ [45,62,62,62,62,62,62,62,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],
+ [71,71,71,71,71,71,71,71,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]
+];
+const lateLaps={
+ 31:[92,268,181,23,26,66,1,56,666,62,45,24,44,2,47,9],
+ 32:[92,268,181,23,26,66,1,56,666,62,45,24,44,2,47,9],
+ 33:[92,268,181,23,26,66,1,56,666,62,45,24,44,2,47,9],
+ 34:[92,268,181,23,26,66,1,56,666,62,45,24,44,2,47,9],
+ 35:[92,268,181,23,26,66,1,56,666,45,24,44,2,47,9],
+ 36:[92,268,181,23,26,66,1,56,666,45,24,44,2,47,9],
+ 37:[92,268,181,23,26,66,1,56,666,45,24,44,2]
+};
+const carByNumber=new Map(sample.map(x=>[x.car,x]));
+const replaySlider=document.getElementById('lapSlider');
+function updateTrackCursor(){
+ const lap=Number(replaySlider.value),route=document.getElementById('trackRoute');
+ if(!route)return;
+ const length=route.getTotalLength(),point=route.getPointAtLength(length*((lap-1)/36));
+ for(const id of ['trackCursor','trackCursorHalo']){const el=document.getElementById(id);el.setAttribute('cx',point.x);el.setAttribute('cy',point.y);}
+ const label=document.getElementById('trackLapValue');if(label)label.textContent=String(lap).padStart(2,'0')+' / 37';
+}
+function orderAtLap(lap){
+ if(lap>=31)return lateLaps[lap]||[];
+ return chartRows.map(row=>row[lap-1]).filter(n=>n!==null&&n!==undefined);
+}
+function renderReplay(){
+ const lap=Number(replaySlider.value),order=orderAtLap(lap),filter=document.getElementById('replayClass').value;
+ const prior=lap>1?orderAtLap(lap-1):[];
+ const shown=order.map((num,index)=>({num,index,car:carByNumber.get(num)})).filter(x=>x.car&&(filter==='ALL'||x.car.cls===filter));
+ const classCounts={};shown.forEach(x=>{classCounts[x.car.cls]=(classCounts[x.car.cls]||0)+1;x.classPos=classCounts[x.car.cls]});
+ document.getElementById('lapReadout').textContent=`LAP ${lap} / 37`;
+ document.getElementById('replaySummary').innerHTML=`<span><b>${order.length}</b> cars on chart</span><span><b>${shown.length}</b> shown</span><span>Running order from official lap chart</span>`;
+ document.getElementById('replayRows').innerHTML=shown.map(x=>{
+   const previous=prior.indexOf(x.num),change=lap===1?'START':previous<0?'NEW':previous>x.index?`▲ ${previous-x.index}`:previous<x.index?`▼ ${x.index-previous}`:'-';
+   const moveClass=change.startsWith('▲')?'up':change.startsWith('▼')?'down':'same';
+   return `<tr class="${x.index===0?'replay-row-leader':''}"><td class="position">P${x.index+1}</td><td class="number">#${x.num}</td><td><div class="driver">${x.car.drivers}</div><div class="team">${x.car.team}</div></td><td><span class="class ${classCss[x.car.cls]}">${x.car.cls}</span></td><td class="classpos">P${x.classPos}</td><td class="movement ${moveClass}">${change}</td></tr>`;
+ }).join('');
+ // Compact broadcast timing tower: same lap-by-lap order, showing the first seven crews.
+ document.getElementById('driverLapLabel').textContent=`LAP ${lap} / 37`;
+ document.getElementById('driverOverlayRows').innerHTML=order.slice(0,7).map((num,index)=>{const c=carByNumber.get(num);if(!c)return '';const clsColor={'PRO-AM':'#ff9b36','AM':'#d4ff00','TROPHY':'#00dcff'}[c.cls]||'#fff';return `<div class="driver-line ${index===0?'leader':''}"><span class="p">P${index+1}</span><span class="carno">#${num}</span><span class="crew"><b>${c.drivers}</b><small>${c.team}</small></span><span class="cls" style="color:${clsColor}">${c.cls}</span></div>`;}).join('');
+}
+replaySlider.addEventListener('input',()=>{renderReplay();updateTrackCursor();});
+document.getElementById('prevLap').addEventListener('click',()=>{replaySlider.value=Math.max(1,Number(replaySlider.value)-1);renderReplay();updateTrackCursor();});
+document.getElementById('nextLap').addEventListener('click',()=>{replaySlider.value=Math.min(37,Number(replaySlider.value)+1);renderReplay();updateTrackCursor();});
+document.getElementById('replayClass').addEventListener('change',renderReplay);
+
+// Position history uses the same official lap-chart transcription as the replay above.
+const graphColors={'PRO-AM':'#ff8a00','AM':'#d4ff00','TROPHY':'#00dcff'};
+const graphDefaults=[92,268,181,45,24];
+let selectedGraphCars=new Set(graphDefaults);
+function positionsForCar(num){
+ const positions=[];
+ for(let lap=1;lap<=37;lap++){
+  const order=orderAtLap(lap),idx=order.indexOf(num);
+  positions.push(idx<0?null:idx+1);
+ }
+ return positions;
+}
+function renderCarToggles(){
+ const host=document.getElementById('carToggles');
+ host.innerHTML=sample.filter(x=>!x.notClassified).map(x=>`<label class="car-toggle"><input type="checkbox" data-car="${x.car}" ${selectedGraphCars.has(x.car)?'checked':''}><span>#${x.car}</span></label>`).join('');
+ host.querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{
+  const num=Number(el.dataset.car);if(el.checked)selectedGraphCars.add(num);else selectedGraphCars.delete(num);renderPositionChart();
+ }));
+}
+function renderPositionChart(){
+ const svg=document.getElementById('positionChart'),W=920,H=390,L=52,R=18,T=22,B=42,plotW=W-L-R,plotH=H-T-B;
+ const x=lap=>L+(lap-1)*plotW/36, y=pos=>T+(pos-1)*plotH/17;
+ let out='';
+ for(let pos=1;pos<=18;pos++){
+  const yy=y(pos);out+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#252a32" stroke-width="1"/><text x="${L-12}" y="${yy+4}" fill="#858d99" font-size="10" text-anchor="end">P${pos}</text>`;
+ }
+ for(let lap=1;lap<=37;lap++)if(lap===1||lap%5===0||lap===37){const xx=x(lap);out+=`<line x1="${xx}" y1="${T}" x2="${xx}" y2="${H-B}" stroke="#1d222a" stroke-width="1"/><text x="${xx}" y="${H-15}" fill="#858d99" font-size="10" text-anchor="middle">${lap}</text>`;}
+ const cursorLap=Number(replaySlider.value),cx=x(cursorLap);
+ out+=`<line x1="${cx}" y1="${T-5}" x2="${cx}" y2="${H-B}" stroke="#f3f4f6" stroke-width="1.3" stroke-dasharray="4 4" opacity=".7"/>`;
+ const dash=['','7 3','2 3','10 3 2 3','5 2'];
+ for(const num of selectedGraphCars){
+  const car=carByNumber.get(num);if(!car)continue;
+  const vals=positionsForCar(num);let segment=[];
+  const flush=()=>{if(segment.length>1){const d=segment.map((pt,i)=>`${i?'L':'M'} ${pt[0].toFixed(1)} ${pt[1].toFixed(1)}`).join(' ');out+=`<path d="${d}" fill="none" stroke="${graphColors[car.cls]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash[num%dash.length]}" opacity=".95"/>`;}};
+  vals.forEach((pos,i)=>{if(pos===null){flush();segment=[];}else segment.push([x(i+1),y(pos)]);});flush();
+  const current=vals[cursorLap-1];if(current!==null&&current!==undefined)out+=`<circle cx="${cx}" cy="${y(current)}" r="4.5" fill="${graphColors[car.cls]}" stroke="#090a0d" stroke-width="1.5"><title>#${num}: P${current} on lap ${cursorLap}</title></circle>`;
+  const last=vals.map((v,i)=>v===null?null:{v,i}).filter(Boolean).slice(-1)[0];
+  if(last)out+=`<text x="${Math.min(W-R-34,x(last.i+1)+7)}" y="${y(last.v)-5}" fill="${graphColors[car.cls]}" font-size="10" font-weight="800">#${num}</text>`;
+ }
+ svg.innerHTML=out;
+ document.getElementById('positionReadout').innerHTML=`CURSOR: <b>LAP ${cursorLap}</b> · ${selectedGraphCars.size} car${selectedGraphCars.size===1?'':'s'} selected`;
+}
+document.querySelectorAll('#positionQuick button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('#positionQuick button').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');
+ const preset=btn.dataset.preset;
+ if(preset==='leaders')selectedGraphCars=new Set(graphDefaults);
+ else if(preset==='all')selectedGraphCars=new Set(sample.filter(x=>!x.notClassified).map(x=>x.car));
+ else selectedGraphCars.clear();
+ renderCarToggles();renderPositionChart();
+}));
+replaySlider.addEventListener('input',renderPositionChart);
+renderCarToggles();
+renderPositionChart();
+
+draw();
+renderReplay();
+updateTrackCursor();
+</script></body></html>
