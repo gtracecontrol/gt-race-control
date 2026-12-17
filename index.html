@@ -662,6 +662,27 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
 #youtubeContent .youtube-search-results.is-scrolling::-webkit-scrollbar-track{background:transparent}
 #youtubeContent .youtube-search-results.is-scrolling::-webkit-scrollbar-thumb{background:#626873;border-radius:999px}
 
+
+/* Dismiss YouTube search results when the user clicks outside the search/results area. */
+#youtubeContent.search-dismissed .youtube-search-results,
+#youtubeContent.search-dismissed .youtube-search-status{display:none!important}
+#youtubeContent .youtube-search-results{transition:opacity .15s ease}
+#broadcastLayout.youtube-mode:fullscreen .broadcast-screen .video,
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video{
+ width:min(100%,calc((100vh - 190px)*16/9));
+ max-width:100%;
+ height:auto;
+ max-height:calc(100vh - 190px);
+ aspect-ratio:16/9;
+ min-height:0;
+ margin:0 auto;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen{display:flex;justify-content:center;align-items:center}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video iframe{width:100%;height:100%;object-fit:contain}
+@media(max-height:600px){
+ :fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video{width:min(100%,calc((100vh - 125px)*16/9));max-height:calc(100vh - 125px)}
+}
+
 </style></head>
 <body>
 <header>
@@ -1777,7 +1798,14 @@ applyPreferences();
  const button=document.getElementById('youtubeSearchButton');
  const status=document.getElementById('youtubeSearchStatus');
  const results=document.getElementById('youtubeSearchResults');
- document.addEventListener('click',event=>{if(!form.contains(event.target))input.blur();});
+ const youtubeContent=document.getElementById('youtubeContent');
+ document.addEventListener('click',event=>{
+  const insideSearch=form.contains(event.target);
+  const insideResults=results.contains(event.target);
+  if(!insideSearch)input.blur();
+  if(!insideSearch&&!insideResults)youtubeContent.classList.add('search-dismissed');
+ });
+ input.addEventListener('focus',()=>youtubeContent.classList.remove('search-dismissed'));
  const modeButtons=[...document.querySelectorAll('[data-search-type]')];
  let searchType='video';
  modeButtons.forEach(modeButton=>modeButton.addEventListener('click',()=>{
@@ -1788,6 +1816,7 @@ applyPreferences();
  form.addEventListener('submit',async event=>{
   event.preventDefault();
   document.getElementById('tabYoutube').click();
+  youtubeContent.classList.remove('search-dismissed');
   const query=input.value.trim();
   if(!query){status.textContent='Enter something to search for.';input.focus();return;}
   button.disabled=true;button.textContent='…';
