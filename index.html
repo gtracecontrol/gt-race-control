@@ -1019,54 +1019,43 @@ html::-webkit-scrollbar-thumb{background:auto!important;border:0!important;borde
 }
 
 
-/* YouTube tab only: subtle rounded search, lighter player frame, usable fullscreen. */
+/* YouTube player finish: keep the same panel language as GT Race Control. */
 #broadcastLayout.youtube-mode .broadcast-panel{
-  border:1px solid #292e36!important;
-  border-radius:12px!important;
-  box-shadow:0 5px 18px rgba(0,0,0,.22)!important;
+  border-radius:0!important;
+  border:1px solid #333033!important;
+  border-top-color:#5a302c!important;
+  box-shadow:0 14px 38px #0007!important;
   overflow:hidden!important;
 }
 #broadcastLayout.youtube-mode .broadcast-heading{
-  min-height:52px!important;
-  padding:7px 12px!important;
-  border-bottom:1px solid #252a31!important;
+  min-height:58px!important;
+  padding:12px 14px!important;
+  border-bottom:1px solid #332b2b!important;
 }
 #broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search{
-  height:32px!important;
-  min-height:32px!important;
-  border:1px solid rgba(145,155,170,.22)!important;
-  border-radius:999px!important;
-  background:rgba(255,255,255,.035)!important;
+  height:36px!important;
+  min-height:36px!important;
+  border:1px solid #30343d!important;
+  border-radius:6px!important;
+  background:#111318!important;
   box-shadow:none!important;
-  opacity:.88!important;
+  opacity:.94!important;
   overflow:hidden!important;
 }
 #broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search:focus-within{
-  border-color:rgba(145,155,170,.48)!important;
-  background:rgba(255,255,255,.06)!important;
-  opacity:1!important;
+  border-color:var(--gt-red)!important;
+  background:#14171c!important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--gt-red) 15%,transparent)!important;
 }
 #broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search input{
   background:transparent!important;
-  font-size:13px!important;
+  font-size:12px!important;
 }
 #broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search button{
-  opacity:.72!important;
+  opacity:.82!important;
 }
 
-/* Keep the browser/page scrollbar visible, including while the dashboard is fullscreen. */
-html,body{
-  overflow-y:auto!important;
-  scrollbar-width:thin!important;
-  scrollbar-color:#626873 #11141a!important;
-}
-html::-webkit-scrollbar,body::-webkit-scrollbar{width:9px!important;height:9px!important}
-html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:#11141a!important}
-html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{
-  background:#626873!important;border:2px solid #11141a!important;border-radius:8px!important;
-}
-
-/* Fullscreen remains a scrollable dashboard: retain the player top edge and controls. */
+/* Fullscreen keeps the GT-style panel edge and player controls visible. */
 :fullscreen #broadcastLayout.youtube-mode{
   position:relative!important;
   inset:auto!important;
@@ -1074,11 +1063,11 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{
   height:100vh!important;
   max-height:100vh!important;
   margin:0!important;
-  padding:10px 12px 28px!important;
+  padding:8px 10px 20px!important;
   box-sizing:border-box!important;
   overflow-x:hidden!important;
   overflow-y:auto!important;
-  background:#000!important;
+  background:#08090b!important;
 }
 :fullscreen #broadcastLayout.youtube-mode .broadcast-panel{
   position:relative!important;
@@ -1088,21 +1077,21 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{
   min-height:0!important;
   max-height:none!important;
   margin:0 auto!important;
-  padding:0!important;
-  border:1px solid #292e36!important;
-  border-radius:12px!important;
-  box-shadow:0 5px 18px rgba(0,0,0,.22)!important;
-  overflow:visible!important;
-  background:#000!important;
+  border-radius:0!important;
+  border:1px solid #333033!important;
+  border-top-color:#5a302c!important;
+  box-shadow:0 14px 38px #0007!important;
+  overflow:hidden!important;
+  background:linear-gradient(180deg,#121419 0%,#0e1014 100%)!important;
 }
 :fullscreen #broadcastLayout.youtube-mode .broadcast-heading{
   display:grid!important;
   position:sticky!important;
   top:0!important;
   z-index:20!important;
-  min-height:52px!important;
-  background:#11141a!important;
-  border-bottom:1px solid #292e36!important;
+  min-height:58px!important;
+  background:#111318!important;
+  border-bottom:1px solid #332b2b!important;
 }
 :fullscreen #broadcastLayout.youtube-mode .broadcast-screen{
   position:relative!important;
@@ -1112,20 +1101,22 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{
   min-height:0!important;
   padding:0!important;
   margin:0!important;
-  overflow:visible!important;
+  overflow:hidden!important;
   display:flex!important;
   align-items:center!important;
   justify-content:center!important;
+  background:#030405!important;
 }
 :fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video{
   position:relative!important;
   inset:auto!important;
-  flex:0 0 auto!important;
-  width:min(100%,177.7778vh)!important;
+  flex:0 1 auto!important;
+  width:min(100%,calc((100vh - 190px)*16/9))!important;
   height:auto!important;
   aspect-ratio:16/9!important;
   max-width:100%!important;
-  max-height:none!important;
+  max-height:calc(100vh - 190px)!important;
+  min-height:0!important;
   margin:0 auto!important;
 }
 :fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video iframe,
@@ -1136,7 +1127,6 @@ html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{
   width:100%!important;
   height:100%!important;
 }
-
 </style></head>
 <body>
 <header>
