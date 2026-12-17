@@ -565,6 +565,7 @@ async function identifyEventFromVideo(videoId){
    .replace(/\s+RACE\s*(?:[12]|ONE|TWO)\s*$/i,'')
    .replace(/^[|I\s]+/,'').trim();
   const eventName=entryList?.event||cleanedEventName||'Historical GTWC event';
+  const venueMatch=window.GTWC_CALENDAR.find(event=>event.aliases.some(alias=>eventName.toLowerCase().includes(alias.toLowerCase())||alias.toLowerCase().includes(eventName.toLowerCase())));
   const season=Number(entryList?.season)||year;
   const region=String(video?.series||entryList?.series||'').toLowerCase();
   const regionSlug=region.includes('europe')?'europe':region.includes('america')?'america':region.includes('asia')?'asia':'australia';
@@ -574,7 +575,7 @@ async function identifyEventFromVideo(videoId){
   const historicalEvent={
    event:eventName,
    series:seriesLabel,
-   country:'--',
+   country:venueMatch?.country||'--',
    start:videoDate||String(season)+'-01-01',
    end:videoDate||String(season)+'-01-01',
    round:'Season '+season,
