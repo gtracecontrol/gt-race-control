@@ -54,7 +54,7 @@ end;
 $$;
 
 create or replace function public.gtwc_claim_test_flyby()
-returns jsonb language plpgsql security definer set search_path=public as $
+returns jsonb language plpgsql security definer set search_path=public as $$
 declare current_profile public.gtwc_profiles%rowtype;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
@@ -69,7 +69,7 @@ begin
   values(auth.uid(),500,'test_flyby','Cinnamoroll test fly-by');
   return jsonb_build_object('awarded',true,'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes,'last_cinnamoroll_bonus_at',current_profile.last_cinnamoroll_bonus_at);
 end;
-$;
+$$;
 
 create or replace function public.gtwc_get_xp_log()
 returns table(created_at timestamptz,xp_delta bigint,reason text,source_title text)
