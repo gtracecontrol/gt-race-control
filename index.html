@@ -532,6 +532,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 </main>
 <script src="data/calendar-2027.js"></script>
 <script src="data/entries/2025-monza.js"></script>
+<script src="party-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let ytPlayer=null,pendingVideoId='',playerReady=false;
@@ -1143,6 +1144,7 @@ function partyRenderMembers(){
  const members=partyMembers();
  const host=members.find(member=>member.isHost);
  if(host)partyHostId=host.user_id;
+ if(members.length){partyEl('partyPillText').textContent='IN PARTY';partyEl('partyOpenButton').classList.add('active');}
  partyEl('partyCount').textContent=members.length+'/'+PARTY_MAX_MEMBERS;
  partyEl('partyPresence').hidden=false;
  partyEl('partyAvatars').innerHTML='';
@@ -1220,9 +1222,10 @@ async function partyStartRoom(code,isHost){
  partyEl('partyRoom').hidden=false;partyEl('partyActions').hidden=true;
  partyEl('partyHostNote').textContent=isHost?'You are the host. Your play, pause, seek, and video selection control the party.':'The host controls playback. Your player will follow automatically.';
  partyFeedback(isHost?'Creating your room...':'Joining room...');
- partyChannel=partyClient.channel('gtwc-watch-party-'+code,{config:{presence:{key:partyUser.id},broadcast:{self:false}}});
+ partyChannel=partyClient.channel('gtwc-watch-party-'+code,{config:{private:true,presence:{key:partyUser.id},broadcast:{self:false}}});
  partyChannel.on('presence',{event:'sync'},()=>{
   partyRenderMembers();
+  if(!partyIsHost&&partyHostId)partyChannel.send({type:'broadcast',event:'party',payload:{type:'sync-request',hostId:partyHostId}});
   if(!partyIsHost&&!partyHostId){partyFeedback('Waiting for the host to appear...');}
  });
  partyChannel.on('broadcast',{event:'party'},({payload})=>partyHandleMessage(payload));
