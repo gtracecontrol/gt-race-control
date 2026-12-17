@@ -68,14 +68,12 @@ begin
   select coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
     into already_owned from public.gtwc_profiles where user_id=auth.uid();
   update public.gtwc_profiles
-     set watch_xp=watch_xp+500,last_test_flyby_at=now(),
+     set watch_xp=watch_xp+500,last_test_flyby_at=null,
          cinnamoroll_collection=case when coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
            then coalesce(cinnamoroll_collection,'[]'::jsonb)
            else coalesce(cinnamoroll_collection,'[]'::jsonb) || jsonb_build_array(p_collectible_id) end
    where user_id=auth.uid()
-     and (last_test_flyby_at is null or last_test_flyby_at<=now()-interval '20 minutes')
   returning * into current_profile;
-  if not found then return jsonb_build_object('awarded',false,'reason','cooldown'); end if;
   insert into public.gtwc_xp_activity(user_id,xp_delta,reason,source_title)
   values(auth.uid(),500,'test_flyby','Cinnamoroll test fly-by');
   return jsonb_build_object('awarded',true,'new_collectible',not coalesce(already_owned,false),
