@@ -540,24 +540,28 @@ async function identifyEventFromVideo(videoId){
  if(videoTitle)setVideoTitle(videoTitle);
  else setVideoTitle('YouTube video loaded');
  const title=videoTitle.toLocaleLowerCase();
- const match=window.GTWC_CALENDAR.find(event=>event.aliases.some(alias=>title.includes(alias.toLocaleLowerCase())));
+ const video=VIDEO_LIBRARY.find(item=>item.id===videoId);
+ const year=Number(String(video?.date||'').slice(0,4))||Number((title.match(/\\b20\\d{2}\\b/)||[])[0]);
+ // A circuit-name match is valid only when the calendar event belongs to the same season.
+ const match=year?window.GTWC_CALENDAR.find(event=>Number(String(event.start||'').slice(0,4))===year&&event.aliases.some(alias=>title.includes(alias.toLocaleLowerCase()))):null;
  if(match){
   renderEvent(match);
   document.getElementById('eventState').textContent='MATCHED VIDEO TITLE';
-  setPlayerStatus('Identified '+match.series+' at '+match.event+' from the YouTube title.');
+  setPlayerStatus('Identified '+match.series+' at '+match.event+' in '+year+' from the YouTube title.');
   return;
  }
- // Historical entry lists can identify an event even when it is not in the current season calendar.
+ // Historical videos must never inherit a same-circuit event from the current-season calendar.
  const entryList=window.GTWC_ENTRY_LISTS?.[activeEntryKey];
  if(entryList){
+  const videoDate=video?.date||'';
   const historicalEvent={
    event:entryList.event,
    series:entryList.series,
-   country:'Italy',
-   start:'2025-05-30',
-   end:'2025-06-01',
-   round:'Endurance Cup',
-   calendarUrl:'https://www.gt-world-challenge-europe.com/calendar'
+   country:'--',
+   start:videoDate||String(entryList.season)+'-01-01',
+   end:videoDate||String(entryList.season)+'-01-01',
+   round:'Season '+entryList.season,
+   calendarUrl:'https://www.gt-world-challenge-'+(String(entryList.series||'').toLowerCase().includes('europe')?'europe':String(entryList.series||'').toLowerCase().includes('america')?'america':String(entryList.series||'').toLowerCase().includes('asia')?'asia':'australia')+'.com/calendar'
   };
   renderEvent(historicalEvent);
   document.getElementById('eventState').textContent='HISTORICAL EVENT MATCH';
@@ -572,7 +576,7 @@ async function identifyEventFromVideo(videoId){
   setPlayerStatus('Video title found, but no matching event was found in the published calendar.');
  }
 }
-document.getElementById('loadVideo').addEventListener('click',()=>{
+document.getElementById('loadVideo').addEventListener('click',async()=>{
  const raw=document.getElementById('youtubeUrl').value.trim();if(!raw)return;
  try{const u=new URL(raw);let id='';
   if(u.hostname==='youtu.be'||u.hostname.endsWith('.youtu.be'))id=u.pathname.split('/').filter(Boolean)[0]||'';
@@ -580,10 +584,11 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
   if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
   const host=document.getElementById('videoPlayerHost');
   if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;playerReady=false;}
-  pendingVideoId=id;setVideoTitle('Loading video title...');setActiveEntryListForVideo(id);const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
-  identifyEventFromVideo(id);
+  pendingVideoId=id;setVideoTitle('Loading video title...');const entryListReady=setActiveEntryListForVideo(id);const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
   if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
   else{if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
+  await entryListReady;
+  identifyEventFromVideo(id);
  }catch(e){alert('Please paste a complete YouTube URL.');}
 });
 
@@ -860,6 +865,8 @@ function formatVideoViews(count){
  if(!Number.isFinite(Number(count))||Number(count)<0)return '';
  return new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(Number(count))+' views';
 }
+const libraryOpenYears=new Set();
+const libraryOpenCategories=new Set();
 function renderVideoLibrary(){
  const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
  const type=document.getElementById('libraryType').value,series=document.getElementById('librarySeries').value;
@@ -870,16 +877,19 @@ function renderVideoLibrary(){
  const years=[...new Set(videos.map(v=>v.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
  years.forEach(year=>{
   const yearSection=document.createElement('section');yearSection.className='library-year-group';
-  const yearButton=document.createElement('button');yearButton.type='button';yearButton.className='library-year-toggle';yearButton.setAttribute('aria-expanded','false');yearButton.innerHTML='<span>'+year+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
+  const yearButton=document.createElement('button');yearButton.type='button';yearButton.className='library-year-toggle';yearButton.setAttribute('aria-expanded',String(libraryOpenYears.has(year)));yearButton.innerHTML='<span>'+year+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
   const yearContent=document.createElement('div');yearContent.className='library-year-content';
-  yearButton.addEventListener('click',()=>{const open=yearSection.classList.toggle('is-expanded');yearButton.setAttribute('aria-expanded',String(open));});
+  if(libraryOpenYears.has(year))yearSection.classList.add('is-expanded');
+  yearButton.addEventListener('click',()=>{const open=yearSection.classList.toggle('is-expanded');yearButton.setAttribute('aria-expanded',String(open));if(open)libraryOpenYears.add(year);else libraryOpenYears.delete(year);});
   yearSection.append(yearButton,yearContent);
   [{type:'full',label:'RACES'},{type:'highlights',label:'HIGHLIGHTS'}].forEach(group=>{
    const items=videos.filter(v=>v.date.startsWith(year)&&v.type===group.type);if(!items.length)return;
    const categorySection=document.createElement('section');categorySection.className='library-category-group';
-   const categoryButton=document.createElement('button');categoryButton.type='button';categoryButton.className='library-category-toggle';categoryButton.setAttribute('aria-expanded','false');categoryButton.innerHTML='<span>'+group.label+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
+   const categoryKey=year+'|'+group.type;
+   const categoryButton=document.createElement('button');categoryButton.type='button';categoryButton.className='library-category-toggle';categoryButton.setAttribute('aria-expanded',String(libraryOpenCategories.has(categoryKey)));categoryButton.innerHTML='<span>'+group.label+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
    const categoryContent=document.createElement('div');categoryContent.className='library-category-content';
-   categoryButton.addEventListener('click',()=>{const open=categorySection.classList.toggle('is-expanded');categoryButton.setAttribute('aria-expanded',String(open));});
+   if(libraryOpenCategories.has(categoryKey))categorySection.classList.add('is-expanded');
+   categoryButton.addEventListener('click',()=>{const open=categorySection.classList.toggle('is-expanded');categoryButton.setAttribute('aria-expanded',String(open));if(open)libraryOpenCategories.add(categoryKey);else libraryOpenCategories.delete(categoryKey);});
    const cards=document.createElement('div');cards.className='library-grid';
    items.forEach(v=>{
     const card=document.createElement('article');card.className='library-card';
