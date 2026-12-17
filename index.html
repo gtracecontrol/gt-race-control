@@ -556,11 +556,11 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
 .youtube-nav-loader button{height:100%;padding:0 10px;border:0;border-left:1px solid #303640;border-radius:0;background:#1b1f26;color:#e9eaed;font-size:9px;font-weight:900;white-space:nowrap}
 .youtube-nav-loader button:hover{background:#292e37}
 .youtube-heading-top{display:flex;flex-direction:column;gap:7px}
-.youtube-heading-title-row{display:flex;align-items:center;gap:14px}
-.youtube-heading-title-row h1{margin:0}
-.youtube-heading-title-row .youtube-nav-search{width:clamp(200px,28vw,340px);height:34px;margin:0}
+.youtube-heading-title-row{display:flex;align-items:center;gap:14px;min-height:36px}
+.youtube-heading-title-row h1{margin:0;line-height:36px}
+.youtube-heading-title-row .youtube-nav-search{width:clamp(200px,28vw,340px);height:34px;margin:0;align-self:center}
 .youtube-heading-top>.sub{margin:0}
-.youtube-tab-heading{align-items:flex-start}
+.youtube-tab-heading{align-items:center}
 @media(max-width:700px){
  .app-tabs-actions{gap:5px}
  .youtube-nav-loader{width:clamp(105px,29vw,180px);height:29px}
@@ -666,7 +666,7 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
  </div>
  </div>
  <section id="youtubeContent" class="youtube-tab-content" hidden>
-  <div class="youtube-tab-heading"><div class="youtube-heading-top"><div class="youtube-heading-title"><div class="eyebrow">WATCH TOGETHER</div><div class="youtube-heading-title-row"><h1>YouTube</h1><form class="youtube-nav-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form></div></div><p class="sub">Load any embeddable YouTube video and watch it in sync with your party.</p></div></div>
+  <div class="youtube-tab-heading"><div class="youtube-heading-top"><div class="youtube-heading-title"><div class="eyebrow">WATCH TOGETHER</div><div class="youtube-heading-title-row"><h1>YouTube</h1><form class="youtube-nav-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form></div></div></div></div>
   <div class="youtube-search-status" id="youtubeSearchStatus" role="status"></div>
    <div class="youtube-search-results" id="youtubeSearchResults"></div>
   <div class="youtube-tab-note">The player, Watch Party room, reactions, and playback controls are shared with GT Race Control. Switching tabs will not leave your party.</div>
