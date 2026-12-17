@@ -42,9 +42,10 @@ export default {
 
     const searchParams = new URLSearchParams({
       part: "snippet",
-      type: searchType,
-      ...(searchType === "video" ? { videoEmbeddable: "true", videoSyndicated: "true" } : {}),
-      maxResults: searchType === "video" ? "50" : "50",
+      type: "video,channel",
+      videoEmbeddable: "true",
+      videoSyndicated: "true",
+      maxResults: "50",
       safeSearch: "moderate",
       regionCode: "US",
       q: query,
@@ -64,40 +65,35 @@ export default {
         return json({ error: "YouTube search could not complete. Check the API key and YouTube Data API v3 settings." }, 502);
       }
 
-      if (searchType === "channel") {
-        const channels = (searchData.items || []).map((item) => {
-          const snippet = item.snippet || {};
-          const thumbnails = snippet.thumbnails || {};
-          return {
-            id: item.id?.channelId,
-            title: snippet.title || "Untitled channel",
-            description: snippet.description || "",
-            thumbnail: thumbnails.high?.url || thumbnails.medium?.url || thumbnails.default?.url || "",
-          };
-        }).filter((channel) => channel.id);
-        return new Response(JSON.stringify({ channels }), {
-          headers: { ...JSON_HEADERS, "cache-control": "public, max-age=60" },
+      const videosFound = (searchData.items || []).filter((item) => item.id?.videoId);
+      const channels = (searchData.items || []).filter((item) => item.id?.channelId).map((item) => {
+        const snippet = item.snippet || {};
+        const thumbnails = snippet.thumbnails || {};
+        return {
+          id: item.id.channelId,
+          title: snippet.title || "Untitled channel",
+          description: snippet.description || "",
+          thumbnail: thumbnails.high?.url || thumbnails.medium?.url || thumbnails.default?.url || "",
+        };
+      });
+
+      const ids = videosFound.map((item) => item.id.videoId);
+      let detailsById = new Map();
+      if (ids.length) {
+        const detailsParams = new URLSearchParams({
+          part: "contentDetails,statistics",
+          id: ids.join(","),
+          key: env.YOUTUBE_API_KEY,
         });
+        const detailsResponse = await fetch(
+          "https://www.googleapis.com/youtube/v3/videos?" + detailsParams,
+        );
+        const detailsData = detailsResponse.ok ? await detailsResponse.json() : { items: [] };
+        detailsById = new Map((detailsData.items || []).map((item) => [item.id, item]));
       }
 
-      const ids = (searchData.items || [])
-        .map((item) => item.id?.videoId)
-        .filter(Boolean);
-      if (!ids.length) return json({ videos: [] });
-
-      const detailsParams = new URLSearchParams({
-        part: "contentDetails,statistics",
-        id: ids.join(","),
-        key: env.YOUTUBE_API_KEY,
-      });
-      const detailsResponse = await fetch(
-        "https://www.googleapis.com/youtube/v3/videos?" + detailsParams,
-      );
-      const detailsData = detailsResponse.ok ? await detailsResponse.json() : { items: [] };
-      const detailsById = new Map((detailsData.items || []).map((item) => [item.id, item]));
-
-      const videos = (searchData.items || []).map((item) => {
-        const id = item.id?.videoId;
+      const videos = videosFound.map((item) => {
+        const id = item.id.videoId;
         const snippet = item.snippet || {};
         const details = detailsById.get(id) || {};
         const thumbnails = snippet.thumbnails || {};
@@ -113,13 +109,10 @@ export default {
             ? Number(details.statistics.viewCount)
             : null,
         };
-      }).filter((video) => video.id);
+      });
 
-      return new Response(JSON.stringify({ videos }), {
-        headers: {
-          ...JSON_HEADERS,
-          "cache-control": "public, max-age=60",
-        },
+      return new Response(JSON.stringify({ videos, channels }), {
+        headers: { ...JSON_HEADERS, "cache-control": "public, max-age=60" },
       });
     } catch (error) {
       return json({ error: "Unable to reach YouTube right now. Please try again." }, 502);
