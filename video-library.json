@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T08:12:30+00:00",
+  "generatedAt": "2026-12-17T08:18:11+00:00",
   "source": "Official GT World Challenge regional video archives",
   "report": {
     "europe": {
@@ -35,11 +35,10 @@
       "series": "america",
       "circuit": "2026 Season Review",
       "date": "2026-12-11",
-      "metadata_status": "complete",
-      "metadata_error": "ERROR: [youtube] 0F5-fOmu1sg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T08:12:30+00:00",
       "duration": 1040,
-      "view_count": 25951
+      "view_count": 25953,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "3F2TfFvpPY8",
@@ -49,11 +48,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Adelaide Grand Final 28 November 2026",
       "date": "2026-11-28",
-      "metadata_status": "complete",
-      "metadata_error": "ERROR: [youtube] 3F2TfFvpPY8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T08:12:30+00:00",
       "duration": 3810,
-      "view_count": 98471
+      "view_count": 98472,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "0KDErANhAz0",
@@ -63,11 +61,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Adelaide Grand Final 27 November 2026",
       "date": "2026-11-27",
-      "metadata_status": "complete",
-      "metadata_error": "ERROR: [youtube] 0KDErANhAz0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T08:12:30+00:00",
       "duration": 3855,
-      "view_count": 153813
+      "view_count": 153824,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "HxuLvtPZSmA",
@@ -77,11 +74,10 @@
       "championship": "GTWC",
       "circuit": "FIA GT World Cup | Main Race 22 November 2026",
       "date": "2026-11-22",
-      "metadata_status": "complete",
-      "metadata_error": "ERROR: [youtube] HxuLvtPZSmA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T08:12:30+00:00",
       "duration": 7030,
-      "view_count": 505264
+      "view_count": 505287,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "yKuL9oKLFHc",
@@ -91,11 +87,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Shanghai 2 November 2026",
       "date": "2026-11-02",
-      "metadata_status": "complete",
-      "metadata_error": "ERROR: [youtube] yKuL9oKLFHc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T08:12:30+00:00",
       "duration": 145,
-      "view_count": 34223
+      "view_count": 34223,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "-W7hBM0O_tE",
@@ -105,9 +100,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Shanghai 1 November 2026",
       "date": "2026-11-01",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] -W7hBM0O_tE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7131,
+      "view_count": 108270,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "aBoh1l00hFg",
@@ -117,9 +113,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Shanghai 31 October 2026",
       "date": "2026-10-31",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] aBoh1l00hFg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7035,
+      "view_count": 170139,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "9psyz6xfIC0",
@@ -129,9 +126,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Shanghai 31 October 2026",
       "date": "2026-10-31",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 9psyz6xfIC0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 141,
+      "view_count": 19145,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "uAR3tUAxdDw",
@@ -141,9 +139,10 @@
       "championship": "GTWC",
       "circuit": "Race | Portimão 17 October 2026",
       "date": "2026-10-17",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] uAR3tUAxdDw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 16130,
+      "view_count": 2108510,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "j5rrauIEaiE",
@@ -153,9 +152,10 @@
       "championship": "GTWC",
       "circuit": "Race | Portimão 17 October 2026",
       "date": "2026-10-17",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] j5rrauIEaiE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 159,
+      "view_count": 45095,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "4oAvPS1bNn4",
@@ -165,9 +165,10 @@
       "championship": "GT4",
       "circuit": "Race 2, Indianapolis Motor Speedway 11 October 2026",
       "date": "2026-10-11",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 4oAvPS1bNn4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4900,
+      "view_count": 72366,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "muqNT7L2DqM",
@@ -177,9 +178,10 @@
       "championship": "GT4",
       "circuit": "Race 1, Indianapolis Motor Speedway 10 October 2026",
       "date": "2026-10-10",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] muqNT7L2DqM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5020,
+      "view_count": 60994,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "-PIbaMfNQ3k",
@@ -189,9 +191,10 @@
       "championship": "GTWC",
       "circuit": "Race, DESDER Indianapolis 8 Hour 10 October 2026",
       "date": "2026-10-10",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] -PIbaMfNQ3k: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 33779,
+      "view_count": 108456,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "IOaGwDNTBSY",
@@ -200,9 +203,10 @@
       "series": "america",
       "circuit": "Indianapolis 8 Hour",
       "date": "2026-10-10",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] IOaGwDNTBSY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 160,
+      "view_count": 21593,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "C70a-w2LPhM",
@@ -212,9 +216,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Barcelona 4 October 2026",
       "date": "2026-10-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] C70a-w2LPhM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7550,
+      "view_count": 248416,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "h5sqFDh-PP0",
@@ -224,9 +229,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Barcelona 4 October 2026",
       "date": "2026-10-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] h5sqFDh-PP0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 113,
+      "view_count": 19864,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "gnaf0dHubR0",
@@ -235,9 +241,10 @@
       "series": "europe",
       "circuit": "Barcelona",
       "date": "2026-10-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] gnaf0dHubR0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1505,
+      "view_count": 116866,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "R9DTf3hdogU",
@@ -247,9 +254,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Beijing 4 October 2026",
       "date": "2026-10-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] R9DTf3hdogU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 9651,
+      "view_count": 98233,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "I0PB49iD6XU",
@@ -259,9 +267,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Beijing Street Circuit 4 October 2026",
       "date": "2026-10-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] I0PB49iD6XU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 130,
+      "view_count": 10992,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "7YKLfBCWgcU",
@@ -271,9 +280,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Barcelona 3 October 2026",
       "date": "2026-10-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 7YKLfBCWgcU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7656,
+      "view_count": 323813,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "UbO1tQfX8kk",
@@ -283,9 +293,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Barcelona 3 October 2026",
       "date": "2026-10-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] UbO1tQfX8kk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 120,
+      "view_count": 30834,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "ML51hsO4TVs",
@@ -295,9 +306,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Beijing 3 October 2026",
       "date": "2026-10-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] ML51hsO4TVs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6584,
+      "view_count": 85345,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "_QP623svRm4",
@@ -307,9 +319,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Beijing Street Circuit 3 October 2026",
       "date": "2026-10-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] _QP623svRm4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 142,
+      "view_count": 8280,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "uXbEf-vhgxA",
@@ -319,9 +332,10 @@
       "championship": "GTWC",
       "circuit": "Race, Barber Motorsports Park 27 September 2026",
       "date": "2026-09-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] uXbEf-vhgxA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 14145,
+      "view_count": 337227,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "30973brOEl4",
@@ -331,9 +345,10 @@
       "championship": "GT4",
       "circuit": "Race 2, Barber Motorsports Park 26 September 2026",
       "date": "2026-09-26",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 30973brOEl4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5595,
+      "view_count": 52205,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "j1Sg7dEQcvw",
@@ -343,9 +358,10 @@
       "championship": "GT4",
       "circuit": "Race 1, Barber Motorsports Park 25 September 2026",
       "date": "2026-09-25",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] j1Sg7dEQcvw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5446,
+      "view_count": 77754,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "kQ-qaSmoawM",
@@ -355,9 +371,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Zandvoort 20 September 2026",
       "date": "2026-09-20",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] kQ-qaSmoawM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6643,
+      "view_count": 283096,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "b6XBrNWM5lo",
@@ -367,9 +384,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Zandvoort 20 September 2026",
       "date": "2026-09-20",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] b6XBrNWM5lo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 124,
+      "view_count": 12158,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "T7j_9SXZFB0",
@@ -379,9 +397,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | GT Festival Sydney 20 September 2026",
       "date": "2026-09-20",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] T7j_9SXZFB0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4981,
+      "view_count": 79817,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "on1SqJwt_eA",
@@ -391,9 +410,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Zandvoort 19 September 2026",
       "date": "2026-09-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] on1SqJwt_eA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6546,
+      "view_count": 347567,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "dRLskBRDPnc",
@@ -403,9 +423,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Zandvoort 19 September 2026",
       "date": "2026-09-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] dRLskBRDPnc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 93,
+      "view_count": 13841,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "LP4GPO3EOEE",
@@ -415,9 +436,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | GT Festival Sydney 19 September 2026",
       "date": "2026-09-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] LP4GPO3EOEE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5695,
+      "view_count": 83248,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "tv8BABUQrps",
@@ -427,9 +449,10 @@
       "championship": "GTWC",
       "circuit": "Race | Nürburgring 2026 30 August 2026",
       "date": "2026-08-30",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] tv8BABUQrps: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 15023,
+      "view_count": 437224,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "u6gdE-WyrWc",
@@ -439,9 +462,10 @@
       "championship": "GTWC",
       "circuit": "Race | Nürburgring 30 August 2026",
       "date": "2026-08-30",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] u6gdE-WyrWc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 124,
+      "view_count": 18972,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "2OBPqdVLmPM",
@@ -451,9 +475,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Okayama 30 August 2026",
       "date": "2026-08-30",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 2OBPqdVLmPM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7021,
+      "view_count": 84675,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "ecxgMXDznNw",
@@ -463,9 +488,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Okayama 30 August 2026",
       "date": "2026-08-30",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] ecxgMXDznNw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 154,
+      "view_count": 7707,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "EBJPSda-KWo",
@@ -475,9 +501,10 @@
       "championship": "GTWC",
       "circuit": "Race, Road America 30 August 2026",
       "date": "2026-08-30",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] EBJPSda-KWo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 14181,
+      "view_count": 334874,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "bZDX4z6ZvlQ",
@@ -487,9 +514,10 @@
       "championship": "GT4",
       "circuit": "Race 2, Road America 29 August 2026",
       "date": "2026-08-29",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] bZDX4z6ZvlQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5436,
+      "view_count": 62036,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "PX1s0y6JvZ8",
@@ -499,9 +527,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Okayama 29 August 2026",
       "date": "2026-08-29",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] PX1s0y6JvZ8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6985,
+      "view_count": 129879,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "anBEshgjp8A",
@@ -511,9 +540,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Okayama 29 August 2026",
       "date": "2026-08-29",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] anBEshgjp8A: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 137,
+      "view_count": 11305,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "RbwrFbyfhIs",
@@ -523,9 +553,10 @@
       "championship": "GT4",
       "circuit": "Race 1, Road America 28 August 2026",
       "date": "2026-08-28",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] RbwrFbyfhIs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5446,
+      "view_count": 62643,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "NbY8E8uLIxs",
@@ -535,9 +566,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Magny-Cours 2026 2 August 2026",
       "date": "2026-08-02",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] NbY8E8uLIxs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 8311,
+      "view_count": 198362,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "_WZ9xRDKk4A",
@@ -547,9 +579,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Magny-Cours 2 August 2026",
       "date": "2026-08-02",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] _WZ9xRDKk4A: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 138,
+      "view_count": 7154,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "S3gCKY1U1AU",
@@ -558,9 +591,10 @@
       "series": "europe",
       "circuit": "Magny-Cours",
       "date": "2026-08-02",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] S3gCKY1U1AU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1785,
+      "view_count": 49818,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "JfltqXWIKTA",
@@ -569,9 +603,10 @@
       "series": "europe",
       "circuit": "Magny-Cours",
       "date": "2026-08-02",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] JfltqXWIKTA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1606,
+      "view_count": 43729,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "bCYIMdGZBYA",
@@ -581,9 +616,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Magny-Cours 2026 1 August 2026",
       "date": "2026-08-01",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] bCYIMdGZBYA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7385,
+      "view_count": 196881,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "w4sO-SkIOw8",
@@ -593,9 +629,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Magny-Cours 1 August 2026",
       "date": "2026-08-01",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] w4sO-SkIOw8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 102,
+      "view_count": 7151,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "sNjxajO2YAc",
@@ -605,9 +642,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | GT Festival Darwin 26 July 2026",
       "date": "2026-07-26",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] sNjxajO2YAc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6015,
+      "view_count": 42839,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "8SBLCwK7GbQ",
@@ -617,9 +655,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | GT Festival Darwin 25 July 2026",
       "date": "2026-07-25",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 8SBLCwK7GbQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5710,
+      "view_count": 33727,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "0gAbqfzkNw0",
@@ -628,9 +667,10 @@
       "series": "europe",
       "circuit": "Misano",
       "date": "2026-07-20",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 0gAbqfzkNw0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1680,
+      "view_count": 126358,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "iZh0_ZOdQC8",
@@ -640,9 +680,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Misano 2026 19 July 2026",
       "date": "2026-07-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] iZh0_ZOdQC8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6636,
+      "view_count": 98135,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "cXh5PsUm-iA",
@@ -652,9 +693,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Misano 2026 19 July 2026",
       "date": "2026-07-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] cXh5PsUm-iA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 109,
+      "view_count": 9088,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "VNAfdw9Lm-o",
@@ -664,9 +706,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Misano 2026 18 July 2026",
       "date": "2026-07-18",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] VNAfdw9Lm-o: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7335,
+      "view_count": 149457,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "1ZQ4dVyJN38",
@@ -676,9 +719,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Misano 2026 18 July 2026",
       "date": "2026-07-18",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 1ZQ4dVyJN38: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 101,
+      "view_count": 7039,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "puSwQmqwSD0",
@@ -688,9 +732,10 @@
       "championship": "GTWC",
       "circuit": "Fuji | Race 2 12 July 2026",
       "date": "2026-07-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] puSwQmqwSD0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6761,
+      "view_count": 45794,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "v1-MeRaA3hI",
@@ -700,9 +745,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Fuji 12 July 2026",
       "date": "2026-07-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] v1-MeRaA3hI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 133,
+      "view_count": 4711,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "R3tcycXqLMA",
@@ -712,9 +758,10 @@
       "championship": "GTWC",
       "circuit": "Fuji | Race 1 11 July 2026",
       "date": "2026-07-11",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] R3tcycXqLMA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6980,
+      "view_count": 58592,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "u0mc_eUrwXk",
@@ -724,9 +771,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Fuji 11 July 2026",
       "date": "2026-07-11",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] u0mc_eUrwXk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 115,
+      "view_count": 5471,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "laSDE0x35Mw",
@@ -736,9 +784,10 @@
       "championship": "GTWC",
       "circuit": "Race | CrowdStrike 24 Hours of Spa 2026 28 June 2026",
       "date": "2026-06-28",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] laSDE0x35Mw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 306,
+      "view_count": 21035,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "l6nRCUDZGtk",
@@ -748,9 +797,10 @@
       "championship": "GTWC",
       "circuit": "Ready To Race | CrowdStrike 24 Hours of Spa 2026 27 June 2026",
       "date": "2026-06-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] l6nRCUDZGtk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 84,
+      "view_count": 4377,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "1bbj47g_FOs",
@@ -760,9 +810,10 @@
       "championship": "GTWC",
       "circuit": "Race | CrowdStrike 24 Hours of Spa 2026 27 June 2026",
       "date": "2026-06-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 1bbj47g_FOs: This live stream recording is not available.",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 94553,
+      "view_count": 1265289,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "iHpYb8lnMjU",
@@ -771,9 +822,10 @@
       "series": "europe",
       "circuit": "Spa-Francorchamps",
       "date": "2026-06-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] iHpYb8lnMjU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 94373,
+      "view_count": 400075,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "Az4i_27a9t4",
@@ -782,9 +834,10 @@
       "series": "australia",
       "circuit": "Queensland Raceway",
       "date": "2026-06-14",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] Az4i_27a9t4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5930,
+      "view_count": 14348,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "JfwHXdp_gr0",
@@ -794,9 +847,10 @@
       "championship": "GTWC",
       "circuit": "Race, Road Atlanta 14 June 2026",
       "date": "2026-06-14",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] JfwHXdp_gr0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 13536,
+      "view_count": 232253,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "2VSeXQeZx4Y",
@@ -806,9 +860,10 @@
       "championship": "GT4",
       "circuit": "Race 2, Road Atlanta 13 June 2026",
       "date": "2026-06-13",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 2VSeXQeZx4Y: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5500,
+      "view_count": 20707,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "m3MUFtjWwB0",
@@ -817,9 +872,10 @@
       "series": "australia",
       "circuit": "Queensland Raceway",
       "date": "2026-06-13",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] m3MUFtjWwB0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5275,
+      "view_count": 29526,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "_3MMUwt-q1Y",
@@ -829,9 +885,10 @@
       "championship": "GT4",
       "circuit": "Race 1, Road Atlanta 12 June 2026",
       "date": "2026-06-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] _3MMUwt-q1Y: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5445,
+      "view_count": 63194,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "e_z4dptbjG8",
@@ -840,9 +897,10 @@
       "series": "europe",
       "circuit": "Monza",
       "date": "2026-05-31",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] e_z4dptbjG8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 207,
+      "view_count": 115617,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "51rrcLZCpYE",
@@ -852,9 +910,10 @@
       "championship": "GTWC",
       "circuit": "Race | Monza 2026 31 May 2026",
       "date": "2026-05-31",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 51rrcLZCpYE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 14818,
+      "view_count": 520560,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "BeytYolUJEY",
@@ -863,9 +922,10 @@
       "series": "australia",
       "circuit": "The Bend",
       "date": "2026-05-10",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] BeytYolUJEY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5820,
+      "view_count": 43688,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "rIVAfiaHqlY",
@@ -875,9 +935,10 @@
       "championship": "GT4",
       "circuit": "Race 2, Sebring International Raceway 9 May 2026",
       "date": "2026-05-09",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] rIVAfiaHqlY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5431,
+      "view_count": 39646,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "j-FhPsWhRg4",
@@ -886,9 +947,10 @@
       "series": "australia",
       "circuit": "The Bend",
       "date": "2026-05-09",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] j-FhPsWhRg4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5875,
+      "view_count": 50341,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "181KHTesFWY",
@@ -898,9 +960,10 @@
       "championship": "GTWC",
       "circuit": "Race, Sebring International Raceway 9 May 2026",
       "date": "2026-05-09",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 181KHTesFWY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 13831,
+      "view_count": 334640,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "16Rz9K-Wojg",
@@ -910,9 +973,10 @@
       "championship": "GT4",
       "circuit": "Race 1, Sebring International Raceway 8 May 2026",
       "date": "2026-05-08",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 16Rz9K-Wojg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5430,
+      "view_count": 46509,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "Bq_iDo6Ul2I",
@@ -922,9 +986,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Brands Hatch 2026 3 May 2026",
       "date": "2026-05-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] Bq_iDo6Ul2I: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6796,
+      "view_count": 209990,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "ECei0R8_pZU",
@@ -934,9 +999,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Brands Hatch 2026 3 May 2026",
       "date": "2026-05-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] ECei0R8_pZU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7906,
+      "view_count": 325994,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "Bf9mhTBTD94",
@@ -946,9 +1012,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Mandalika 3 May 2026",
       "date": "2026-05-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] Bf9mhTBTD94: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7215,
+      "view_count": 152598,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "ae17nZXIKw4",
@@ -958,9 +1025,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Mandalika 3 May 2026",
       "date": "2026-05-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] ae17nZXIKw4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 150,
+      "view_count": 9740,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "1M1TIXdun2E",
@@ -970,9 +1038,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Mandalika 2 May 2026",
       "date": "2026-05-02",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 1M1TIXdun2E: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6325,
+      "view_count": 164374,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "O8FxE9ukTFg",
@@ -982,9 +1051,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Mandalika 2 May 2026",
       "date": "2026-05-02",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] O8FxE9ukTFg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 153,
+      "view_count": 49812,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "vUVq_k0WnZM",
@@ -994,9 +1064,10 @@
       "championship": "GTWC",
       "circuit": "Race, Circuit of the Americas 26 April 2026",
       "date": "2026-04-26",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] vUVq_k0WnZM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 13840,
+      "view_count": 479068,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "gFsI4V-PHHE",
@@ -1005,9 +1076,10 @@
       "series": "europe",
       "circuit": "Circuit Paul Ricard",
       "date": "2026-04-13",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] gFsI4V-PHHE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1694,
+      "view_count": 154977,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "cL7i34cJ2Rk",
@@ -1017,9 +1089,10 @@
       "championship": "GT4",
       "circuit": "I Race 2 I Circuit Paul Ricard 2026 12 April 2026",
       "date": "2026-04-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] cL7i34cJ2Rk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6135,
+      "view_count": 44983,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "imbTuGPpSIY",
@@ -1029,9 +1102,10 @@
       "championship": "GT4",
       "circuit": "I Race 1 I Circuit Paul Ricard 2026 12 April 2026",
       "date": "2026-04-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] imbTuGPpSIY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5310,
+      "view_count": 38929,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "XRrtBlObmKk",
@@ -1041,9 +1115,10 @@
       "championship": "GTWC",
       "circuit": "Race | Circuit Paul Ricard 11 April 2026",
       "date": "2026-04-11",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] XRrtBlObmKk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 25916,
+      "view_count": 507393,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "HBn3y2X0b68",
@@ -1053,9 +1128,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Sepang 5 April 2026",
       "date": "2026-04-05",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] HBn3y2X0b68: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6246,
+      "view_count": 102270,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "gpH26mIJ9HU",
@@ -1065,9 +1141,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Sepang 5 April 2026",
       "date": "2026-04-05",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] gpH26mIJ9HU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 145,
+      "view_count": 16570,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "kPVMNVQp_YU",
@@ -1077,9 +1154,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Sepang 5 April 2026",
       "date": "2026-04-05",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] kPVMNVQp_YU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 140,
+      "view_count": 10227,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "t0pIYyAwg5k",
@@ -1089,9 +1167,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Sepang 4 April 2026",
       "date": "2026-04-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] t0pIYyAwg5k: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6616,
+      "view_count": 165224,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "LCp1-QaUXT0",
@@ -1100,9 +1179,10 @@
       "series": "australia",
       "circuit": "Phillip Island",
       "date": "2026-03-29",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] LCp1-QaUXT0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5620,
+      "view_count": 49328,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "uqLk1jGZYrk",
@@ -1112,9 +1192,10 @@
       "championship": "GTWC",
       "circuit": "Race, Sonoma Raceway 29 March 2026",
       "date": "2026-03-29",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] uqLk1jGZYrk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 13516,
+      "view_count": 385204,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "XF6TC34lE0k",
@@ -1124,9 +1205,10 @@
       "championship": "GT4",
       "circuit": "Race 2 , Sonoma Raceway 28 March 2026",
       "date": "2026-03-28",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] XF6TC34lE0k: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5421,
+      "view_count": 42373,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "NeI6llF6CXk",
@@ -1135,9 +1217,10 @@
       "series": "australia",
       "circuit": "Phillip Island",
       "date": "2026-03-28",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] NeI6llF6CXk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5065,
+      "view_count": 74547,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "JxLpcC3IGhQ",
@@ -1147,9 +1230,10 @@
       "championship": "GT4",
       "circuit": "Race 1 , Sonoma Raceway 27 March 2026",
       "date": "2026-03-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] JxLpcC3IGhQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5416,
+      "view_count": 91165,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "mIRPyIP9XXU",
@@ -1159,9 +1243,10 @@
       "championship": "GTWC",
       "circuit": "SRO GT Cup | Shanghai Race 2 15 March 2026",
       "date": "2026-03-15",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] mIRPyIP9XXU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 3160,
+      "view_count": 18801,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "QX1mMYV_O8c",
@@ -1171,9 +1256,10 @@
       "championship": "GTWC",
       "circuit": "SRO GT Cup | Shanghai Race 1 14 March 2026",
       "date": "2026-03-14",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] QX1mMYV_O8c: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 3601,
+      "view_count": 11108,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "zEgGCZuvMUw",
@@ -1183,9 +1269,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | GT Festival Hampton Downs 2 November 2025",
       "date": "2025-11-02",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] zEgGCZuvMUw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5558,
+      "view_count": 33207,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "aNhpBFB3iDs",
@@ -1195,9 +1282,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | GT Festival Hampton Downs 1 November 2025",
       "date": "2025-11-01",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] aNhpBFB3iDs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5176,
+      "view_count": 59677,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "6lcVFRihMuQ",
@@ -1207,9 +1295,10 @@
       "championship": "GT4",
       "circuit": "Race 2 - Indianapolis Motor Speedway 19 October 2025",
       "date": "2025-10-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 6lcVFRihMuQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4741,
+      "view_count": 26546,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "fGTpRxmBl0k",
@@ -1218,9 +1307,10 @@
       "series": "asia",
       "circuit": "Beijing",
       "date": "2025-10-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] fGTpRxmBl0k: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 3016,
+      "view_count": 5678,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "T4L-CcaCx78",
@@ -1229,9 +1319,10 @@
       "series": "asia",
       "circuit": "Beijing",
       "date": "2025-10-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] T4L-CcaCx78: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 3906,
+      "view_count": 7307,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "9qjwALm7eWs",
@@ -1240,9 +1331,10 @@
       "series": "asia",
       "circuit": "Beijing",
       "date": "2025-10-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 9qjwALm7eWs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 147,
+      "view_count": 3728,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "PgTTtQfAKDQ",
@@ -1252,9 +1344,10 @@
       "championship": "GT4",
       "circuit": "Race 1 - Indianapolis Motor Speedway 18 October 2025",
       "date": "2025-10-18",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] PgTTtQfAKDQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4810,
+      "view_count": 28234,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "FJ9GvuGx21o",
@@ -1263,9 +1356,10 @@
       "series": "europe",
       "circuit": "Barcelona",
       "date": "2025-10-13",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] FJ9GvuGx21o: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1500,
+      "view_count": 48248,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "7G3d8GrnwGo",
@@ -1275,9 +1369,10 @@
       "championship": "GT4",
       "circuit": "I Race 2 I Barcelona 2025 12 October 2025",
       "date": "2025-10-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 7G3d8GrnwGo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5030,
+      "view_count": 27429,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "9YHHS_c1we4",
@@ -1287,9 +1382,10 @@
       "championship": "GTWC",
       "circuit": "Race | Barcelona 12 October 2025",
       "date": "2025-10-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 9YHHS_c1we4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 16960,
+      "view_count": 173293,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "rMScfglh8m4",
@@ -1299,9 +1395,10 @@
       "championship": "GT4",
       "circuit": "I Race 1 I Barcelona 2025 11 October 2025",
       "date": "2025-10-11",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] rMScfglh8m4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6036,
+      "view_count": 32209,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "VB6b1x1uFlY",
@@ -1310,9 +1407,10 @@
       "series": "europe",
       "circuit": "Valencia",
       "date": "2025-09-22",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] VB6b1x1uFlY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1083,
+      "view_count": 18830,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "_QxPKTI2EDs",
@@ -1322,9 +1420,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Valencia 21 September 2025",
       "date": "2025-09-21",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] _QxPKTI2EDs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7345,
+      "view_count": 97073,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "4aEqm5t3qzs",
@@ -1334,9 +1433,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Valencia 20 September 2025",
       "date": "2025-09-20",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 4aEqm5t3qzs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6516,
+      "view_count": 69867,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "yRiJPSDJpyg",
@@ -1346,9 +1446,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | GT Festival The Bend 8 September 2025",
       "date": "2025-09-08",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] yRiJPSDJpyg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5790,
+      "view_count": 26333,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "sUdQeM0Itb4",
@@ -1358,9 +1459,10 @@
       "championship": "GT4",
       "circuit": "Race 2 - Barber Motorsports Park 7 September 2025",
       "date": "2025-09-07",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] sUdQeM0Itb4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4895,
+      "view_count": 17289,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "PxzGEjvIfD8",
@@ -1369,9 +1471,10 @@
       "series": "america",
       "circuit": "Barber Motorsports Park",
       "date": "2025-09-07",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] PxzGEjvIfD8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 8770,
+      "view_count": 43480,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "cNONM9E92bw",
@@ -1381,9 +1484,10 @@
       "championship": "GT4",
       "circuit": "Race 1 - Barber Motorsports Park 6 September 2025",
       "date": "2025-09-06",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] cNONM9E92bw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5225,
+      "view_count": 23024,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "5JerBNQPjBQ",
@@ -1393,9 +1497,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | GT Festival The Bend 6 September 2025",
       "date": "2025-09-06",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 5JerBNQPjBQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4970,
+      "view_count": 29247,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "-HD2hoSE-GI",
@@ -1405,9 +1510,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 6 September 2025",
       "date": "2025-09-06",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] -HD2hoSE-GI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7340,
+      "view_count": 71567,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "0HjT1rM9LUM?",
@@ -1418,8 +1524,8 @@
       "circuit": "Road America Makeup Race 1 5 September 2025",
       "date": "2025-09-05",
       "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 0HjT1rM9LUM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "metadata_error": "Video was not returned by YouTube Data API (possibly private, deleted, or unavailable).",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "b54HylZQKAo",
@@ -1428,9 +1534,10 @@
       "series": "europe",
       "circuit": "Nürburgring",
       "date": "2025-09-01",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] b54HylZQKAo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1604,
+      "view_count": 898589,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "b36KRjq4R2M",
@@ -1440,9 +1547,10 @@
       "championship": "GT4",
       "circuit": "I Race 2 I Nurburgring 31 August 2025",
       "date": "2025-08-31",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] b36KRjq4R2M: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5331,
+      "view_count": 20499,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "Bf0otfAfbMA",
@@ -1452,9 +1560,10 @@
       "championship": "GTWC",
       "circuit": "Race | Nürburgring 31 August 2025",
       "date": "2025-08-31",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] Bf0otfAfbMA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 14736,
+      "view_count": 229241,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "R0Bv1U1lgGA",
@@ -1463,9 +1572,10 @@
       "series": "asia",
       "circuit": "Okayama",
       "date": "2025-08-31",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] R0Bv1U1lgGA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6916,
+      "view_count": 25327,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "uNmiEJ_TkqA",
@@ -1474,9 +1584,10 @@
       "series": "asia",
       "circuit": "Okayama",
       "date": "2025-08-31",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] uNmiEJ_TkqA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 146,
+      "view_count": 3539,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "8pogTovN1TU",
@@ -1486,9 +1597,10 @@
       "championship": "GT4",
       "circuit": "I Race 1 I Nurburgring 30 August 2025",
       "date": "2025-08-30",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 8pogTovN1TU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5601,
+      "view_count": 23898,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "OVMx9EpPCBg",
@@ -1497,9 +1609,10 @@
       "series": "asia",
       "circuit": "Okayama",
       "date": "2025-08-30",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] OVMx9EpPCBg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7261,
+      "view_count": 39380,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "ZkJFVz7TR2k",
@@ -1508,9 +1621,10 @@
       "series": "asia",
       "circuit": "Okayama",
       "date": "2025-08-30",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] ZkJFVz7TR2k: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 153,
+      "view_count": 3235,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "TzPD1x_uP-E",
@@ -1520,9 +1634,10 @@
       "championship": "GT4",
       "circuit": "Race 2 - Road America, 2025 17 August 2025",
       "date": "2025-08-17",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] TzPD1x_uP-E: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4516,
+      "view_count": 33235,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "n593r3DeQvE",
@@ -1532,9 +1647,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 - Road America, 2025 17 August 2025",
       "date": "2025-08-17",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] n593r3DeQvE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7651,
+      "view_count": 83204,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "VAqIRcPj-fM",
@@ -1545,8 +1661,8 @@
       "circuit": "Race 1 - Road America, 2025 16 August 2025",
       "date": "2025-08-16",
       "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] VAqIRcPj-fM: Private video. If the owner of this video has granted you access, please sign in. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-coo",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "metadata_error": "Video was not returned by YouTube Data API (possibly private, deleted, or unavailable).",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "KO9ZaRTtVOc",
@@ -1556,9 +1672,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 - Road America, 2025 16 August 2025",
       "date": "2025-08-16",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] KO9ZaRTtVOc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5621,
+      "view_count": 77888,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "uKFUpcBd5d4",
@@ -1567,9 +1684,10 @@
       "series": "europe",
       "circuit": "Magny-Cours",
       "date": "2025-08-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] uKFUpcBd5d4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1332,
+      "view_count": 24624,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "y4RPCERD0n4",
@@ -1579,9 +1697,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Magny-Cours 3 August 2025",
       "date": "2025-08-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] y4RPCERD0n4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7460,
+      "view_count": 82877,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "XdS1gYwutpE",
@@ -1591,9 +1710,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Magny-Cours 2 August 2025",
       "date": "2025-08-02",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] XdS1gYwutpE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6776,
+      "view_count": 96975,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "NtNocJGjYGE",
@@ -1603,9 +1723,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | GT Festival Sandown 27 July 2025",
       "date": "2025-07-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] NtNocJGjYGE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7604,
+      "view_count": 89745,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "cQwZ-dJtv_k",
@@ -1615,9 +1736,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | GT Festival Sandown 26 July 2025",
       "date": "2025-07-26",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] cQwZ-dJtv_k: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4630,
+      "view_count": 20014,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "XVrq_zsNgd4",
@@ -1626,9 +1748,10 @@
       "series": "australia",
       "circuit": "Sandown Raceway",
       "date": "2025-07-26",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] XVrq_zsNgd4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4820,
+      "view_count": 28509,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "rGHH4-FIOxQ",
@@ -1637,9 +1760,10 @@
       "series": "europe",
       "circuit": "Misano",
       "date": "2025-07-21",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] rGHH4-FIOxQ: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1229,
+      "view_count": 27163,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "8AtJUlIaU0k",
@@ -1649,9 +1773,10 @@
       "championship": "GT4",
       "circuit": "I Race 2 I Misano 2025 20 July 2025",
       "date": "2025-07-20",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 8AtJUlIaU0k: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5826,
+      "view_count": 22138,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "ZcNl2p9W-rk",
@@ -1661,9 +1786,10 @@
       "championship": "GT4",
       "circuit": "Race 2 - VIRginia International Raceway 20 July 2025",
       "date": "2025-07-20",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] ZcNl2p9W-rk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4745,
+      "view_count": 17345,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "f_kFVvxkXjs",
@@ -1673,9 +1799,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Misano 20 July 2025",
       "date": "2025-07-20",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] f_kFVvxkXjs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 15450,
+      "view_count": 117798,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "8FZvFE2bVuE",
@@ -1685,9 +1812,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 - VIRginia International Raceway, 2025 20 July 2025",
       "date": "2025-07-20",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 8FZvFE2bVuE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7981,
+      "view_count": 52215,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "r8xT38rmBAk",
@@ -1697,9 +1825,10 @@
       "championship": "GT4",
       "circuit": "I Race 1 I Misano 2025 19 July 2025",
       "date": "2025-07-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] r8xT38rmBAk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5425,
+      "view_count": 13902,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "RRI4WNmTJik?",
@@ -1710,8 +1839,8 @@
       "circuit": "Race 1 - VIRginia International Raceway, 2025 19 July 2025",
       "date": "2025-07-19",
       "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] RRI4WNmTJik: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "metadata_error": "Video was not returned by YouTube Data API (possibly private, deleted, or unavailable).",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "1wtSYT961QU",
@@ -1721,9 +1850,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Misano 19 July 2025",
       "date": "2025-07-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 1wtSYT961QU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7121,
+      "view_count": 107308,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "IZ9OO3-J4ec",
@@ -1733,9 +1863,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 - VIRginia International Raceway, 2025 19 July 2025",
       "date": "2025-07-19",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] IZ9OO3-J4ec: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6996,
+      "view_count": 82554,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "eK0IHSm7Iv4",
@@ -1744,9 +1875,10 @@
       "series": "asia",
       "circuit": "Fuji",
       "date": "2025-07-14",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] eK0IHSm7Iv4: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 154,
+      "view_count": 5136,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "QFLMYSiYk9U",
@@ -1755,9 +1887,10 @@
       "series": "asia",
       "circuit": "Fuji",
       "date": "2025-07-13",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] QFLMYSiYk9U: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6921,
+      "view_count": 36181,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "l0lnH-h6udY",
@@ -1766,9 +1899,10 @@
       "series": "asia",
       "circuit": "Fuji",
       "date": "2025-07-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] l0lnH-h6udY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7586,
+      "view_count": 64340,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "IPAdTSV8Ut0",
@@ -1777,9 +1911,10 @@
       "series": "asia",
       "circuit": "Fuji",
       "date": "2025-07-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] IPAdTSV8Ut0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 125,
+      "view_count": 5195,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "ViO6VhAFPF0",
@@ -1789,9 +1924,10 @@
       "championship": "GTWC",
       "circuit": "RACE | #Spa24H 1 July 2025",
       "date": "2025-07-01",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] ViO6VhAFPF0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 268,
+      "view_count": 62485,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "tmLMo_1Yets",
@@ -1801,9 +1937,10 @@
       "championship": "GT4",
       "circuit": "I Race 2 I Spa-Francorchamps 2025 28 June 2025",
       "date": "2025-06-28",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] tmLMo_1Yets: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6255,
+      "view_count": 47433,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "ohBUUFVWqoU",
@@ -1813,9 +1950,10 @@
       "championship": "GTWC",
       "circuit": "Race | #Spa24H 28 June 2025",
       "date": "2025-06-28",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] ohBUUFVWqoU: This live stream recording is not available.",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 94322,
+      "view_count": 1465371,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "uWd_-aGpKiA",
@@ -1824,9 +1962,10 @@
       "series": "europe",
       "circuit": "Spa-Francorchamps",
       "date": "2025-06-28",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] uWd_-aGpKiA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1844,
+      "view_count": 160276,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "tjN_JhOLPHY",
@@ -1836,9 +1975,10 @@
       "championship": "GT4",
       "circuit": "I Race Two I Monza 22 September 2024",
       "date": "2025-06-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] tjN_JhOLPHY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5946,
+      "view_count": 24244,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "hLxcIvc-_nM",
@@ -1848,9 +1988,10 @@
       "championship": "GT4",
       "circuit": "I Race Two I Jeddah 30 November 2024",
       "date": "2025-06-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] hLxcIvc-_nM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7391,
+      "view_count": 40469,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "PKZ7H63AL0U",
@@ -1860,9 +2001,10 @@
       "championship": "GT4",
       "circuit": "I Race One I Jeddah 29 November 2024",
       "date": "2025-06-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] PKZ7H63AL0U: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6940,
+      "view_count": 49030,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "-F854t2ITi8",
@@ -1872,9 +2014,10 @@
       "championship": "GT4",
       "circuit": "I Race 1 I Spa-Francorchamps 2025 27 June 2025",
       "date": "2025-06-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] -F854t2ITi8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5995,
+      "view_count": 61937,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "nqOV1JTp4Ak",
@@ -1883,9 +2026,10 @@
       "series": "europe",
       "circuit": "Monza",
       "date": "2025-06-01",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] nqOV1JTp4Ak: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 178,
+      "view_count": 33921,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "UP0qpxS0uCg",
@@ -1895,9 +2039,10 @@
       "championship": "GTWC",
       "circuit": "Race | Monza 1 June 2025",
       "date": "2025-06-01",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] UP0qpxS0uCg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 15050,
+      "view_count": 375703,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "f_7yb99R2Qw",
@@ -1907,9 +2052,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | EVENTelec GT Festival Queensland 1 June 2025",
       "date": "2025-06-01",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] f_7yb99R2Qw: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5796,
+      "view_count": 18357,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "jgLOgAWugRE",
@@ -1919,9 +2065,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | EVENTelec GT Festival Queensland 31 May 2025",
       "date": "2025-05-31",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] jgLOgAWugRE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5280,
+      "view_count": 19126,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "M0a9SI_apr8",
@@ -1931,9 +2078,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Bathurst International | Fanatec GT Australia 2024 10 November 2024",
       "date": "2025-05-31",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] M0a9SI_apr8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4520,
+      "view_count": 38245,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "VGnNHUr1lN8",
@@ -1943,9 +2091,10 @@
       "championship": "GT4",
       "circuit": "I Race 2 I Zandvoort 2025 18 May 2025",
       "date": "2025-05-18",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] VGnNHUr1lN8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6770,
+      "view_count": 24933,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "QnBiOZCxJAk",
@@ -1955,9 +2104,10 @@
       "championship": "GT4",
       "circuit": "Race 2 - Sebring International Raceway, 2025 18 May 2025",
       "date": "2025-05-18",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] QnBiOZCxJAk: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5050,
+      "view_count": 46682,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "qQ1Z6jLdfAE",
@@ -1967,9 +2117,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Zandvoort 18 May 2025",
       "date": "2025-05-18",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] qQ1Z6jLdfAE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7805,
+      "view_count": 119087,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "kCfpIEBoOIc",
@@ -1978,9 +2129,10 @@
       "series": "europe",
       "circuit": "Zandvoort",
       "date": "2025-05-18",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] kCfpIEBoOIc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 115,
+      "view_count": 4055,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "YnBmliyhsns",
@@ -1990,9 +2142,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 - Sebring International Raceway, 2025 18 May 2025",
       "date": "2025-05-18",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] YnBmliyhsns: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 8670,
+      "view_count": 84493,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "4v6-bOymF3c",
@@ -2002,9 +2155,10 @@
       "championship": "GT4",
       "circuit": "I Race 1 I Zandvoort 2025 17 May 2025",
       "date": "2025-05-17",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 4v6-bOymF3c: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6936,
+      "view_count": 27208,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "QP0YcoEqw7w",
@@ -2014,9 +2168,10 @@
       "championship": "GT4",
       "circuit": "Race 1 - Sebring International Raceway 17 May 2025",
       "date": "2025-05-17",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] QP0YcoEqw7w: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4870,
+      "view_count": 57006,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "Kd9GeuVOGjg",
@@ -2026,9 +2181,10 @@
       "championship": "GTWC",
       "circuit": "Race | Circuit Zandvoort 17 May 2025",
       "date": "2025-05-17",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] Kd9GeuVOGjg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6336,
+      "view_count": 151989,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "3dJZFtL2Fvs",
@@ -2038,9 +2194,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 - Sebring International Raceway, 2025 17 May 2025",
       "date": "2025-05-17",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 3dJZFtL2Fvs: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7425,
+      "view_count": 129042,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "7Ek3kxwoaVE",
@@ -2049,9 +2206,10 @@
       "series": "asia",
       "circuit": "Mandalika",
       "date": "2025-05-11",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 7Ek3kxwoaVE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6166,
+      "view_count": 282951,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "7RipbAxkiJM",
@@ -2060,9 +2218,10 @@
       "series": "asia",
       "circuit": "Mandalika",
       "date": "2025-05-11",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 7RipbAxkiJM: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 149,
+      "view_count": 16476,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "E7W4B2BrI5A",
@@ -2071,9 +2230,10 @@
       "series": "asia",
       "circuit": "Mandalika",
       "date": "2025-05-10",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] E7W4B2BrI5A: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6150,
+      "view_count": 1239377,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "aKCDvSr6eUo",
@@ -2082,9 +2242,10 @@
       "series": "europe",
       "circuit": "Brands Hatch",
       "date": "2025-05-05",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] aKCDvSr6eUo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1609,
+      "view_count": 37168,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "V2314AkMV3g",
@@ -2093,9 +2254,10 @@
       "series": "europe",
       "circuit": "Brands Hatch",
       "date": "2025-05-05",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] V2314AkMV3g: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 1147,
+      "view_count": 57361,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "TKC1rmxuULI",
@@ -2105,9 +2267,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Brands Hatch 4 May 2025",
       "date": "2025-05-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] TKC1rmxuULI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7891,
+      "view_count": 215085,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "fBMyyNTz1S0",
@@ -2117,9 +2280,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Brands Hatch 4 May 2025",
       "date": "2025-05-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] fBMyyNTz1S0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6681,
+      "view_count": 280508,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "G12jCNce10o",
@@ -2128,9 +2292,10 @@
       "series": "australia",
       "circuit": "Sydney Motorsport Park",
       "date": "2025-05-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] G12jCNce10o: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 110,
+      "view_count": 1789,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "E3s5GFgfIsY",
@@ -2139,9 +2304,10 @@
       "series": "australia",
       "circuit": "Sydney Motorsport Park",
       "date": "2025-05-04",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] E3s5GFgfIsY: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5431,
+      "view_count": 21135,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "6UxwZ7qcESo",
@@ -2151,9 +2317,10 @@
       "championship": "GTWC",
       "circuit": "Race | Jeddah 30 November 2024",
       "date": "2025-05-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 6UxwZ7qcESo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 27586,
+      "view_count": 209157,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "VWbzSvrlSlo",
@@ -2163,9 +2330,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | GT Festival Sydney 3 May 2025",
       "date": "2025-05-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] VWbzSvrlSlo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4846,
+      "view_count": 13008,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "BtOY01BqMyU",
@@ -2174,9 +2342,10 @@
       "series": "australia",
       "circuit": "Sydney Motorsport Park",
       "date": "2025-05-03",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] BtOY01BqMyU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5736,
+      "view_count": 23846,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "MAYoDMqB2SE",
@@ -2186,9 +2355,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 - Circuit of the Americas, 2025 27 April 2025",
       "date": "2025-04-27",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] MAYoDMqB2SE: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 8581,
+      "view_count": 108111,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "bW1UrKL_cuA",
@@ -2198,9 +2368,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 - Circuit of the Americas, 2025 26 April 2025",
       "date": "2025-04-26",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] bW1UrKL_cuA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6806,
+      "view_count": 82836,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "OcjpGua3OCo",
@@ -2209,9 +2380,10 @@
       "series": "europe",
       "circuit": "Circuit Paul Ricard",
       "date": "2025-04-14",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] OcjpGua3OCo: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 2039,
+      "view_count": 76914,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "r4HzvYzXZ0c",
@@ -2220,9 +2392,10 @@
       "series": "asia",
       "circuit": "Sepang",
       "date": "2025-04-14",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] r4HzvYzXZ0c: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 174,
+      "view_count": 4971,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "TouH6uISyK0",
@@ -2232,9 +2405,10 @@
       "championship": "GT4",
       "circuit": "I Race 2 I Circuit Paul Ricard 2025 13 April 2025",
       "date": "2025-04-13",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] TouH6uISyK0: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5920,
+      "view_count": 26194,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "PNA-tyWKysU",
@@ -2244,9 +2418,10 @@
       "championship": "GT4",
       "circuit": "I Race 1 I Circuit Paul Ricard 2025 13 April 2025",
       "date": "2025-04-13",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] PNA-tyWKysU: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5260,
+      "view_count": 31791,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "aLpz_TugM98",
@@ -2256,9 +2431,10 @@
       "championship": "GTWC",
       "circuit": "Race | Circuit Paul Ricard 13 April 2025",
       "date": "2025-04-13",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] aLpz_TugM98: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 25836,
+      "view_count": 280517,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "ExJX55Hm5NA",
@@ -2267,9 +2443,10 @@
       "series": "asia",
       "circuit": "Sepang",
       "date": "2025-04-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] ExJX55Hm5NA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6285,
+      "view_count": 674694,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "6ftzFNu1M8U",
@@ -2278,9 +2455,10 @@
       "series": "asia",
       "circuit": "Sepang",
       "date": "2025-04-12",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 6ftzFNu1M8U: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 152,
+      "view_count": 5475,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "SQLyT7dRae8",
@@ -2290,9 +2468,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 | Phillip Island 6 April 2025",
       "date": "2025-04-06",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] SQLyT7dRae8: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 5386,
+      "view_count": 33691,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "De2sBqqpXps",
@@ -2302,9 +2481,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 | Phillip Island 5 April 2025",
       "date": "2025-04-05",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] De2sBqqpXps: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4895,
+      "view_count": 44265,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "nNGmGdwsdSI",
@@ -2314,10 +2494,10 @@
       "championship": "GT4",
       "circuit": "Race 2 - Sonoma Raceway, 2025 30 March 2025",
       "date": "2025-03-30",
-      "duration": 4665,
+      "duration": 4666,
       "view_count": 43812,
       "metadata_status": "complete",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "s8caW8df6Oc",
@@ -2327,9 +2507,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 - Sonoma Raceway, 2025 30 March 2025",
       "date": "2025-03-30",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] s8caW8df6Oc: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 8120,
+      "view_count": 117188,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "y_xdHewCxOI",
@@ -2339,9 +2520,10 @@
       "championship": "GT4",
       "circuit": "Race 1 - Sonoma Raceway, 2025 29 March 2025",
       "date": "2025-03-29",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] y_xdHewCxOI: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 4456,
+      "view_count": 51608,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "kmxlD8JuBP4",
@@ -2351,10 +2533,10 @@
       "championship": "GTWC",
       "circuit": "Race 2 - Barber Motorsports Park, 2024 8 September 2024",
       "date": "2025-03-29",
-      "duration": 8150,
+      "duration": 8151,
       "view_count": 35369,
       "metadata_status": "complete",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "MfzjOTu5IgA",
@@ -2364,9 +2546,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 - Sonoma Raceway, 2025 29 March 2025",
       "date": "2025-03-29",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] MfzjOTu5IgA: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 6921,
+      "view_count": 141567,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     },
     {
       "id": "7Ygy_4PMJyg",
@@ -2376,9 +2559,10 @@
       "championship": "GTWC",
       "circuit": "Race 1 - Barber Motorsports Park, 2024 7 September 2024",
       "date": "2025-03-29",
-      "metadata_status": "unavailable",
-      "metadata_error": "ERROR: [youtube] 7Ygy_4PMJyg: Sign in to confirm you’re not a bot. This helps protect our community. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-",
-      "metadata_checked_at": "2026-12-17T07:56:54+00:00"
+      "duration": 7136,
+      "view_count": 39551,
+      "metadata_status": "complete",
+      "metadata_checked_at": "2026-12-17T08:18:10+00:00"
     }
   ]
 }
