@@ -191,7 +191,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
 .library-tools input{flex:1;min-width:180px;width:auto}
 .library-tools select{font:inherit;background:#101115;color:var(--white);border:1px solid #45434b;padding:8px;min-width:130px}
-.library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:12px}.library-tree{padding:12px 14px 14px}.library-year-group{border-top:1px solid #30333b;padding:8px 0}.library-year-toggle,.library-category-toggle{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;border-bottom:0;padding:7px 4px;color:#f2f3f5}.library-year-toggle{font-size:14px;font-weight:850;letter-spacing:.08em}.library-category-toggle{font-size:10px;font-weight:800;letter-spacing:.12em;color:#e35a60;padding:7px 4px}.library-tree-chevron{display:inline-block;width:12px;font-size:17px;line-height:1;transform:rotate(0deg);transition:transform .16s ease}.library-year-toggle[aria-expanded="true"] .library-tree-chevron,.library-category-toggle[aria-expanded="true"] .library-tree-chevron{transform:rotate(90deg)}.library-year-content,.library-category-content{display:none}.library-year-group.is-expanded>.library-year-content,.library-category-group.is-expanded>.library-category-content{display:block}.library-category-group{margin:0 0 10px 14px;padding-left:12px;border-left:2px solid #343840}.library-category-group .library-grid{padding:0;gap:10px}
+.library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:12px}.library-tree{padding:12px 14px 14px}.library-year-group{border-top:1px solid #30333b;padding:8px 0}.library-year-toggle,.library-category-toggle{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:100%;text-align:left;background:transparent;border:0;border-bottom:0;padding:7px 4px;color:#f2f3f5}.library-year-toggle{font-size:14px;font-weight:850;letter-spacing:.08em}.library-category-toggle{font-size:10px;font-weight:800;letter-spacing:.12em;color:#e35a60;padding:7px 4px}.library-tree-chevron{display:inline-block;flex:0 0 12px;width:12px;margin-left:auto;font-size:17px;line-height:1;transform:rotate(0deg);transition:transform .16s ease}.library-year-toggle[aria-expanded="true"] .library-tree-chevron,.library-category-toggle[aria-expanded="true"] .library-tree-chevron{transform:rotate(90deg)}.library-year-content,.library-category-content{display:none}.library-year-group.is-expanded>.library-year-content,.library-category-group.is-expanded>.library-category-content{display:block}.library-category-group{margin:0 0 10px 14px;padding-left:12px;border-left:2px solid #343840}.library-category-group .library-grid{padding:0;gap:10px}
 .library-card{background:#15171d;border:1px solid #30333b;min-width:0}
 .library-thumb{aspect-ratio:16/9;background:#08090c;position:relative}
 .library-thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -204,7 +204,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-foot{padding:0 14px 14px;color:var(--muted);font-size:11px}
 #libraryContents{max-height:0;opacity:0;overflow:hidden;transition:max-height .38s ease,opacity .24s ease}
 .video-library-panel:not(.is-collapsed) #libraryContents{max-height:6000px;opacity:1}
-.library-heading .library-chevron{display:inline-block;transition:transform .2s ease;transform:rotate(0deg)}
+.library-heading{cursor:pointer;transition:background .18s ease,border-color .18s ease}.library-heading:hover,.library-heading:focus-visible{background:#211719;outline:none}.video-library-panel:not(.is-collapsed) .library-heading{background:#211719;border-bottom-color:#713238;box-shadow:inset 3px 0 0 var(--red)}.library-heading .library-heading-title{font-size:14px;font-weight:850;letter-spacing:.08em;color:#f2f3f5}.library-heading .library-chevron{display:inline-block;margin-left:9px;transition:transform .2s ease;transform:rotate(0deg)}
 .video-library-panel:not(.is-collapsed) .library-heading .library-chevron{transform:rotate(90deg)}
 .library-heading-actions{display:flex;align-items:center;gap:10px}
 
@@ -666,6 +666,7 @@ const VIDEO_LIBRARY_2025=[
  {id:'VB6b1x1uFlY',title:'Extended Highlights | Race 1 | Valencia 2025',type:'highlights',series:'europe',circuit:'Valencia',date:'2025-09-22'},
  {id:'9YHHS_c1we4',title:'LIVE | Race | Barcelona 2025',type:'full',series:'europe',circuit:'Barcelona',date:'2025-10-12'},
  {id:'FJ9GvuGx21o',title:'Extended Highlights | Race | Barcelona 2025',type:'highlights',series:'europe',circuit:'Barcelona',date:'2025-10-13'},
+ {id:'9qjwALm7eWs',title:'Highlights | Race 1 | Beijing 2025',type:'highlights',series:'asia',circuit:'Beijing',date:'2025-10-19'},
  {id:'MfzjOTu5IgA',title:'LIVE | Race 1 | Sonoma Raceway 2025',type:'full',series:'america',circuit:'Sonoma Raceway',date:'2025-03-29'},
  {id:'3dJZFtL2Fvs',title:'LIVE | Race 1 | Sebring International Raceway 2025',type:'full',series:'america',circuit:'Sebring International Raceway',date:'2025-05-17'},
  {id:'YnBmliyhsns',title:'LIVE | Race 2 | Sebring International Raceway 2025',type:'full',series:'america',circuit:'Sebring International Raceway',date:'2025-05-18'},
@@ -742,6 +743,9 @@ const VIDEO_LIBRARY_2026=[
  {id:'Bf9mhTBTD94',title:'LIVE | Race 2 | Mandalika 2026',type:'full',series:'asia',circuit:'Mandalika',date:'2026-05-03'},
  {id:'R3tcycXqLMA',title:'LIVE | Race 1 | Fuji 2026',type:'full',series:'asia',circuit:'Fuji',date:'2026-07-11'},
  {id:'puSwQmqwSD0',title:'LIVE | Race 2 | Fuji 2026',type:'full',series:'asia',circuit:'Fuji',date:'2026-07-12'},
+ {id:'_QP623svRm4',title:'Highlights | Race 1 | Beijing 2026',type:'highlights',series:'asia',circuit:'Beijing',date:'2026-10-03'},
+ {id:'ecxgMXDznNw',title:'Highlights | Race 2 | Okayama 2026',type:'highlights',series:'asia',circuit:'Okayama',date:'2026-08-30'},
+ {id:'anBEshgjp8A',title:'Highlights | Race 1 | Okayama 2026',type:'highlights',series:'asia',circuit:'Okayama',date:'2026-08-29'},
  {id:'gFsI4V-PHHE',title:'Extended Highlights | Circuit Paul Ricard 2026',type:'highlights',series:'europe',circuit:'Circuit Paul Ricard',date:'2026-04-13'},
  {id:'e_z4dptbjG8',title:'Race Highlights | Monza 2026',type:'highlights',series:'europe',circuit:'Monza',date:'2026-05-31'},
  {id:'gnaf0dHubR0',title:'Extended Highlights | Race 2 | Barcelona 2026',type:'highlights',series:'europe',circuit:'Barcelona',date:'2026-10-04'},
@@ -761,14 +765,14 @@ function renderVideoLibrary(){
  const years=[...new Set(videos.map(v=>v.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
  years.forEach(year=>{
   const yearSection=document.createElement('section');yearSection.className='library-year-group';
-  const yearButton=document.createElement('button');yearButton.type='button';yearButton.className='library-year-toggle';yearButton.setAttribute('aria-expanded','false');yearButton.innerHTML='<span class="library-tree-chevron" aria-hidden="true">›</span><span>'+year+'</span>';
+  const yearButton=document.createElement('button');yearButton.type='button';yearButton.className='library-year-toggle';yearButton.setAttribute('aria-expanded','false');yearButton.innerHTML='<span>'+year+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
   const yearContent=document.createElement('div');yearContent.className='library-year-content';
   yearButton.addEventListener('click',()=>{const open=yearSection.classList.toggle('is-expanded');yearButton.setAttribute('aria-expanded',String(open));});
   yearSection.append(yearButton,yearContent);
   [{type:'full',label:'RACES'},{type:'highlights',label:'HIGHLIGHTS'}].forEach(group=>{
    const items=videos.filter(v=>v.date.startsWith(year)&&v.type===group.type);if(!items.length)return;
    const categorySection=document.createElement('section');categorySection.className='library-category-group';
-   const categoryButton=document.createElement('button');categoryButton.type='button';categoryButton.className='library-category-toggle';categoryButton.setAttribute('aria-expanded','false');categoryButton.innerHTML='<span class="library-tree-chevron" aria-hidden="true">›</span><span>'+group.label+'</span>';
+   const categoryButton=document.createElement('button');categoryButton.type='button';categoryButton.className='library-category-toggle';categoryButton.setAttribute('aria-expanded','false');categoryButton.innerHTML='<span>'+group.label+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
    const categoryContent=document.createElement('div');categoryContent.className='library-category-content';
    categoryButton.addEventListener('click',()=>{const open=categorySection.classList.toggle('is-expanded');categoryButton.setAttribute('aria-expanded',String(open));});
    const cards=document.createElement('div');cards.className='library-grid';
