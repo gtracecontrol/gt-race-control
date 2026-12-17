@@ -8,6 +8,7 @@ from urllib.parse import urlparse, parse_qs
 
 import requests
 from bs4 import BeautifulSoup
+from yt_dlp import YoutubeDL
 
 SOURCES = {
     "europe": "https://www.gt-world-challenge-europe.com/videos",
@@ -103,6 +104,47 @@ def scrape_region(series, base_url, session):
     return list(results.values()), page_count
 
 
+def enrich_video_metadata(videos):
+    """Add duration and view count using public YouTube metadata; retain cached values on errors."""
+    try:
+        with open("video-library.json", "r", encoding="utf-8") as file:
+            previous = {item["id"]: item for item in json.load(file).get("videos", [])}
+    except (OSError, ValueError, KeyError):
+        previous = {}
+
+    options = {
+        "quiet": True,
+        "no_warnings": True,
+        "skip_download": True,
+        "ignoreerrors": True,
+        "extractor_retries": 2,
+        "socket_timeout": 20,
+    }
+    with YoutubeDL(options) as ydl:
+        total = len(videos)
+        for index, video in enumerate(videos, start=1):
+            cached = previous.get(video["id"], {})
+            if cached.get("duration") is not None:
+                video["duration"] = cached["duration"]
+            if cached.get("view_count") is not None:
+                video["view_count"] = cached["view_count"]
+            try:
+                info = ydl.extract_info(
+                    "https://www.youtube.com/watch?v=" + video["id"],
+                    download=False,
+                )
+                if info:
+                    if info.get("duration") is not None:
+                        video["duration"] = int(info["duration"])
+                    if info.get("view_count") is not None:
+                        video["view_count"] = int(info["view_count"])
+            except Exception as error:
+                print(f"Metadata unavailable for {video['id']}: {error}")
+            if index % 25 == 0 or index == total:
+                print(f"YouTube metadata checked: {index}/{total}")
+            time.sleep(0.15)
+
+
 def main():
     session = requests.Session()
     session.headers.update(HEADERS)
@@ -114,11 +156,14 @@ def main():
         for video in videos:
             all_videos[video["id"]] = video
 
+    video_list = sorted(all_videos.values(), key=lambda item: (item["date"], item["series"], item["title"]), reverse=True)
+    enrich_video_metadata(video_list)
+
     output = {
         "generatedAt": datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
         "source": "Official GT World Challenge regional video archives",
         "report": report,
-        "videos": sorted(all_videos.values(), key=lambda item: (item["date"], item["series"], item["title"]), reverse=True),
+        "videos": video_list,
     }
     with open("video-library.json", "w", encoding="utf-8") as file:
         json.dump(output, file, ensure_ascii=False, indent=2)
