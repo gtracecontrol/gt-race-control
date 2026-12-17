@@ -105,6 +105,7 @@ export default {
           id,
           title: snippet.title || "Untitled video",
           channelTitle: snippet.channelTitle || "",
+          channelId: snippet.channelId || null,
           publishedAt: snippet.publishedAt || null,
           thumbnail: thumbnails.medium?.url || thumbnails.high?.url || thumbnails.default?.url || "",
           duration: parseDuration(details.contentDetails?.duration),
