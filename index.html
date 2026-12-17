@@ -1278,7 +1278,7 @@ html::-webkit-scrollbar-thumb{background:#626873!important;border:2px solid #101
   <p class="party-config-note" id="partyConfigNote">Watch Party needs its realtime service configured before rooms can be created.</p>
  </section>
 </div>
-<button type="button" class="xp-flyby" id="cinnamorollFlyby" hidden aria-label="Claim 500 XP Cinnamoroll bonus"><img class="xp-flyby-art" src="https://e1.pngegg.com/pngimages/208/594/png-clipart-iconos-cinnamoroll-cinnamoroll-by-minniekawaiitutos-11-white-rabbit-art.png" alt="Cinnamoroll" referrerpolicy="strict-origin-when-cross-origin"><span>CINNAMOROLL FLY-BY<small>CLICK TO CLAIM +500 XP</small></span></button>
+<button type="button" class="xp-flyby" id="cinnamorollFlyby" hidden aria-label="Mystery XP bonus"><img class="xp-flyby-art" src="https://e1.pngegg.com/pngimages/208/594/png-clipart-iconos-cinnamoroll-cinnamoroll-by-minniekawaiitutos-11-white-rabbit-art.png" alt="Cinnamoroll" referrerpolicy="strict-origin-when-cross-origin"><span>Mystery XP bonus?<small>CLICK TO CLAIM</small></span></button>
 <main>
  <div id="gtRaceContent" class="gt-tab-content">
  <section class="top">
@@ -2065,7 +2065,7 @@ function showCinnamorollFlyby(testMode=false){
  const collectible=CINNAMOROLL_COLLECTION[Math.floor(Math.random()*CINNAMOROLL_COLLECTION.length)];
  flyby.dataset.collectibleId=collectible.id;
  flyby.querySelector('img').src=collectible.image;
- flyby.querySelector('span').innerHTML=(testMode?'TEST DISCOVERY':'NEW FRIEND')+'<small>'+(testMode?'ADDING +500 XP...':'CLICK TO COLLECT · +500 XP')+'</small>';
+ flyby.querySelector('span').innerHTML='Mystery XP bonus?<small>'+(testMode?'SURPRISE!':'CLICK TO CLAIM')+'</small>';
  flyby.disabled=false;flyby.hidden=false;flyby.style.top=(16+Math.random()*58)+'vh';flyby.classList.remove('fly');void flyby.offsetWidth;flyby.classList.add('fly');
  const hide=()=>{flyby.hidden=true;flyby.classList.remove('fly');xpFlybyActive=false;};const timer=setTimeout(hide,18100);
  let claimed=false;
