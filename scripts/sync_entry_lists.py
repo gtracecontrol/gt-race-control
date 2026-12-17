@@ -76,6 +76,8 @@ def noticeboard(region, meeting_id):
             page_title = soup.title.get_text(" ", strip=True) if soup.title else ""
             print(f"Noticeboard title probe {region} #{meeting_id}: title={title!r}, page_title={page_title!r}, headings={headings[:4]!r}")
         year_match = re.search(r"\b(2025|2026)\b", title)
+        if not year_match and soup.title:
+            year_match = re.search(r"\b(2025|2026)\b", soup.title.get_text(" ", strip=True))
         if not title or not year_match:
             return None
         docs = []
