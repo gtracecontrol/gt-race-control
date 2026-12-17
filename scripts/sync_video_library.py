@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Sync official GTWC and GT4 race videos from SRO championship archives."""
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -108,17 +109,96 @@ def scrape_region(series, base_url, session):
     return list(results.values()), page_count
 
 
+def parse_youtube_duration(value):
+    """Convert an ISO-8601 YouTube duration (for example PT1H2M3S) to seconds."""
+    match = re.fullmatch(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?", value or "")
+    if not match:
+        return None
+    days, hours, minutes, seconds = (int(part or 0) for part in match.groups())
+    return days * 86400 + hours * 3600 + minutes * 60 + seconds
+
+
+def enrich_with_youtube_api(videos, api_key, previous):
+    """Fetch duration and view count in batches using the official YouTube Data API."""
+    now = datetime.now().astimezone()
+    total = len(videos)
+    updated = 0
+    for offset in range(0, total, 50):
+        batch = videos[offset:offset + 50]
+        ids = [video["id"] for video in batch]
+        response = requests.get(
+            "https://www.googleapis.com/youtube/v3/videos",
+            params={
+                "part": "contentDetails,statistics",
+                "id": ",".join(ids),
+                "key": api_key,
+            },
+            timeout=30,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        found = {item["id"]: item for item in payload.get("items", [])}
+
+        for video in batch:
+            cached = previous.get(video["id"], {})
+            item = found.get(video["id"])
+            if item:
+                duration = parse_youtube_duration(
+                    item.get("contentDetails", {}).get("duration")
+                )
+                views = item.get("statistics", {}).get("viewCount")
+                if duration is not None:
+                    video["duration"] = duration
+                if views is not None:
+                    video["view_count"] = int(views)
+
+            # Never erase good last-known metadata when YouTube omits a field or
+            # a video is temporarily unavailable through the API.
+            for field in ("duration", "view_count"):
+                if video.get(field) is None and cached.get(field) is not None:
+                    video[field] = cached[field]
+
+            if video.get("duration") is not None and video.get("view_count") is not None:
+                video["metadata_status"] = "complete"
+                video.pop("metadata_error", None)
+            elif not item:
+                video["metadata_status"] = "unavailable"
+                video["metadata_error"] = "Video was not returned by YouTube Data API (possibly private, deleted, or unavailable)."
+            else:
+                video["metadata_status"] = "partial"
+                video["metadata_error"] = "YouTube API did not return duration and/or view count."
+
+            video["metadata_checked_at"] = now.isoformat(timespec="seconds")
+            updated += 1
+
+        print(f"YouTube Data API: processed {min(offset + 50, total)}/{total} videos.")
+        time.sleep(0.1)
+
+    print(f"YouTube Data API metadata sync complete: {updated} videos processed.")
+
+
 def enrich_video_metadata(videos):
-    """Cache YouTube metadata and avoid repeatedly querying unavailable videos."""
+    """Use YouTube Data API first, retaining last-known values on lookup failures."""
     try:
         with open("video-library.json", "r", encoding="utf-8") as file:
             previous = {item["id"]: item for item in json.load(file).get("videos", [])}
     except (OSError, ValueError, KeyError):
         previous = {}
 
+    api_key = os.environ.get("YOUTUBE_API_KEY")
+    if api_key:
+        try:
+            enrich_with_youtube_api(videos, api_key, previous)
+            return
+        except requests.RequestException as error:
+            print(f"YouTube Data API request failed: {error}")
+            # Continue to the legacy extractor as a best-effort fallback.
+        except (ValueError, KeyError, TypeError) as error:
+            print(f"YouTube Data API response could not be processed: {error}")
+            # Continue to the legacy extractor as a best-effort fallback.
+
+    print("YOUTUBE_API_KEY is not set or the API failed. Trying yt-dlp fallback.")
     now = datetime.now().astimezone()
-    checked = 0
-    skipped = 0
     options = {
         "quiet": True,
         "no_warnings": False,
@@ -140,35 +220,12 @@ def enrich_video_metadata(videos):
             print(f"yt-dlp error: {message}")
 
     options["logger"] = QuietLogger()
-
     with YoutubeDL(options) as ydl:
-        total = len(videos)
         for index, video in enumerate(videos, start=1):
             cached = previous.get(video["id"], {})
-            for field in ("duration", "view_count", "metadata_checked_at"):
-                if cached.get(field) is not None:
+            for field in ("duration", "view_count"):
+                if video.get(field) is None and cached.get(field) is not None:
                     video[field] = cached[field]
-
-            checked_at = None
-            if video.get("metadata_checked_at"):
-                try:
-                    checked_at = datetime.fromisoformat(
-                        video["metadata_checked_at"].replace("Z", "+00:00")
-                    )
-                except (TypeError, ValueError):
-                    checked_at = None
-
-            has_metadata = (
-                video.get("duration") is not None
-                and video.get("view_count") is not None
-            )
-            # Retry incomplete records on every scheduled sync. A previous failed
-            # lookup must not leave a video permanently without duration/views.
-            refresh_days = 30 if has_metadata else 0
-            if checked_at and (now - checked_at).total_seconds() < refresh_days * 86400:
-                skipped += 1
-                continue
-
             try:
                 info = ydl.extract_info(
                     "https://www.youtube.com/watch?v=" + video["id"],
@@ -191,15 +248,9 @@ def enrich_video_metadata(videos):
                 print(f"Metadata unavailable for {video['id']}: {error}")
             finally:
                 video["metadata_checked_at"] = now.isoformat(timespec="seconds")
-                checked += 1
-
-            if checked % 10 == 0:
-                print(f"YouTube metadata checked: {checked} attempted; {skipped} cached")
+            if index % 10 == 0:
+                print(f"yt-dlp fallback processed {index}/{len(videos)} videos.")
             time.sleep(0.2)
-
-    print(f"YouTube metadata complete: {checked} attempted; {skipped} skipped using cache")
-
-
 
 def curated_videos_from_index():
     """Include manually curated videos even when an archive page omits them."""
