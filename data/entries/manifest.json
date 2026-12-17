@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T01:40:03+00:00",
+  "generatedAt": "2026-12-17T01:43:12+00:00",
   "source": "Official SRO regional event noticeboards and event entry-list PDFs",
   "events": {
     "2025-monza": {
@@ -178,6 +178,141 @@
         "T7j_9SXZFB0",
         "j-FhPsWhRg4"
       ]
+    },
+    "2025-sepang-international-circuit": {
+      "file": "2025-sepang-international-circuit.js",
+      "event": "Sepang International Circuit",
+      "season": 2025,
+      "series": "asia",
+      "videoIds": [
+        "6ftzFNu1M8U",
+        "ExJX55Hm5NA",
+        "r4HzvYzXZ0c"
+      ]
+    },
+    "2025-pertamina-mandalika-international-circuit": {
+      "file": "2025-pertamina-mandalika-international-circuit.js",
+      "event": "Pertamina Mandalika International Circuit",
+      "season": 2025,
+      "series": "asia",
+      "videoIds": [
+        "7Ek3kxwoaVE",
+        "7RipbAxkiJM",
+        "E7W4B2BrI5A"
+      ]
+    },
+    "2025-fuji-international-speedway-sro-gt-powertour": {
+      "file": "2025-fuji-international-speedway-sro-gt-powertour.js",
+      "event": "Fuji International Speedway (SRO GT PowerTour)",
+      "season": 2025,
+      "series": "asia",
+      "videoIds": [
+        "IPAdTSV8Ut0",
+        "QFLMYSiYk9U",
+        "eK0IHSm7Iv4",
+        "l0lnH-h6udY"
+      ]
+    },
+    "2025-okayama-international-circuit-sro-gt-powertour": {
+      "file": "2025-okayama-international-circuit-sro-gt-powertour.js",
+      "event": "Okayama International Circuit (SRO GT PowerTour)",
+      "season": 2025,
+      "series": "asia",
+      "videoIds": [
+        "OVMx9EpPCBg",
+        "R0Bv1U1lgGA",
+        "ZkJFVz7TR2k",
+        "uNmiEJ_TkqA"
+      ]
+    },
+    "2025-beijing-street-circuit": {
+      "file": "2025-beijing-street-circuit.js",
+      "event": "Beijing Street Circuit",
+      "season": 2025,
+      "series": "asia",
+      "videoIds": [
+        "9qjwALm7eWs",
+        "T4L-CcaCx78",
+        "fGTpRxmBl0k"
+      ]
+    },
+    "2026-sepang-international-circuit": {
+      "file": "2026-sepang-international-circuit.js",
+      "event": "Sepang International Circuit",
+      "season": 2026,
+      "series": "asia",
+      "videoIds": [
+        "HBn3y2X0b68",
+        "gpH26mIJ9HU",
+        "kPVMNVQp_YU",
+        "t0pIYyAwg5k"
+      ]
+    },
+    "2026-pertamina-mandalika-international-circuit": {
+      "file": "2026-pertamina-mandalika-international-circuit.js",
+      "event": "Pertamina Mandalika International Circuit",
+      "season": 2026,
+      "series": "asia",
+      "videoIds": [
+        "1M1TIXdun2E",
+        "Bf9mhTBTD94",
+        "O8FxE9ukTFg",
+        "ae17nZXIKw4"
+      ]
+    },
+    "2026-fuji-international-speedway-sro-gt-powertour": {
+      "file": "2026-fuji-international-speedway-sro-gt-powertour.js",
+      "event": "Fuji International Speedway (SRO GT PowerTour)",
+      "season": 2026,
+      "series": "asia",
+      "videoIds": [
+        "QX1mMYV_O8c",
+        "R3tcycXqLMA",
+        "mIRPyIP9XXU",
+        "puSwQmqwSD0",
+        "u0mc_eUrwXk",
+        "v1-MeRaA3hI"
+      ]
+    },
+    "2026-okayama-international-circuit-sro-gt-powertour": {
+      "file": "2026-okayama-international-circuit-sro-gt-powertour.js",
+      "event": "Okayama International Circuit (SRO GT PowerTour)",
+      "season": 2026,
+      "series": "asia",
+      "videoIds": [
+        "2OBPqdVLmPM",
+        "PX1s0y6JvZ8",
+        "QX1mMYV_O8c",
+        "anBEshgjp8A",
+        "ecxgMXDznNw",
+        "mIRPyIP9XXU"
+      ]
+    },
+    "2026-beijing-street-circuit": {
+      "file": "2026-beijing-street-circuit.js",
+      "event": "Beijing Street Circuit",
+      "season": 2026,
+      "series": "asia",
+      "videoIds": [
+        "I0PB49iD6XU",
+        "ML51hsO4TVs",
+        "R9DTf3hdogU",
+        "_QP623svRm4"
+      ]
+    },
+    "2026-shanghai-international-circuit": {
+      "file": "2026-shanghai-international-circuit.js",
+      "event": "Shanghai International Circuit",
+      "season": 2026,
+      "series": "asia",
+      "videoIds": [
+        "-W7hBM0O_tE",
+        "9psyz6xfIC0",
+        "QX1mMYV_O8c",
+        "aBoh1l00hFg",
+        "mIRPyIP9XXU",
+        "yKuL9oKLFHc"
+      ]
     }
   },
   "videoMap": {
@@ -216,6 +351,49 @@
     "0KDErANhAz0": "2026-adelaide-parklands-circuit",
     "3F2TfFvpPY8": "2026-adelaide-parklands-circuit",
     "BeytYolUJEY": "2026-shell-v-power-motorsport-park-the-bend",
-    "j-FhPsWhRg4": "2026-shell-v-power-motorsport-park-the-bend"
+    "j-FhPsWhRg4": "2026-shell-v-power-motorsport-park-the-bend",
+    "6ftzFNu1M8U": "2025-sepang-international-circuit",
+    "ExJX55Hm5NA": "2025-sepang-international-circuit",
+    "r4HzvYzXZ0c": "2025-sepang-international-circuit",
+    "7Ek3kxwoaVE": "2025-pertamina-mandalika-international-circuit",
+    "7RipbAxkiJM": "2025-pertamina-mandalika-international-circuit",
+    "E7W4B2BrI5A": "2025-pertamina-mandalika-international-circuit",
+    "IPAdTSV8Ut0": "2025-fuji-international-speedway-sro-gt-powertour",
+    "QFLMYSiYk9U": "2025-fuji-international-speedway-sro-gt-powertour",
+    "eK0IHSm7Iv4": "2025-fuji-international-speedway-sro-gt-powertour",
+    "l0lnH-h6udY": "2025-fuji-international-speedway-sro-gt-powertour",
+    "OVMx9EpPCBg": "2025-okayama-international-circuit-sro-gt-powertour",
+    "R0Bv1U1lgGA": "2025-okayama-international-circuit-sro-gt-powertour",
+    "ZkJFVz7TR2k": "2025-okayama-international-circuit-sro-gt-powertour",
+    "uNmiEJ_TkqA": "2025-okayama-international-circuit-sro-gt-powertour",
+    "9qjwALm7eWs": "2025-beijing-street-circuit",
+    "T4L-CcaCx78": "2025-beijing-street-circuit",
+    "fGTpRxmBl0k": "2025-beijing-street-circuit",
+    "HBn3y2X0b68": "2026-sepang-international-circuit",
+    "gpH26mIJ9HU": "2026-sepang-international-circuit",
+    "kPVMNVQp_YU": "2026-sepang-international-circuit",
+    "t0pIYyAwg5k": "2026-sepang-international-circuit",
+    "1M1TIXdun2E": "2026-pertamina-mandalika-international-circuit",
+    "Bf9mhTBTD94": "2026-pertamina-mandalika-international-circuit",
+    "O8FxE9ukTFg": "2026-pertamina-mandalika-international-circuit",
+    "ae17nZXIKw4": "2026-pertamina-mandalika-international-circuit",
+    "QX1mMYV_O8c": "2026-shanghai-international-circuit",
+    "R3tcycXqLMA": "2026-fuji-international-speedway-sro-gt-powertour",
+    "mIRPyIP9XXU": "2026-shanghai-international-circuit",
+    "puSwQmqwSD0": "2026-fuji-international-speedway-sro-gt-powertour",
+    "u0mc_eUrwXk": "2026-fuji-international-speedway-sro-gt-powertour",
+    "v1-MeRaA3hI": "2026-fuji-international-speedway-sro-gt-powertour",
+    "2OBPqdVLmPM": "2026-okayama-international-circuit-sro-gt-powertour",
+    "PX1s0y6JvZ8": "2026-okayama-international-circuit-sro-gt-powertour",
+    "anBEshgjp8A": "2026-okayama-international-circuit-sro-gt-powertour",
+    "ecxgMXDznNw": "2026-okayama-international-circuit-sro-gt-powertour",
+    "I0PB49iD6XU": "2026-beijing-street-circuit",
+    "ML51hsO4TVs": "2026-beijing-street-circuit",
+    "R9DTf3hdogU": "2026-beijing-street-circuit",
+    "_QP623svRm4": "2026-beijing-street-circuit",
+    "-W7hBM0O_tE": "2026-shanghai-international-circuit",
+    "9psyz6xfIC0": "2026-shanghai-international-circuit",
+    "aBoh1l00hFg": "2026-shanghai-international-circuit",
+    "yKuL9oKLFHc": "2026-shanghai-international-circuit"
   }
 }
