@@ -188,7 +188,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 @media(max-width:760px){.event-tools{grid-template-columns:1fr 1fr}.event-tools label:nth-child(3){grid-column:1/-1}.event-tools button{grid-column:1/-1}.data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.event-row{align-items:flex-start;flex-direction:column;gap:4px}}
 
 /* Video library */
-.library-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
+.library-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}.archive-source{padding:12px 14px;border-bottom:1px solid var(--line);background:#101217}.archive-source-title{font-size:10px;font-weight:900;letter-spacing:.12em;color:var(--amber);margin-bottom:8px}.archive-source-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.archive-source-links a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#1a1c23;border:1px solid #383b45;border-left:3px solid var(--red);color:#f3f4f6;text-decoration:none;font-size:11px;font-weight:850}.archive-source-links a:hover{background:#28212a;border-color:#a84b53}.archive-source-links small{display:block;color:var(--muted);font-size:9px;font-weight:500;margin-top:3px}@media(max-width:700px){.archive-source-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .library-tools input{flex:1;min-width:180px;width:auto}
 .library-tools select{font:inherit;background:#101115;color:var(--white);border:1px solid #45434b;padding:8px;min-width:130px}
 .library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:12px}.library-tree{padding:12px 14px 14px}.library-year-group{border-top:1px solid #30333b;padding:8px 0}.library-year-toggle,.library-category-toggle{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-bottom:0;padding:7px 4px;color:#f2f3f5}.library-year-toggle{font-size:14px;font-weight:850;letter-spacing:.08em}.library-category-toggle{font-size:10px;font-weight:800;letter-spacing:.12em;color:#e35a60;padding:7px 4px}.library-tree-chevron{display:inline-block;flex:0 0 auto;width:auto;margin:0;font-size:17px;line-height:1;transform:rotate(0deg);transition:transform .16s ease}.library-year-toggle[aria-expanded="true"] .library-tree-chevron,.library-category-toggle[aria-expanded="true"] .library-tree-chevron{transform:rotate(90deg)}.library-year-content,.library-category-content{display:none}.library-year-group.is-expanded>.library-year-content,.library-category-group.is-expanded>.library-category-content{display:block}.library-category-group{margin:0 0 10px 14px;padding-left:12px;border-left:2px solid #343840}.library-category-group .library-grid{padding:0;gap:10px}
@@ -466,14 +466,23 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  </div>
 
  <section class="panel video-library-panel is-collapsed" id="videoLibrary">
-  <div class="head library-heading" id="libraryHeading" role="button" tabindex="0" aria-expanded="false" aria-controls="libraryContents"><strong class="library-heading-title">LIBRARY <span class="library-chevron" aria-hidden="true">›</span></strong><div class="library-heading-actions"><span class="chip" id="libraryCount">CURATED COLLECTION</span></div></div><div id="libraryContents">
+  <div class="head library-heading" id="libraryHeading" role="button" tabindex="0" aria-expanded="false" aria-controls="libraryContents"><strong class="library-heading-title">LIBRARY <span class="library-chevron" aria-hidden="true">›</span></strong><div class="library-heading-actions"><span class="chip" id="libraryCount">SAVED VIDEO SHORTLIST</span></div></div><div id="libraryContents">
+  <div class="archive-source">
+   <div class="archive-source-title">OFFICIAL REGIONAL VIDEO ARCHIVES · PRIMARY SOURCE</div>
+   <div class="archive-source-links">
+    <a href="https://www.gt-world-challenge-europe.com/videos" target="_blank" rel="noopener"><span>EUROPE<small>Official event videos</small></span><span>↗</span></a>
+    <a href="https://www.gt-world-challenge-america.com/videos" target="_blank" rel="noopener"><span>AMERICA<small>Official event videos</small></span><span>↗</span></a>
+    <a href="https://www.gt-world-challenge-asia.com/videos" target="_blank" rel="noopener"><span>ASIA<small>Official event videos</small></span><span>↗</span></a>
+    <a href="https://www.gt-world-challenge-australia.com/videos" target="_blank" rel="noopener"><span>AUSTRALIA<small>Official event videos</small></span><span>↗</span></a>
+   </div>
+  </div>
   <div class="library-tools">
-   <input id="librarySearch" type="search" placeholder="Search circuit, series, or video..." aria-label="Search video library">
-   <select id="libraryType" aria-label="Filter video type"><option value="all">All videos</option><option value="full">Full races</option><option value="highlights">Highlights</option></select>
+   <input id="librarySearch" type="search" placeholder="Search saved videos by circuit, series, or title..." aria-label="Search saved video collection">
+   <select id="libraryType" aria-label="Filter video type"><option value="all">All saved videos</option><option value="full">Full races</option><option value="highlights">Highlights</option></select>
    <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">Europe</option><option value="america">America</option><option value="asia">Asia</option><option value="australia">Australia</option></select>
   </div>
   <div class="library-grid" id="libraryGrid"></div>
-  <div class="library-foot">Official GTWorld race broadcasts and highlights from the 2025 and 2026 GT World Challenge seasons across Europe, America, Asia, and Australia. Select LOAD TO PLAYER to open one in the broadcast panel. <a href="https://www.gt-world-challenge-europe.com/videos" target="_blank" rel="noopener">Europe archive ↗</a> · <a href="https://www.gt-world-challenge-america.com/videos" target="_blank" rel="noopener">America archive ↗</a> · <a href="https://www.gt-world-challenge-asia.com/videos" target="_blank" rel="noopener">Asia archive ↗</a> · <a href="https://www.gt-world-challenge-australia.com/videos" target="_blank" rel="noopener">Australia archive ↗</a> · <a href="https://www.youtube.com/@GTWorld/playlists" target="_blank" rel="noopener">GTWorld playlists ↗</a></div>
+  <div class="library-foot">Saved quick-access videos from the 2025 and 2026 seasons. For the complete and current listings, use the official regional archives above. Select LOAD TO PLAYER to open a saved video in the broadcast panel. <a href="https://www.gt-world-challenge-europe.com/videos" target="_blank" rel="noopener">Europe archive ↗</a> · <a href="https://www.gt-world-challenge-america.com/videos" target="_blank" rel="noopener">America archive ↗</a> · <a href="https://www.gt-world-challenge-asia.com/videos" target="_blank" rel="noopener">Asia archive ↗</a> · <a href="https://www.gt-world-challenge-australia.com/videos" target="_blank" rel="noopener">Australia archive ↗</a> · <a href="https://www.youtube.com/@GTWorld/playlists" target="_blank" rel="noopener">GTWorld playlists ↗</a></div>
   </div>
  </section>
  <div id="replayWorkspace">
@@ -642,12 +651,6 @@ function renderDriverDirectory(){
 function setActiveEntryList(key){activeEntryKey=key||'';document.getElementById('driverSearch').value='';document.getElementById('driverClassFilter').value='all';renderDriverDirectory();}
 ['driverSearch','driverClassFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='driverSearch'?'input':'change',renderDriverDirectory));
 const VIDEO_LIBRARY_2025=[
- {id:'',title:'Missing full-race videos',missingItems:'Circuit of the Americas Races 1 and 2; Virginia International Raceway Races 1 and 2; Indianapolis 8 Hour',type:'full',series:'america',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
- {id:'',title:'Missing full-race videos',missingItems:'Sepang Race 2; Chang International Circuit Races 1 and 2',type:'full',series:'asia',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
- {id:'',title:'Missing highlights',missingItems:'Zandvoort Race 1; Misano Race 2; Magny-Cours Race 2; Valencia Race 2',type:'highlights',series:'europe',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
- {id:'',title:'Missing highlights',missingItems:'Sonoma Races 1 and 2; Circuit of the Americas Races 1 and 2; Sebring Races 1 and 2; Virginia International Raceway Races 1 and 2; Road America Races 1 and 2; Barber Motorsports Park Races 1 and 2; Indianapolis 8 Hour',type:'highlights',series:'america',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
- {id:'',title:'Missing highlights',missingItems:'Chang International Circuit Races 1 and 2; Mandalika Race 1; Beijing Race 2',type:'highlights',series:'asia',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
- {id:'',title:'Missing highlights',missingItems:'Phillip Island Races 1 and 2; Sydney Race 1; Queensland Raceway Races 1 and 2; Sandown Races 1 and 2; The Bend Races 1 and 2; Hampton Downs Races 1 and 2',type:'highlights',series:'australia',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
  {id:'aLpz_TugM98',title:'LIVE | Race | Circuit Paul Ricard 2025',type:'full',series:'europe',circuit:'Circuit Paul Ricard',date:'2025-04-12'},
  {id:'OcjpGua3OCo',title:'Extended Highlights | Circuit Paul Ricard 2025',type:'highlights',series:'europe',circuit:'Circuit Paul Ricard',date:'2025-04-14'},
  {id:'fBMyyNTz1S0',title:'LIVE | Race 1 | Brands Hatch 2025',type:'full',series:'europe',circuit:'Brands Hatch',date:'2025-05-04'},
@@ -715,10 +718,6 @@ const VIDEO_LIBRARY_2025=[
  {id:'zEgGCZuvMUw',title:'LIVE | Race 2 | GT Festival Hampton Downs 2025',type:'full',series:'australia',circuit:'Hampton Downs',date:'2025-11-02'},
 ];
 const VIDEO_LIBRARY_2026=[
- {id:'',title:'Missing highlights',missingItems:'Brands Hatch Races 1 and 2; CrowdStrike 24 Hours of Spa; Misano Race 2; Nürburgring; Zandvoort Races 1 and 2; Barcelona Race 1',type:'highlights',series:'europe',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
- {id:'',title:'Missing event highlights',missingItems:'Sonoma; Circuit of the Americas; Sebring; Road Atlanta; Road America; Barber Motorsports Park. A season-review video and Indianapolis 8 Hour race highlights are present, but individual event highlights for these six rounds are not.',type:'highlights',series:'america',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
- {id:'',title:'Missing highlights',missingItems:'Sepang Race 1; Fuji Race 2; Shanghai Race 2',type:'highlights',series:'asia',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
- {id:'',title:'Missing highlights',missingItems:'Phillip Island Races 1 and 2; The Bend Races 1 and 2; Queensland Raceway Races 1 and 2; Hidden Valley Races 1 and 2; Sydney Races 1 and 2; Adelaide Races 1 and 2',type:'highlights',series:'australia',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
  {id:'XRrtBlObmKk',title:'LIVE | Race | Circuit Paul Ricard 2026',type:'full',series:'europe',circuit:'Circuit Paul Ricard',date:'2026-04-11'},
  {id:'Bq_iDo6Ul2I',title:'LIVE | Race 1 | Brands Hatch 2026',type:'full',series:'europe',circuit:'Brands Hatch',date:'2026-05-03'},
  {id:'ECei0R8_pZU',title:'LIVE | Race 2 | Brands Hatch 2026',type:'full',series:'europe',circuit:'Brands Hatch',date:'2026-05-03'},
