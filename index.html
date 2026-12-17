@@ -1084,9 +1084,10 @@ function renderVideoLibrary(){
  });
  document.getElementById('libraryCount').textContent=videos.length+' OF '+VIDEO_LIBRARY.length+' ITEMS';
  const grid=document.getElementById('libraryGrid');grid.innerHTML='';grid.className='library-tree';
- if(!videos.length){grid.innerHTML='<div class="library-empty">No videos match those filters.</div>';return;}
  const sortDirection=order==='asc'?1:-1;
- const years=[...new Set(videos.map(v=>v.date.slice(0,4)))].sort((a,b)=>a.localeCompare(b)*sortDirection);
+ // Keep every season and both category dropdowns visible while filters are active.
+ // Filters change the contents of each section, not the library navigation itself.
+ const years=[...new Set(VIDEO_LIBRARY.map(v=>v.date.slice(0,4)))].sort((a,b)=>a.localeCompare(b)*sortDirection);
  years.forEach(year=>{
   const yearSection=document.createElement('section');yearSection.className='library-year-group';
   const yearButton=document.createElement('button');yearButton.type='button';yearButton.className='library-year-toggle';yearButton.setAttribute('aria-expanded',String(libraryOpenYears.has(year)));yearButton.innerHTML='<span>'+year+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
@@ -1095,7 +1096,7 @@ function renderVideoLibrary(){
   yearButton.addEventListener('click',()=>{const open=yearSection.classList.toggle('is-expanded');yearButton.setAttribute('aria-expanded',String(open));if(open)libraryOpenYears.add(year);else libraryOpenYears.delete(year);});
   yearSection.append(yearButton,yearContent);
   [{type:'full',label:'RACES'},{type:'highlights',label:'HIGHLIGHTS'}].forEach(group=>{
-   const items=videos.filter(v=>v.date.startsWith(year)&&v.type===group.type).sort((a,b)=>(String(a.date).localeCompare(String(b.date))*sortDirection)||String(a.title).localeCompare(String(b.title))*sortDirection);if(!items.length)return;
+   const items=videos.filter(v=>v.date.startsWith(year)&&v.type===group.type).sort((a,b)=>(String(a.date).localeCompare(String(b.date))*sortDirection)||String(a.title).localeCompare(String(b.title))*sortDirection);
    const categorySection=document.createElement('section');categorySection.className='library-category-group';
    const categoryKey=year+'|'+group.type;
    const categoryButton=document.createElement('button');categoryButton.type='button';categoryButton.className='library-category-toggle';categoryButton.setAttribute('aria-expanded',String(libraryOpenCategories.has(categoryKey)));categoryButton.innerHTML='<span>'+group.label+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
@@ -1103,6 +1104,7 @@ function renderVideoLibrary(){
    if(libraryOpenCategories.has(categoryKey))categorySection.classList.add('is-expanded');
    categoryButton.addEventListener('click',()=>{const open=categorySection.classList.toggle('is-expanded');categoryButton.setAttribute('aria-expanded',String(open));if(open)libraryOpenCategories.add(categoryKey);else libraryOpenCategories.delete(categoryKey);});
    const cards=document.createElement('div');cards.className='library-grid';
+   if(!items.length){const empty=document.createElement('div');empty.className='library-empty';empty.textContent='No '+group.label.toLowerCase()+' match the current filters.';cards.appendChild(empty);}
    items.forEach(v=>{
     const card=document.createElement('article');card.className='library-card';
     const kind=v.type==='full'?'FULL RACE':'HIGHLIGHTS';
