@@ -1213,7 +1213,7 @@ function renderEventBriefing(e){
  const replayVideo=VIDEO_LIBRARY.find(item=>item.id===pendingVideoId);
  const formatRuntime=seconds=>{const n=Math.max(0,Number(seconds)||0),h=Math.floor(n/3600),m=Math.floor((n%3600)/60);return h?(h+'H '+String(m).padStart(2,'0')+'M'):(m+' MIN');};
  const replayDuration=replayVideo?.duration?formatRuntime(replayVideo.duration):'';
- const duration=e.raceDuration||(String(e.format||'').match(/\b\d+\s*hour/i)||[])[0]||(replayDuration?'VIDEO '+replayDuration:'NOT LISTED');
+ const duration=replayDuration||e.raceDuration||(String(e.format||'').match(/\b\d+\s*hour/i)||[])[0]||'NOT LISTED';
  put('briefRace',isMonza2025?'Endurance Cup Main Race':(e.raceName||e.session||e.format||'GT race'));
  put('briefRaceSub',e.series||'GT World Challenge');
  put('briefDuration',isMonza2025?'3 HOURS':duration.toUpperCase());
