@@ -56,6 +56,7 @@ end;
 $$;
 
 drop function if exists public.gtwc_claim_test_flyby();
+drop function if exists public.gtwc_claim_test_flyby(text);
 create function public.gtwc_claim_test_flyby(p_collectible_id text)
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare current_profile public.gtwc_profiles%rowtype; already_owned boolean;
@@ -106,6 +107,7 @@ end;
 $$;
 
 drop function if exists public.gtwc_claim_cinnamoroll_bonus();
+drop function if exists public.gtwc_claim_cinnamoroll_bonus(text);
 create function public.gtwc_claim_cinnamoroll_bonus(p_collectible_id text)
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare current_profile public.gtwc_profiles%rowtype; already_owned boolean;
