@@ -99,7 +99,8 @@ def noticeboard(region, meeting_id):
                 docs.append((score, label or "Official event entry list", href))
         if not docs:
             if region in ("europe", "asia") and meeting_id in (73, 74, 230, 231, 233, 236, 238, 240):
-                print(f"Noticeboard probe {region} #{meeting_id}: title={title!r}, page_title={soup.title.get_text(' ', strip=True) if soup.title else ''!r}, no matching entry-list PDFs")
+                page_title = soup.title.get_text(" ", strip=True) if soup.title else ""
+                print(f"Noticeboard probe {region} #{meeting_id}: title={title!r}, page_title={page_title!r}, no matching entry-list PDFs")
             return None
         docs.sort(key=lambda item: item[0], reverse=True)
         year = year_match.group(1)
