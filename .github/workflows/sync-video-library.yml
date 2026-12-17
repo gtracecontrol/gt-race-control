@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: gt-race-control-data-sync
+  group: gt-race-control-metadata-test
   cancel-in-progress: true
 
 jobs:
