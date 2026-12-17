@@ -130,6 +130,7 @@ grant execute on function public.gtwc_award_watch_minute(text) to authenticated;
 grant execute on function public.gtwc_get_xp_log() to authenticated;
 grant execute on function public.gtwc_set_cinnamoroll_enabled(boolean) to authenticated;
 grant execute on function public.gtwc_claim_cinnamoroll_bonus() to authenticated;
+revoke all on function public.gtwc_claim_test_flyby() from public;
 grant execute on function public.gtwc_claim_test_flyby() to authenticated;
 grant execute on function public.gtwc_admin_reset_my_xp() to authenticated;
 
