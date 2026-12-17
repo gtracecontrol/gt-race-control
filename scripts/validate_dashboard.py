@@ -84,6 +84,23 @@ def main():
     library = json.loads((ROOT / "video-library.json").read_text(encoding="utf-8"))
     ids = [video.get("id") for video in library.get("videos", [])]
     require(len(ids) == len(set(ids)), "video-library.json contains duplicate YouTube IDs")
+    # Every event-specific highlight must resolve to a non-empty event driver directory.
+    # A season review is a multi-event compilation, not a single event roster.
+    multi_event_highlights = {"0F5-fOmu1sg"}
+    highlights = [video for video in library.get("videos", []) if video.get("type") == "highlights"]
+    missing_highlights = [video for video in highlights if video.get("id") not in video_map and video.get("id") not in multi_event_highlights]
+    require(not missing_highlights, "highlights missing driver mappings: " + ", ".join(video.get("id", "?") for video in missing_highlights))
+    for video in highlights:
+        video_id = video.get("id")
+        if video_id in multi_event_highlights:
+            continue
+        key = video_map.get(video_id)
+        require(key in events, f"highlight {video_id} maps to an unknown event")
+        entry_path = ROOT / "data/entries" / events[key]["file"]
+        entry_text = entry_path.read_text(encoding="utf-8")
+        payload = entry_text[entry_text.index("= {") + 2:entry_text.rfind(";")]
+        entry_data = json.loads(payload)
+        require(entry_data.get("entries"), f"highlight {video_id} maps to an empty driver directory")
     require("Number(String(event.start||'').slice(0,4))===year" in index, "season guard is missing from event matching")
     require("libraryOpenYears" in index and "libraryOpenCategories" in index, "library expansion persistence is missing")
     require("formatVideoDuration" in index and "formatVideoViews" in index, "video metadata display is missing")
