@@ -77,6 +77,25 @@ drop policy if exists "Recipients can respond to party invitations" on public.gt
 create policy "Recipients can respond to party invitations" on public.gtwc_party_invites
 for update to authenticated using (to_user = auth.uid()) with check (to_user = auth.uid());
 
+
+-- Return only the caller's accepted friends and their public display details.
+create or replace function public.gtwc_list_friends()
+returns table(user_id uuid, display_name text, avatar_url text)
+language sql
+security definer
+set search_path = public
+as $
+  select p.user_id, p.display_name, p.avatar_url
+  from public.gtwc_friend_requests f
+  join public.gtwc_profiles p
+    on p.user_id = case when f.from_user = auth.uid() then f.to_user else f.from_user end
+  where f.status = 'accepted'
+    and (f.from_user = auth.uid() or f.to_user = auth.uid())
+  order by lower(p.display_name);
+$;
+revoke all on function public.gtwc_list_friends() from public;
+grant execute on function public.gtwc_list_friends() to authenticated;
+
 -- Keep the profile directory private. This RPC reveals a profile only when the
 -- caller supplies that account's exact email address.
 create or replace function public.gtwc_find_user_by_email(lookup_email text)
