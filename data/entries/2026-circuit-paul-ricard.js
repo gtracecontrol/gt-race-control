@@ -3,11 +3,8 @@ window.GTWC_ENTRY_LISTS["2026-circuit-paul-ricard"] = {
   "season": 2026,
   "series": "GT World Challenge Europe",
   "event": "Circuit Paul Ricard",
-  "session": "Event entry list",
-  "videoIds": [
-    "XRrtBlObmKk",
-    "gFsI4V-PHHE"
-  ],
+  "session": "Preliminary Bronze Test authorization list - not a full race entry list",
+  "videoIds": [],
   "source": "https://www.gt-world-challenge-europe.com/get_noticedocument?noticedocument_id=10268",
   "sourceLabel": "List of Competitors, Drivers and Cars authorised to take part in the Competition V1",
   "entries": [
@@ -765,5 +762,6 @@ window.GTWC_ENTRY_LISTS["2026-circuit-paul-ricard"] = {
         }
       ]
     }
-  ]
+  ],
+  "isComplete": false
 };
