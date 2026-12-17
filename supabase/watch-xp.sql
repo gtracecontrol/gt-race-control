@@ -7,6 +7,8 @@ alter table public.gtwc_profiles
   add column if not exists last_watch_xp_at timestamptz,
   add column if not exists cinnamoroll_enabled boolean not null default true,
   add column if not exists last_cinnamoroll_bonus_at timestamptz,
+  add column if not exists last_test_flyby_at timestamptz,
+  add column if not exists cinnamoroll_collection jsonb not null default '[]'::jsonb,
   add column if not exists is_admin boolean not null default false;
 
 create table if not exists public.gtwc_xp_activity (
@@ -24,9 +26,9 @@ revoke all on public.gtwc_xp_activity from anon, authenticated;
 
 drop function if exists public.gtwc_get_my_profile();
 create function public.gtwc_get_my_profile()
-returns table(username text,display_name text,avatar_url text,watch_xp bigint,watch_minutes bigint,cinnamoroll_enabled boolean,last_cinnamoroll_bonus_at timestamptz,is_admin boolean)
+returns table(username text,display_name text,avatar_url text,watch_xp bigint,watch_minutes bigint,cinnamoroll_enabled boolean,last_cinnamoroll_bonus_at timestamptz,is_admin boolean,cinnamoroll_collection jsonb,last_test_flyby_at timestamptz)
 language sql security definer set search_path=public as $$
-  select p.username,p.display_name,p.avatar_url,p.watch_xp,p.watch_minutes,p.cinnamoroll_enabled,p.last_cinnamoroll_bonus_at,p.is_admin
+  select p.username,p.display_name,p.avatar_url,p.watch_xp,p.watch_minutes,p.cinnamoroll_enabled,p.last_cinnamoroll_bonus_at,p.is_admin,p.cinnamoroll_collection,p.last_test_flyby_at
   from public.gtwc_profiles p where p.user_id=auth.uid();
 $$;
 
@@ -53,21 +55,33 @@ begin
 end;
 $$;
 
-create or replace function public.gtwc_claim_test_flyby()
+drop function if exists public.gtwc_claim_test_flyby();
+create function public.gtwc_claim_test_flyby(p_collectible_id text)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare current_profile public.gtwc_profiles%rowtype;
+declare current_profile public.gtwc_profiles%rowtype; already_owned boolean;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
-  -- Test claims use the same 20-minute cooldown as the normal Cinnamoroll bonus.
+  if p_collectible_id not in ('classic','angel','swing','carousel','flower') then
+    raise exception 'Unknown Cinnamoroll collectible.';
+  end if;
+  select coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
+    into already_owned from public.gtwc_profiles where user_id=auth.uid();
   update public.gtwc_profiles
-     set watch_xp=watch_xp+500,last_cinnamoroll_bonus_at=now()
-   where user_id=auth.uid() and cinnamoroll_enabled=true
-     and (last_cinnamoroll_bonus_at is null or last_cinnamoroll_bonus_at<=now()-interval '20 minutes')
+     set watch_xp=watch_xp+500,last_test_flyby_at=now(),
+         cinnamoroll_collection=case when coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
+           then coalesce(cinnamoroll_collection,'[]'::jsonb)
+           else coalesce(cinnamoroll_collection,'[]'::jsonb) || jsonb_build_array(p_collectible_id) end
+   where user_id=auth.uid()
+     and (last_test_flyby_at is null or last_test_flyby_at<=now()-interval '20 minutes')
   returning * into current_profile;
-  if not found then return jsonb_build_object('awarded',false); end if;
+  if not found then return jsonb_build_object('awarded',false,'reason','cooldown'); end if;
   insert into public.gtwc_xp_activity(user_id,xp_delta,reason,source_title)
   values(auth.uid(),500,'test_flyby','Cinnamoroll test fly-by');
-  return jsonb_build_object('awarded',true,'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes,'last_cinnamoroll_bonus_at',current_profile.last_cinnamoroll_bonus_at);
+  return jsonb_build_object('awarded',true,'new_collectible',not coalesce(already_owned,false),
+    'collectible_id',p_collectible_id,'cinnamoroll_collection',current_profile.cinnamoroll_collection,
+    'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes,
+    'last_cinnamoroll_bonus_at',current_profile.last_cinnamoroll_bonus_at,
+    'last_test_flyby_at',current_profile.last_test_flyby_at);
 end;
 $$;
 
@@ -91,20 +105,32 @@ begin
 end;
 $$;
 
-create or replace function public.gtwc_claim_cinnamoroll_bonus()
+drop function if exists public.gtwc_claim_cinnamoroll_bonus();
+create function public.gtwc_claim_cinnamoroll_bonus(p_collectible_id text)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare current_profile public.gtwc_profiles%rowtype;
+declare current_profile public.gtwc_profiles%rowtype; already_owned boolean;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
+  if p_collectible_id not in ('classic','angel','swing','carousel','flower') then
+    raise exception 'Unknown Cinnamoroll collectible.';
+  end if;
+  select coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
+    into already_owned from public.gtwc_profiles where user_id=auth.uid();
   update public.gtwc_profiles
-     set watch_xp=watch_xp+500,last_cinnamoroll_bonus_at=now()
+     set watch_xp=watch_xp+500,last_cinnamoroll_bonus_at=now(),
+         cinnamoroll_collection=case when coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
+           then coalesce(cinnamoroll_collection,'[]'::jsonb)
+           else coalesce(cinnamoroll_collection,'[]'::jsonb) || jsonb_build_array(p_collectible_id) end
    where user_id=auth.uid() and cinnamoroll_enabled=true and watch_minutes>=20
      and (last_cinnamoroll_bonus_at is null or last_cinnamoroll_bonus_at<=now()-interval '20 minutes')
   returning * into current_profile;
-  if not found then return jsonb_build_object('awarded',false); end if;
+  if not found then return jsonb_build_object('awarded',false,'reason','cooldown_or_disabled'); end if;
   insert into public.gtwc_xp_activity(user_id,xp_delta,reason,source_title)
   values(auth.uid(),500,'cinnamoroll_bonus','Cinnamoroll fly-by bonus');
-  return jsonb_build_object('awarded',true,'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes,'last_cinnamoroll_bonus_at',current_profile.last_cinnamoroll_bonus_at);
+  return jsonb_build_object('awarded',true,'new_collectible',not coalesce(already_owned,false),
+    'collectible_id',p_collectible_id,'cinnamoroll_collection',current_profile.cinnamoroll_collection,
+    'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes,
+    'last_cinnamoroll_bonus_at',current_profile.last_cinnamoroll_bonus_at);
 end;
 $$;
 
@@ -123,15 +149,15 @@ revoke all on function public.gtwc_get_my_profile() from public;
 revoke all on function public.gtwc_award_watch_minute(text) from public;
 revoke all on function public.gtwc_get_xp_log() from public;
 revoke all on function public.gtwc_set_cinnamoroll_enabled(boolean) from public;
-revoke all on function public.gtwc_claim_cinnamoroll_bonus() from public;
+revoke all on function public.gtwc_claim_cinnamoroll_bonus(text) from public;
 revoke all on function public.gtwc_admin_reset_my_xp() from public;
 grant execute on function public.gtwc_get_my_profile() to authenticated;
 grant execute on function public.gtwc_award_watch_minute(text) to authenticated;
 grant execute on function public.gtwc_get_xp_log() to authenticated;
 grant execute on function public.gtwc_set_cinnamoroll_enabled(boolean) to authenticated;
-grant execute on function public.gtwc_claim_cinnamoroll_bonus() to authenticated;
-revoke all on function public.gtwc_claim_test_flyby() from public;
-grant execute on function public.gtwc_claim_test_flyby() to authenticated;
+grant execute on function public.gtwc_claim_cinnamoroll_bonus(text) to authenticated;
+revoke all on function public.gtwc_claim_test_flyby(text) from public;
+grant execute on function public.gtwc_claim_test_flyby(text) to authenticated;
 grant execute on function public.gtwc_admin_reset_my_xp() to authenticated;
 
 -- To enable the admin XP reset control for your account, set is_admin=true
