@@ -346,6 +346,9 @@ def event_video_ids(event, year, region, videos):
         "mount panorama circuit": {"mount panorama", "bathurst"},
         "indianapolis motor speedway": {"indianapolis"},
         "nurburgring": {"nurburgring"},
+        "shanghai international circuit": {"shanghai"},
+        "beijing street circuit": {"beijing"},
+        "sandown international raceway": {"sandown"},
     }
     for venue, values in venue_aliases.items():
         if venue in event_name or event_name in venue:
