@@ -779,7 +779,7 @@ function renderVideoLibrary(){
  const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
  const type=document.getElementById('libraryType').value,series=document.getElementById('librarySeries').value;
  const videos=VIDEO_LIBRARY.filter(v=>(type==='all'||v.type===type)&&(series==='all'||v.series===series)&&(!search||(v.title+' '+v.circuit+' '+v.series+' '+v.date).toLowerCase().includes(search)));
- document.getElementById('libraryCount').textContent=videos.length+' OF '+VIDEO_LIBRARY.length+' VIDEOS';
+ document.getElementById('libraryCount').textContent=videos.length+' OF '+VIDEO_LIBRARY.length+' ITEMS';
  const grid=document.getElementById('libraryGrid');grid.innerHTML='';grid.className='library-tree';
  if(!videos.length){grid.innerHTML='<div class="library-empty">No videos match those filters.</div>';return;}
  const years=[...new Set(videos.map(v=>v.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
