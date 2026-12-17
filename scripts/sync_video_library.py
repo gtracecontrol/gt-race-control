@@ -271,26 +271,60 @@ def curated_videos_from_index():
     return list(videos.values())
 
 def main():
-    session = requests.Session()
-    session.headers.update(HEADERS)
-    all_videos = {}
-    report = {}
-    for series, url in SOURCES.items():
-        videos, pages = scrape_region(series, url, session)
-        report[series] = {"pages": pages, "race_videos": len(videos)}
-        for video in videos:
-            all_videos[video["id"]] = video
+    test_limit = int(os.environ.get("METADATA_TEST_LIMIT", "0") or 0)
 
-    # The hand-maintained dashboard library contains videos that are sometimes
-    # absent from the current regional archive pages. Include them in metadata
-    # enrichment so every visible library card can receive duration and views.
-    curated = curated_videos_from_index()
-    for video in curated:
-        all_videos.setdefault(video["id"], video)
-    print(f"Included {len(curated)} manually curated videos in metadata enrichment.")
+    if test_limit > 0:
+        # Test metadata against a small sample from the existing library.
+        # Keep the complete library intact and merge only the tested updates.
+        try:
+            with open("video-library.json", "r", encoding="utf-8") as file:
+                existing = json.load(file)
+        except (OSError, ValueError) as error:
+            raise RuntimeError("Metadata test requires an existing video-library.json") from error
 
-    video_list = sorted(all_videos.values(), key=lambda item: (item["date"], item["series"], item["title"]), reverse=True)
-    enrich_video_metadata(video_list)
+        full_video_list = existing.get("videos", [])
+        if not full_video_list:
+            raise RuntimeError("Metadata test found no existing videos to test.")
+
+        selected = [dict(video) for video in full_video_list[:test_limit]]
+        print(f"METADATA TEST MODE: checking {len(selected)} of {len(full_video_list)} existing videos.")
+        print("Skipping regional archive scraping for this test.")
+        enrich_video_metadata(selected)
+
+        updates = {video["id"]: video for video in selected}
+        video_list = [
+            {**video, **updates.get(video["id"], {})}
+            for video in full_video_list
+        ]
+        report = existing.get("report", {})
+    else:
+        session = requests.Session()
+        session.headers.update(HEADERS)
+        all_videos = {}
+        report = {}
+
+        for series, url in SOURCES.items():
+            print(f"Scraping {series}: {url}", flush=True)
+            videos, pages = scrape_region(series, url, session)
+            report[series] = {"pages": pages, "race_videos": len(videos)}
+            print(f"Finished {series}: {len(videos)} videos across {pages} pages.", flush=True)
+            for video in videos:
+                all_videos[video["id"]] = video
+
+        # The hand-maintained dashboard library contains videos that are sometimes
+        # absent from the current regional archive pages. Include them in metadata
+        # enrichment so every visible library card can receive duration and views.
+        curated = curated_videos_from_index()
+        for video in curated:
+            all_videos.setdefault(video["id"], video)
+        print(f"Included {len(curated)} manually curated videos in metadata enrichment.", flush=True)
+
+        video_list = sorted(
+            all_videos.values(),
+            key=lambda item: (item["date"], item["series"], item["title"]),
+            reverse=True,
+        )
+        enrich_video_metadata(video_list)
 
     output = {
         "generatedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -301,7 +335,7 @@ def main():
     with open("video-library.json", "w", encoding="utf-8") as file:
         json.dump(output, file, ensure_ascii=False, indent=2)
         file.write("\n")
-    print(json.dumps({"report": report, "total_unique_videos": len(all_videos)}, indent=2))
+    print(json.dumps({"report": report, "total_unique_videos": len(video_list)}, indent=2), flush=True)
 
 
 if __name__ == "__main__":
