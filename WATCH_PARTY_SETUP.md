@@ -67,3 +67,28 @@ Friends are found by exact Google account email. Both users must sign in to the 
 ## Security note
 
 Realtime room membership is based on authenticated Supabase sessions and possession of the room code. The SQL policies above permit authenticated users to use Realtime channels; do not publish room codes publicly. For a larger public deployment, add server-side room creation, expiry, join throttling, and host authorization before increasing the room size.
+
+## 6. Enable watch XP and levels
+
+Run `supabase/watch-xp.sql` in Supabase Dashboard -> SQL Editor after the existing Friends and Watch Party SQL scripts. This adds account-persistent XP fields and the RPCs used by the dashboard.
+
+- Each completed minute of normal YouTube playback awards 10 XP.
+- XP is only counted while the embedded YouTube player reports that the video is playing. Paused videos, buffering, and the GTWorld live-channel iframe do not count.
+- The account XP ring and detailed progress appear after signing in.
+- Level thresholds are cumulative: 1,000, 2,500, 4,500, 7,000, 10,000, 13,500, 17,500, 22,000, and 27,000 XP for Levels 2 through 10.
+- The Cinnamoroll fly-by bonus is enabled by default. Once an account has at least 20 watched minutes, a rare fly-by may appear. Clicking it awards 500 XP. The database enforces a 20-minute reward cooldown and checks eligibility again when clicked.
+- The bonus can be disabled in Profile & Preferences.
+
+### Enable the admin XP reset button
+
+The reset control is hidden unless the profile is marked as an admin. In Supabase SQL Editor, replace the email below with the Google email used for your club account:
+
+```sql
+update public.gtwc_profiles
+set is_admin = true
+where email = 'YOUR_GOOGLE_EMAIL';
+```
+
+The admin reset button then appears in Profile & Preferences and resets your own XP, watched minutes, and bonus cooldown. Do not mark another account as an admin unless you intend to grant it this testing control.
+
+The browser reports completed playback minutes to Supabase, and the database rate-limits awards to one per account every 55 seconds. This prevents rapid repeat calls, but it is not a tamper-proof proof-of-playback system.
