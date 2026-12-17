@@ -692,6 +692,15 @@ html::-webkit-scrollbar-thumb{background:transparent;border-radius:999px;border:
 html.page-scrolling{scrollbar-color:#626873 transparent}
 html.page-scrolling::-webkit-scrollbar-thumb{background:#626873;border:2px solid transparent;background-clip:padding-box}
 
+
+/* Keep the YouTube player precisely centered after the page scrollbar hides. */
+#broadcastLayout.youtube-mode{width:100%;max-width:1800px;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+#broadcastLayout.youtube-mode .broadcast-panel{width:100%;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+#broadcastLayout.youtube-mode .broadcast-screen{display:flex;justify-content:center;align-items:flex-start;width:100%;min-width:0}
+#broadcastLayout.youtube-mode .broadcast-screen .video{position:relative;left:auto;right:auto;flex:0 1 auto;width:100%;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen{align-items:center;justify-content:center}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video{flex:0 1 auto;margin-left:auto!important;margin-right:auto!important}
+
 </style></head>
 <body>
 <header>
