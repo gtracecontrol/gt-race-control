@@ -161,7 +161,18 @@ def entry_list_index_boards(region, year):
             cells = row.find_all(["td", "th"])
             if len(cells) < 3:
                 continue
-            link = next((a for a in row.select("a[href]") if a.get_text(" ", strip=True)), None)
+            # Some regional tables link the circuit name in the first column
+            # and the actual PDF in the final "List" column.
+            list_links = cells[-1].select("a[href]")
+            row_links = row.select("a[href]")
+            link = next((
+                a for a in list_links
+                if any(term in norm(a.get_text(" ", strip=True)) for term in ("view", "list", "pdf"))
+            ), None)
+            if not link and list_links:
+                link = list_links[0]
+            if not link:
+                link = next((a for a in row_links if a.get_text(" ", strip=True)), None)
             if not link:
                 continue
             href = urljoin(index_url, link.get("href", ""))
