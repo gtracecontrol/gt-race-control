@@ -1147,11 +1147,7 @@ function renderVideoLibrary(){
 }
 ['librarySearch','libraryType','librarySeries','libraryDuration','libraryViews','libraryOrder'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
 
-const SETTINGS_KEY='brycky-user-preferences-v1',defaultPreferences={theme:'dark',accent:'red',sort:'date-desc'};
-function readPreferences(){try{return {...defaultPreferences,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')};}catch(ignore){return {...defaultPreferences};}}
-let userPreferences=readPreferences();
-function applyPreferences(p=userPreferences){userPreferences={...defaultPreferences,...p};document.body.dataset.theme=userPreferences.theme;document.body.dataset.accent=userPreferences.accent;const so=document.getElementById('libraryOrder');if(so)so.value=userPreferences.sort==='date-asc'?'asc':userPreferences.sort==='views-desc'?'views-desc':userPreferences.sort==='views-asc'?'views-asc':'desc';const th=document.getElementById('settingsTheme');if(th)th.value=userPreferences.theme;const ss=document.getElementById('settingsSort');if(ss)ss.value=userPreferences.sort;document.querySelectorAll('[data-accent-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accentChoice===userPreferences.accent)));if(typeof renderVideoLibrary==='function')renderVideoLibrary();}
-function openSettings(){if(!partyUser){partySignIn();return;}partyEl('settingsAccountLabel').textContent='Signed in as '+(partyProfile?.username?'@'+partyProfile.username:partyName(partyUser));partyEl('settingsUsername').value=partyProfile?.username||'';partyEl('settingsFeedback').textContent='';applyPreferences();partyEl('settingsBackdrop').hidden=false;}
+partyEl('settingsBackdrop').hidden=false;}
 function closeSettings(){partyEl('settingsBackdrop').hidden=true;}
 partyEl('partyAccount').addEventListener('click',e=>{if(!e.target.closest('button'))openSettings();});partyEl('partyAccount').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSettings();}});
 partyEl('settingsClose').addEventListener('click',closeSettings);partyEl('settingsBackdrop').addEventListener('click',e=>{if(e.target===partyEl('settingsBackdrop'))closeSettings();});
@@ -1603,6 +1599,11 @@ partyEl('partyCopyCode').addEventListener('click',async()=>{try{await navigator.
 partyEl('partyLeaveButton').addEventListener('click',()=>partyLeave());
 partyEl('partyCreateButton').disabled=true;partyEl('partyJoinButton').disabled=true;
 partySetConfigState();
+const SETTINGS_KEY='brycky-user-preferences-v1',defaultPreferences={theme:'dark',accent:'red',sort:'date-desc'};
+function readPreferences(){try{return {...defaultPreferences,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')};}catch(ignore){return {...defaultPreferences};}}
+let userPreferences=readPreferences();
+function applyPreferences(p=userPreferences){userPreferences={...defaultPreferences,...p};document.body.dataset.theme=userPreferences.theme;document.body.dataset.accent=userPreferences.accent;const so=document.getElementById('libraryOrder');if(so)so.value=userPreferences.sort==='date-asc'?'asc':userPreferences.sort==='views-desc'?'views-desc':userPreferences.sort==='views-asc'?'views-asc':'desc';const th=document.getElementById('settingsTheme');if(th)th.value=userPreferences.theme;const ss=document.getElementById('settingsSort');if(ss)ss.value=userPreferences.sort;document.querySelectorAll('[data-accent-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accentChoice===userPreferences.accent)));if(typeof renderVideoLibrary==='function')renderVideoLibrary();}
+function openSettings(){if(!partyUser){partySignIn();return;}partyEl('settingsAccountLabel').textContent='Signed in as '+(partyProfile?.username?'@'+partyProfile.username:partyName(partyUser));partyEl('settingsUsername').value=partyProfile?.username||'';partyEl('settingsFeedback').textContent='';applyPreferences();
 
 
 
