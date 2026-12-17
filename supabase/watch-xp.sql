@@ -19,6 +19,13 @@ create table if not exists public.gtwc_xp_activity (
   source_title text,
   created_at timestamptz not null default now()
 );
+-- Existing installations keep the original CHECK constraint when the table already exists.
+-- Refresh it explicitly so test fly-by awards are accepted on upgraded databases.
+alter table public.gtwc_xp_activity
+  drop constraint if exists gtwc_xp_activity_reason_check;
+alter table public.gtwc_xp_activity
+  add constraint gtwc_xp_activity_reason_check
+  check (reason in ('watch_minute','cinnamoroll_bonus','test_flyby'));
 create index if not exists gtwc_xp_activity_user_created_idx
   on public.gtwc_xp_activity(user_id,created_at desc);
 alter table public.gtwc_xp_activity enable row level security;
