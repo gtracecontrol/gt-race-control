@@ -653,6 +653,15 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
  #youtubeContent .youtube-heading-title-row .youtube-nav-search:focus-within{width:min(92vw,560px)}
 }
 
+
+/* Auto-hide the YouTube results scrollbar when idle */
+#youtubeContent .youtube-search-results{scrollbar-width:none;scrollbar-gutter:stable}
+#youtubeContent .youtube-search-results::-webkit-scrollbar{width:0;height:0}
+#youtubeContent .youtube-search-results.is-scrolling{scrollbar-width:thin}
+#youtubeContent .youtube-search-results.is-scrolling::-webkit-scrollbar{width:6px;height:6px}
+#youtubeContent .youtube-search-results.is-scrolling::-webkit-scrollbar-track{background:transparent}
+#youtubeContent .youtube-search-results.is-scrolling::-webkit-scrollbar-thumb{background:#626873;border-radius:999px}
+
 </style></head>
 <body>
 <header>
@@ -1817,6 +1826,19 @@ applyPreferences();
   finally{button.disabled=false;button.textContent='⌕';button.setAttribute('aria-label','Search YouTube');}
  });
 })();
+
+/* Reveal the YouTube results scrollbar only while actively scrolling. */
+(function autoHideYouTubeScrollbar(){
+ const results=document.getElementById('youtubeSearchResults');
+ if(!results)return;
+ let hideTimer=null;
+ results.addEventListener('scroll',()=>{
+  results.classList.add('is-scrolling');
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>results.classList.remove('is-scrolling'),2200);
+ },{passive:true});
+})();
+
 /* App tab switching. The broadcast player stays mounted so the active Watch Party
    and YouTube iframe survive navigation between the two sections. */
 (function initAppTabs(){
