@@ -325,6 +325,31 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  .event-selector-panel .event-tools label:nth-child(3){grid-column:1/-1}
  .event-selector-panel .data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Keep mode selection and event controls on one shared toolbar row */
+.mode-toolbar{display:flex;align-items:center;gap:9px;margin:0 0 8px;min-width:0}
+.mode-toolbar .mode-switch{flex:0 0 auto;margin:0;display:flex;gap:4px}
+.mode-toolbar .event-selector-panel{display:flex;align-items:center;flex:1;min-width:0;margin:0;background:transparent;border:0;overflow:visible}
+.mode-toolbar .event-tools{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(75px,.4fr) minmax(170px,1.4fr) auto;align-items:end;gap:5px;padding:0;width:100%;min-width:0}
+.mode-toolbar .event-tools label{font-size:8px;gap:2px}
+.mode-toolbar .event-tools select{height:31px;padding:4px 7px;font-size:11px}
+.mode-toolbar .event-tools button{height:31px;padding:4px 9px;font-size:9px;white-space:nowrap}
+.mode-toolbar .event-detail{display:none}
+.mode-toolbar .video-title{display:none}
+.driver-sidebar .driver-team{font-size:12px;line-height:1.25}
+.driver-sidebar .driver-number{font-size:17px}
+.driver-sidebar .driver-class{font-size:9px;padding:3px 6px}
+.driver-sidebar .driver-car-model{font-size:10px;line-height:1.3}
+.driver-sidebar .driver-person{font-size:11px;line-height:1.3;padding:4px 0}
+.driver-sidebar .driver-person small{font-size:9px}
+.driver-sidebar .driver-summary{font-size:10px;line-height:1.4}
+.driver-sidebar .driver-foot{font-size:9px;line-height:1.4}
+@media(max-width:760px){
+ .mode-toolbar{align-items:stretch;flex-direction:column}
+ .mode-toolbar .mode-switch{width:100%}
+ .mode-toolbar .event-tools{grid-template-columns:1fr 1fr}
+ .mode-toolbar .event-tools label:nth-child(3){grid-column:1/-1}
+}
 </style></head>
 <body>
 <header>
@@ -341,20 +366,22 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    <a id="openYoutube" class="youtube-open" href="#" target="_blank" rel="noopener" hidden>OPEN ON YOUTUBE ↗</a>
   </div>
  </section>
- <section class="panel event-selector-panel">
-  <div class="head"><strong>EVENT SELECTOR</strong><span class="chip" id="calendarStatus">2027 SEASON · 29 EVENTS</span></div>
-  <div class="event-tools">
-   <label>CHAMPIONSHIP<select id="seriesFilter"><option value="all">All GT World Challenge</option><option value="europe">Europe</option><option value="america">America</option><option value="asia">Asia</option><option value="australia">Australia</option></select></label>
-   <label>SEASON<select id="seasonFilter"><option value="2027">2027</option></select></label>
-   <label>EVENT<select id="eventSelect"></select></label>
-   <button id="selectNextEvent" type="button">NEXT EVENT</button>
+ <div class="mode-toolbar">
+  <div class="mode-switch" role="group" aria-label="Dashboard mode">
+   <button type="button" class="mode-button selected" data-mode="replay">EVENT / REPLAY</button>
+   <button type="button" class="mode-button" data-mode="live">LIVE</button>
   </div>
-  <div class="event-detail" id="eventDetail"></div>
- </section>
- <div class="mode-toolbar"><div class="mode-switch" role="group" aria-label="Dashboard mode">
-  <button type="button" class="mode-button selected" data-mode="replay">EVENT / REPLAY</button>
-  <button type="button" class="mode-button" data-mode="live">LIVE</button>
- </div><div class="video-title" id="videoTitle" title="Current video">No video selected</div></div>
+  <section class="panel event-selector-panel">
+   <div class="event-tools">
+    <label>CHAMPIONSHIP<select id="seriesFilter"><option value="all">All GT World Challenge</option><option value="europe">Europe</option><option value="america">America</option><option value="asia">Asia</option><option value="australia">Australia</option></select></label>
+    <label>SEASON<select id="seasonFilter"><option value="2027">2027</option></select></label>
+    <label>EVENT<select id="eventSelect"></select></label>
+    <button id="selectNextEvent" type="button">NEXT EVENT</button>
+   </div>
+   <div class="event-detail" id="eventDetail"></div>
+  </section>
+  <div class="video-title" id="videoTitle" title="Current video">No video selected</div>
+ </div>
  <div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
   <div class="head broadcast-heading"><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span></div>
