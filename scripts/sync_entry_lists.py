@@ -104,6 +104,7 @@ def noticeboard(region, meeting_id):
 
 
 def parse_table_rows(pdf_path):
+    """Extract event entry rows from SRO PDFs with one- or two-row headers."""
     parsed = []
     table_settings = [
         None,
@@ -111,6 +112,27 @@ def parse_table_rows(pdf_path):
         {"vertical_strategy": "lines", "horizontal_strategy": "text"},
         {"vertical_strategy": "text", "horizontal_strategy": "lines"},
     ]
+
+    def normalize_header(cells):
+        values = [norm(cell) for cell in cells]
+        compact = []
+        i = 0
+        while i < len(values):
+            value = values[i]
+            if value in ("driver", "car") and i + 1 < len(values) and values[i + 1] in ("1", "2", "3", "#", "number"):
+                compact.append(value + " " + values[i + 1])
+                i += 2
+                continue
+            compact.append(value)
+            i += 1
+        return compact
+
+    def find_col(headers, *names):
+        for i, value in enumerate(headers):
+            if value in names:
+                return i
+        return None
+
     with pdfplumber.open(pdf_path) as pdf:
         for page in pdf.pages:
             tables = []
@@ -123,46 +145,50 @@ def parse_table_rows(pdf_path):
             for table in tables:
                 if not table:
                     continue
-                rows = [[re.sub(r"\s+", " ", str(cell or "")).strip() for cell in row] for row in table]
-                for header_index, header in enumerate(rows[:12]):
-                    h = [norm(cell) for cell in header]
-                    if not any(x in ("team", "team name", "entrant", "entrant name", "entrant team") for x in h):
-                        continue
-                    if not any(x in ("#", "car #", "car number", "number", "car no", "car no.") for x in h):
-                        continue
+                rows = [[re.sub(r"\\s+", " ", str(cell or "")).strip() for cell in row] for row in table]
+                candidates = []
+                for header_index in range(min(12, len(rows))):
+                    candidates.append((header_index, rows[header_index]))
+                    # SRO PDFs often split the header labels and sublabels over two rows.
+                    if header_index + 1 < len(rows) and len(rows[header_index]) == len(rows[header_index + 1]):
+                        merged = [
+                            " ".join(x for x in (rows[header_index][i], rows[header_index + 1][i]) if x)
+                            for i in range(len(rows[header_index]))
+                        ]
+                        candidates.append((header_index + 1, merged))
+                for header_end, header in candidates:
+                    h = normalize_header(header)
+                    number_col = find_col(h, "#", "car #", "car number", "number", "car no", "car no.")
+                    team_col = find_col(h, "team", "team name", "entrant", "entrant name", "entrant team", "team entrant")
+                    car_col = find_col(h, "car", "car make model", "car model", "make model", "car make", "car make model type")
+                    class_col = find_col(h, "class", "category", "championship", "entry class", "cup")
                     driver_cols = [i for i, value in enumerate(h) if re.fullmatch(r"driver ?[123](?: name)?", value)]
-                    if not driver_cols:
+                    if not driver_cols and "starting driver" in h:
+                        driver_cols = [h.index("starting driver")]
+                    if None in (number_col, team_col, car_col, class_col) or not driver_cols:
                         continue
-                    def col(*names):
-                        for i, value in enumerate(h):
-                            if value in names:
-                                return i
-                        return None
-                    number_col = col("#", "car #", "car number", "number", "car no", "car no.")
-                    team_col = col("team", "team name", "entrant", "entrant name", "entrant team")
-                    car_col = col("car", "car make model", "car model", "make model", "car make")
-                    class_col = col("class", "category", "championship", "entry class")
-                    if None in (number_col, team_col, car_col, class_col):
-                        continue
-                    for row in rows[header_index + 1:]:
-                        if len(row) <= max(number_col, team_col, car_col, class_col, *driver_cols):
+                    max_col = max(number_col, team_col, car_col, class_col, *driver_cols)
+                    for row in rows[header_end:]:
+                        if len(row) <= max_col:
                             continue
                         number = row[number_col].strip().lstrip("#")
-                        team = row[team_col]
-                        car = row[car_col]
-                        entry_class = row[class_col].upper()
-                        if not number or not team or not car or not entry_class or norm(number) in ("qt", "total"):
+                        team = row[team_col].strip()
+                        car = row[car_col].strip()
+                        entry_class = row[class_col].strip().upper()
+                        if not number or not team or not car or not entry_class or norm(number) in ("qt", "total", "no"):
+                            continue
+                        if not re.fullmatch(r"[0-9]{1,4}[A-Za-z]?", number):
                             continue
                         drivers = []
                         for driver_col in driver_cols:
-                            name = row[driver_col] if driver_col < len(row) else ""
+                            name = row[driver_col].strip() if driver_col < len(row) else ""
                             if not name or norm(name) in ("tba", "to be advised", "driver"):
                                 continue
                             next_driver = min([x for x in driver_cols if x > driver_col] or [len(h)])
                             rating_col = next((i for i in range(driver_col + 1, min(next_driver, len(h))) if h[i] in ("cat", "grade", "category", "driver category")), None)
-                            rating = row[rating_col].upper()[:1] if rating_col is not None and rating_col < len(row) else ""
                             nationality_col = next((i for i in range(driver_col + 1, min(next_driver, len(h))) if h[i] in ("nat", "nationality", "lic")), None)
-                            nationality = row[nationality_col].upper() if nationality_col is not None and nationality_col < len(row) else ""
+                            rating = row[rating_col].strip().upper()[:1] if rating_col is not None and rating_col < len(row) else ""
+                            nationality = row[nationality_col].strip().upper() if nationality_col is not None and nationality_col < len(row) else ""
                             drivers.append({"name": name, "category": rating, "nationality": nationality})
                         if drivers:
                             parsed.append({
@@ -172,7 +198,6 @@ def parse_table_rows(pdf_path):
                     if parsed:
                         return parsed
     return parsed
-
 
 def videos_from_sources():
     videos = {}
@@ -222,10 +247,26 @@ def main():
                 found.append(result)
     print(f"Found {len(found)} event noticeboards in the requested seasons.")
     videos = videos_from_sources()
+
+    # Start from the last known-good manifest. A failed scrape must never erase
+    # verified event mappings or replace a working driver list with an empty file.
+    manifest_path = OUT / "manifest.json"
+    previous = {}
+    if manifest_path.exists():
+        try:
+            previous = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            previous = {}
     events = {}
     video_map = {}
-    # Preserve the hand-verified Monza list even when the noticeboard scraper
-    # cannot parse that PDF revision. This also guarantees a valid manifest.
+    for key, item in previous.get("events", {}).items():
+        filename = item.get("file", "")
+        if filename and (OUT / filename).exists():
+            events[key] = item
+            for video_id in item.get("videoIds", []):
+                video_map[video_id] = key
+
+    # Keep the hand-verified Monza list even if the noticeboard is unavailable.
     monza_file = OUT / "2025-monza.js"
     if monza_file.exists():
         monza_ids = ["UP0qpxS0uCg", "nqOV1JTp4Ak"]
@@ -235,60 +276,84 @@ def main():
         }
         for video_id in monza_ids:
             video_map[video_id] = "2025-monza"
+
+    added = 0
     for board in sorted(found, key=lambda x: (x["region"], x["year"], x["meeting_id"])):
         region, year = board["region"], board["year"]
-        event = re.sub(r"\s+20(?:25|26)$", "", board["title"], flags=re.I).strip()
+        event = re.sub(r"\\s+20(?:25|26)$", "", board["title"], flags=re.I).strip()
         key = f"{year}-{slug(event)}"
-        pdf_url = board["documents"][0][2]
-        label = board["documents"][0][1]
-        temp = OUT / f".{key}.pdf"
-        try:
-            response = SESSION.get(pdf_url, timeout=35)
-            response.raise_for_status()
-            temp.write_bytes(response.content)
-            entries = parse_table_rows(temp)
-        except Exception as error:
-            print(f"Could not parse {event} ({year}): {error}")
-            entries = []
-        finally:
-            temp.unlink(missing_ok=True)
+        entries = []
+        chosen_url = ""
+        chosen_label = ""
+        # Try all official entry-list candidates, not just the first PDF link.
+        for score, label, pdf_url in board["documents"]:
+            temp = OUT / f".{key}.pdf"
+            try:
+                response = SESSION.get(pdf_url, timeout=35)
+                response.raise_for_status()
+                temp.write_bytes(response.content)
+                candidate = parse_table_rows(temp)
+                if len(candidate) >= 2:
+                    entries, chosen_url, chosen_label = candidate, pdf_url, label
+                    break
+                print(f"  Parser found {len(candidate)} cars in {label} for {event}; trying next official document.")
+            except Exception as error:
+                print(f"  Could not parse {label} for {event}: {error}")
+            finally:
+                temp.unlink(missing_ok=True)
         if len(entries) < 2:
-            print(f"Skipped {event} ({year}): no reliable structured entry rows extracted.")
+            print(f"Skipped {event} ({year}): no reliable structured entry rows extracted; preserving any existing list.")
             continue
+
         video_ids = event_video_ids(event, year, region, videos)
         if not video_ids:
+            print(f"Parsed {event} ({year}) but found no matching race/highlight videos; preserving data for a later match.")
             continue
-        source_label = label or "Official event entry list"
+
+        # Do not overwrite a manually verified event file with a smaller or
+        # less complete automatic extraction.
+        existing = events.get(key)
+        if existing:
+            existing_file = OUT / existing.get("file", "")
+            if existing_file.exists():
+                try:
+                    existing_text = existing_file.read_text(encoding="utf-8")
+                    existing_count = existing_text.count('"number"')
+                    if existing_count >= len(entries):
+                        for video_id in video_ids:
+                            video_map[video_id] = key
+                        existing["videoIds"] = sorted(set(existing.get("videoIds", []) + video_ids))
+                        continue
+                except OSError:
+                    pass
+
+        source_label = chosen_label or "Official event entry list"
         payload = {
             "season": int(year), "series": f"GT World Challenge {region.title()}",
             "event": event, "session": "Event entry list", "videoIds": video_ids,
-            "source": pdf_url, "sourceLabel": source_label, "entries": entries
+            "source": chosen_url, "sourceLabel": source_label, "entries": entries
         }
-        # Keep the existing hand-verified Monza list rather than replacing it with
-        # a different PDF revision or parser output.
-        if key == "2025-monza":
-            existing = OUT / "2025-monza.js"
-            if existing.exists():
-                events[key] = {"file": "2025-monza.js", "event": event, "season": int(year), "series": region, "videoIds": video_ids}
-                for video_id in video_ids:
-                    video_map[video_id] = key
-                continue
         filename = key + ".js"
-        js = "window.GTWC_ENTRY_LISTS = window.GTWC_ENTRY_LISTS || {};\n"
-        js += "window.GTWC_ENTRY_LISTS[" + json.dumps(key) + "] = " + json.dumps(payload, ensure_ascii=False, indent=2) + ";\n"
+        js = "window.GTWC_ENTRY_LISTS = window.GTWC_ENTRY_LISTS || {};\\n"
+        js += "window.GTWC_ENTRY_LISTS[" + json.dumps(key) + "] = " + json.dumps(payload, ensure_ascii=False, indent=2) + ";\\n"
         (OUT / filename).write_text(js, encoding="utf-8")
         events[key] = {"file": filename, "event": event, "season": int(year), "series": region, "videoIds": video_ids}
         for video_id in video_ids:
             video_map[video_id] = key
+        added += 1
         print(f"Added {event} {year}: {len(entries)} cars, {len(video_ids)} videos.")
         time.sleep(0.1)
+
+    # Never write an empty manifest after an upstream parsing or availability failure.
+    if not events:
+        raise RuntimeError("No verified event lists are available; refusing to publish an empty manifest.")
     manifest = {
         "generatedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
         "source": "Official SRO regional event noticeboards and event entry-list PDFs",
         "events": events, "videoMap": video_map
     }
-    (OUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Manifest contains {len(events)} event lists and maps {len(video_map)} race/highlight videos.")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print(f"Manifest contains {len(events)} event lists and maps {len(video_map)} race/highlight videos; added {added} new event lists.")
 
 
 if __name__ == "__main__":
