@@ -163,10 +163,12 @@ def videos_from_sources():
 
 def event_video_ids(event, year, region, videos):
     event_name = norm(event)
+    ignored = {"circuit", "international", "speedway", "raceway", "grand", "prix", "park", "hours", "round", "event"}
     aliases = {event_name}
+    aliases.update(token for token in event_name.split() if len(token) >= 3 and token not in ignored)
     for suffix in ("international circuit", "international speedway", "grand prix circuit", "grand prix", "raceway", "circuit", "international", "park"):
-        aliases = {re.sub(r"\b" + re.escape(suffix) + r"\b", "", item).strip() for item in aliases}
-    aliases = {item for item in aliases if len(item) >= 4}
+        aliases = {re.sub(r"\\b" + re.escape(suffix) + r"\\b", "", item).strip() for item in aliases}
+    aliases = {item for item in aliases if len(item) >= 3 and item not in ignored}
     matched = []
     for video in videos:
         if str(video.get("date", "")).startswith(year) and video.get("series") == region:
