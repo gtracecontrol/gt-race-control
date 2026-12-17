@@ -1399,7 +1399,7 @@ async function partyStartRoom(code,isHost){
   const current=partyMembers();
   if(isHost&&current.length>=PARTY_MAX_MEMBERS){partyFeedback('This room is full.');await partyLeave();return;}
   if(!isHost&&current.length>=PARTY_MAX_MEMBERS){partyFeedback('This room is full.');await partyLeave();return;}
-  const {error}=await partyChannel.track({user_id:partyUser.id,name:partyName(partyUser),avatar:partyAvatar(partyUser),isHost});
+  const {error}=await partyChannel.track({user_id:partyUser.id,name:partyProfile.username,avatar:partyAvatar(partyUser),isHost});
   if(error){partyFeedback('Could not join room: '+error.message);return;}
   partyRenderMembers();
   partyFeedback(isHost?'Party created. Share the room code with up to 3 other people.':'Joined the party. Waiting for playback sync...');
