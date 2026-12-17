@@ -1017,6 +1017,126 @@ html::-webkit-scrollbar-thumb{background:auto!important;border:0!important;borde
     grid-row:2!important;
   }
 }
+
+
+/* YouTube tab only: subtle rounded search, lighter player frame, usable fullscreen. */
+#broadcastLayout.youtube-mode .broadcast-panel{
+  border:1px solid #292e36!important;
+  border-radius:12px!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.22)!important;
+  overflow:hidden!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading{
+  min-height:52px!important;
+  padding:7px 12px!important;
+  border-bottom:1px solid #252a31!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search{
+  height:32px!important;
+  min-height:32px!important;
+  border:1px solid rgba(145,155,170,.22)!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.035)!important;
+  box-shadow:none!important;
+  opacity:.88!important;
+  overflow:hidden!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search:focus-within{
+  border-color:rgba(145,155,170,.48)!important;
+  background:rgba(255,255,255,.06)!important;
+  opacity:1!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search input{
+  background:transparent!important;
+  font-size:13px!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search button{
+  opacity:.72!important;
+}
+
+/* Keep the browser/page scrollbar visible, including while the dashboard is fullscreen. */
+html,body{
+  overflow-y:auto!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:#626873 #11141a!important;
+}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:9px!important;height:9px!important}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track{background:#11141a!important}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb{
+  background:#626873!important;border:2px solid #11141a!important;border-radius:8px!important;
+}
+
+/* Fullscreen remains a scrollable dashboard: retain the player top edge and controls. */
+:fullscreen #broadcastLayout.youtube-mode{
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:100vh!important;
+  max-height:100vh!important;
+  margin:0!important;
+  padding:10px 12px 28px!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  background:#000!important;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-panel{
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0 auto!important;
+  padding:0!important;
+  border:1px solid #292e36!important;
+  border-radius:12px!important;
+  box-shadow:0 5px 18px rgba(0,0,0,.22)!important;
+  overflow:visible!important;
+  background:#000!important;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-heading{
+  display:grid!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:20!important;
+  min-height:52px!important;
+  background:#11141a!important;
+  border-bottom:1px solid #292e36!important;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen{
+  position:relative!important;
+  inset:auto!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:visible!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video{
+  position:relative!important;
+  inset:auto!important;
+  flex:0 0 auto!important;
+  width:min(100%,177.7778vh)!important;
+  height:auto!important;
+  aspect-ratio:16/9!important;
+  max-width:100%!important;
+  max-height:none!important;
+  margin:0 auto!important;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video iframe,
+:fullscreen #broadcastLayout.youtube-mode #videoPlayerHost,
+:fullscreen #broadcastLayout.youtube-mode #videoPlayer{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+}
+
 </style></head>
 <body>
 <header>
