@@ -7,10 +7,8 @@ window.GTWC_ENTRY_LISTS["2026-okayama-international-circuit-sro-gt-powertour"] =
   "videoIds": [
     "2OBPqdVLmPM",
     "PX1s0y6JvZ8",
-    "QX1mMYV_O8c",
     "anBEshgjp8A",
-    "ecxgMXDznNw",
-    "mIRPyIP9XXU"
+    "ecxgMXDznNw"
   ],
   "source": "https://www.gt-world-challenge-asia.com/images/results/84/GT World Challenge Asia powered by AWS Okayama Commercial Entry List 21.08.2026.pdf",
   "sourceLabel": "Okayama International Circuit (SRO GT PowerTour) 27 - 30 August 2026 View List",
