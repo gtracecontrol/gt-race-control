@@ -50,7 +50,7 @@ def noticeboard(region, meeting_id):
         text = soup.get_text(" ", strip=True)
         # Use the event header date, not the site's copyright year in the footer.
         header_text = text[:5000]
-        year_match = re.search(r"\\b(2025|2026)\\b", header_text)
+        year_match = re.search(r"\b(2025|2026)\\b", header_text)
         if not year_match:
             return None
         heading = soup.find(["h1", "h2"])
@@ -170,7 +170,7 @@ def event_video_ids(event, year, region, videos):
     aliases = {event_name}
     aliases.update(token for token in event_name.split() if len(token) >= 3 and token not in ignored)
     for suffix in ("international circuit", "international speedway", "grand prix circuit", "grand prix", "raceway", "circuit", "international", "park"):
-        aliases = {re.sub(r"\\b" + re.escape(suffix) + r"\\b", "", item).strip() for item in aliases}
+        aliases = {re.sub(r"\b" + re.escape(suffix) + r"\b", "", item).strip() for item in aliases}
     aliases = {item for item in aliases if len(item) >= 3 and item not in ignored}
     matched = []
     for video in videos:
