@@ -50,7 +50,7 @@ def noticeboard(region, meeting_id):
         text = soup.get_text(" ", strip=True)
         # Use the event header date, not the site's copyright year in the footer.
         header_text = text[:5000]
-        year_match = re.search(r"\b(2025|2026)\\b", header_text)
+        year_match = re.search(r"\b(2025|2026)\b", header_text)
         if not year_match:
             return None
         heading = soup.find(["h1", "h2"])
