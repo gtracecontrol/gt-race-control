@@ -162,7 +162,7 @@ def entry_list_index_boards(region, year):
             if not link:
                 continue
             href = urljoin(index_url, link.get("href", ""))
-            if not href.lower().split("?")[0].endswith(".pdf"):
+            if not href.lower().split("?")[0].endswith(".pdf") and "noticedocument_id=" not in href.lower():
                 continue
             event = cells[0].get_text(" ", strip=True)
             date_text = " ".join(cell.get_text(" ", strip=True) for cell in cells[1:])
