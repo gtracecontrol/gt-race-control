@@ -640,6 +640,19 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
  #broadcastLayout.youtube-mode{width:calc(100vw - 12px);margin-top:8px}
 }
 
+
+/* Final YouTube search interaction polish */
+#youtubeContent .youtube-heading-title-row .youtube-nav-search{width:min(420px,70vw);transition:width .18s ease,border-color .18s ease,box-shadow .18s ease}
+#youtubeContent .youtube-heading-title-row .youtube-nav-search:focus-within{width:min(560px,82vw)}
+#youtubeContent .youtube-heading-title-row .youtube-nav-search button{display:grid;place-items:center;padding:0;line-height:1;text-align:center}
+#youtubeContent .youtube-heading-title-row .youtube-nav-search button:focus{outline:none}
+#youtubeContent .youtube-channel-link{display:table;width:max-content;max-width:100%;margin-top:5px;color:#aeb4bf;font-size:11px;line-height:1.35;text-decoration:none;cursor:pointer}
+#youtubeContent .youtube-channel-link:hover{color:#fff;text-decoration:underline}
+@media(max-width:700px){
+ #youtubeContent .youtube-heading-title-row .youtube-nav-search,
+ #youtubeContent .youtube-heading-title-row .youtube-nav-search:focus-within{width:min(92vw,560px)}
+}
+
 </style></head>
 <body>
 <header>
@@ -1781,7 +1794,11 @@ applyPreferences();
     const image=document.createElement('img');image.src=item.thumbnail||'';image.alt='';image.loading='lazy';card.appendChild(image);
     const copy=document.createElement('div');copy.className='youtube-search-card-copy';
     const title=document.createElement('strong');title.textContent=item.title||'Untitled';copy.appendChild(title);
-    const channel=document.createElement('small');channel.textContent=searchType==='channel'?'YouTube channel':(item.channelTitle||'YouTube');copy.appendChild(channel);
+    if(searchType==='channel'){
+     const channel=document.createElement('small');channel.textContent='YouTube channel';copy.appendChild(channel);
+    }else{
+     const channel=document.createElement('a');channel.className='youtube-channel-link';channel.textContent=item.channelTitle||'YouTube';channel.href=item.channelId?'https://www.youtube.com/channel/'+item.channelId:'https://www.youtube.com/results?search_query='+encodeURIComponent(item.channelTitle||'');channel.target='_blank';channel.rel='noopener noreferrer';channel.addEventListener('click',event=>event.stopPropagation());copy.appendChild(channel);
+    }
     if(searchType==='video'){
      const details=document.createElement('small');details.textContent=[item.publishedAt?new Date(item.publishedAt).toLocaleDateString():null,item.duration||null,item.viewCount!=null?new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(item.viewCount)+' views':null].filter(Boolean).join(' · ');copy.appendChild(details);
     }else if(item.description){
@@ -1796,7 +1813,7 @@ applyPreferences();
     results.appendChild(card);
    });
   }catch(error){status.textContent=error.message||'Search failed. Please try again.';}
-  finally{button.disabled=false;button.textContent='⌕';}
+  finally{button.disabled=false;button.textContent='⌕';button.setAttribute('aria-label','Search YouTube');}
  });
 })();
 /* App tab switching. The broadcast player stays mounted so the active Watch Party
