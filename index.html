@@ -581,6 +581,23 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
 .youtube-search-card-copy small{margin-top:5px;font-size:11px;line-height:1.4;color:#a1a7b0}
 .youtube-nav-search button{font-size:13px;min-width:32px}
 @media(max-width:650px){.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 9px}.youtube-search-card-copy strong{font-size:12px}.youtube-search-card-copy small{font-size:10px}}
+
+/* Center the YouTube search and remove unused space beneath it */
+#youtubeContent .youtube-tab-content{}
+#youtubeContent .youtube-tab-heading{justify-content:center;margin:0 auto 8px}
+#youtubeContent .youtube-heading-title{width:100%;text-align:center}
+#youtubeContent .youtube-heading-title .eyebrow,
+#youtubeContent .youtube-heading-title-row h1{display:none}
+#youtubeContent .youtube-heading-title-row{justify-content:center;width:100%}
+#youtubeContent .youtube-heading-title-row .youtube-nav-search{width:min( min(560px, 70vw), 560px);height:42px}
+#youtubeContent .youtube-search-status{min-height:0;padding:0;margin:0}
+#youtubeContent .youtube-tab-heading{padding:0}
+#youtubeContent{padding-top:18px;padding-bottom:8px;margin-bottom:8px}
+@media(max-width:700px){
+ #youtubeContent .youtube-heading-title-row .youtube-nav-search{width:min(88vw,560px);height:38px}
+ #youtubeContent{padding-top:14px;padding-bottom:6px}
+}
+
 </style></head>
 <body>
 <header>
@@ -680,7 +697,6 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
   <div class="youtube-tab-heading"><div class="youtube-heading-top"><div class="youtube-heading-title"><div class="eyebrow">WATCH TOGETHER</div><div class="youtube-heading-title-row"><h1>YouTube</h1><form class="youtube-nav-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form></div></div></div></div>
   <div class="youtube-search-status" id="youtubeSearchStatus" role="status"></div>
    <div class="youtube-search-results" id="youtubeSearchResults"></div>
-  <div class="youtube-tab-note">The player, Watch Party room, reactions, and playback controls are shared with GT Race Control. Switching tabs will not leave your party.</div>
  </section>
   <div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
