@@ -307,6 +307,10 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .event-info-main strong{font-size:14px;letter-spacing:.02em;color:#f4f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .event-info-series{font-size:10px;color:#929ba8;white-space:nowrap}
 .event-info-facts{display:flex;align-items:center;justify-content:flex-end;gap:7px 11px;flex-wrap:wrap;color:#aeb5bf;font-size:9px;font-weight:700;letter-spacing:.04em}.event-race-fact{white-space:nowrap;color:#7f8997}.event-race-fact b{color:#f1f3f6;font-size:10px;font-weight:850;margin-left:3px}
+#fullscreenDashboard{white-space:nowrap}
+:fullscreen{background:#08090b}
+:fullscreen main{max-width:none;width:100%;min-height:calc(100vh - 62px)}
+:fullscreen .broadcast-layout{width:100%}
 .center-view-button{flex:0 0 auto;align-self:center;background:#17191f;border:1px solid #454b56;color:#dce1e8;padding:8px 10px;font-size:9px;font-weight:850;letter-spacing:.06em;white-space:nowrap;cursor:pointer}
 .center-view-button:hover,.center-view-button[aria-pressed="true"]{border-color:#e43138;color:#fff;background:#211416}
 .broadcast-layout.centered-view{width:100%;max-width:1700px;margin-left:auto;margin-right:auto}
@@ -411,6 +415,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    <input id="youtubeUrl" value="" placeholder="Paste a YouTube race URL..." aria-label="YouTube video URL">
    <button id="loadGtWorldLive" type="button">GTWORLD LIVE</button>
    <button id="loadVideo" type="button">LOAD VIDEO</button>
+   <button id="fullscreenDashboard" type="button" title="Enter dashboard fullscreen">FULLSCREEN</button>
    <a id="openYoutube" class="youtube-open" href="#" target="_blank" rel="noopener" hidden>OPEN ON YOUTUBE ↗</a>
   </div>
  </section>
@@ -721,6 +726,20 @@ function renderUpcoming(){
  if(!list.length){host.textContent='No upcoming events in this calendar.';return;}
  list.forEach(e=>{const b=document.createElement('button');b.type='button';b.className='event-row';b.innerHTML='<span><b>'+e.event+'</b><small>'+e.series+' · '+e.country+'</small></span><span>'+dateRange(e)+'</span>';b.addEventListener('click',()=>{renderEvent(e);window.scrollTo({top:0,behavior:'smooth'});});host.appendChild(b);});
 }
+const fullscreenButton=document.getElementById('fullscreenDashboard');
+function syncFullscreenButton(){
+ const active=!!document.fullscreenElement;
+ fullscreenButton.textContent=active?'EXIT FULLSCREEN':'FULLSCREEN';
+ fullscreenButton.title=active?'Exit dashboard fullscreen':'Enter dashboard fullscreen';
+}
+fullscreenButton.addEventListener('click',async()=>{
+ try{
+  if(document.fullscreenElement) await document.exitFullscreen();
+  else if(document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+  else setPlayerStatus('Fullscreen is not supported by this browser.');
+ }catch(error){setPlayerStatus('Unable to enter fullscreen. Check browser fullscreen permissions.');}
+});
+document.addEventListener('fullscreenchange',syncFullscreenButton);
 const centerViewButton=document.getElementById('centerViewButton');
 centerViewButton.addEventListener('click',()=>{
  document.getElementById('broadcastLayout').scrollIntoView({behavior:'smooth',block:'start'});
