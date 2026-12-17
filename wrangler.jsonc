@@ -3,8 +3,13 @@
   "name": "brycky",
   "compatibility_date": "2026-12-16",
   "assets": {
-    "directory": "./dist"
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
   },
   "workers_dev": true,
-  "preview_urls": false
+  "preview_urls": false,
+  "main": "worker.js"
 }
