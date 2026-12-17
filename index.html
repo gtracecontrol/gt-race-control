@@ -203,6 +203,23 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-tag{font-size:10px;letter-spacing:.08em;color:var(--red);font-weight:800}
 .library-empty{padding:16px;color:var(--muted)}
 .library-foot{padding:0 14px 14px;color:var(--muted);font-size:11px}
+
+.driver-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
+.driver-tools input{flex:1;min-width:190px;width:auto}
+.driver-tools select{font:inherit;background:#101115;color:var(--white);border:1px solid #45434b;padding:8px;min-width:125px}
+.driver-summary{padding:10px 14px;color:var(--muted);font-size:11px;border-bottom:1px solid var(--line)}
+.driver-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;padding:12px}
+.driver-car{background:#15171d;border:1px solid #30333b;padding:10px;min-width:0}
+.driver-car-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.driver-number{font-size:19px;font-weight:900;color:#fff}
+.driver-team{font-weight:800;font-size:12px}
+.driver-class{font-size:10px;font-weight:900;letter-spacing:.08em;padding:4px 7px;border:1px solid currentColor}
+.driver-class.pro{color:var(--pro)}.driver-class.gold{color:#f4c84c}.driver-class.silver{color:#aeb8c7}.driver-class.bronze{color:#d99a62}
+.driver-car-model{font-size:11px;color:var(--muted);margin-bottom:8px}
+.driver-person{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #292c33;font-size:12px}
+.driver-person small{color:var(--muted);white-space:nowrap}
+.driver-foot{padding:0 14px 14px;color:var(--muted);font-size:11px}
+@media(max-width:760px){.driver-grid{grid-template-columns:1fr}.driver-tools input{min-width:100%}}
 </style></head>
 <body>
 <header>
@@ -255,36 +272,26 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
    <div class="data-grid" id="eventFacts"></div>
    <div class="source-links" id="eventLinks"></div>
   </section>
-  <section class="panel data-panel">
-   <div class="head"><strong>ENTRY LIST · DRIVERS · TEAMS · CLASSES</strong><span class="chip" id="entryState">OFFICIAL SOURCE</span></div>
-   <div class="guide" id="entryInfo">Select an event to load its official competitor information.</div>
-   <div class="source-links" id="entryLinks"></div>
-  </section>
-  <section class="panel data-panel">
-   <div class="head"><strong>LIVE TIMING</strong><span class="chip" id="timingState">NOT CONNECTED</span></div>
-   <div class="guide" id="timingInfo">Live timing is available through SRO's official event services and app. Direct integration into this dashboard requires an authorized timing feed or documented public endpoint.</div>
-   <div class="source-links" id="timingLinks"></div>
-  </section>
-  <section class="panel data-panel">
-   <div class="head"><strong>TRACK MAP · SESSION PROGRESSION</strong><span class="chip" id="trackState">EVENT DEPENDENT</span></div>
-   <div class="guide" id="trackInfo">Circuit details and track map will be linked from the selected event's official page. No circuit geometry or lap data is invented.</div>
-   <div class="source-links" id="trackLinks"></div>
+  <section class="panel data-panel" id="driverDirectory">
+   <div class="head"><strong>DRIVER & TEAM DIRECTORY</strong><span class="chip" id="entryState">SELECT A 2025 RACE</span></div>
+   <div class="driver-tools">
+    <input id="driverSearch" type="search" placeholder="Search driver, team, car number, or manufacturer..." aria-label="Search drivers">
+    <select id="driverClassFilter" aria-label="Filter by class"><option value="all">All classes</option><option>PRO</option><option>GOLD</option><option>SILVER</option><option>BRONZE</option></select>
+   </div>
+   <div class="driver-summary" id="driverSummary">Select the 2025 Monza race from the video library to load its official driver lineup.</div>
+   <div class="driver-grid" id="driverGrid"><div class="library-empty">No event entry list selected.</div></div>
+   <div class="driver-foot"><span id="driverSource"></span> Driver categories: P = Platinum, G = Gold, S = Silver, B = Bronze. These are driver ratings; the class badge is the car's official event category.</div>
   </section>
   <section class="panel data-panel">
    <div class="head"><strong>UPCOMING GLOBAL EVENTS</strong><span class="chip">2027 CALENDAR</span></div>
    <div class="event-list" id="upcomingEvents"></div>
   </section>
  </div>
- <section class="panel live-timing-panel" id="liveTimingPanel" hidden>
-  <div class="head"><strong>OFFICIAL GT WORLD LIVE</strong><span class="chip live-chip">OFFICIAL SOURCE</span></div>
-  <div class="live-intro"><div><b id="liveHeading">GT World broadcasts and timing</b><p id="liveDescription">Open the selected championship's official live page.</p></div><a class="live-open" id="openOfficialLive" href="https://www.youtube.com/@GTWorld/live" target="_blank" rel="noopener">OPEN OFFICIAL LIVE ↗</a></div>
-  <div class="live-frame-wrap"><iframe id="officialTimingFrame" title="Official GT World event broadcast and timing" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <div class="live-note">The official timing page may show the broadcast and timing display. Direct car-by-car timing integration is not connected until SRO or its timing provider makes an authorized data feed available.</div>
-  <div class="live-links"><a href="https://apps.apple.com/us/app/gt-world-powered-by-sro/id980280832" target="_blank" rel="noopener">GT World app for iPhone / iPad</a><a href="https://play.google.com/store/apps/details?id=com.sromg.bpgt" target="_blank" rel="noopener">GT World app for Android</a><a href="https://www.youtube.com/@GTWorld/live" target="_blank" rel="noopener">GTWorld YouTube live channel</a></div>
- </section>
- <div class="foot">Calendar dates reflect SRO's published 2027 calendars at the time of this build. America, Asia, and Australia dates are marked provisional where applicable. Event entries, session times, driver lists, class assignments, track maps, and live timing appear only when official event information is published or a data source is connected.</div>
+
+ <div class="foot">Calendar dates reflect SRO's published 2027 calendars at the time of this build. America, Asia, and Australia dates are marked provisional where applicable. Driver and team information is loaded from event-specific official entry lists. Timing remains in the broadcast.</div>
 </main>
 <script src="data/calendar-2027.js"></script>
+<script src="data/entries/2025-monza.js"></script>
 <script>
 let ytPlayer=null,pendingVideoId='',playerReady=false;
 const playerStatus=document.getElementById('playerStatus');
@@ -340,17 +347,45 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
   if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
   const host=document.getElementById('videoPlayerHost');
   if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;playerReady=false;}
-  pendingVideoId=id;const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
+  pendingVideoId=id;setActiveEntryList(id==='UP0qpxS0uCg'?'2025-monza':'');const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
   identifyEventFromVideo(id);
   if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
   else{if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
  }catch(e){alert('Please paste a complete YouTube URL.');}
 });
 
+
+let activeEntryKey='';
+function renderDriverDirectory(){
+ const list=window.GTWC_ENTRY_LISTS?.[activeEntryKey];
+ const grid=document.getElementById('driverGrid');
+ const source=document.getElementById('driverSource');
+ const summary=document.getElementById('driverSummary');
+ const state=document.getElementById('entryState');
+ if(!list){state.textContent='ENTRY LIST NOT AVAILABLE';summary.textContent='No verified entry list is connected to this video yet. Driver information will appear when an official event entry list is added.';grid.innerHTML='<div class="library-empty">No event entry list available for this video yet.</div>';source.textContent='';return;}
+ const q=(document.getElementById('driverSearch')?.value||'').trim().toLowerCase();
+ const cls=document.getElementById('driverClassFilter')?.value||'all';
+ const rows=list.entries.filter(car=>(cls==='all'||car.entryClass===cls)&&(!q||[car.number,car.team,car.car,car.entryClass,...car.drivers.map(d=>d.name+' '+d.category+' '+d.nationality)].join(' ').toLowerCase().includes(q)));
+ state.textContent=list.entries.length+' CARS · '+list.season;
+ summary.textContent=list.series+' · '+list.event+' · '+list.session+' · '+rows.length+' of '+list.entries.length+' cars shown';
+ source.innerHTML='<a href="'+list.source+'" target="_blank" rel="noopener">'+list.sourceLabel+' ↗</a>';
+ grid.innerHTML='';
+ if(!rows.length){grid.innerHTML='<div class="library-empty">No drivers or cars match that search.</div>';return;}
+ rows.forEach(car=>{
+  const card=document.createElement('article');card.className='driver-car';
+  const clsName=car.entryClass.toLowerCase();
+  card.innerHTML='<div class="driver-car-top"><div><span class="driver-number">#'+car.number+'</span> <span class="driver-team"></span></div><span class="driver-class '+clsName+'">'+car.entryClass+'</span></div><div class="driver-car-model"></div><div class="driver-people"></div>';
+  card.querySelector('.driver-team').textContent=car.team;
+  card.querySelector('.driver-car-model').textContent=car.car;
+  const people=card.querySelector('.driver-people');
+  car.drivers.forEach(d=>{const row=document.createElement('div');row.className='driver-person';const name=document.createElement('span');name.textContent=d.name;const meta=document.createElement('small');meta.textContent=d.category+' · '+d.nationality;row.append(name,meta);people.appendChild(row);});
+  grid.appendChild(card);
+ });
+}
+function setActiveEntryList(key){activeEntryKey=key||'';document.getElementById('driverSearch').value='';document.getElementById('driverClassFilter').value='all';renderDriverDirectory();}
+['driverSearch','driverClassFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='driverSearch'?'input':'change',renderDriverDirectory));
 const VIDEO_LIBRARY_2025=[
- {id:'UP0qpxS0uCg',title:'LIVE | Race | Monza | GT World Challenge Europe 2025 (English)',type:'full',series:'europe',circuit:'Monza',date:'2025-06-01',description:'Full race broadcast'},
- {id:'b54HylZQKAo',title:'Extended Highlights | Race | Nürburgring 2025',type:'highlights',series:'europe',circuit:'Nürburgring',date:'2025-09-01',description:'Extended race highlights'},
- {id:'FJ9GvuGx21o',title:'Extended Highlights | Race | Barcelona 2025',type:'highlights',series:'europe',circuit:'Barcelona',date:'2025-10-13',description:'Season finale extended highlights'}
+ {id:'UP0qpxS0uCg',title:'Full Race | Monza | GT World Challenge Europe Endurance Cup',type:'full',series:'europe',circuit:'Monza',date:'2025-06-01',entryKey:'2025-monza'}
 ];
 function renderVideoLibrary(){
  const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
@@ -364,7 +399,7 @@ function renderVideoLibrary(){
   const kind=v.type==='full'?'FULL RACE':'HIGHLIGHTS';
   card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · 2025</span><strong></strong><small>'+v.circuit+' · GTWC '+v.series.toUpperCase()+' · '+v.date+'</small><button type="button">LOAD TO PLAYER</button></div>';
   card.querySelector('strong').textContent=v.title;
-  card.querySelector('button').addEventListener('click',()=>{document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});
+  card.querySelector('button').addEventListener('click',()=>{setActiveEntryList(v.entryKey||'');document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});
   grid.appendChild(card);
  });
 }
@@ -398,20 +433,7 @@ function renderEvent(){
   ['CHAMPIONSHIP',e.series],['EVENT',e.event],['LOCATION',e.country],['DATES',dateRange(e)],['ROUND',e.round],['FORMAT',e.format||'See event timetable'],['CALENDAR STATUS',e.provisional?'PROVISIONAL':'PUBLISHED']
  ].map(x=>'<div class="data-fact"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
  setLinks('eventLinks',[['Official championship calendar',e.calendarUrl],['Official event and circuit information',e.calendarUrl]]);
- document.getElementById('entryInfo').textContent='Driver names, car numbers, teams, and class assignments are not prefilled. The official entry list is the source of truth and may remain unpublished until closer to the event. The dashboard will not invent driver, car-number, team, or class assignments.';
- document.getElementById('entryState').textContent='CHECK OFFICIAL ENTRY LIST';
- setLinks('entryLinks',[['Official '+series.label+' entry lists',e.entryListUrl]]);
- document.getElementById('timingInfo').textContent='Use the official event live page for broadcast and any published timing display. The dashboard does not yet have permission or a documented API to ingest car-by-car timing data.';
- document.getElementById('timingState').textContent='OFFICIAL PAGE LINKED';
- setLinks('timingLinks',[['Official live broadcast and timing page',e.timingUrl],['GTWorld live YouTube channel','https://www.youtube.com/@GTWorld/live']]);
- document.getElementById('trackInfo').textContent='Circuit geometry, turn count, lap length, and session timetable will be populated from official event information when available. No generic or incorrect track map is shown.';
- document.getElementById('trackState').textContent='OFFICIAL EVENT SOURCE';
- setLinks('trackLinks',[['Official event page / track information',e.calendarUrl]]);
- document.getElementById('liveHeading').textContent=e.series+' · '+e.event;
- document.getElementById('liveDescription').textContent='Official broadcast and timing page for '+e.event+'.';
- document.getElementById('openOfficialLive').href=e.liveUrl;
- document.getElementById('openOfficialLive').textContent='OPEN '+series.label.toUpperCase()+' LIVE ↗';
- const timingFrame=document.getElementById('officialTimingFrame');if(timingFrame.src!==e.liveUrl)timingFrame.src=e.liveUrl;
+ setActiveEntryList('');
  renderUpcoming();
 }
 function renderUpcoming(){
@@ -430,6 +452,7 @@ document.querySelectorAll('.mode-button').forEach(button=>button.addEventListene
  else renderEvent();
 }));
 fillEventSelect();
+renderDriverDirectory();
 renderVideoLibrary();
 </script>
 </body></html>
