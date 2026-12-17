@@ -541,7 +541,7 @@ async function identifyEventFromVideo(videoId){
  else setVideoTitle('YouTube video loaded');
  const title=videoTitle.toLocaleLowerCase();
  const video=VIDEO_LIBRARY.find(item=>item.id===videoId);
- const year=Number(String(video?.date||'').slice(0,4))||Number((title.match(/\\b20\\d{2}\\b/)||[])[0]);
+ const year=Number(String(video?.date||'').slice(0,4))||Number((title.match(/\b20\d{2}\b/)||[])[0]);
  // A circuit-name match is valid only when the calendar event belongs to the same season.
  const isGt4=String(video?.series||'').startsWith('gt4_')||video?.championship==='GT4';
  const match=year&&!isGt4?window.GTWC_CALENDAR.find(event=>Number(String(event.start||'').slice(0,4))===year&&event.aliases.some(alias=>title.includes(alias.toLocaleLowerCase()))):null;
