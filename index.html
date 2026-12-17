@@ -2142,3 +2142,82 @@ html::-webkit-scrollbar-thumb{background:auto!important;border:0!important;borde
 #youtubeContent .youtube-search-results::-webkit-scrollbar{width:8px!important;height:8px!important}
 #youtubeContent .youtube-search-results::-webkit-scrollbar-track{background:#11141a!important}
 #youtubeContent .youtube-search-results::-webkit-scrollbar-thumb{background:#626873!important;border-radius:6px!important}
+
+
+/* Definitive YouTube player header layout.
+   Use a three-column grid so the search is centered in the player itself,
+   independently of the title and Watch Party controls. */
+#broadcastLayout.youtube-mode .broadcast-panel>.broadcast-heading{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(220px,440px) minmax(0,1fr)!important;
+  grid-template-rows:minmax(54px,auto)!important;
+  align-items:center!important;
+  justify-content:stretch!important;
+  column-gap:16px!important;
+  position:relative!important;
+  width:100%!important;
+  min-height:58px!important;
+  box-sizing:border-box!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading .player-search-tools{
+  position:static!important;
+  grid-column:2!important;
+  grid-row:1!important;
+  justify-self:center!important;
+  width:100%!important;
+  min-width:0!important;
+  max-width:440px!important;
+  margin:0!important;
+  padding:0!important;
+  transform:none!important;
+  display:flex!important;
+  align-items:center!important;
+  z-index:1!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search{
+  width:100%!important;
+  min-width:0!important;
+  height:38px!important;
+  margin:0!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading>strong{
+  grid-column:1!important;
+  grid-row:1!important;
+  justify-self:start!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading>.chip{display:none!important}
+#broadcastLayout.youtube-mode .broadcast-heading>.broadcast-party-header{
+  grid-column:3!important;
+  grid-row:1!important;
+  justify-self:end!important;
+  min-width:0!important;
+  max-width:100%!important;
+  margin:0!important;
+}
+@media(max-width:760px){
+  #broadcastLayout.youtube-mode .broadcast-panel>.broadcast-heading{
+    grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-rows:auto auto!important;
+    row-gap:9px!important;
+    padding-top:10px!important;
+    padding-bottom:10px!important;
+  }
+  #broadcastLayout.youtube-mode .broadcast-heading .player-search-tools{
+    grid-column:1 / -1!important;
+    grid-row:1!important;
+    width:min(100%,560px)!important;
+    justify-self:center!important;
+  }
+  #broadcastLayout.youtube-mode .broadcast-heading>strong{
+    grid-column:1!important;
+    grid-row:2!important;
+  }
+  #broadcastLayout.youtube-mode .broadcast-heading>.broadcast-party-header{
+    grid-column:2!important;
+    grid-row:2!important;
+  }
+}
