@@ -15,6 +15,7 @@ REQUIRED_FILES = (
 )
 REQUIRED_DIRS = (
     "data",
+    "assets",
 )
 
 
