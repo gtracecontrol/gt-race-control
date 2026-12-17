@@ -304,7 +304,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .event-info-label{font-size:8px;letter-spacing:.14em;font-weight:850;color:#ff6268;white-space:nowrap}
 .event-info-main strong{font-size:14px;letter-spacing:.02em;color:#f4f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .event-info-series{font-size:10px;color:#929ba8;white-space:nowrap}
-.event-info-facts{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;color:#aeb5bf;font-size:9px;font-weight:700;letter-spacing:.04em}
+.event-info-facts{display:flex;align-items:center;justify-content:flex-end;gap:7px 11px;flex-wrap:wrap;color:#aeb5bf;font-size:9px;font-weight:700;letter-spacing:.04em}.event-race-fact{white-space:nowrap;color:#7f8997}.event-race-fact b{color:#f1f3f6;font-size:10px;font-weight:850;margin-left:3px}
 #eventSourcesPanel{margin-top:14px}
 @media(max-width:760px){.mode-toolbar{align-items:stretch;flex-direction:column}.event-info-bar{align-items:flex-start;flex-direction:column;gap:6px}.event-info-facts{justify-content:flex-start;gap:8px}}
 @media(max-width:420px){.event-info-main{gap:6px}.event-info-main strong{font-size:12px}.event-info-series{white-space:normal}}
@@ -415,29 +415,17 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
   </div>
   <section class="event-info-bar" id="topEventInfo" aria-live="polite">
    <div class="event-info-main"><span class="event-info-label">EVENT</span><strong id="topEventName">NO EVENT IDENTIFIED</strong><span class="event-info-series" id="topEventSeries">Load a YouTube race video to identify its event</span></div>
-   <div class="event-info-facts"><span id="topEventLocation">LOCATION: --</span><span id="topEventDates">DATES: --</span><span id="topEventRound">ROUND: --</span></div>
+   <div class="event-info-facts">
+    <span id="topEventLocation">LOCATION: --</span><span id="topEventDates">DATES: --</span><span id="topEventRound">ROUND: --</span>
+    <span class="event-race-fact">RACE <b id="topRaceFormat">--</b></span><span class="event-race-fact">TIME <b id="topRaceDuration">--</b></span><span class="event-race-fact">PITS <b id="topRaceStops">--</b></span><span class="event-race-fact">STINT <b id="topRaceStint">--</b></span><span class="event-race-fact">GRID <b id="topRaceGrid">--</b></span>
+   </div>
   </section>
   <div class="video-title" id="videoTitle" title="Current video">No video selected</div>
  </div>
- <section class="event-briefing" id="eventBriefing" aria-live="polite">
-  <div class="event-briefing-head"><strong>RACE BRIEFING</strong><span id="briefingStatus">Race details appear when an event is identified</span></div>
-  <div class="event-brief-grid">
-   <div class="event-brief-item"><small>RACE</small><strong id="briefRace">--</strong><p id="briefRaceSub">Race format not identified</p></div>
-   <div class="event-brief-item"><small>RACE DURATION</small><strong id="briefDuration">--</strong><p id="briefDurationSub">Scheduled race time</p></div>
-   <div class="event-brief-item"><small>MANDATORY PIT STOPS</small><strong id="briefStops">--</strong><p id="briefStopsSub">Event-specific rules</p></div>
-   <div class="event-brief-item"><small>MAXIMUM DRIVING STINT</small><strong id="briefStint">--</strong><p id="briefStintSub">Driver stint limit</p></div>
-   <div class="event-brief-item"><small>CIRCUIT</small><strong id="briefCircuit">--</strong><p id="briefCircuitSub">Track information</p></div>
-   <div class="event-brief-item"><small>GRID / ENTRIES</small><strong id="briefEntries">--</strong><p id="briefEntriesSub">Cars and classes</p></div>
-   <div class="event-brief-item"><small>REFUELLING</small><strong id="briefRefuel">--</strong><p id="briefRefuelSub">Minimum refuelling time</p></div>
-   <div class="event-brief-item"><small>RACE FORMAT</small><strong id="briefFormat">--</strong><p id="briefFormatSub">How the race is run</p></div>
-  </div>
-  <div class="event-brief-notes">
-   <div class="event-brief-note" id="briefPitNote">Pit stop strategy details will appear when official event regulations are available.</div>
-   <div class="event-brief-note" id="briefStintNote">Driver change and stint requirements will appear when official event regulations are available.</div>
-  </div>
-  <div class="event-brief-sources" id="briefSources"></div>
- </section>
- <div class="broadcast-layout" id="broadcastLayout">
+ <div hidden aria-hidden="true">
+  <span id="briefRace">--</span><span id="briefRaceSub">--</span><span id="briefDuration">--</span><span id="briefDurationSub">--</span><span id="briefStops">--</span><span id="briefStopsSub">--</span><span id="briefStint">--</span><span id="briefStintSub">--</span><span id="briefCircuit">--</span><span id="briefCircuitSub">--</span><span id="briefEntries">--</span><span id="briefEntriesSub">--</span><span id="briefRefuel">--</span><span id="briefRefuelSub">--</span><span id="briefFormat">--</span><span id="briefFormatSub">--</span><span id="briefPitNote">--</span><span id="briefStintNote">--</span><span id="briefingStatus">--</span><div id="briefSources"></div>
+ </div>
+  <div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
   <div class="head broadcast-heading"><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span></div>
   <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div></div>
@@ -693,6 +681,11 @@ function renderEventBriefing(e){
  put('briefPitNote',isMonza2025?'PIT STOP RULES: Three mandatory stops. Two stops require refuelling, all four tyres changed and a driver change. The third requires refuelling, but no driver change. Extra non-mandatory stops are permitted.':'PIT STOP RULES: The exact number and required work for mandatory stops are event-specific. They will be shown here when the official event bulletin is available.');
  put('briefStintNote',isMonza2025?'DRIVER STINTS: Maximum driving stint is 52 minutes. The extended limit is 57 minutes when the race conditions qualify. Each driver must complete at least 45 minutes. Refuelling takes at least 44 seconds.':'DRIVER STINTS: Maximum driving time, minimum drive time and refuelling limits are confirmed in the event-specific regulations. Avoid assuming the same rules apply at every circuit.');
  put('briefingStatus',isMonza2025?'OFFICIAL 2025 EVENT BULLETINS':(e.format?'EVENT FORMAT FOUND · EVENT RULES NOT YET VERIFIED':'EVENT DETAILS PARTIALLY AVAILABLE'));
+  put('topRaceFormat',isMonza2025?'3H ENDURANCE':(e.format||e.raceName||'TBC'));
+  put('topRaceDuration',isMonza2025?'3 HOURS':duration.toUpperCase());
+  put('topRaceStops',isMonza2025?'3 MANDATORY':(e.mandatoryPitStops!=null?String(e.mandatoryPitStops):'TBC'));
+  put('topRaceStint',isMonza2025?'52 MIN':(e.maxDrivingStint||'TBC'));
+  put('topRaceGrid',entries.length?String(entries.length):(e.entryCount?String(e.entryCount):'TBC'));
  const host=document.getElementById('briefSources');host.innerHTML='';
  const sources=[];
  if(list?.source)sources.push(['Official entry list',list.source]);
