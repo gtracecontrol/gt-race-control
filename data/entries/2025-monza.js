@@ -157,7 +157,7 @@ window.GTWC_ENTRY_LISTS['2025-monza'] = {
         "nationality": "FRA"
       },
       {
-        "name": "Loris Cabi rou",
+        "name": "Loris Cabirou",
         "category": "S",
         "nationality": "FRA"
       },
