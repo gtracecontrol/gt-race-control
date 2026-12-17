@@ -2041,14 +2041,16 @@ setInterval(watchXpTick,1000);
 function showCinnamorollFlyby(testMode=false){
  if(xpFlybyActive)return;
  const flyby=partyEl('cinnamorollFlyby');xpFlybyActive=true;
- flyby.querySelector('span').innerHTML=testMode?'CINNAMOROLL FLY-BY<small>PREVIEW ONLY · NO XP AWARDED</small>':'CINNAMOROLL FLY-BY<small>CLICK TO CLAIM +500 XP</small>';
+ flyby.querySelector('span').innerHTML=testMode?'CINNAMOROLL TEST FLY-BY<small>CLICK TO CLAIM +500 XP</small>':'CINNAMOROLL FLY-BY<small>CLICK TO CLAIM +500 XP</small>';
  flyby.disabled=false;flyby.hidden=false;flyby.style.top=(16+Math.random()*58)+'vh';flyby.classList.remove('fly');void flyby.offsetWidth;flyby.classList.add('fly');
  const hide=()=>{flyby.hidden=true;flyby.classList.remove('fly');xpFlybyActive=false;};const timer=setTimeout(hide,28100);
  flyby.onclick=async()=>{
-  if(testMode){clearTimeout(timer);hide();partyEl('settingsFeedback').textContent='Fly-by preview complete. No XP was awarded.';return;}
-  flyby.disabled=true;const {data,error}=await partyClient.rpc('gtwc_claim_cinnamoroll_bonus');clearTimeout(timer);hide();flyby.disabled=false;
-  if(error||!data?.awarded){partyEl('settingsFeedback').textContent='That bonus has expired or is not available yet.';return;}
-  partyProfile={...(partyProfile||{}),watch_xp:data.watch_xp,last_cinnamoroll_bonus_at:data.last_cinnamoroll_bonus_at};renderWatchXp();loadXpLog();partyEl('settingsFeedback').textContent='Cinnamoroll bonus claimed! +500 XP.';
+  flyby.disabled=true;
+  const {data,error}=await partyClient.rpc(testMode?'gtwc_claim_test_flyby':'gtwc_claim_cinnamoroll_bonus');
+  clearTimeout(timer);hide();flyby.disabled=false;
+  if(error||!data?.awarded){partyEl('settingsFeedback').textContent='XP bonus is unavailable or still on cooldown.';return;}
+  partyProfile={...(partyProfile||{}),watch_xp:data.watch_xp,last_cinnamoroll_bonus_at:data.last_cinnamoroll_bonus_at};renderWatchXp();loadXpLog();
+  partyEl('settingsFeedback').textContent=testMode?'Test fly-by claimed! +500 XP added.':'Cinnamoroll bonus claimed! +500 XP.';
  };
 }
 function maybeShowCinnamorollFlyby(){
