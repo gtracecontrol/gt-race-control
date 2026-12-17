@@ -157,7 +157,9 @@ def enrich_video_metadata(videos):
                 video.get("duration") is not None
                 and video.get("view_count") is not None
             )
-            refresh_days = 30 if has_metadata else 7
+            # Retry incomplete records on every scheduled sync. A previous failed
+            # lookup must not leave a video permanently without duration/views.
+            refresh_days = 30 if has_metadata else 0
             if checked_at and (now - checked_at).total_seconds() < refresh_days * 86400:
                 skipped += 1
                 continue
