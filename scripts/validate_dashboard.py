@@ -64,7 +64,13 @@ def main():
             seen[video_id] = key
             require(video_map.get(video_id) == key, f"videoMap disagrees with event mapping for {video_id}")
     require(set(video_map) == set(seen), "videoMap contains missing or orphaned mappings")
-    require("2026-circuit-paul-ricard" not in events, "preliminary 2026 Paul Ricard Bronze Test list is mapped as a race entry list")
+    paul_key = "2026-circuit-paul-ricard"
+    if paul_key in events:
+        paul_file = (ROOT / "data/entries" / events[paul_key]["file"]).read_text(encoding="utf-8")
+        require('"session": "Official Competition Entry List v2"' in paul_file, "2026 Paul Ricard is not using the official competition entry list")
+        require('"noticedocument_id=10270"' in paul_file, "2026 Paul Ricard source is not the official v2 entry list")
+        require('"isComplete": true' in paul_file, "2026 Paul Ricard official entry list is not marked complete")
+        require("XRrtBlObmKk" in events[paul_key].get("videoIds", []), "2026 Paul Ricard race video is not mapped to its driver list")
 
     library = json.loads((ROOT / "video-library.json").read_text(encoding="utf-8"))
     ids = [video.get("id") for video in library.get("videos", [])]
