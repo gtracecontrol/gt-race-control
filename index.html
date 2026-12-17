@@ -418,12 +418,46 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  .mode-toolbar .event-tools{grid-template-columns:1fr 1fr}
  .mode-toolbar .event-tools label:nth-child(3){grid-column:1/-1}
 }
+ 
+/* Watch Party */
+.header-actions{display:flex;align-items:center;gap:18px}.party-header{display:flex;align-items:center;gap:10px}.party-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;background:#171719;border:1px solid #49302d;color:#f3e9e7;font-size:9px;font-weight:900;letter-spacing:.1em;white-space:nowrap}.party-pill i{width:7px;height:7px;border-radius:50%;background:#da291c;box-shadow:0 0 8px #da291c}.party-pill.active{border-color:#da291c;background:#241615}.party-presence{display:flex;align-items:center;gap:8px;color:#f4f2ed;font-size:10px;font-weight:900}.party-presence[hidden]{display:none}.party-avatars{display:flex;align-items:center}.party-avatar{width:25px;height:25px;border-radius:50%;border:2px solid #111318;object-fit:cover;margin-left:-6px;background:#343941}.party-avatar:first-child{margin-left:0}.party-avatar-fallback{display:grid;place-items:center;color:#fff;font-size:9px;font-weight:900}.party-backdrop{position:fixed;inset:0;z-index:1000;background:#000b;display:grid;place-items:center;padding:16px}.party-backdrop[hidden]{display:none}.party-dialog{width:min(100%,430px);background:#111318;border:1px solid #5b3431;border-top:3px solid #da291c;box-shadow:0 22px 80px #000c;padding:21px;color:#f4f2ed}.party-dialog-head{display:flex;justify-content:space-between;align-items:flex-start}.party-kicker{font-size:9px;font-weight:900;letter-spacing:.16em;color:#e65a50}.party-dialog h2{font-size:25px;margin:5px 0 0;letter-spacing:-.04em}.party-close{font-size:25px;padding:0 5px;background:transparent;border:0;color:#aaa}.party-intro{font-size:11px;color:#aeb4bd;line-height:1.6;margin:12px 0 17px}.party-account{display:flex;align-items:center;gap:10px;padding:11px;background:#191c23;border:1px solid #30333b}.party-account-avatar{width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:#343941;font-weight:900}.party-account>div:nth-child(2){min-width:0;flex:1}.party-account strong,.party-account small{display:block}.party-account strong{font-size:11px}.party-account small{font-size:9px;color:#969da8;margin-top:3px}.party-account button,.party-join-row button,.party-room-code button{font-size:9px;font-weight:900;letter-spacing:.07em;padding:8px 10px}.party-actions{display:grid;gap:10px;margin-top:14px}.party-primary{background:#da291c!important;border-color:#da291c!important;color:white!important;font-weight:900;letter-spacing:.1em;padding:12px}.party-join-row{display:flex;gap:8px}.party-join-row input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.16em;font-weight:900}.party-room{margin-top:15px}.party-room[hidden]{display:none}.party-room-code{display:flex;align-items:center;justify-content:space-between;background:#191c23;border:1px solid #30333b;padding:12px}.party-room-code small,.party-room-code strong{display:block}.party-room-code small{font-size:8px;color:#9da3ac;letter-spacing:.14em}.party-room-code strong{font-size:24px;letter-spacing:.2em;margin-top:3px}.party-room-status{font-size:10px;color:#aeb4bd;padding:12px 0 7px}.party-members{display:grid;gap:7px}.party-member{display:flex;align-items:center;gap:9px;padding:7px 9px;background:#191c23}.party-member img,.party-member .party-member-fallback{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#343941;display:grid;place-items:center;font-size:10px;font-weight:900}.party-member span{font-size:10px;flex:1}.party-member small{font-size:8px;color:#e9a59e;letter-spacing:.08em}.party-host-note{font-size:9px;line-height:1.5;color:#9299a4;padding:10px 0}.party-leave{width:100%;padding:10px;color:#f2b3ac}.party-feedback{font-size:10px;color:#d4a69f;line-height:1.5;margin-top:13px}.party-config-note{font-size:9px;color:#747d89;line-height:1.55;margin:9px 0 0}.party-config-note a{color:#e5a39d}
+@media(max-width:700px){.header-actions{gap:8px;align-items:flex-end;flex-direction:column}.status{font-size:8px}.party-header{gap:6px}.party-pill{padding:6px 8px;font-size:8px}.party-avatar{width:21px;height:21px}.party-dialog{padding:16px}}
 </style></head>
 <body>
 <header>
  <div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">Global multiclass timing and broadcast dashboard</div></div>
- <div class="status" id="headerStatus">● GTWC RACE CONTROL <span style="color:#777">/</span> CALENDAR READY</div>
+ <div class="header-actions">
+  <div class="status" id="headerStatus">● GTWC RACE CONTROL <span style="color:#777">/</span> CALENDAR READY</div>
+  <div class="party-header">
+   <button type="button" class="party-pill" id="partyOpenButton"><i></i><span id="partyPillText">WATCH PARTY</span></button>
+   <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
+  </div>
+ </div>
 </header>
+<div class="party-backdrop" id="partyBackdrop" hidden>
+ <section class="party-dialog" role="dialog" aria-modal="true" aria-labelledby="partyDialogTitle">
+  <div class="party-dialog-head"><div><span class="party-kicker">GT RACE CONTROL</span><h2 id="partyDialogTitle">Watch Party</h2></div><button type="button" class="party-close" id="partyCloseButton" aria-label="Close">×</button></div>
+  <p class="party-intro">Watch the same broadcast together. The host controls playback for everyone.</p>
+  <div class="party-account" id="partyAccount">
+   <div class="party-account-avatar" id="partyAccountAvatar">?</div>
+   <div><strong id="partyAccountName">Not signed in</strong><small id="partyAccountHint">Sign in with Google to use your account photo.</small></div>
+   <button type="button" id="partySignInButton">SIGN IN</button>
+  </div>
+  <div class="party-actions" id="partyActions">
+   <button type="button" class="party-primary" id="partyCreateButton">CREATE PARTY</button>
+   <div class="party-join-row"><input id="partyCodeInput" maxlength="6" autocomplete="off" placeholder="ENTER ROOM CODE" aria-label="Room code"><button type="button" id="partyJoinButton">JOIN ROOM</button></div>
+  </div>
+  <div class="party-room" id="partyRoom" hidden>
+   <div class="party-room-code"><div><small>ROOM CODE</small><strong id="partyRoomCode">------</strong></div><button type="button" id="partyCopyCode">COPY CODE</button></div>
+   <div class="party-room-status" id="partyRoomStatus">Waiting for friends to join...</div>
+   <div class="party-members" id="partyMembers"></div>
+   <div class="party-host-note" id="partyHostNote"></div>
+   <button type="button" class="party-leave" id="partyLeaveButton">LEAVE PARTY</button>
+  </div>
+  <div class="party-feedback" id="partyFeedback" role="status">Sign in to create or join a room.</div>
+  <p class="party-config-note" id="partyConfigNote">Watch Party needs its realtime service configured before rooms can be created.</p>
+ </section>
+</div>
 <main>
  <section class="top">
   <div><div class="eyebrow">GT WORLD CHALLENGE · GLOBAL</div><h1>Race Control</h1></div>
@@ -498,6 +532,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 </main>
 <script src="data/calendar-2027.js"></script>
 <script src="data/entries/2025-monza.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let ytPlayer=null,pendingVideoId='',playerReady=false;
 const playerStatus=document.getElementById('playerStatus');
@@ -511,6 +546,7 @@ function onYouTubeIframeAPIReady(){
   host:'https://www.youtube-nocookie.com',
   playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1},
   events:{onReady:()=>{playerReady=true;setPlayerStatus('YouTube player ready.');if(pendingVideoId&&pendingVideoId!=='gtworld-live')ytPlayer.loadVideoById(pendingVideoId);},
+   onStateChange:onYouTubeStateChange,
    onError:e=>{const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'The player could not load this video.'));}}
  });
 }
@@ -602,7 +638,7 @@ document.getElementById('loadVideo').addEventListener('click',async()=>{
   if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
   const host=document.getElementById('videoPlayerHost');
   if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;playerReady=false;}
-  pendingVideoId=id;setVideoTitle('Loading video title...');const entryListReady=setActiveEntryListForVideo(id);const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
+  pendingVideoId=id;if(partyChannel&&partyIsHost)partySend({type:'video',videoId:id});setVideoTitle('Loading video title...');const entryListReady=setActiveEntryListForVideo(id);const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
   if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
   else{if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
   await entryListReady;
@@ -1061,5 +1097,181 @@ renderUpcoming();
 renderDriverDirectory();
 renderVideoLibrary();
 loadArchiveVideos();
+
+/* Watch Party: Supabase Realtime + Google account avatars. */
+const PARTY_MAX_MEMBERS=4;
+const PARTY_CONFIG=window.GTWC_PARTY_CONFIG||{};
+let partyClient=null,partyUser=null,partyChannel=null,partyRoomCode='',partyIsHost=false,partyHostId='',partyApplyingRemote=false,partySyncTimer=null,partyLastSnapshot=null;
+const partyEl=id=>document.getElementById(id);
+function partyFeedback(message){partyEl('partyFeedback').textContent=message;}
+function partyName(user){const m=user?.user_metadata||{};return m.full_name||m.name||user?.email?.split('@')[0]||'Guest';}
+function partyAvatar(user){const m=user?.user_metadata||{};return m.avatar_url||m.picture||'';}
+function partyInitials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?';}
+function partySetAccount(user){
+ partyUser=user||null;
+ partyEl('partyAccountName').textContent=user?partyName(user):'Not signed in';
+ partyEl('partyAccountHint').textContent=user?'Google account connected':'Sign in with Google to use your account photo.';
+ partyEl('partyAccountAvatar').innerHTML='';
+ const avatar=partyAvatar(user);
+ if(avatar){const img=document.createElement('img');img.src=avatar;img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='width:35px;height:35px;border-radius:50%;object-fit:cover';partyEl('partyAccountAvatar').appendChild(img);}
+ else partyEl('partyAccountAvatar').textContent=user?partyInitials(partyName(user)):'?';
+ partyEl('partySignInButton').textContent=user?'SIGN OUT':'SIGN IN';
+}
+function partySetConfigState(){
+ const configured=!!(PARTY_CONFIG.supabaseUrl&&PARTY_CONFIG.supabaseAnonKey&&window.supabase?.createClient);
+ partyEl('partyConfigNote').hidden=configured;
+ partyEl('partyCreateButton').disabled=!configured;
+ partyEl('partyJoinButton').disabled=!configured;
+ if(!configured)partyFeedback('Realtime service is not configured yet. Add the Supabase project URL and public anon key to party-config.js.');
+ if(configured){partyClient=window.supabase.createClient(PARTY_CONFIG.supabaseUrl,PARTY_CONFIG.supabaseAnonKey);partyClient.auth.getSession().then(({data})=>partySetAccount(data.session?.user||null));partyClient.auth.onAuthStateChange((_event,session)=>partySetAccount(session?.user||null));}
+}
+async function partySignIn(){
+ if(!partyClient){partyFeedback('Supabase is not configured yet.');return;}
+ if(partyUser){await partyClient.auth.signOut();partySetAccount(null);partyFeedback('Signed out.');return;}
+ const {error}=await partyClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
+ if(error)partyFeedback('Google sign-in failed: '+error.message);
+}
+function partyOpen(){partyEl('partyBackdrop').hidden=false;}
+function partyCloseDialog(){partyEl('partyBackdrop').hidden=true;}
+function partyCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];return code;}
+function partyMembers(){
+ if(!partyChannel)return [];
+ const state=partyChannel.presenceState();
+ return Object.values(state).flat().map(meta=>({user_id:meta.user_id,name:meta.name||'Guest',avatar:meta.avatar||'',isHost:!!meta.isHost}));
+}
+function partyRenderMembers(){
+ const members=partyMembers();
+ const host=members.find(member=>member.isHost);
+ if(host)partyHostId=host.user_id;
+ partyEl('partyCount').textContent=members.length+'/'+PARTY_MAX_MEMBERS;
+ partyEl('partyPresence').hidden=false;
+ partyEl('partyAvatars').innerHTML='';
+ partyEl('partyMembers').innerHTML='';
+ members.forEach(member=>{
+  const avatar=document.createElement('div');avatar.className='party-avatar'+(member.avatar?'':' party-avatar-fallback');avatar.title=member.name+(member.isHost?' (Host)':'');
+  if(member.avatar){const img=document.createElement('img');img.src=member.avatar;img.alt='';img.referrerPolicy='no-referrer';img.className='party-avatar';avatar.appendChild(img);}else avatar.textContent=partyInitials(member.name);
+  partyEl('partyAvatars').appendChild(avatar);
+  const row=document.createElement('div');row.className='party-member';
+  if(member.avatar){const img=document.createElement('img');img.src=member.avatar;img.alt='';img.referrerPolicy='no-referrer';row.appendChild(img);}else{const fallback=document.createElement('div');fallback.className='party-member-fallback';fallback.textContent=partyInitials(member.name);row.appendChild(fallback);}
+  const name=document.createElement('span');name.textContent=member.name;row.appendChild(name);
+  if(member.isHost){const role=document.createElement('small');role.textContent='HOST';row.appendChild(role);}
+  partyEl('partyMembers').appendChild(row);
+ });
+ partyEl('partyRoomStatus').textContent=members.length+' of '+PARTY_MAX_MEMBERS+' people in this party';
+}
+function partySend(payload){
+ if(!partyChannel||!partyIsHost)return;
+ partyChannel.send({type:'broadcast',event:'party',payload:{...payload,hostId:partyUser.id,at:Date.now()}});
+}
+function partyCurrentSnapshot(){
+ let videoId=pendingVideoId;
+ if(ytPlayer&&typeof ytPlayer.getVideoData==='function'){try{videoId=ytPlayer.getVideoData()?.video_id||videoId;}catch(ignore){}}
+ let time=0,state=0;
+ if(ytPlayer){try{time=ytPlayer.getCurrentTime()||0;state=ytPlayer.getPlayerState();}catch(ignore){}}
+ return {type:'snapshot',videoId:videoId&&videoId!=='gtworld-live'?videoId:'',time,state};
+}
+function partyApplyPlayback(payload){
+ if(!partyChannel||partyIsHost||!payload||payload.hostId!==partyHostId)return;
+ partyLastSnapshot=payload;
+ if(payload.videoId&&payload.videoId!=='gtworld-live'&&payload.videoId!==pendingVideoId){
+  pendingVideoId=payload.videoId;
+  partyEl('youtubeUrl').value='https://www.youtube.com/watch?v='+payload.videoId;
+  if(ytPlayer&&typeof ytPlayer.loadVideoById==='function')ytPlayer.loadVideoById(payload.videoId);
+  else onYouTubeIframeAPIReady();
+  setActiveEntryListForVideo(payload.videoId).then(()=>identifyEventFromVideo(payload.videoId));
+  return;
+ }
+ if(!ytPlayer||!payload.videoId)return;
+ partyApplyingRemote=true;
+ try{
+  const current=ytPlayer.getCurrentTime()||0,target=Number(payload.time)||0;
+  if(Math.abs(current-target)>2.2)ytPlayer.seekTo(target,true);
+  if(payload.state===1&&ytPlayer.getPlayerState()!==1)ytPlayer.playVideo();
+  else if(payload.state===2&&ytPlayer.getPlayerState()!==2)ytPlayer.pauseVideo();
+ }catch(ignore){}
+ setTimeout(()=>{partyApplyingRemote=false;},350);
+}
+function partyHandleMessage(payload){
+ if(!payload)return;
+ if(payload.type==='sync-request'&&partyIsHost){partySend(partyCurrentSnapshot());return;}
+ if(payload.type==='video'&&payload.hostId===partyHostId&&!partyIsHost){
+  partyLastSnapshot={...payload,state:0,time:0};
+  partyApplyPlayback(partyLastSnapshot);return;
+ }
+ if(['snapshot','tick','play','pause'].includes(payload.type))partyApplyPlayback(payload);
+}
+function onYouTubeStateChange(event){
+ if(!partyChannel||partyApplyingRemote)return;
+ if(partyIsHost){
+  const snapshot=partyCurrentSnapshot();
+  if(event.data===1){snapshot.type='play';partySend(snapshot);}
+  else if(event.data===2){snapshot.type='pause';partySend(snapshot);}
+ }else if(partyLastSnapshot&&event.data!==-1){
+  // If a guest uses the local YouTube controls, restore the host's authoritative state.
+  partyApplyPlayback(partyLastSnapshot);
+ }
+}
+async function partyStartRoom(code,isHost){
+ if(!partyClient){partyFeedback('Realtime service is not configured yet.');return;}
+ if(!partyUser){partyFeedback('Sign in with Google first.');return;}
+ if(partyChannel)await partyLeave(false);
+ partyRoomCode=code;partyIsHost=isHost;partyHostId=isHost?partyUser.id:'';
+ partyEl('partyRoomCode').textContent=code;
+ partyEl('partyRoom').hidden=false;partyEl('partyActions').hidden=true;
+ partyEl('partyHostNote').textContent=isHost?'You are the host. Your play, pause, seek, and video selection control the party.':'The host controls playback. Your player will follow automatically.';
+ partyFeedback(isHost?'Creating your room...':'Joining room...');
+ partyChannel=partyClient.channel('gtwc-watch-party-'+code,{config:{presence:{key:partyUser.id},broadcast:{self:false}}});
+ partyChannel.on('presence',{event:'sync'},()=>{
+  partyRenderMembers();
+  if(!partyIsHost&&!partyHostId){partyFeedback('Waiting for the host to appear...');}
+ });
+ partyChannel.on('broadcast',{event:'party'},({payload})=>partyHandleMessage(payload));
+ partyChannel.subscribe(async status=>{
+  if(status!=='SUBSCRIBED'){if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')partyFeedback('Could not connect to this room. Check the code and try again.');return;}
+  const current=partyMembers();
+  if(isHost&&current.length>=PARTY_MAX_MEMBERS){partyFeedback('This room is full.');await partyLeave();return;}
+  if(!isHost&&current.length>=PARTY_MAX_MEMBERS){partyFeedback('This room is full.');await partyLeave();return;}
+  const {error}=await partyChannel.track({user_id:partyUser.id,name:partyName(partyUser),avatar:partyAvatar(partyUser),isHost});
+  if(error){partyFeedback('Could not join room: '+error.message);return;}
+  partyRenderMembers();
+  partyFeedback(isHost?'Party created. Share the room code with up to 3 other people.':'Joined the party. Waiting for playback sync...');
+  if(isHost){partySend(partyCurrentSnapshot());}
+  else partyChannel.send({type:'broadcast',event:'party',payload:{type:'sync-request',hostId:partyHostId}});
+  if(partySyncTimer)clearInterval(partySyncTimer);
+  partySyncTimer=setInterval(()=>{
+   if(partyIsHost)partySend({...partyCurrentSnapshot(),type:'tick'});
+  },2500);
+ });
+}
+async function partyCreate(){
+ if(!partyUser){await partySignIn();partyFeedback('Complete Google sign-in, then press CREATE PARTY again.');return;}
+ await partyStartRoom(partyCode(),true);
+}
+async function partyJoin(){
+ const code=partyEl('partyCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(code.length!==6){partyFeedback('Enter the six-character room code.');return;}
+ if(!partyUser){await partySignIn();partyFeedback('Complete Google sign-in, then enter the room code again.');return;}
+ await partyStartRoom(code,false);
+}
+async function partyLeave(resetFeedback=true){
+ if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
+ if(partyChannel){try{await partyChannel.untrack();await partyChannel.unsubscribe();}catch(ignore){}partyChannel=null;}
+ partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;
+ partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');
+ partyEl('partyAvatars').innerHTML='';
+ if(resetFeedback)partyFeedback('You left the party.');
+}
+partyEl('partyOpenButton').addEventListener('click',partyOpen);
+partyEl('partyCloseButton').addEventListener('click',partyCloseDialog);
+partyEl('partyBackdrop').addEventListener('click',event=>{if(event.target===partyEl('partyBackdrop'))partyCloseDialog();});
+partyEl('partySignInButton').addEventListener('click',partySignIn);
+partyEl('partyCreateButton').addEventListener('click',partyCreate);
+partyEl('partyJoinButton').addEventListener('click',partyJoin);
+partyEl('partyCodeInput').addEventListener('input',event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
+partyEl('partyCopyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(partyRoomCode);partyFeedback('Room code copied. Send it to your friends.');}catch(ignore){partyFeedback('Room code: '+partyRoomCode);}});
+partyEl('partyLeaveButton').addEventListener('click',()=>partyLeave());
+partyEl('partyCreateButton').disabled=true;partyEl('partyJoinButton').disabled=true;
+partySetConfigState();
+
 </script>
 </body></html>
