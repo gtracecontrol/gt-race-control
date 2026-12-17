@@ -146,6 +146,8 @@ def entry_list_index_boards(region, year):
             # The Asia archive currently exposes season 2025 as filter id 9.
             if year == "2025":
                 season_id = "9"
+            elif year == "2026":
+                season_id = "10"
             else:
                 print(f"No official Asia entry-list season selector found for {year}.")
                 return []
