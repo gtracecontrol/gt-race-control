@@ -460,7 +460,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
 <aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
-   <div class="head"><strong>DRIVER & TEAM DIRECTORY</strong><span class="chip" id="entryState">SELECT A RACE OR HIGHLIGHT</span></div>
+   <div class="head"><strong>DRIVER & TEAM DIRECTORY <span class="chip" id="driverSeasonBadge" hidden></span></strong><span class="chip" id="entryState">SELECT A RACE OR HIGHLIGHT</span></div>
    <div class="driver-tools">
     <input id="driverSearch" type="search" placeholder="Search driver, team, or #..." aria-label="Search drivers">
     <select id="driverClassFilter" aria-label="Filter by class"><option value="all">All classes</option><option>PRO</option><option>GOLD</option><option>SILVER</option><option>BRONZE</option></select>
@@ -686,10 +686,13 @@ function renderDriverDirectory(){
  const source=document.getElementById('driverSource');
  const summary=document.getElementById('driverSummary');
  const state=document.getElementById('entryState');
- if(!list){state.textContent='ENTRY LIST NOT AVAILABLE';summary.textContent='No verified entry list is connected to this video yet. Driver information will appear when an official event entry list is added.';grid.innerHTML='<div class="library-empty">No event entry list available for this video yet.</div>';source.textContent='';return;}
+ const seasonBadge=document.getElementById('driverSeasonBadge');
+ if(!list){seasonBadge.hidden=true;seasonBadge.textContent='';state.textContent='ENTRY LIST NOT AVAILABLE';summary.textContent='No verified entry list is connected to this video yet. Driver information will appear when an official event entry list is added.';grid.innerHTML='<div class="library-empty">No event entry list available for this video yet.</div>';source.textContent='';return;}
  const q=(document.getElementById('driverSearch')?.value||'').trim().toLowerCase();
  const cls=document.getElementById('driverClassFilter')?.value||'all';
  const rows=list.entries.filter(car=>(cls==='all'||car.entryClass===cls)&&(!q||[car.number,car.team,car.car,car.entryClass,...car.drivers.map(d=>d.name+' '+d.category+' '+d.nationality)].join(' ').toLowerCase().includes(q)));
+ seasonBadge.textContent=String(list.season);
+ seasonBadge.hidden=false;
  state.textContent=list.entries.length+' CARS · '+list.season;
  summary.textContent=list.series+' · '+list.event+' · '+list.session+' · '+rows.length+' of '+list.entries.length+' cars shown';
  source.innerHTML='<a href="'+list.source+'" target="_blank" rel="noopener">'+list.sourceLabel+' ↗</a>';
