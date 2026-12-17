@@ -543,6 +543,10 @@ body[data-gradient="racinggreen"]{--gt-red:#064e3b;--gt-red-hot:#15803d;--gt-ora
 header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,var(--gt-red),var(--gt-red-hot),var(--gt-orange)))!important}
 .driver-overlay{border-image:var(--gt-gradient-vertical,linear-gradient(180deg,var(--gt-red),var(--gt-red-hot),var(--gt-orange))) 1}
 
+
+.broadcast-screen:before{content:"";position:absolute;z-index:10;left:0;right:0;top:0;height:4px;background:var(--gt-gradient,linear-gradient(90deg,var(--gt-red),var(--gt-red-hot),var(--gt-orange)));pointer-events:none}
+.broadcast-screen .video{outline:1px solid color-mix(in srgb,var(--gt-red) 28%,transparent);outline-offset:-1px}
+.event-briefing{border-top-color:var(--gt-red)}
 </style></head>
 <body>
 <header>
