@@ -219,6 +219,27 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .driver-person small{color:var(--muted);white-space:nowrap}
 .driver-foot{padding:0 14px 14px;color:var(--muted);font-size:11px}
 @media(max-width:760px){.driver-grid{grid-template-columns:1fr}.driver-tools input{min-width:100%}}
+
+/* Broadcast with persistent driver information sidebar */
+.broadcast-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,370px);gap:12px;align-items:stretch;margin:14px 0}
+.broadcast-layout .broadcast-panel{margin:0;min-width:0}
+.driver-sidebar{min-width:0;max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:10px;align-self:start}
+.driver-sidebar #driverDirectory{margin:0;min-height:100%}
+.driver-sidebar .driver-grid{display:flex;flex-direction:column;gap:7px}
+.driver-sidebar .driver-car{padding:9px}
+.driver-sidebar .driver-number{font-size:17px}
+.driver-sidebar .driver-team{font-size:11px}
+.driver-sidebar .driver-person{font-size:11px;padding:4px 0}
+.driver-sidebar .driver-tools{padding:9px;gap:6px}
+.driver-sidebar .driver-tools input{min-width:100%;width:100%}
+.driver-sidebar .driver-tools select{width:100%}
+.driver-sidebar .driver-summary{padding:8px 9px;font-size:10px}
+.driver-sidebar .driver-foot{padding:0 9px 10px;font-size:10px}
+@media(max-width:980px){
+ .broadcast-layout{grid-template-columns:minmax(0,1fr)}
+ .driver-sidebar{position:static;max-height:520px}
+ .driver-sidebar .driver-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+}
 </style></head>
 <body>
 <header>
@@ -249,11 +270,23 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
   <button type="button" class="mode-button selected" data-mode="replay">EVENT / REPLAY</button>
   <button type="button" class="mode-button" data-mode="live">LIVE</button>
  </div>
+ <div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
   <div class="head"><strong>RACE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
   <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
+<aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
+   <div class="head"><strong>DRIVER & TEAM DIRECTORY</strong><span class="chip" id="entryState">SELECT A 2025 RACE</span></div>
+   <div class="driver-tools">
+    <input id="driverSearch" type="search" placeholder="Search driver, team, car number, or manufacturer..." aria-label="Search drivers">
+    <select id="driverClassFilter" aria-label="Filter by class"><option value="all">All classes</option><option>PRO</option><option>GOLD</option><option>SILVER</option><option>BRONZE</option></select>
+   </div>
+   <div class="driver-summary" id="driverSummary">Select the 2025 Monza race from the video library to load its official driver lineup.</div>
+   <div class="driver-grid" id="driverGrid"><div class="library-empty">No event entry list selected.</div></div>
+   <div class="driver-foot"><span id="driverSource"></span> Driver categories: P = Platinum, G = Gold, S = Silver, B = Bronze. These are driver ratings; the class badge is the car's official event category.</div>
+  </section></aside>
+ </div>
 
  <section class="panel video-library-panel" id="videoLibrary">
   <div class="head"><strong>2025 VIDEO LIBRARY</strong><span class="chip" id="libraryCount">CURATED STARTER COLLECTION</span></div>
@@ -271,16 +304,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
    <div class="data-grid" id="eventFacts"></div>
    <div class="source-links" id="eventLinks"></div>
   </section>
-  <section class="panel data-panel" id="driverDirectory">
-   <div class="head"><strong>DRIVER & TEAM DIRECTORY</strong><span class="chip" id="entryState">SELECT A 2025 RACE</span></div>
-   <div class="driver-tools">
-    <input id="driverSearch" type="search" placeholder="Search driver, team, car number, or manufacturer..." aria-label="Search drivers">
-    <select id="driverClassFilter" aria-label="Filter by class"><option value="all">All classes</option><option>PRO</option><option>GOLD</option><option>SILVER</option><option>BRONZE</option></select>
-   </div>
-   <div class="driver-summary" id="driverSummary">Select the 2025 Monza race from the video library to load its official driver lineup.</div>
-   <div class="driver-grid" id="driverGrid"><div class="library-empty">No event entry list selected.</div></div>
-   <div class="driver-foot"><span id="driverSource"></span> Driver categories: P = Platinum, G = Gold, S = Silver, B = Bronze. These are driver ratings; the class badge is the car's official event category.</div>
-  </section>
+
   <section class="panel data-panel">
    <div class="head"><strong>UPCOMING GLOBAL EVENTS</strong><span class="chip">2027 CALENDAR</span></div>
    <div class="event-list" id="upcomingEvents"></div>
