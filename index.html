@@ -478,28 +478,38 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 #gtRaceContent[hidden],#gtRaceTail[hidden]{display:none}
 @media(max-width:600px){.app-tabs{padding:0 10px}.app-tab{flex:1;justify-content:center;padding:12px 8px;font-size:9px}.youtube-tab-loader{flex-direction:column}.youtube-tab-loader input,.youtube-tab-loader button{width:100%}}
 
-/* YouTube discovery and centered cinema-style player */
-.youtube-tab-content{max-width:1320px;margin:0 auto 18px;padding:22px clamp(12px,2vw,24px) 16px;border:1px solid #292d35;border-top:2px solid var(--gt-red);background:linear-gradient(180deg,#121419,#0d0f13);box-shadow:0 12px 30px #0005}
-.youtube-tab-heading{max-width:1200px;margin:0 auto 18px}
-.youtube-search-panel{max-width:1200px;margin:0 auto 18px}
+/* YouTube discovery and wide cinema-style player */
+.youtube-tab-content{max-width:1600px;margin:0 auto 16px;padding:22px clamp(14px,2.2vw,34px) 18px;border:1px solid #292d35;border-top:2px solid var(--gt-red);background:linear-gradient(180deg,#121419,#0d0f13);box-shadow:0 12px 30px #0005}
+.youtube-tab-heading{max-width:1500px;margin:0 auto 18px}
+.youtube-search-panel{max-width:1500px;margin:0 auto 18px;overflow:hidden;border:1px solid #303640;border-radius:8px;background:linear-gradient(135deg,#171a20,#101217)}
+.youtube-search-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 17px}
+.youtube-search-topline strong{display:block;margin-top:3px;color:#f1f2f4;font-size:14px}
+.youtube-search-topline small{display:block;margin-top:4px;color:#9299a4;font-size:10px}
+.youtube-search-toggle{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #454b56;border-radius:5px;background:#20242c;color:#e9eaed;font-size:9px;font-weight:900;letter-spacing:.08em}
+.youtube-search-toggle:hover{border-color:var(--gt-red);background:#292d35}
+.youtube-search-toggle span{font-size:14px;line-height:10px}
+.youtube-search-body{padding:0 17px 15px}
+.youtube-search-panel.collapsed .youtube-search-body{display:none}
 .youtube-search-form{display:flex;gap:9px;width:100%}
-.youtube-search-form input{flex:1;min-width:0;width:auto;min-height:44px;font-size:13px}
-.youtube-search-form button{min-width:150px;font-size:10px;font-weight:900;letter-spacing:.08em}
-.youtube-search-status{min-height:28px;padding:9px 2px;color:#9299a4;font-size:10px}
-.youtube-search-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.youtube-search-card{min-width:0;overflow:hidden;background:#15181e;border:1px solid #303640;cursor:pointer;transition:border-color .15s,transform .15s}
-.youtube-search-card:hover{border-color:#da291c;transform:translateY(-2px)}
+.youtube-search-form input{flex:1;min-width:0;width:auto;min-height:48px;padding:0 15px;border:1px solid #3a414d;border-radius:5px;background:#090b0f;color:#f4f5f7;font-size:13px}
+.youtube-search-form input:focus{outline:2px solid #da291c66;border-color:var(--gt-red)}
+.youtube-search-form button{min-width:145px;border-radius:5px;font-size:10px;font-weight:900;letter-spacing:.08em}
+.youtube-search-form button span{font-size:17px;vertical-align:-1px;margin-right:4px}
+.youtube-search-status{min-height:28px;padding:10px 2px;color:#9299a4;font-size:10px}
+.youtube-search-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.youtube-search-card{min-width:0;overflow:hidden;border:1px solid #303640;border-radius:6px;background:#15181e;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.youtube-search-card:hover,.youtube-search-card:focus-visible{border-color:#da291c;transform:translateY(-2px);box-shadow:0 8px 22px #0007;outline:none}
 .youtube-search-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#08090b}
-.youtube-search-card-copy{padding:9px 10px 11px}
-.youtube-search-card-copy strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.7em;font-size:11px;line-height:1.4;color:#f1f2f4}
+.youtube-search-card-copy{padding:10px 11px 12px}
+.youtube-search-card-copy strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.7em;font-size:12px;line-height:1.4;color:#f1f2f4}
 .youtube-search-card-copy small{display:block;margin-top:6px;color:#9299a4;font-size:9px;line-height:1.45}
-#broadcastLayout.youtube-mode{display:block;width:100%;max-width:1320px;margin:18px auto 28px;padding:0 clamp(12px,2vw,24px)}
-#broadcastLayout.youtube-mode .broadcast-panel{width:100%;max-width:1272px;margin:0 auto;grid-column:1;grid-row:auto}
+#broadcastLayout.youtube-mode{display:block;width:100%;max-width:1800px;margin:18px auto 28px;padding:0 clamp(12px,2vw,30px)}
+#broadcastLayout.youtube-mode .broadcast-panel{width:100%;max-width:1700px;margin:0 auto;grid-column:1;grid-row:auto}
 #broadcastLayout.youtube-mode .broadcast-screen{width:100%;background:#020304}
 #broadcastLayout.youtube-mode .broadcast-screen .video{width:100%;height:auto;aspect-ratio:16/9;min-height:0;max-height:none}
 #broadcastLayout.youtube-mode .broadcast-heading{padding:12px 15px;min-height:54px}
 #broadcastLayout.youtube-mode .broadcast-screen .video iframe{position:absolute;inset:0;width:100%;height:100%}
-@media(max-width:650px){.youtube-search-form{flex-direction:column}.youtube-search-form button{width:100%;min-height:40px}.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.youtube-search-card-copy{padding:7px}.youtube-search-card-copy strong{font-size:10px}#broadcastLayout.youtube-mode{padding:0 8px}.youtube-tab-content{padding:16px 10px}}
+@media(max-width:650px){.youtube-search-form{flex-direction:column}.youtube-search-form button{width:100%;min-height:42px}.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.youtube-search-card-copy{padding:7px}.youtube-search-card-copy strong{font-size:10px}.youtube-search-topline{align-items:flex-start;padding:12px}.youtube-search-topline small{max-width:230px;line-height:1.4}.youtube-search-body{padding:0 12px 12px}.youtube-search-toggle{padding:8px;font-size:8px}#broadcastLayout.youtube-mode{padding:0 8px}.youtube-tab-content{padding:16px 10px}}.youtube-search-form button{width:100%;min-height:40px}.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.youtube-search-card-copy{padding:7px}.youtube-search-card-copy strong{font-size:10px}#broadcastLayout.youtube-mode{padding:0 8px}.youtube-tab-content{padding:16px 10px}}
 </style></head>
 <body>
 <header>
@@ -587,13 +597,12 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  </div>
  <section id="youtubeContent" class="youtube-tab-content" hidden>
   <div class="youtube-tab-heading"><div><div class="eyebrow">WATCH TOGETHER</div><h1>YouTube</h1><p class="sub">Load any embeddable YouTube video and watch it in sync with your party.</p></div></div>
-  <div class="youtube-search-panel">
-   <form class="youtube-search-form" id="youtubeSearchForm">
-    <input id="youtubeSearchInput" type="search" placeholder="Search YouTube videos..." aria-label="Search YouTube videos" maxlength="100">
-    <button type="submit" id="youtubeSearchButton">SEARCH YOUTUBE</button>
-   </form>
-   <div class="youtube-search-status" id="youtubeSearchStatus" role="status">Search YouTube and load a result directly into the shared player.</div>
-   <div class="youtube-search-results" id="youtubeSearchResults"></div>
+  <div class="youtube-search-panel" id="youtubeSearchPanel">
+   <div class="youtube-search-topline"><div><div class="eyebrow">VIDEO DISCOVERY</div><strong>Find something to watch</strong><small>Search YouTube, then load a result into your shared player.</small></div><button type="button" class="youtube-search-toggle" id="youtubeSearchToggle" aria-expanded="true">HIDE SEARCH <span>⌃</span></button></div>
+   <div class="youtube-search-body" id="youtubeSearchBody">
+    <form class="youtube-search-form" id="youtubeSearchForm"><input id="youtubeSearchInput" type="search" placeholder="Search races, highlights, channels, or any YouTube video..." aria-label="Search YouTube videos" maxlength="100"><button type="submit" id="youtubeSearchButton"><span>⌕</span> SEARCH</button></form>
+    <div class="youtube-search-status" id="youtubeSearchStatus" role="status">Search for a video to get started.</div><div class="youtube-search-results" id="youtubeSearchResults"></div>
+   </div>
   </div>
   <div class="youtube-tab-loader"><input id="youtubeTabUrl" type="url" placeholder="Or paste a YouTube video, Shorts, or live URL..." aria-label="YouTube video URL"><button type="button" id="youtubeTabLoad">LOAD VIDEO</button></div>
   <div class="youtube-tab-note">The player, Watch Party room, reactions, and playback controls are shared with GT Race Control. Switching tabs will not leave your party.</div>
@@ -1577,6 +1586,11 @@ partySetConfigState();
  const button=document.getElementById('youtubeSearchButton');
  const status=document.getElementById('youtubeSearchStatus');
  const results=document.getElementById('youtubeSearchResults');
+  const panel=document.getElementById('youtubeSearchPanel');
+  const toggle=document.getElementById('youtubeSearchToggle');
+  const setCollapsed=collapsed=>{panel.classList.toggle('collapsed',collapsed);toggle.setAttribute('aria-expanded',String(!collapsed));toggle.innerHTML=collapsed?'SHOW SEARCH <span>⌄</span>':'HIDE SEARCH <span>⌃</span>';};
+  toggle.addEventListener('click',()=>setCollapsed(!panel.classList.contains('collapsed')));
+
  form.addEventListener('submit',async event=>{
   event.preventDefault();
   const query=input.value.trim();
@@ -1598,7 +1612,7 @@ partySetConfigState();
     const channel=document.createElement('small');channel.textContent=video.channelTitle||'YouTube';copy.appendChild(channel);
     const details=document.createElement('small');details.textContent=[video.publishedAt?new Date(video.publishedAt).toLocaleDateString():null,video.duration||null,video.viewCount!=null?new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(video.viewCount)+' views':null].filter(Boolean).join(' · ');copy.appendChild(details);
     card.appendChild(copy);
-    const load=()=>{document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+video.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});};
+    const load=()=>{document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+video.id;document.getElementById('loadVideo').click();setCollapsed(true);document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});};
     card.addEventListener('click',load);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();load();}});
     results.appendChild(card);
    });
