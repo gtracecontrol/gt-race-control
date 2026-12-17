@@ -2,6 +2,12 @@ name: Sync GT World Challenge video library
 
 on:
   workflow_dispatch:
+    inputs:
+      test_limit:
+        description: "Number of existing videos to test (0 runs the full archive sync)"
+        required: false
+        default: "5"
+        type: string
   schedule:
     - cron: "17 8 * * 1"
   push:
@@ -18,6 +24,9 @@ concurrency:
 
 jobs:
   sync:
+    # Code pushes should not launch a full archive scrape. Use the manual
+    # workflow_dispatch button for the small metadata test or a full sync.
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -36,7 +45,8 @@ jobs:
       - name: Scrape official regional archives
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-        run: python scripts/sync_video_library.py
+          METADATA_TEST_LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.test_limit || '0' }}
+        run: python -u scripts/sync_video_library.py
       - name: Commit updated video library
         run: |
           if git diff --quiet -- video-library.json; then
