@@ -164,7 +164,7 @@ def parse_table_rows(pdf_path):
                     h = normalize_header(header)
                     number_col = next((
                         i for i, cell in enumerate(header)
-                        if re.fullmatch(r"(?:car\\s*)?#|car number|number|car no\\.?", str(cell or "").strip(), re.I)
+                        if re.fullmatch(r"(?:car\s*)?#|car number|number|car no\.?", str(cell or "").strip(), re.I)
                     ), None)
                     if number_col is None:
                         number_col = find_col(h, "car number", "number", "car no", "car no.")
