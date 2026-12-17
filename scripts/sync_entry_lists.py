@@ -138,7 +138,7 @@ def entry_list_index_boards(region, year):
         season_id = None
         for option in soup.select("select option"):
             option_label = option.get_text(" ", strip=True)
-            if re.search(r"\\b" + re.escape(str(year)) + r"\\b", option_label):
+            if re.search(r"\b" + re.escape(str(year)) + r"\b", option_label):
                 season_id = option.get("value")
                 break
         if not season_id:
