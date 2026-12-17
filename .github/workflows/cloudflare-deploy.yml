@@ -1,0 +1,42 @@
+name: Deploy Brycky to Cloudflare Workers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "worker.js"
+      - "wrangler.jsonc"
+      - "video-library.json"
+      - "drivers/**"
+      - "data/**"
+      - ".github/workflows/cloudflare-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-worker-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate dashboard and event mappings
+        run: python scripts/validate_dashboard.py
+
+      - name: Deploy Worker, static assets, and YouTube API secret
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+          secrets: |
+            YOUTUBE_API_KEY
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE }}
