@@ -334,8 +334,8 @@ def main():
             "source": chosen_url, "sourceLabel": source_label, "entries": entries
         }
         filename = key + ".js"
-        js = "window.GTWC_ENTRY_LISTS = window.GTWC_ENTRY_LISTS || {};\\n"
-        js += "window.GTWC_ENTRY_LISTS[" + json.dumps(key) + "] = " + json.dumps(payload, ensure_ascii=False, indent=2) + ";\\n"
+        js = "window.GTWC_ENTRY_LISTS = window.GTWC_ENTRY_LISTS || {};" + chr(10)
+        js += "window.GTWC_ENTRY_LISTS[" + json.dumps(key) + "] = " + json.dumps(payload, ensure_ascii=False, indent=2) + ";" + chr(10)
         (OUT / filename).write_text(js, encoding="utf-8")
         events[key] = {"file": filename, "event": event, "season": int(year), "series": region, "videoIds": video_ids}
         for video_id in video_ids:
@@ -352,7 +352,7 @@ def main():
         "source": "Official SRO regional event noticeboards and event entry-list PDFs",
         "events": events, "videoMap": video_map
     }
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     print(f"Manifest contains {len(events)} event lists and maps {len(video_map)} race/highlight videos; added {added} new event lists.")
 
 
