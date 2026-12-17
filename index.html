@@ -192,7 +192,12 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-tools input{flex:1;min-width:180px;width:auto}
 .library-tools select{font:inherit;background:#101115;color:var(--white);border:1px solid #45434b;padding:8px;min-width:130px}
 .library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:12px}.library-tree{padding:12px 14px 14px}.library-year-group{border-top:1px solid #30333b;padding:8px 0}.library-year-toggle,.library-category-toggle{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-bottom:0;padding:7px 4px;color:#f2f3f5}.library-year-toggle{font-size:14px;font-weight:850;letter-spacing:.08em}.library-category-toggle{font-size:10px;font-weight:800;letter-spacing:.12em;color:#e35a60;padding:7px 4px}.library-tree-chevron{display:inline-block;flex:0 0 auto;width:auto;margin:0;font-size:17px;line-height:1;transform:rotate(0deg);transition:transform .16s ease}.library-year-toggle[aria-expanded="true"] .library-tree-chevron,.library-category-toggle[aria-expanded="true"] .library-tree-chevron{transform:rotate(90deg)}.library-year-content,.library-category-content{display:none}.library-year-group.is-expanded>.library-year-content,.library-category-group.is-expanded>.library-category-content{display:block}.library-category-group{margin:0 0 10px 14px;padding-left:12px;border-left:2px solid #343840}.library-category-group .library-grid{padding:0;gap:10px}
-.library-card{background:#15171d;border:1px solid #30333b;min-width:0}.library-missing{background:#191417;border:1px dashed #854047;min-width:0}.library-missing-mark{padding:24px 12px 8px;color:#ff777d;font-size:10px;font-weight:850;letter-spacing:.12em}.library-missing .library-meta strong{color:#f0d5d7}.library-missing .library-meta small{display:block;color:#a99a9d;line-height:1.5}
+.library-card{background:#15171d;border:1px solid #30333b;min-width:0;display:flex;flex-direction:column}
+.library-card .library-thumb{flex:0 0 auto}
+.library-card .library-meta{display:flex;flex:1;flex-direction:column;align-items:stretch;min-width:0}
+.library-card .library-meta strong{min-height:2.7em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.library-card .library-meta small{display:block;min-height:2.8em;line-height:1.4}
+.library-card .library-meta button{margin-top:auto;width:100%;flex:0 0 auto}.library-missing{background:#191417;border:1px dashed #854047;min-width:0}.library-missing-mark{padding:24px 12px 8px;color:#ff777d;font-size:10px;font-weight:850;letter-spacing:.12em}.library-missing .library-meta strong{color:#f0d5d7}.library-missing .library-meta small{display:block;color:#a99a9d;line-height:1.5}
 .library-thumb{aspect-ratio:16/9;background:#08090c;position:relative}
 .library-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .library-meta{padding:10px}
@@ -467,22 +472,13 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 
  <section class="panel video-library-panel is-collapsed" id="videoLibrary">
   <div class="head library-heading" id="libraryHeading" role="button" tabindex="0" aria-expanded="false" aria-controls="libraryContents"><strong class="library-heading-title">LIBRARY <span class="library-chevron" aria-hidden="true">›</span></strong><div class="library-heading-actions"><span class="chip" id="libraryCount">SAVED VIDEO SHORTLIST</span></div></div><div id="libraryContents">
-  <div class="archive-source">
-   <div class="archive-source-title">OFFICIAL REGIONAL VIDEO ARCHIVES · PRIMARY SOURCE</div>
-   <div class="archive-source-links">
-    <a href="https://www.gt-world-challenge-europe.com/videos" target="_blank" rel="noopener"><span>EUROPE<small>Official event videos</small></span><span>↗</span></a>
-    <a href="https://www.gt-world-challenge-america.com/videos" target="_blank" rel="noopener"><span>AMERICA<small>Official event videos</small></span><span>↗</span></a>
-    <a href="https://www.gt-world-challenge-asia.com/videos" target="_blank" rel="noopener"><span>ASIA<small>Official event videos</small></span><span>↗</span></a>
-    <a href="https://www.gt-world-challenge-australia.com/videos" target="_blank" rel="noopener"><span>AUSTRALIA<small>Official event videos</small></span><span>↗</span></a>
-   </div>
-  </div>
   <div class="library-tools">
    <input id="librarySearch" type="search" placeholder="Search saved videos by circuit, series, or title..." aria-label="Search saved video collection">
    <select id="libraryType" aria-label="Filter video type"><option value="all">All saved videos</option><option value="full">Full races</option><option value="highlights">Highlights</option></select>
    <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">Europe</option><option value="america">America</option><option value="asia">Asia</option><option value="australia">Australia</option></select>
   </div>
   <div class="library-grid" id="libraryGrid"></div>
-  <div class="library-foot">Saved quick-access videos from the 2025 and 2026 seasons. For the complete and current listings, use the official regional archives above. Select LOAD TO PLAYER to open a saved video in the broadcast panel. <a href="https://www.gt-world-challenge-europe.com/videos" target="_blank" rel="noopener">Europe archive ↗</a> · <a href="https://www.gt-world-challenge-america.com/videos" target="_blank" rel="noopener">America archive ↗</a> · <a href="https://www.gt-world-challenge-asia.com/videos" target="_blank" rel="noopener">Asia archive ↗</a> · <a href="https://www.gt-world-challenge-australia.com/videos" target="_blank" rel="noopener">Australia archive ↗</a> · <a href="https://www.youtube.com/@GTWorld/playlists" target="_blank" rel="noopener">GTWorld playlists ↗</a></div>
+  <div class="library-foot">Browse full races and highlights by season, championship, or circuit. Select LOAD TO PLAYER to open a video in the broadcast panel.</div>
   </div>
  </section>
  <div id="replayWorkspace">
