@@ -112,6 +112,27 @@ grant execute on function public.gtwc_respond_party_invite(uuid,text) to authent
 grant select on public.gtwc_friend_requests to authenticated;
 grant select on public.gtwc_party_invites to authenticated;
 
+
+-- Show incoming friend requests with the sender's public profile details.
+-- The SECURITY DEFINER function returns only requests addressed to the caller.
+create or replace function public.gtwc_list_incoming_friend_requests()
+returns table(id uuid, from_user uuid, display_name text, avatar_url text)
+language sql
+security definer
+set search_path = public
+as $
+  select f.id, f.from_user, p.display_name, p.avatar_url
+  from public.gtwc_friend_requests f
+  left join public.gtwc_profiles p on p.user_id = f.from_user
+  where auth.uid() is not null
+    and f.to_user = auth.uid()
+    and f.status = 'pending'
+  order by f.created_at desc;
+$;
+
+revoke all on function public.gtwc_list_incoming_friend_requests() from public;
+grant execute on function public.gtwc_list_incoming_friend_requests() to authenticated;
+
 -- Clients use the validated RPCs above, not direct table writes.
 revoke insert, update, delete on public.gtwc_friend_requests from authenticated;
 revoke insert, update, delete on public.gtwc_party_invites from authenticated;
