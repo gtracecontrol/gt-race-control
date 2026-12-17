@@ -13,7 +13,7 @@ create table if not exists public.gtwc_xp_activity (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
   xp_delta bigint not null,
-  reason text not null check (reason in ('watch_minute','cinnamoroll_bonus')),
+  reason text not null check (reason in ('watch_minute','cinnamoroll_bonus','test_flyby')),
   source_title text,
   created_at timestamptz not null default now()
 );
@@ -52,6 +52,24 @@ begin
   return jsonb_build_object('awarded',true,'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes);
 end;
 $$;
+
+create or replace function public.gtwc_claim_test_flyby()
+returns jsonb language plpgsql security definer set search_path=public as $
+declare current_profile public.gtwc_profiles%rowtype;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.'; end if;
+  -- Test claims use the same 20-minute cooldown as the normal Cinnamoroll bonus.
+  update public.gtwc_profiles
+     set watch_xp=watch_xp+500,last_cinnamoroll_bonus_at=now()
+   where user_id=auth.uid() and cinnamoroll_enabled=true
+     and (last_cinnamoroll_bonus_at is null or last_cinnamoroll_bonus_at<=now()-interval '20 minutes')
+  returning * into current_profile;
+  if not found then return jsonb_build_object('awarded',false); end if;
+  insert into public.gtwc_xp_activity(user_id,xp_delta,reason,source_title)
+  values(auth.uid(),500,'test_flyby','Cinnamoroll test fly-by');
+  return jsonb_build_object('awarded',true,'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes,'last_cinnamoroll_bonus_at',current_profile.last_cinnamoroll_bonus_at);
+end;
+$;
 
 create or replace function public.gtwc_get_xp_log()
 returns table(created_at timestamptz,xp_delta bigint,reason text,source_title text)
@@ -112,6 +130,7 @@ grant execute on function public.gtwc_award_watch_minute(text) to authenticated;
 grant execute on function public.gtwc_get_xp_log() to authenticated;
 grant execute on function public.gtwc_set_cinnamoroll_enabled(boolean) to authenticated;
 grant execute on function public.gtwc_claim_cinnamoroll_bonus() to authenticated;
+grant execute on function public.gtwc_claim_test_flyby() to authenticated;
 grant execute on function public.gtwc_admin_reset_my_xp() to authenticated;
 
 -- To enable the admin XP reset control for your account, set is_admin=true
