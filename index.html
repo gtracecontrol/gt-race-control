@@ -301,13 +301,17 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .mode-toolbar{display:flex;align-items:stretch;gap:10px;margin:0 0 10px;min-width:0}
 .mode-toolbar .mode-switch{flex:0 0 auto;margin:0;display:flex;align-items:center}
 .video-title{display:none}
-.event-info-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:1;min-width:0;padding:8px 12px;background:#111419;border:1px solid #292e37;border-left:3px solid #e43138}
-.event-info-main{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
-.event-info-label{font-size:8px;letter-spacing:.14em;font-weight:850;color:#ff6268;white-space:nowrap}
-.event-info-main strong{font-size:14px;letter-spacing:.02em;color:#f4f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.event-info-series{font-size:10px;color:#929ba8;white-space:nowrap}
-.event-info-facts{display:flex;align-items:center;justify-content:flex-end;gap:7px 11px;flex-wrap:wrap;color:#aeb5bf;font-size:9px;font-weight:700;letter-spacing:.04em}.event-race-fact{white-space:nowrap;color:#7f8997}.event-race-fact b{color:#f1f3f6;font-size:10px;font-weight:850;margin-left:3px}
-#fullscreenDashboard{white-space:nowrap}
+.event-info-bar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex:1;min-width:0;padding:5px 8px;background:#111419;border:1px solid #292e37;border-left:2px solid #e43138}
+.event-info-main{display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:nowrap}
+.event-info-label{font-size:7px;letter-spacing:.12em;font-weight:850;color:#ff6268;white-space:nowrap}
+.event-info-main strong{font-size:12px;letter-spacing:.01em;color:#f4f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-info-series{font-size:9px;color:#929ba8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-info-facts{display:flex;align-items:center;justify-content:flex-end;gap:4px 7px;flex-wrap:wrap;color:#aeb5bf;font-size:8px;font-weight:700;letter-spacing:.035em}.event-race-fact{white-space:nowrap;color:#7f8997}.event-race-fact b{color:#f1f3f6;font-size:9px;font-weight:850;margin-left:2px}
+#fullscreenDashboard{white-space:nowrap;align-self:center;background:#17191f;border:1px solid #454b56;color:#dce1e8;padding:8px 10px;font-size:9px;font-weight:850;letter-spacing:.06em;cursor:pointer}
+#fullscreenDashboard:hover{border-color:#da291c;color:#fff;background:#211416}
+.broadcast-panel,.driver-sidebar #driverDirectory{border:1px solid #4a3837;box-shadow:0 0 0 1px #17191f,0 0 0 2px #2c1a19,0 14px 34px #0009}
+.broadcast-panel:before,.driver-sidebar #driverDirectory:before{width:100%;height:3px;background:linear-gradient(90deg,#da291c 0%,#f04a35 34%,#ff9e1b 58%,#34383e 58%,#34383e 100%);opacity:1}
+.broadcast-panel:after,.driver-sidebar #driverDirectory:after{display:block;content:"";position:absolute;top:0;right:0;width:46px;height:3px;background:repeating-linear-gradient(135deg,#b7a29b 0 3px,transparent 3px 6px);opacity:.65;z-index:2}
 :fullscreen{background:#08090b}
 :fullscreen main{max-width:none;width:100%;min-height:calc(100vh - 62px)}
 :fullscreen .broadcast-layout{width:100%}
@@ -415,7 +419,6 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    <input id="youtubeUrl" value="" placeholder="Paste a YouTube race URL..." aria-label="YouTube video URL">
    <button id="loadGtWorldLive" type="button">GTWORLD LIVE</button>
    <button id="loadVideo" type="button">LOAD VIDEO</button>
-   <button id="fullscreenDashboard" type="button" title="Enter dashboard fullscreen">FULLSCREEN</button>
    <a id="openYoutube" class="youtube-open" href="#" target="_blank" rel="noopener" hidden>OPEN ON YOUTUBE ↗</a>
   </div>
  </section>
@@ -432,6 +435,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    </div>
   </section>
   <button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button>
+  <button type="button" id="fullscreenDashboard" title="Enter dashboard fullscreen">FULLSCREEN</button>
   <div class="video-title" id="videoTitle" title="Current video">No video selected</div>
  </div>
  <div hidden aria-hidden="true">
@@ -463,7 +467,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">Europe</option><option value="america">America</option><option value="asia">Asia</option><option value="australia">Australia</option></select>
   </div>
   <div class="library-grid" id="libraryGrid"></div>
-  <div class="library-foot">Videos are official GTWorld YouTube uploads. Select LOAD TO PLAYER to open one in the broadcast panel. <a href="https://www.gt-world-challenge-europe.com/videos" target="_blank" rel="noopener">Browse the official GTWC Europe video archive ↗</a> · <a href="https://www.youtube.com/@GTWorld/playlists" target="_blank" rel="noopener">GTWorld playlists ↗</a></div>
+  <div class="library-foot">Official GTWorld race broadcasts and highlights from the 2025 GT World Challenge Europe season. Select LOAD TO PLAYER to open one in the broadcast panel. <a href="https://www.gt-world-challenge-europe.com/videos" target="_blank" rel="noopener">Browse the official GTWC Europe video archive ↗</a> · <a href="https://www.youtube.com/@GTWorld/playlists" target="_blank" rel="noopener">GTWorld playlists ↗</a></div>
  </section>
  <div id="replayWorkspace">
   <section class="panel data-panel" id="eventSourcesPanel">
@@ -631,7 +635,24 @@ function renderDriverDirectory(){
 function setActiveEntryList(key){activeEntryKey=key||'';document.getElementById('driverSearch').value='';document.getElementById('driverClassFilter').value='all';renderDriverDirectory();}
 ['driverSearch','driverClassFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='driverSearch'?'input':'change',renderDriverDirectory));
 const VIDEO_LIBRARY_2025=[
- {id:'UP0qpxS0uCg',title:'Full Race | Monza | GT World Challenge Europe Endurance Cup',type:'full',series:'europe',circuit:'Monza',date:'2025-06-01',entryKey:'2025-monza'}
+ {id:'OcjpGua3OCo',title:'Extended Highlights | Circuit Paul Ricard 2025',type:'highlights',series:'europe',circuit:'Circuit Paul Ricard',date:'2025-04-14'},
+ {id:'fBMyyNTz1S0',title:'LIVE | Race 1 | Brands Hatch 2025',type:'full',series:'europe',circuit:'Brands Hatch',date:'2025-05-04'},
+ {id:'TKC1rmxuULI',title:'LIVE | Race 2 | Brands Hatch 2025',type:'full',series:'europe',circuit:'Brands Hatch',date:'2025-05-04'},
+ {id:'UP0qpxS0uCg',title:'Full Race | Monza | GT World Challenge Europe Endurance Cup',type:'full',series:'europe',circuit:'Monza',date:'2025-06-01',entryKey:'2025-monza'},
+ {id:'uWd_-aGpKiA',title:'Extended Highlights | Hours 1-5 | CrowdStrike 24 Hours of Spa 2025',type:'highlights',series:'europe',circuit:'Spa-Francorchamps',date:'2025-06-28'},
+ {id:'ViO6VhAFPF0',title:'Race Highlights | CrowdStrike 24 Hours of Spa 2025',type:'highlights',series:'europe',circuit:'Spa-Francorchamps',date:'2025-07-01'},
+ {id:'1wtSYT961QU',title:'LIVE | Race 1 | Misano 2025',type:'full',series:'europe',circuit:'Misano',date:'2025-07-19'},
+ {id:'f_kFVvxkXjs',title:'LIVE | Race 2 | Misano 2025',type:'full',series:'europe',circuit:'Misano',date:'2025-07-20'},
+ {id:'rGHH4-FIOxQ',title:'Extended Highlights | Race 1 | Misano 2025',type:'highlights',series:'europe',circuit:'Misano',date:'2025-07-21'},
+ {id:'XdS1gYwutpE',title:'LIVE | Race 1 | Magny-Cours 2025',type:'full',series:'europe',circuit:'Magny-Cours',date:'2025-08-02'},
+ {id:'y4RPCERD0n4',title:'LIVE | Race 2 | Magny-Cours 2025',type:'full',series:'europe',circuit:'Magny-Cours',date:'2025-08-03'},
+ {id:'uKFUpcBd5d4',title:'Extended Highlights | Race 1 | Magny-Cours 2025',type:'highlights',series:'europe',circuit:'Magny-Cours',date:'2025-08-04'},
+ {id:'b54HylZQKAo',title:'Extended Highlights | Race | Nürburgring 2025',type:'highlights',series:'europe',circuit:'Nürburgring',date:'2025-09-01'},
+ {id:'4aEqm5t3qzs',title:'LIVE | Race 1 | Valencia 2025',type:'full',series:'europe',circuit:'Valencia',date:'2025-09-20'},
+ {id:'_QxPKTI2EDs',title:'LIVE | Race 2 | Valencia 2025',type:'full',series:'europe',circuit:'Valencia',date:'2025-09-21'},
+ {id:'VB6b1x1uFlY',title:'Extended Highlights | Race 1 | Valencia 2025',type:'highlights',series:'europe',circuit:'Valencia',date:'2025-09-22'},
+ {id:'9YHHS_c1we4',title:'LIVE | Race | Barcelona 2025',type:'full',series:'europe',circuit:'Barcelona',date:'2025-10-12'},
+ {id:'FJ9GvuGx21o',title:'Extended Highlights | Race | Barcelona 2025',type:'highlights',series:'europe',circuit:'Barcelona',date:'2025-10-13'}
 ];
 function renderVideoLibrary(){
  const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
