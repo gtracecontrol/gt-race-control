@@ -1210,7 +1210,10 @@ function renderEventBriefing(e){
  const entries=list?.entries||[];
  const classCounts=entries.reduce((acc,car)=>(acc[car.entryClass]=(acc[car.entryClass]||0)+1,acc),{});
  const classSummary=Object.entries(classCounts).map(([name,count])=>name+' '+count).join(' · ');
- const duration=e.raceDuration||(String(e.format||'').match(/\b\d+\s*hour/i)||[])[0]||'TBC';
+ const replayVideo=VIDEO_LIBRARY.find(item=>item.id===pendingVideoId);
+ const formatRuntime=seconds=>{const n=Math.max(0,Number(seconds)||0),h=Math.floor(n/3600),m=Math.floor((n%3600)/60);return h?(h+'H '+String(m).padStart(2,'0')+'M'):(m+' MIN');};
+ const replayDuration=replayVideo?.duration?formatRuntime(replayVideo.duration):'';
+ const duration=e.raceDuration||(String(e.format||'').match(/\\b\\d+\\s*hour/i)||[])[0]||(replayDuration?'VIDEO '+replayDuration:'NOT LISTED');
  put('briefRace',isMonza2025?'Endurance Cup Main Race':(e.raceName||e.session||e.format||'GT race'));
  put('briefRaceSub',e.series||'GT World Challenge');
  put('briefDuration',isMonza2025?'3 HOURS':duration.toUpperCase());
@@ -1232,8 +1235,8 @@ function renderEventBriefing(e){
  put('briefingStatus',isMonza2025?'OFFICIAL 2025 EVENT BULLETINS':(e.format?'EVENT FORMAT FOUND · EVENT RULES NOT YET VERIFIED':'EVENT DETAILS PARTIALLY AVAILABLE'));
   put('topRaceFormat',isMonza2025?'3H ENDURANCE':(e.format||e.raceName||(replayVideo?(replayVideo.type==='full'?'FULL RACE REPLAY':'HIGHLIGHTS REPLAY'):'NOT LISTED')));
   put('topRaceDuration',isMonza2025?'3 HOURS':duration.toUpperCase());
-  put('topRaceStops',isMonza2025?'3 MANDATORY':(e.mandatoryPitStops!=null?String(e.mandatoryPitStops):'TBC'));
-  put('topRaceStint',isMonza2025?'52 MIN':(e.maxDrivingStint||'TBC'));
+  put('topRaceStops',isMonza2025?'3 MANDATORY':(e.mandatoryPitStops!=null?String(e.mandatoryPitStops):'NOT LISTED'));
+  put('topRaceStint',isMonza2025?'52 MIN':(e.maxDrivingStint||'NOT LISTED'));
   put('topRaceGrid',entries.length?String(entries.length):(e.entryCount?String(e.entryCount):'NOT LISTED'));
  const host=document.getElementById('briefSources');host.innerHTML='';
  const sources=[];
