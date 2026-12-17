@@ -169,7 +169,7 @@ def entry_list_index_boards(region, year):
                 continue
             event = cells[0].get_text(" ", strip=True)
             date_text = " ".join(cell.get_text(" ", strip=True) for cell in cells[1:])
-            if not event or norm(event) in ("race", "season") or str(year) not in date_text:
+            if not event or norm(event) in ("race", "season"):
                 continue
             event = re.split(r"\s*/\s*", event)[0].strip()
             label = row.get_text(" ", strip=True) or "Official event entry list"
