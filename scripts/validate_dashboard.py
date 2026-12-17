@@ -39,6 +39,22 @@ def require(condition, message):
         raise SystemExit("VALIDATION FAILED: " + message)
 
 
+def read_entry_data(path, key):
+    node_script = (
+        "global.window = global; "
+        "require(process.argv[1]); "
+        "const item = global.GTWC_ENTRY_LISTS?.[process.argv[2]]; "
+        "if (!item) process.exit(2); "
+        "process.stdout.write(JSON.stringify(item));"
+    )
+    result = subprocess.run(
+        ["node", "-e", node_script, str(path.resolve()), key],
+        text=True, capture_output=True
+    )
+    require(result.returncode == 0, f"could not load driver data for {key}: {result.stderr.strip()}")
+    return json.loads(result.stdout)
+
+
 def main():
     index = INDEX.read_text(encoding="utf-8")
     parser = InlineScripts()
@@ -70,8 +86,7 @@ def main():
         require('"session": "Official Competition Entry List v2"' in paul_file, "2026 Paul Ricard is not using the official competition entry list")
         require("noticedocument_id=10270" in paul_file, "2026 Paul Ricard source is not the official v2 entry list")
         require('"isComplete": true' in paul_file, "2026 Paul Ricard official entry list is not marked complete")
-        payload = paul_file[paul_file.index("= {") + 2:paul_file.rfind(";")]
-        paul_data = json.loads(payload)
+        paul_data = read_entry_data(ROOT / "data/entries" / events[paul_key]["file"], paul_key)
         paul_entries = paul_data.get("entries", [])
         require(len(paul_entries) == 58, f"2026 Paul Ricard v2 should contain 58 cars, found {len(paul_entries)}")
         require(all(len(car.get("drivers", [])) == 3 for car in paul_entries), "2026 Paul Ricard has a car without all three listed drivers")
@@ -97,9 +112,7 @@ def main():
         key = video_map.get(video_id)
         require(key in events, f"highlight {video_id} maps to an unknown event")
         entry_path = ROOT / "data/entries" / events[key]["file"]
-        entry_text = entry_path.read_text(encoding="utf-8")
-        payload = entry_text[entry_text.index("= {") + 2:entry_text.rfind(";")]
-        entry_data = json.loads(payload)
+        entry_data = read_entry_data(entry_path, key)
         require(entry_data.get("entries"), f"highlight {video_id} maps to an empty driver directory")
     require("Number(String(event.start||'').slice(0,4))===year" in index, "season guard is missing from event matching")
     require("libraryOpenYears" in index and "libraryOpenCategories" in index, "library expansion persistence is missing")
