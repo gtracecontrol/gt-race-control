@@ -185,6 +185,25 @@ def enrich_video_metadata(videos):
     print(f"YouTube metadata complete: {checked} attempted; {skipped} skipped using cache")
 
 
+
+def curated_videos_from_index():
+    """Include manually curated videos even when an archive page omits them."""
+    index_path = Path("index.html")
+    if not index_path.exists():
+        return []
+    index = index_path.read_text(encoding="utf-8")
+    pattern = re.compile(
+        r"\{id:'([^']+)',title:'([^']*)',type:'([^']+)',series:'([^']+)',circuit:'([^']+)',date:'([^']+)'"
+    )
+    videos = {}
+    for match in pattern.finditer(index):
+        video_id, title, kind, series, circuit, date = match.groups()
+        videos[video_id] = {
+            "id": video_id, "title": title, "type": kind,
+            "series": series, "circuit": circuit, "date": date,
+        }
+    return list(videos.values())
+
 def main():
     session = requests.Session()
     session.headers.update(HEADERS)
@@ -195,6 +214,14 @@ def main():
         report[series] = {"pages": pages, "race_videos": len(videos)}
         for video in videos:
             all_videos[video["id"]] = video
+
+    # The hand-maintained dashboard library contains videos that are sometimes
+    # absent from the current regional archive pages. Include them in metadata
+    # enrichment so every visible library card can receive duration and views.
+    curated = curated_videos_from_index()
+    for video in curated:
+        all_videos.setdefault(video["id"], video)
+    print(f"Included {len(curated)} manually curated videos in metadata enrichment.")
 
     video_list = sorted(all_videos.values(), key=lambda item: (item["date"], item["series"], item["title"]), reverse=True)
     enrich_video_metadata(video_list)
