@@ -1,0 +1,63 @@
+# Watch Party setup
+
+Watch Party uses Supabase Realtime for room presence and playback messages, plus Google sign-in so each participant's Google profile photo can be shown.
+
+## 1. Create a Supabase project
+
+1. Create a free project at https://supabase.com/dashboard.
+2. Open Project Settings -> API.
+3. Copy the Project URL and the anon / publishable key.
+4. Edit `party-config.js` in this repository and paste those two values into `supabaseUrl` and `supabaseAnonKey`.
+5. Do not use the `service_role` key. The browser must only receive the public anon / publishable key.
+
+## 2. Enable Google sign-in
+
+1. In Supabase, open Authentication -> Providers -> Google and enable it.
+2. Create a Google OAuth client in Google Cloud Console.
+3. Add the Supabase callback URL shown in the Google provider settings as an authorized redirect URI in Google Cloud.
+4. Paste the Google client ID and client secret into the Supabase Google provider settings.
+5. In Supabase Authentication -> URL Configuration, add this site URL to the allowed redirect URLs:
+   `https://nickychinlab.github.io/gt-race-control/`
+6. Save the provider settings.
+
+## 3. Enable private Realtime channels
+
+In Supabase SQL Editor, run:
+
+```sql
+create policy "Authenticated users can receive watch party messages"
+on realtime.messages
+for select
+to authenticated
+using (true);
+
+create policy "Authenticated users can send watch party messages"
+on realtime.messages
+for insert
+to authenticated
+with check (true);
+```
+
+The app uses private channels. Only signed-in users can connect. The room code is the invitation token, so only share it with people you want in the room.
+
+## 4. Publish and test
+
+1. Commit the updated `party-config.js` values to the repository.
+2. Wait for GitHub Pages to deploy.
+3. Open the dashboard, click Watch Party, and sign in with Google.
+4. Create a room, then have another signed-in user join with the six-character code.
+5. Load a YouTube video as host. Play, pause, seek, and video selection should follow on the other connected browsers.
+
+## Current behavior and limits
+
+- Maximum room size is 4 people, including the host.
+- The room creator is the host. Host playback and video selection are broadcast to the room.
+- Guests' local playback changes are corrected back to the host's state.
+- Everyone plays the video directly from YouTube in their own browser. The party feature does not relay video.
+- Google profile photos are shown when the Google account exposes a photo; otherwise initials are used.
+- The current GTWorld Live channel is an ordinary YouTube live iframe rather than the controllable IFrame Player API instance, so synchronized controls are intended for videos loaded through the dashboard's normal YouTube video loader.
+- The current room code is a short-lived invitation secret, not a permanent account or room system. Leaving the room disconnects that browser; an empty room disappears from active presence.
+
+## Security note
+
+Realtime room membership is based on authenticated Supabase sessions and possession of the room code. The SQL policies above permit authenticated users to use Realtime channels; do not publish room codes publicly. For a larger public deployment, add server-side room creation, expiry, join throttling, and host authorization before increasing the room size.
