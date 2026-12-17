@@ -124,6 +124,60 @@ def noticeboard(region, meeting_id):
         return None
 
 
+
+def entry_list_index_boards(region, year):
+    """Read the official event-specific entry-list index where noticeboards omit PDFs."""
+    if region != "asia":
+        return []
+    base_url = REGIONS[region] + "/entry-lists"
+    try:
+        response = SESSION.get(base_url, timeout=18)
+        response.raise_for_status()
+        soup = BeautifulSoup(response.text, "html.parser")
+        season_id = None
+        for option in soup.select("select option"):
+            if option.get_text(" ", strip=True) == str(year):
+                season_id = option.get("value")
+                break
+        if not season_id:
+            # The Asia archive currently exposes season 2025 as filter id 9.
+            if year == "2025":
+                season_id = "9"
+            else:
+                print(f"No official Asia entry-list season selector found for {year}.")
+                return []
+        index_url = base_url + "?filter_season_id=" + str(season_id)
+        response = SESSION.get(index_url, timeout=18)
+        response.raise_for_status()
+        soup = BeautifulSoup(response.text, "html.parser")
+        boards = []
+        for row in soup.select("tr"):
+            cells = row.find_all(["td", "th"])
+            if len(cells) < 3:
+                continue
+            link = next((a for a in row.select("a[href]") if a.get_text(" ", strip=True)), None)
+            if not link:
+                continue
+            href = urljoin(index_url, link.get("href", ""))
+            if not href.lower().split("?")[0].endswith(".pdf"):
+                continue
+            event = cells[0].get_text(" ", strip=True)
+            date_text = " ".join(cell.get_text(" ", strip=True) for cell in cells[1:])
+            if not event or norm(event) in ("race", "season") or str(year) not in date_text:
+                continue
+            event = re.split(r"\\s*/\\s*", event)[0].strip()
+            label = row.get_text(" ", strip=True) or "Official event entry list"
+            boards.append({
+                "region": region, "meeting_id": 0, "year": str(year),
+                "title": event, "page_url": index_url,
+                "documents": [(3, label, href)]
+            })
+        print(f"Asia official entry-list index {year}: found {len(boards)} event PDFs.")
+        return boards
+    except requests.RequestException as error:
+        print(f"Could not read Asia official entry-list index for {year}: {error}")
+        return []
+
 def parse_table_rows(pdf_path):
     """Extract event entry rows from SRO PDFs with one- or two-row headers."""
     parsed = []
@@ -279,6 +333,8 @@ def main():
             if result:
                 found.append(result)
     print(f"Found {len(found)} event noticeboards in the requested seasons.")
+    for year in YEARS:
+        found.extend(entry_list_index_boards("asia", year))
     videos = videos_from_sources()
 
     # Start from the last known-good manifest. A failed scrape must never erase
