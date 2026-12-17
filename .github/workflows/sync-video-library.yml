@@ -23,12 +23,16 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+      - name: Set up Deno for YouTube challenge solving
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install scraper dependencies
-        run: python -m pip install requests beautifulsoup4 yt-dlp
+        run: python -m pip install requests beautifulsoup4 "yt-dlp[default]"
       - name: Scrape official regional archives
         run: python scripts/sync_video_library.py
       - name: Commit updated video library
