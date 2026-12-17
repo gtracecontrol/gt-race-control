@@ -1169,7 +1169,7 @@ async function partyRefreshSocial(){
   partyClient.from('gtwc_friend_requests').select('id,from_user,created_at').eq('to_user',partyUser.id).eq('status','pending').order('created_at',{ascending:false}),
   partyClient.from('gtwc_party_invites').select('id,from_user,room_code,created_at,expires_at').eq('to_user',partyUser.id).eq('status','pending').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false})
  ]);
- if(friendsResult.error){partySocialMessage('Could not load friends: '+friendsResult.error.message);return;}
+ if(friendsResult.error||requestsResult.error||invitesResult.error){const err=friendsResult.error||requestsResult.error||invitesResult.error;partySocialMessage('Could not refresh Friends: '+err.message);return;}
  partyFriends=friendsResult.data||[];
  partyEl('partyFriendsCount').textContent=partyFriends.length+' friend'+(partyFriends.length===1?'':'s');
  const requestWrap=partyEl('partyIncomingRequests');requestWrap.innerHTML='';
@@ -1199,6 +1199,7 @@ async function partyRefreshSocial(){
 }
 async function partyStartSocial(){
  if(!partyClient||!partyUser)return;
+ if(partySocialRefreshTimer){clearInterval(partySocialRefreshTimer);partySocialRefreshTimer=null;}
  if(partySocialChannel){try{await partySocialChannel.untrack();await partySocialChannel.unsubscribe();}catch(ignore){}partySocialChannel=null;}
  partyEl('partySocial').hidden=false;
  partySocialChannel=partyClient.channel('gtwc-friends-online',{config:{private:true,presence:{key:partyUser.id}}});
@@ -1218,8 +1219,10 @@ async function partyStartSocial(){
    .subscribe();
  }
  await partyRefreshSocial();
+ partySocialRefreshTimer=setInterval(()=>{if(partyUser&&!document.hidden)partyRefreshSocial();},10000);
 }
 async function partyStopSocial(){
+ if(partySocialRefreshTimer){clearInterval(partySocialRefreshTimer);partySocialRefreshTimer=null;}
  if(partySocialChannel){try{await partySocialChannel.untrack();await partySocialChannel.unsubscribe();}catch(ignore){}partySocialChannel=null;}
  partyOnlineUsers={};partyFriends=[];partyEl('partySocial').hidden=true;
 }
