@@ -2084,7 +2084,7 @@ function showCinnamorollFlyby(testMode=false){
  const claim=async()=>{
   if(claimed)return;
   claimed=true;flyby.disabled=true;if(!testMode)flyby.style.animationPlayState='paused';
-  const finish=()=>{if(!testMode){clearTimeout(timer);hide();}};
+  const finish=()=>{clearTimeout(timer);hide();};
   try{
    const {data,error}=await partyClient.rpc(testMode?'gtwc_claim_test_flyby':'gtwc_claim_cinnamoroll_bonus',{p_collectible_id:collectible.id});
    if(error)throw error;
@@ -2102,9 +2102,10 @@ function showCinnamorollFlyby(testMode=false){
    finish();
   }
  };
- flyby.onclick=event=>{event.preventDefault();if(!testMode)claim();};
- flyby.onpointerdown=event=>{if(!testMode){event.preventDefault();claim();}};
- if(testMode)claim();
+ // Both regular and test fly-bys are claimed by clicking the character.
+ // The test button only launches the fly-by; it must not auto-claim on spawn.
+ flyby.onclick=event=>{event.preventDefault();claim();};
+ flyby.onpointerdown=null;
 }
 function maybeShowCinnamorollFlyby(){
  if(!partyProfile||partyProfile.cinnamoroll_enabled===false||Number(partyProfile.watch_minutes)<20||xpFlybyActive)return;
