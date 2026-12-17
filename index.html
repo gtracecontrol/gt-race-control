@@ -626,7 +626,7 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
    <div class="event-info-main"><span class="event-info-label">EVENT</span><strong id="topEventName">NO EVENT IDENTIFIED</strong><span class="event-info-series" id="topEventSeries">Load a YouTube race video to identify its event</span></div>
    <div class="event-info-facts">
     <span class="event-race-fact">LOCATION <b id="topEventLocation">--</b></span><span class="event-race-fact">DATES <b id="topEventDates">--</b></span><span class="event-race-fact">ROUND <b id="topEventRound">--</b></span>
-    <span class="event-race-fact">RACE <b id="topRaceFormat">--</b></span><span class="event-race-fact">VIDEO <b id="topRaceDuration">--</b></span><span class="event-race-fact">PITS <b id="topRaceStops">--</b></span><span class="event-race-fact">STINT <b id="topRaceStint">--</b></span><span class="event-race-fact">GRID <b id="topRaceGrid">--</b></span>
+    <span class="event-race-fact">RACE <b id="topRaceFormat">--</b></span><span class="event-race-fact">RUNTIME <b id="topRaceDuration">--</b></span><span class="event-race-fact">PITS <b id="topRaceStops">--</b></span><span class="event-race-fact">STINT <b id="topRaceStint">--</b></span><span class="event-race-fact">GRID <b id="topRaceGrid">--</b></span>
    </div>
   </section>
   <div class="video-title" id="videoTitle" title="Current video">No video selected</div>
@@ -1213,7 +1213,7 @@ function renderEventBriefing(e){
  const replayVideo=VIDEO_LIBRARY.find(item=>item.id===pendingVideoId);
  const formatRuntime=seconds=>{const n=Math.max(0,Number(seconds)||0),h=Math.floor(n/3600),m=Math.floor((n%3600)/60);return h?(h+'H '+String(m).padStart(2,'0')+'M'):(m+' MIN');};
  const replayDuration=replayVideo?.duration?formatRuntime(replayVideo.duration):'';
- const duration=e.raceDuration||(String(e.format||'').match(/\\b\\d+\\s*hour/i)||[])[0]||(replayDuration?'VIDEO '+replayDuration:'NOT LISTED');
+ const duration=e.raceDuration||(String(e.format||'').match(/\b\d+\s*hour/i)||[])[0]||(replayDuration?'VIDEO '+replayDuration:'NOT LISTED');
  put('briefRace',isMonza2025?'Endurance Cup Main Race':(e.raceName||e.session||e.format||'GT race'));
  put('briefRaceSub',e.series||'GT World Challenge');
  put('briefDuration',isMonza2025?'3 HOURS':duration.toUpperCase());
