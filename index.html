@@ -1603,9 +1603,18 @@ const SETTINGS_KEY='brycky-user-preferences-v1',defaultPreferences={theme:'dark'
 function readPreferences(){try{return {...defaultPreferences,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')};}catch(ignore){return {...defaultPreferences};}}
 let userPreferences=readPreferences();
 function applyPreferences(p=userPreferences){userPreferences={...defaultPreferences,...p};document.body.dataset.theme=userPreferences.theme;document.body.dataset.accent=userPreferences.accent;const so=document.getElementById('libraryOrder');if(so)so.value=userPreferences.sort==='date-asc'?'asc':userPreferences.sort==='views-desc'?'views-desc':userPreferences.sort==='views-asc'?'views-asc':'desc';const th=document.getElementById('settingsTheme');if(th)th.value=userPreferences.theme;const ss=document.getElementById('settingsSort');if(ss)ss.value=userPreferences.sort;document.querySelectorAll('[data-accent-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accentChoice===userPreferences.accent)));if(typeof renderVideoLibrary==='function')renderVideoLibrary();}
-function openSettings(){if(!partyUser){partySignIn();return;}partyEl('settingsAccountLabel').textContent='Signed in as '+(partyProfile?.username?'@'+partyProfile.username:partyName(partyUser));partyEl('settingsUsername').value=partyProfile?.username||'';partyEl('settingsFeedback').textContent='';applyPreferences();
-
-
+function openSettings(){if(!partyUser){partySignIn();return;}partyEl('settingsAccountLabel').textContent='Signed in as '+(partyProfile?.username?'@'+partyProfile.username:partyName(partyUser));partyEl('settingsUsername').value=partyProfile?.username||'';partyEl('settingsFeedback').textContent='';applyPreferences();partyEl('settingsBackdrop').hidden=false;}
+function closeSettings(){partyEl('settingsBackdrop').hidden=true;}
+partyEl('partyAccount').addEventListener('click',e=>{if(!e.target.closest('button'))openSettings();});
+partyEl('partyAccount').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSettings();}});
+partyEl('settingsClose').addEventListener('click',closeSettings);
+partyEl('settingsBackdrop').addEventListener('click',e=>{if(e.target===partyEl('settingsBackdrop'))closeSettings();});
+partyEl('settingsTheme').addEventListener('change',e=>{userPreferences.theme=e.target.value;applyPreferences();});
+partyEl('settingsSort').addEventListener('change',e=>{userPreferences.sort=e.target.value;applyPreferences();});
+partyEl('settingsAccents').querySelectorAll('[data-accent-choice]').forEach(b=>b.addEventListener('click',()=>{userPreferences.accent=b.dataset.accentChoice;applyPreferences();}));
+partyEl('settingsSave').addEventListener('click',async()=>{const b=partyEl('settingsSave');b.disabled=true;try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(userPreferences));if(partyClient&&partyUser){const {data,error}=await partyClient.auth.updateUser({data:{...(partyUser.user_metadata||{}),brycky_preferences:userPreferences}});if(error)throw error;if(data?.user)partyUser=data.user;}partyEl('settingsFeedback').textContent='Preferences saved.';}catch(error){partyEl('settingsFeedback').textContent='Saved on this browser. Account sync unavailable: '+error.message;}finally{b.disabled=false;}});
+partyEl('settingsUsernameForm').addEventListener('submit',async e=>{e.preventDefault();if(!partyUser||!partyClient)return;const username=partyEl('settingsUsername').value.trim().replace(/^@/,'').toLowerCase(),b=partyEl('settingsUsernameSave');b.disabled=true;const {error}=await partyClient.rpc('gtwc_set_username',{requested_username:username});if(error){partyEl('settingsFeedback').textContent=error.message;b.disabled=false;return;}partyEl('settingsFeedback').textContent='Username updated to @'+username+'.';await partyRefreshSocial();partyEl('settingsAccountLabel').textContent='Signed in as @'+username;b.disabled=false;});
+applyPreferences();
 
 /* YouTube search uses a same-origin Worker endpoint so the Data API key stays server-side. */
 (function initYouTubeSearch(){
