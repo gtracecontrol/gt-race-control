@@ -278,11 +278,18 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 }
 
 /* Video title shares the mode selector row */
-.mode-toolbar{display:flex;align-items:center;gap:14px;margin:0 0 10px;min-width:0}
-.mode-toolbar .mode-switch{flex:0 0 auto;margin:0}
-.video-title{display:none;min-width:0;flex:1;color:#c6cbd3;font-size:12px;font-weight:650;line-height:1.35;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:600px){.mode-toolbar{gap:8px}.video-title{font-size:10px}}
-@media(max-width:420px){.mode-toolbar{align-items:flex-start;flex-direction:column}.video-title{text-align:left;width:100%}}
+.mode-toolbar{display:flex;align-items:stretch;gap:10px;margin:0 0 10px;min-width:0}
+.mode-toolbar .mode-switch{flex:0 0 auto;margin:0;display:flex;align-items:center}
+.video-title{display:none}
+.event-info-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:1;min-width:0;padding:8px 12px;background:#111419;border:1px solid #292e37;border-left:3px solid #e43138}
+.event-info-main{display:flex;align-items:baseline;gap:10px;min-width:0;flex-wrap:wrap}
+.event-info-label{font-size:8px;letter-spacing:.14em;font-weight:850;color:#ff6268;white-space:nowrap}
+.event-info-main strong{font-size:14px;letter-spacing:.02em;color:#f4f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-info-series{font-size:10px;color:#929ba8;white-space:nowrap}
+.event-info-facts{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;color:#aeb5bf;font-size:9px;font-weight:700;letter-spacing:.04em}
+#eventSourcesPanel{margin-top:14px}
+@media(max-width:760px){.mode-toolbar{align-items:stretch;flex-direction:column}.event-info-bar{align-items:flex-start;flex-direction:column;gap:6px}.event-info-facts{justify-content:flex-start;gap:8px}}
+@media(max-width:420px){.event-info-main{gap:6px}.event-info-main strong{font-size:12px}.event-info-series{white-space:normal}}
 
 /* Use more of the screen and make the driver list independently scrollable */
 main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-sizing:border-box}
@@ -371,14 +378,9 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    <button type="button" class="mode-button selected" data-mode="replay">EVENT / REPLAY</button>
    <button type="button" class="mode-button" data-mode="live">LIVE</button>
   </div>
-  <section class="panel event-selector-panel">
-   <div class="event-tools">
-    <label>CHAMPIONSHIP<select id="seriesFilter"><option value="all">All GT World Challenge</option><option value="europe">Europe</option><option value="america">America</option><option value="asia">Asia</option><option value="australia">Australia</option></select></label>
-    <label>SEASON<select id="seasonFilter"><option value="2027">2027</option></select></label>
-    <label>EVENT<select id="eventSelect"></select></label>
-    <button id="selectNextEvent" type="button">NEXT EVENT</button>
-   </div>
-   <div class="event-detail" id="eventDetail"></div>
+  <section class="event-info-bar" id="topEventInfo" aria-live="polite">
+   <div class="event-info-main"><span class="event-info-label">EVENT</span><strong id="topEventName">NO EVENT IDENTIFIED</strong><span class="event-info-series" id="topEventSeries">Load a YouTube race video to identify its event</span></div>
+   <div class="event-info-facts"><span id="topEventLocation">LOCATION: --</span><span id="topEventDates">DATES: --</span><span id="topEventRound">ROUND: --</span></div>
   </section>
   <div class="video-title" id="videoTitle" title="Current video">No video selected</div>
  </div>
@@ -411,10 +413,9 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
   <div class="library-foot">Videos are official GTWorld YouTube uploads. Select LOAD TO PLAYER to open one in the broadcast panel. <a href="https://www.gt-world-challenge-europe.com/videos" target="_blank" rel="noopener">Browse the official GTWC Europe video archive ↗</a> · <a href="https://www.youtube.com/@GTWorld/playlists" target="_blank" rel="noopener">GTWorld playlists ↗</a></div>
  </section>
  <div id="replayWorkspace">
-  <section class="panel data-panel">
-   <div class="head"><strong>EVENT INFORMATION</strong><span class="chip" id="eventState">SELECTED EVENT</span></div>
-   <div class="data-grid" id="eventFacts"></div>
-   <div class="source-links" id="eventLinks"></div>
+  <section class="panel data-panel" id="eventSourcesPanel">
+   <div class="head"><strong>OFFICIAL EVENT SOURCES</strong><span class="chip" id="eventState">AWAITING EVENT</span></div>
+   <div class="source-links" id="eventLinks"><span class="library-empty">Official event links will appear when an event is identified.</span></div>
   </section>
 
   <section class="panel data-panel">
@@ -464,17 +465,17 @@ async function identifyEventFromVideo(videoId){
  }catch(error){
   try{const response=await fetch('https://noembed.com/embed?url='+encodeURIComponent(watchUrl));if(response.ok){const metadata=await response.json();videoTitle=metadata.title||'';}}catch(ignore){}
  }
- if(!videoTitle){setVideoTitle('YouTube video loaded');setPlayerStatus('Video loaded. Automatic event matching was unavailable. Choose the event from the selector.');return;}
+ if(!videoTitle){setVideoTitle('YouTube video loaded');clearEventInfo('Video title unavailable. Event could not be identified.');setPlayerStatus('Video loaded, but YouTube did not provide a readable title.');return;}
  setVideoTitle(videoTitle);
  const title=videoTitle.toLocaleLowerCase();
  const match=window.GTWC_CALENDAR.find(event=>event.aliases.some(alias=>title.includes(alias.toLocaleLowerCase())));
  if(match){
-  seriesFilter.value=match.region;fillEventSelect(match.id);
+  renderEvent(match);
   document.getElementById('eventState').textContent='MATCHED VIDEO TITLE';
-  document.getElementById('pageSub').textContent=match.series+' · '+match.event+' · matched from video title';
-  setPlayerStatus('Video title matched to '+match.series+' at '+match.event+'. Please confirm the event selection.');
+  setPlayerStatus('Identified '+match.series+' at '+match.event+' from the YouTube title.');
  }else{
-  setPlayerStatus('Video title: '+videoTitle+'. No matching 2027 event found. Choose the correct event manually.');
+  clearEventInfo('YouTube title: '+videoTitle+' · No calendar match');
+  setPlayerStatus('Video title found, but no matching event was found in the published calendar.');
  }
 }
 document.getElementById('loadVideo').addEventListener('click',()=>{
@@ -543,53 +544,49 @@ function renderVideoLibrary(){
 }
 ['librarySearch','libraryType','librarySeries'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
 
-const seriesFilter=document.getElementById('seriesFilter'),eventSelect=document.getElementById('eventSelect');
 const dateFmt=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const today=new Date();today.setHours(0,0,0,0);
 function statusFor(ev){const start=new Date(ev.start+'T00:00:00Z'),end=new Date(ev.end+'T23:59:59Z');if(today>=start&&today<=end)return'IN EVENT WINDOW';if(today<start)return'UPCOMING';return'COMPLETED';}
 function dateRange(ev){return dateFmt.format(new Date(ev.start+'T00:00:00Z'))+' - '+dateFmt.format(new Date(ev.end+'T00:00:00Z'));}
-function visibleEvents(){const f=seriesFilter.value;return window.GTWC_CALENDAR.filter(e=>f==='all'||e.region===f);}
-function eventLabel(e){return e.event+' · '+e.series.replace('GT World Challenge ','')+' · '+dateRange(e);}
-function fillEventSelect(preferred){
- const list=visibleEvents();eventSelect.innerHTML='';
- list.forEach(e=>{const o=document.createElement('option');o.value=e.id;o.textContent=eventLabel(e);eventSelect.appendChild(o);});
- let chosen=list.find(e=>e.id===preferred);
- if(!chosen)chosen=list.find(e=>statusFor(e)==='IN EVENT WINDOW');
- if(!chosen)chosen=list.find(e=>statusFor(e)==='UPCOMING')||list[list.length-1];
- if(chosen)eventSelect.value=chosen.id;
- renderEvent();
-}
 function linkButton(label,url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=label+' ↗';return a;}
 function setLinks(id,items){const host=document.getElementById(id);host.innerHTML='';items.forEach(x=>host.appendChild(linkButton(x[0],x[1])));}
-function renderEvent(){
- const e=window.GTWC_CALENDAR.find(x=>x.id===eventSelect.value);if(!e)return;
- const state=statusFor(e),series=window.GTWC_SERIES[e.region];
+function clearEventInfo(message){
+ document.getElementById('topEventName').textContent='NO EVENT IDENTIFIED';
+ document.getElementById('topEventSeries').textContent=message||'Load a YouTube race video to identify its event';
+ document.getElementById('topEventLocation').textContent='LOCATION: --';
+ document.getElementById('topEventDates').textContent='DATES: --';
+ document.getElementById('topEventRound').textContent='ROUND: --';
+ document.getElementById('eventState').textContent='AWAITING EVENT';
+ setLinks('eventLinks',[]);
+}
+function renderEvent(e){
+ if(!e){clearEventInfo();return;}
+ const state=statusFor(e);
+ document.getElementById('topEventName').textContent=e.event;
+ document.getElementById('topEventSeries').textContent=e.series+(e.provisional?' · PROVISIONAL CALENDAR':'');
+ document.getElementById('topEventLocation').textContent='LOCATION: '+e.country;
+ document.getElementById('topEventDates').textContent='DATES: '+dateRange(e);
+ document.getElementById('topEventRound').textContent='ROUND: '+e.round;
  document.getElementById('pageSub').textContent=e.series+' · '+e.event+' · '+e.country;
  document.getElementById('headerStatus').innerHTML='● GTWC RACE CONTROL <span style="color:#777">/</span> '+state;
  document.getElementById('eventState').textContent=state;
- document.getElementById('eventFacts').innerHTML=[
-  ['CHAMPIONSHIP',e.series],['EVENT',e.event],['LOCATION',e.country],['DATES',dateRange(e)],['ROUND',e.round],['FORMAT',e.format||'See event timetable'],['CALENDAR STATUS',e.provisional?'PROVISIONAL':'PUBLISHED']
- ].map(x=>'<div class="data-fact"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
  setLinks('eventLinks',[['Official championship calendar',e.calendarUrl],['Official event and circuit information',e.calendarUrl]]);
- setActiveEntryList('');
  renderUpcoming();
 }
 function renderUpcoming(){
  const host=document.getElementById('upcomingEvents');host.innerHTML='';
- const list=visibleEvents().filter(e=>statusFor(e)!=='COMPLETED').slice(0,8);
- if(!list.length){host.textContent='No upcoming events in this filter.';return;}
- list.forEach(e=>{const b=document.createElement('button');b.type='button';b.className='event-row';b.innerHTML='<span><b>'+e.event+'</b><small>'+e.series+' · '+e.country+'</small></span><span>'+dateRange(e)+'</span>';b.addEventListener('click',()=>{eventSelect.value=e.id;renderEvent();window.scrollTo({top:0,behavior:'smooth'});});host.appendChild(b);});
+ const list=window.GTWC_CALENDAR.filter(e=>statusFor(e)!=='COMPLETED').slice(0,8);
+ if(!list.length){host.textContent='No upcoming events in this calendar.';return;}
+ list.forEach(e=>{const b=document.createElement('button');b.type='button';b.className='event-row';b.innerHTML='<span><b>'+e.event+'</b><small>'+e.series+' · '+e.country+'</small></span><span>'+dateRange(e)+'</span>';b.addEventListener('click',()=>{renderEvent(e);window.scrollTo({top:0,behavior:'smooth'});});host.appendChild(b);});
 }
-seriesFilter.addEventListener('change',()=>fillEventSelect(eventSelect.value));
-eventSelect.addEventListener('change',renderEvent);
-document.getElementById('selectNextEvent').addEventListener('click',()=>{const next=visibleEvents().find(e=>statusFor(e)==='UPCOMING');if(next){eventSelect.value=next.id;renderEvent();}});
 document.querySelectorAll('.mode-button').forEach(button=>button.addEventListener('click',()=>{
  const live=button.dataset.mode==='live';document.body.classList.toggle('live-mode',live);
  document.querySelectorAll('.mode-button').forEach(item=>item.classList.toggle('selected',item===button));
  if(live){document.getElementById('headerStatus').innerHTML='● GTWC RACE CONTROL <span style="color:#777">/</span> LIVE VIEW';}
  else renderEvent();
 }));
-fillEventSelect();
+clearEventInfo();
+renderUpcoming();
 renderDriverDirectory();
 renderVideoLibrary();
 </script>
