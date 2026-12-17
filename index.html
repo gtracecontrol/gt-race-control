@@ -202,6 +202,10 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-tag{font-size:10px;letter-spacing:.08em;color:var(--red);font-weight:800}
 .library-empty{padding:16px;color:var(--muted)}
 .library-foot{padding:0 14px 14px;color:var(--muted);font-size:11px}
+.video-library-panel.is-collapsed .library-tools,.video-library-panel.is-collapsed .library-grid,.video-library-panel.is-collapsed .library-foot{display:none}
+.library-heading-actions{display:flex;align-items:center;gap:10px}
+.library-toggle{background:#17191f;border:1px solid #45434b;color:var(--white);padding:6px 10px;font:inherit;font-size:10px;font-weight:800;letter-spacing:.08em;cursor:pointer}
+.library-toggle:hover{border-color:var(--red);color:#ff777d}
 
 .driver-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
 .driver-tools input{flex:1;min-width:190px;width:auto}
@@ -459,8 +463,8 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
   </section></aside>
  </div>
 
- <section class="panel video-library-panel" id="videoLibrary">
-  <div class="head"><strong>2025 VIDEO LIBRARY</strong><span class="chip" id="libraryCount">CURATED STARTER COLLECTION</span></div>
+ <section class="panel video-library-panel is-collapsed" id="videoLibrary">
+  <div class="head"><strong>2025 VIDEO LIBRARY</strong><div class="library-heading-actions"><span class="chip" id="libraryCount">CURATED STARTER COLLECTION</span><button class="library-toggle" id="libraryToggle" type="button" aria-expanded="false" aria-controls="libraryContents">EXPAND +</button></div></div><div id="libraryContents">
   <div class="library-tools">
    <input id="librarySearch" type="search" placeholder="Search circuit, series, or video..." aria-label="Search video library">
    <select id="libraryType" aria-label="Filter video type"><option value="all">All videos</option><option value="full">Full races</option><option value="highlights">Highlights</option></select>
@@ -675,6 +679,8 @@ function renderVideoLibrary(){
  });
 }
 ['librarySearch','libraryType','librarySeries'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
+ const libraryPanel=document.getElementById('videoLibrary'),libraryToggle=document.getElementById('libraryToggle');
+ libraryToggle.addEventListener('click',()=>{const collapsed=libraryPanel.classList.toggle('is-collapsed');libraryToggle.textContent=collapsed?'EXPAND +':'COLLAPSE -';libraryToggle.setAttribute('aria-expanded',String(!collapsed));});
 
 const dateFmt=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const today=new Date();today.setHours(0,0,0,0);
