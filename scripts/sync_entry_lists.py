@@ -409,6 +409,11 @@ def main():
     for key, item in previous.get("events", {}).items():
         filename = item.get("file", "")
         if filename and (OUT / filename).exists():
+            existing_text = (OUT / filename).read_text(encoding="utf-8")
+            # Do not preserve an old Bronze Test authorization list as a race entry list.
+            if "bronze test" in existing_text.lower():
+                print(f"  Removing preliminary Bronze Test mapping {key}.")
+                continue
             events[key] = item
             for video_id in item.get("videoIds", []):
                 video_map[video_id] = key
