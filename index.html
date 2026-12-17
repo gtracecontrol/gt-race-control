@@ -524,11 +524,12 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
   <section class="party-social" id="partySocial" hidden>
    <div class="party-social-heading"><strong>FRIENDS</strong><span id="partyFriendsCount">0 friends</span></div>
    <div class="party-username-setup" id="partyUsernameSetup" hidden>
-    <div class="party-social-subhead">CHOOSE YOUR USERNAME</div>
-    <p class="party-social-empty">Pick a unique username. Friends will use it to find you.</p>
+    <div class="party-social-subhead" id="partyUsernameHeading">CHOOSE YOUR USERNAME</div>
+    <p class="party-social-empty" id="partyUsernameDescription">Pick a unique username. Friends will use it to find you.</p>
+    <button type="button" id="partyChangeUsernameButton" hidden>CHANGE USERNAME</button>
     <form class="party-add-friend" id="partyUsernameForm">
      <input id="partyUsernameInput" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" placeholder="3-20 letters, numbers or _" aria-label="Choose username" required>
-     <button type="submit">CLAIM</button>
+     <button type="submit" id="partyUsernameSubmit">CLAIM</button>
     </form>
    </div>
    <form class="party-add-friend" id="partyAddFriendForm">
@@ -1274,13 +1275,20 @@ async function partyRefreshSocial(){
  if(profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error){const err=profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error;partySocialMessage('Could not refresh Friends: '+err.message);return;}
  partyProfile=profileResult.data?.[0]||null;
  const needsUsername=!partyProfile?.username;
- partyEl('partyUsernameSetup').hidden=!needsUsername;
- partyEl('partyAddFriendForm').hidden=needsUsername;
- partyEl('partyIncomingRequests').hidden=needsUsername;
- partyEl('partyIncomingInvites').hidden=needsUsername;
- partyEl('partyFriendsList').parentElement.hidden=needsUsername;
- if(needsUsername){partyEl('partyFriendsCount').textContent='Choose a username to get started';return;}
- partyEl('partyAccountName').textContent='@'+partyProfile.username;
+  partyEl('partyUsernameSetup').hidden=false;
+  partyEl('partyUsernameHeading').textContent=needsUsername?'CHOOSE YOUR USERNAME':'YOUR USERNAME';
+  partyEl('partyUsernameDescription').textContent=needsUsername?'Pick a unique username. Friends will use it to find you.':'Your username is how friends find and invite you.';
+  partyEl('partyChangeUsernameButton').hidden=needsUsername;
+  partyEl('partyUsernameForm').hidden=!needsUsername;
+  partyEl('partyUsernameSubmit').textContent=needsUsername?'CLAIM':'SAVE';
+  partyEl('partyUsernameInput').value=needsUsername?'':partyProfile.username;
+  partyEl('partyUsernameInput').setAttribute('aria-label',needsUsername?'Choose username':'New username');
+  partyEl('partyAddFriendForm').hidden=needsUsername;
+  partyEl('partyIncomingRequests').hidden=needsUsername;
+  partyEl('partyIncomingInvites').hidden=needsUsername;
+  partyEl('partyFriendsList').parentElement.hidden=needsUsername;
+  if(needsUsername){partyEl('partyFriendsCount').textContent='Choose a username to get started';return;}
+  partyEl('partyAccountName').textContent='@'+partyProfile.username;
  partyEl('partyAccountHint').textContent='GT Race Control username';
  partyFriends=friendsResult.data||[];
  partyEl('partyFriendsCount').textContent=partyFriends.length+' friend'+(partyFriends.length===1?'':'s');
@@ -1338,14 +1346,24 @@ async function partyStopSocial(){
  if(partySocialChannel){try{await partySocialChannel.untrack();await partySocialChannel.unsubscribe();}catch(ignore){}partySocialChannel=null;}
  partyOnlineUsers={};partyFriends=[];partyEl('partySocial').hidden=true;
 }
-partyEl('partyUsernameForm').addEventListener('submit',async event=>{
-  event.preventDefault();if(!partyUser)return;
-  const username=partyEl('partyUsernameInput').value.trim().replace(/^@/,'').toLowerCase();
-  const button=event.submitter;if(button)button.disabled=true;
-  const {error}=await partyClient.rpc('gtwc_set_username',{requested_username:username});
-  if(error)partySocialMessage(error.message);else{partySocialMessage('Username claimed. Welcome, @'+username+'!');partyEl('partyUsernameInput').value='';}
-  if(button)button.disabled=false;await partyRefreshSocial();
- });
+partyEl('partyChangeUsernameButton').addEventListener('click',()=>{
+   partyEl('partyUsernameForm').hidden=false;
+   partyEl('partyUsernameInput').value=partyProfile?.username||'';
+   partyEl('partyUsernameInput').focus();
+   partyEl('partyChangeUsernameButton').hidden=true;
+   partyEl('partyUsernameSubmit').textContent='SAVE';
+   partySocialMessage('');
+  });
+ partyEl('partyUsernameForm').addEventListener('submit',async event=>{
+   event.preventDefault();if(!partyUser)return;
+   const username=partyEl('partyUsernameInput').value.trim().replace(/^@/,'').toLowerCase();
+   const button=event.submitter;if(button)button.disabled=true;
+   const {error}=await partyClient.rpc('gtwc_set_username',{requested_username:username});
+   if(error){partySocialMessage(error.message);if(button)button.disabled=false;return;}
+   partySocialMessage('Username updated to @'+username+'.');
+   await partyRefreshSocial();
+   if(button)button.disabled=false;
+  });
  partyEl('partyAddFriendForm').addEventListener('submit',async event=>{
  event.preventDefault();if(!partyUser){partySocialMessage('Sign in first.');return;}
  const username=partyEl('partyFriendEmail').value.trim().replace(/^@/,'');if(!username)return;
