@@ -70,6 +70,15 @@ def main():
         require('"session": "Official Competition Entry List v2"' in paul_file, "2026 Paul Ricard is not using the official competition entry list")
         require("noticedocument_id=10270" in paul_file, "2026 Paul Ricard source is not the official v2 entry list")
         require('"isComplete": true' in paul_file, "2026 Paul Ricard official entry list is not marked complete")
+        payload = paul_file[paul_file.index("{"):paul_file.rfind(";")]
+        paul_data = json.loads(payload)
+        paul_entries = paul_data.get("entries", [])
+        require(len(paul_entries) == 58, f"2026 Paul Ricard v2 should contain 58 cars, found {len(paul_entries)}")
+        require(all(len(car.get("drivers", [])) == 3 for car in paul_entries), "2026 Paul Ricard has a car without all three listed drivers")
+        driver_count = sum(len(car.get("drivers", [])) for car in paul_entries)
+        require(driver_count == 174, f"2026 Paul Ricard should contain 174 driver slots, found {driver_count}")
+        classes = {name: sum(car.get("entryClass") == name for car in paul_entries) for name in ("PRO", "GOLD", "SILVER", "BRONZE")}
+        require(classes == {"PRO": 17, "GOLD": 9, "SILVER": 15, "BRONZE": 17}, f"2026 Paul Ricard class totals disagree with official v2: {classes}")
         require("XRrtBlObmKk" in events[paul_key].get("videoIds", []), "2026 Paul Ricard race video is not mapped to its driver list")
 
     library = json.loads((ROOT / "video-library.json").read_text(encoding="utf-8"))
