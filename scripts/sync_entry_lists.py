@@ -249,7 +249,7 @@ def parse_table_rows(pdf_path):
                     car_col = find_col(h, "car make model", "car model", "make model", "car make", "car make model type")
                     if car_col is None:
                         car_col = find_col(h, "car")
-                    class_col = find_col(h, "class", "category", "championship", "entry class", "cup")
+                    class_col = find_col(h, "class", "category", "championship", "entry class", "cup", "igtc cat")
                     driver_cols = [i for i, value in enumerate(h) if re.fullmatch(r"driver ?[123](?: name)?", value)]
                     if not driver_cols and "starting driver" in h:
                         driver_cols = [h.index("starting driver")]
