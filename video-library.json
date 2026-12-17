@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T01:33:39+00:00",
+  "generatedAt": "2026-12-17T03:53:10+00:00",
   "source": "Official GT World Challenge regional video archives",
   "report": {
     "europe": {
@@ -17,989 +17,1958 @@
     "australia": {
       "pages": 111,
       "race_videos": 18
+    },
+    "gt4_europe": {
+      "pages": 90,
+      "race_videos": 17
+    },
+    "gt4_america": {
+      "pages": 177,
+      "race_videos": 25
     }
   },
   "videos": [
+    {
+      "id": "0F5-fOmu1sg",
+      "title": "Most Dramatic Moments | GTWC America 2026",
+      "type": "highlights",
+      "series": "america",
+      "circuit": "2026 Season Review",
+      "date": "2026-12-11",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
     {
       "id": "3F2TfFvpPY8",
       "title": "LIVE | Race 2 | Adelaide Grand Final 28 November 2026",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Adelaide Grand Final 28 November 2026",
       "date": "2026-11-28",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "0KDErANhAz0",
       "title": "LIVE | Race 1 | Adelaide Grand Final 27 November 2026",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Adelaide Grand Final 27 November 2026",
       "date": "2026-11-27",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "HxuLvtPZSmA",
       "title": "LIVE | FIA GT World Cup | Main Race 22 November 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "FIA GT World Cup | Main Race 22 November 2026",
       "date": "2026-11-22",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "yKuL9oKLFHc",
       "title": "HIGHLIGHTS | Race 2 | Shanghai 2 November 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Shanghai 2 November 2026",
       "date": "2026-11-02",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "-W7hBM0O_tE",
       "title": "LIVE | Race 2 | Shanghai 1 November 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Shanghai 1 November 2026",
       "date": "2026-11-01",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "aBoh1l00hFg",
       "title": "LIVE | Race 1 | Shanghai 31 October 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Shanghai 31 October 2026",
       "date": "2026-10-31",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "9psyz6xfIC0",
       "title": "HIGHLIGHTS | Race 1 | Shanghai 31 October 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Shanghai 31 October 2026",
       "date": "2026-10-31",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "uAR3tUAxdDw",
       "title": "LIVE | Race | Portimão 17 October 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Portimão 17 October 2026",
       "date": "2026-10-17",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "j5rrauIEaiE",
       "title": "Highlights | Race | Portimão 17 October 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Portimão 17 October 2026",
       "date": "2026-10-17",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "4oAvPS1bNn4",
+      "title": "Race 2, Indianapolis Motor Speedway 11 October 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2, Indianapolis Motor Speedway 11 October 2026",
+      "date": "2026-10-11",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "muqNT7L2DqM",
+      "title": "Race 1, Indianapolis Motor Speedway 10 October 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1, Indianapolis Motor Speedway 10 October 2026",
+      "date": "2026-10-10",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "-PIbaMfNQ3k",
       "title": "Race, DESDER Indianapolis 8 Hour 10 October 2026",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race, DESDER Indianapolis 8 Hour 10 October 2026",
       "date": "2026-10-10",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "IOaGwDNTBSY",
+      "title": "RACE HIGHLIGHTS | DESDER Indy 8 Hour + IGTC 2026",
+      "type": "highlights",
+      "series": "america",
+      "circuit": "Indianapolis 8 Hour",
+      "date": "2026-10-10",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "C70a-w2LPhM",
       "title": "LIVE | Race 2 | Barcelona 4 October 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Barcelona 4 October 2026",
       "date": "2026-10-04",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "h5sqFDh-PP0",
       "title": "Highlights | Race 2 | Barcelona 4 October 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Barcelona 4 October 2026",
       "date": "2026-10-04",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "gnaf0dHubR0",
+      "title": "Extended Highlights | Race 2 | Barcelona 2026",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Barcelona",
+      "date": "2026-10-04",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "R9DTf3hdogU",
       "title": "LIVE | Race 2 | Beijing 4 October 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Beijing 4 October 2026",
       "date": "2026-10-04",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "I0PB49iD6XU",
       "title": "HIGHLIGHTS | Race 2 | Beijing Street Circuit 4 October 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Beijing Street Circuit 4 October 2026",
       "date": "2026-10-04",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "7YKLfBCWgcU",
       "title": "LIVE | Race 1 | Barcelona 3 October 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Barcelona 3 October 2026",
       "date": "2026-10-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "UbO1tQfX8kk",
       "title": "Highlights | Race 1 | Barcelona 3 October 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Barcelona 3 October 2026",
       "date": "2026-10-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "ML51hsO4TVs",
       "title": "LIVE | Race 1 | Beijing 3 October 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Beijing 3 October 2026",
       "date": "2026-10-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "_QP623svRm4",
       "title": "HIGHLIGHTS | Race 1 | Beijing Street Circuit 3 October 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Beijing Street Circuit 3 October 2026",
       "date": "2026-10-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "uXbEf-vhgxA",
       "title": "Race, Barber Motorsports Park 27 September 2026",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race, Barber Motorsports Park 27 September 2026",
       "date": "2026-09-27",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "30973brOEl4",
+      "title": "Race 2, Barber Motorsports Park 26 September 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2, Barber Motorsports Park 26 September 2026",
+      "date": "2026-09-26",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "j1Sg7dEQcvw",
+      "title": "Race 1, Barber Motorsports Park 25 September 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1, Barber Motorsports Park 25 September 2026",
+      "date": "2026-09-25",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "kQ-qaSmoawM",
       "title": "LIVE | Race 2 | Zandvoort 20 September 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Zandvoort 20 September 2026",
       "date": "2026-09-20",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "b6XBrNWM5lo",
       "title": "Highlights | Race 2 | Zandvoort 20 September 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Zandvoort 20 September 2026",
       "date": "2026-09-20",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "T7j_9SXZFB0",
       "title": "LIVE | Race 2 | GT Festival Sydney 20 September 2026",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 2 | GT Festival Sydney 20 September 2026",
       "date": "2026-09-20",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "on1SqJwt_eA",
       "title": "LIVE | Race 1 | Zandvoort 19 September 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Zandvoort 19 September 2026",
       "date": "2026-09-19",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "dRLskBRDPnc",
       "title": "Highlights | Race 1 | Zandvoort 19 September 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Zandvoort 19 September 2026",
       "date": "2026-09-19",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "LP4GPO3EOEE",
       "title": "LIVE | Race 1 | GT Festival Sydney 19 September 2026",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 1 | GT Festival Sydney 19 September 2026",
       "date": "2026-09-19",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "tv8BABUQrps",
       "title": "Race | Nürburgring 2026 30 August 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Nürburgring 2026 30 August 2026",
       "date": "2026-08-30",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "u6gdE-WyrWc",
       "title": "Race Highlights | Nürburgring 30 August 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Nürburgring 30 August 2026",
       "date": "2026-08-30",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "2OBPqdVLmPM",
       "title": "LIVE | Race 2 | Okayama 30 August 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Okayama 30 August 2026",
       "date": "2026-08-30",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "ecxgMXDznNw",
       "title": "HIGHLIGHTS | Race 2 | Okayama 30 August 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Okayama 30 August 2026",
       "date": "2026-08-30",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "EBJPSda-KWo",
       "title": "Race, Road America 30 August 2026",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race, Road America 30 August 2026",
       "date": "2026-08-30",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "bZDX4z6ZvlQ",
+      "title": "Race 2, Road America 29 August 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2, Road America 29 August 2026",
+      "date": "2026-08-29",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "PX1s0y6JvZ8",
       "title": "LIVE | Race 1 | Okayama 29 August 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Okayama 29 August 2026",
       "date": "2026-08-29",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "anBEshgjp8A",
       "title": "HIGHLIGHTS | Race 1 | Okayama 29 August 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Okayama 29 August 2026",
       "date": "2026-08-29",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "RbwrFbyfhIs",
+      "title": "Race 1, Road America 28 August 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1, Road America 28 August 2026",
+      "date": "2026-08-28",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "NbY8E8uLIxs",
       "title": "LIVE | Race 2 | Magny-Cours 2026 2 August 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Magny-Cours 2026 2 August 2026",
       "date": "2026-08-02",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "_WZ9xRDKk4A",
       "title": "Highlights | Race 2 | Magny-Cours 2 August 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Magny-Cours 2 August 2026",
       "date": "2026-08-02",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "S3gCKY1U1AU",
+      "title": "Extended Highlights | Race 2 | Magny-Cours 2026",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Magny-Cours",
+      "date": "2026-08-02",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "JfltqXWIKTA",
+      "title": "Extended Highlights | Race 1 | Magny-Cours 2026",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Magny-Cours",
+      "date": "2026-08-02",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "bCYIMdGZBYA",
       "title": "LIVE | Race 1 | Magny-Cours 2026 1 August 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Magny-Cours 2026 1 August 2026",
       "date": "2026-08-01",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "w4sO-SkIOw8",
       "title": "Highlights | Race 1 | Magny-Cours 1 August 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Magny-Cours 1 August 2026",
       "date": "2026-08-01",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "sNjxajO2YAc",
       "title": "LIVE | Race 2 | GT Festival Darwin 26 July 2026",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 2 | GT Festival Darwin 26 July 2026",
       "date": "2026-07-26",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "8SBLCwK7GbQ",
       "title": "LIVE | Race 1 | GT Festival Darwin 25 July 2026",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 1 | GT Festival Darwin 25 July 2026",
       "date": "2026-07-25",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "0gAbqfzkNw0",
+      "title": "Extended Highlights | Race 1 | Misano 2026",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Misano",
+      "date": "2026-07-20",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "iZh0_ZOdQC8",
       "title": "LIVE | Race 2 | Misano 2026 19 July 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Misano 2026 19 July 2026",
       "date": "2026-07-19",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "cXh5PsUm-iA",
       "title": "Highlights | Race 2 | Misano 2026 19 July 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Misano 2026 19 July 2026",
       "date": "2026-07-19",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "VNAfdw9Lm-o",
       "title": "LIVE | Race 1 | Misano 2026 18 July 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Misano 2026 18 July 2026",
       "date": "2026-07-18",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "1ZQ4dVyJN38",
       "title": "Highlights | Race 1 | Misano 2026 18 July 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Misano 2026 18 July 2026",
       "date": "2026-07-18",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "puSwQmqwSD0",
       "title": "LIVE | Fuji | Race 2 12 July 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Fuji | Race 2 12 July 2026",
       "date": "2026-07-12",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "v1-MeRaA3hI",
       "title": "HIGHLIGHTS | Race 2 | Fuji 12 July 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Fuji 12 July 2026",
       "date": "2026-07-12",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "R3tcycXqLMA",
       "title": "LIVE | Fuji | Race 1 11 July 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Fuji | Race 1 11 July 2026",
       "date": "2026-07-11",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "u0mc_eUrwXk",
       "title": "HIGHLIGHTS | Race 1 | Fuji 11 July 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Fuji 11 July 2026",
       "date": "2026-07-11",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "laSDE0x35Mw",
       "title": "Race Highlights | CrowdStrike 24 Hours of Spa 2026 28 June 2026",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | CrowdStrike 24 Hours of Spa 2026 28 June 2026",
       "date": "2026-06-28",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "l6nRCUDZGtk",
       "title": "Ready To Race | CrowdStrike 24 Hours of Spa 2026 27 June 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Ready To Race | CrowdStrike 24 Hours of Spa 2026 27 June 2026",
       "date": "2026-06-27",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "1bbj47g_FOs",
       "title": "LIVE | Race | CrowdStrike 24 Hours of Spa 2026 27 June 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | CrowdStrike 24 Hours of Spa 2026 27 June 2026",
       "date": "2026-06-27",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "iHpYb8lnMjU",
+      "title": "Full Race | CrowdStrike 24 Hours of Spa 2026",
+      "type": "full",
+      "series": "europe",
+      "circuit": "Spa-Francorchamps",
+      "date": "2026-06-27",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "Az4i_27a9t4",
+      "title": "LIVE | Race 2 | LIQUI MOLY GT Festival Queensland 2026",
+      "type": "full",
+      "series": "australia",
+      "circuit": "Queensland Raceway",
+      "date": "2026-06-14",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "JfwHXdp_gr0",
       "title": "Race, Road Atlanta 14 June 2026",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race, Road Atlanta 14 June 2026",
       "date": "2026-06-14",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "2VSeXQeZx4Y",
+      "title": "Race 2, Road Atlanta 13 June 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2, Road Atlanta 13 June 2026",
+      "date": "2026-06-13",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "m3MUFtjWwB0",
+      "title": "LIVE | Race 1 | LIQUI MOLY GT Festival Queensland 2026",
+      "type": "full",
+      "series": "australia",
+      "circuit": "Queensland Raceway",
+      "date": "2026-06-13",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "_3MMUwt-q1Y",
+      "title": "Race 1, Road Atlanta 12 June 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1, Road Atlanta 12 June 2026",
+      "date": "2026-06-12",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "e_z4dptbjG8",
+      "title": "Race Highlights | Monza 2026",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Monza",
+      "date": "2026-05-31",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "51rrcLZCpYE",
       "title": "LIVE | Race | Monza 2026 31 May 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Monza 2026 31 May 2026",
       "date": "2026-05-31",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "BeytYolUJEY",
+      "title": "LIVE | Race 2 | LIQUI MOLY GT Festival The Bend 2026",
+      "type": "full",
+      "series": "australia",
+      "circuit": "The Bend",
+      "date": "2026-05-10",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "rIVAfiaHqlY",
+      "title": "Race 2, Sebring International Raceway 9 May 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2, Sebring International Raceway 9 May 2026",
+      "date": "2026-05-09",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "j-FhPsWhRg4",
+      "title": "LIVE | Race 1 | LIQUI MOLY GT Festival The Bend 2026",
+      "type": "full",
+      "series": "australia",
+      "circuit": "The Bend",
+      "date": "2026-05-09",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "181KHTesFWY",
       "title": "Race, Sebring International Raceway 9 May 2026",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race, Sebring International Raceway 9 May 2026",
       "date": "2026-05-09",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "16Rz9K-Wojg",
+      "title": "Race 1, Sebring International Raceway 8 May 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1, Sebring International Raceway 8 May 2026",
+      "date": "2026-05-08",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "Bq_iDo6Ul2I",
       "title": "LIVE | Race 2 | Brands Hatch 2026 3 May 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Brands Hatch 2026 3 May 2026",
       "date": "2026-05-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "ECei0R8_pZU",
       "title": "LIVE | Race 1 | Brands Hatch 2026 3 May 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Brands Hatch 2026 3 May 2026",
       "date": "2026-05-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "Bf9mhTBTD94",
       "title": "LIVE | Race 2 | Mandalika 3 May 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Mandalika 3 May 2026",
       "date": "2026-05-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "ae17nZXIKw4",
       "title": "HIGHLIGHTS | Race 2 | Mandalika 3 May 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Mandalika 3 May 2026",
       "date": "2026-05-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "1M1TIXdun2E",
       "title": "LIVE | Race 1 | Mandalika 2 May 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Mandalika 2 May 2026",
       "date": "2026-05-02",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "O8FxE9ukTFg",
       "title": "HIGHLIGHTS | Race 1 | Mandalika 2 May 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Mandalika 2 May 2026",
       "date": "2026-05-02",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "vUVq_k0WnZM",
       "title": "Race, Circuit of the Americas 26 April 2026",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race, Circuit of the Americas 26 April 2026",
       "date": "2026-04-26",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "gFsI4V-PHHE",
+      "title": "Extended Highlights | Circuit Paul Ricard 2026",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Circuit Paul Ricard",
+      "date": "2026-04-13",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "cL7i34cJ2Rk",
+      "title": "LIVE I Race 2 I Circuit Paul Ricard 2026 12 April 2026",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 2 I Circuit Paul Ricard 2026 12 April 2026",
+      "date": "2026-04-12",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "imbTuGPpSIY",
+      "title": "LIVE I Race 1 I Circuit Paul Ricard 2026 12 April 2026",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 1 I Circuit Paul Ricard 2026 12 April 2026",
+      "date": "2026-04-12",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "XRrtBlObmKk",
       "title": "LIVE | Race | Circuit Paul Ricard 11 April 2026",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Circuit Paul Ricard 11 April 2026",
       "date": "2026-04-11",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "HBn3y2X0b68",
       "title": "LIVE | Race 2 | Sepang 5 April 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Sepang 5 April 2026",
       "date": "2026-04-05",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "gpH26mIJ9HU",
       "title": "HIGHLIGHTS | Race 2 | Sepang 5 April 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Sepang 5 April 2026",
       "date": "2026-04-05",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "kPVMNVQp_YU",
       "title": "HIGHLIGHTS | Race 1 | Sepang 5 April 2026",
       "type": "highlights",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Sepang 5 April 2026",
       "date": "2026-04-05",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "t0pIYyAwg5k",
       "title": "LIVE | Race 1 | Sepang 4 April 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Sepang 4 April 2026",
       "date": "2026-04-04",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "LCp1-QaUXT0",
+      "title": "LIVE | Race 2 | GT Festival Phillip Island 2026",
+      "type": "full",
+      "series": "australia",
+      "circuit": "Phillip Island",
+      "date": "2026-03-29",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "uqLk1jGZYrk",
       "title": "Race, Sonoma Raceway 29 March 2026",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race, Sonoma Raceway 29 March 2026",
       "date": "2026-03-29",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "XF6TC34lE0k",
+      "title": "Race 2 , Sonoma Raceway 28 March 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2 , Sonoma Raceway 28 March 2026",
+      "date": "2026-03-28",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "NeI6llF6CXk",
+      "title": "LIVE | Race 1 | GT Festival Phillip Island 2026",
+      "type": "full",
+      "series": "australia",
+      "circuit": "Phillip Island",
+      "date": "2026-03-28",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "JxLpcC3IGhQ",
+      "title": "Race 1 , Sonoma Raceway 27 March 2026",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1 , Sonoma Raceway 27 March 2026",
+      "date": "2026-03-27",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "mIRPyIP9XXU",
       "title": "LIVE | SRO GT Cup | Shanghai Race 2 15 March 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "SRO GT Cup | Shanghai Race 2 15 March 2026",
       "date": "2026-03-15",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "QX1mMYV_O8c",
       "title": "LIVE | SRO GT Cup | Shanghai Race 1 14 March 2026",
       "type": "full",
       "series": "asia",
+      "championship": "GTWC",
       "circuit": "SRO GT Cup | Shanghai Race 1 14 March 2026",
       "date": "2026-03-14",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "zEgGCZuvMUw",
       "title": "Race 2 | GT Festival Hampton Downs 2 November 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 2 | GT Festival Hampton Downs 2 November 2025",
       "date": "2025-11-02",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "aNhpBFB3iDs",
       "title": "Race 1 | GT Festival Hampton Downs 1 November 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 1 | GT Festival Hampton Downs 1 November 2025",
       "date": "2025-11-01",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "6lcVFRihMuQ",
+      "title": "Race 2 - Indianapolis Motor Speedway 19 October 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2 - Indianapolis Motor Speedway 19 October 2025",
+      "date": "2025-10-19",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "fGTpRxmBl0k",
+      "title": "LIVE | Race 2 | Beijing 2025",
+      "type": "full",
+      "series": "asia",
+      "circuit": "Beijing",
+      "date": "2025-10-19",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "T4L-CcaCx78",
+      "title": "LIVE | Race 1 | Beijing 2025",
+      "type": "full",
+      "series": "asia",
+      "circuit": "Beijing",
+      "date": "2025-10-19",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "9qjwALm7eWs",
+      "title": "Highlights | Race 1 | Beijing 2025",
+      "type": "highlights",
+      "series": "asia",
+      "circuit": "Beijing",
+      "date": "2025-10-19",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "PgTTtQfAKDQ",
+      "title": "Race 1 - Indianapolis Motor Speedway 18 October 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1 - Indianapolis Motor Speedway 18 October 2025",
+      "date": "2025-10-18",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "FJ9GvuGx21o",
+      "title": "Extended Highlights | Race | Barcelona 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Barcelona",
+      "date": "2025-10-13",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "7G3d8GrnwGo",
+      "title": "LIVE I Race 2 I Barcelona 2025 12 October 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 2 I Barcelona 2025 12 October 2025",
+      "date": "2025-10-12",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "9YHHS_c1we4",
       "title": "LIVE | Race | Barcelona 12 October 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Barcelona 12 October 2025",
       "date": "2025-10-12",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "rMScfglh8m4",
+      "title": "LIVE I Race 1 I Barcelona 2025 11 October 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 1 I Barcelona 2025 11 October 2025",
+      "date": "2025-10-11",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "VB6b1x1uFlY",
+      "title": "Extended Highlights | Race 1 | Valencia 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Valencia",
+      "date": "2025-09-22",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "_QxPKTI2EDs",
       "title": "LIVE | Race 2 | Valencia 21 September 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Valencia 21 September 2025",
       "date": "2025-09-21",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "4aEqm5t3qzs",
       "title": "LIVE | Race 1 | Valencia 20 September 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Valencia 20 September 2025",
       "date": "2025-09-20",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "yRiJPSDJpyg",
       "title": "Race 2 | GT Festival The Bend 8 September 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 2 | GT Festival The Bend 8 September 2025",
       "date": "2025-09-08",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "sUdQeM0Itb4",
+      "title": "Race 2 - Barber Motorsports Park 7 September 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2 - Barber Motorsports Park 7 September 2025",
+      "date": "2025-09-07",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "PxzGEjvIfD8",
+      "title": "LIVE | Race 2 | Barber Motorsports Park 2025",
+      "type": "full",
+      "series": "america",
+      "circuit": "Barber Motorsports Park",
+      "date": "2025-09-07",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "cNONM9E92bw",
+      "title": "Race 1 - Barber Motorsports Park 6 September 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1 - Barber Motorsports Park 6 September 2025",
+      "date": "2025-09-06",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "5JerBNQPjBQ",
       "title": "Race 1 | GT Festival The Bend 6 September 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 1 | GT Festival The Bend 6 September 2025",
       "date": "2025-09-06",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "-HD2hoSE-GI",
       "title": "Race 1 6 September 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 1 6 September 2025",
       "date": "2025-09-06",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "0HjT1rM9LUM?",
+      "title": "Road America Makeup Race 1 5 September 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Road America Makeup Race 1 5 September 2025",
+      "date": "2025-09-05",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "b54HylZQKAo",
+      "title": "Extended Highlights | Race | Nürburgring 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Nürburgring",
+      "date": "2025-09-01",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "b36KRjq4R2M",
+      "title": "LIVE I Race 2 I Nurburgring 31 August 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 2 I Nurburgring 31 August 2025",
+      "date": "2025-08-31",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "Bf0otfAfbMA",
       "title": "LIVE | Race | Nürburgring 31 August 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Nürburgring 31 August 2025",
       "date": "2025-08-31",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "R0Bv1U1lgGA",
+      "title": "LIVE | Race 2 | Okayama 2025",
+      "type": "full",
+      "series": "asia",
+      "circuit": "Okayama",
+      "date": "2025-08-31",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "uNmiEJ_TkqA",
+      "title": "Highlights | Race 2 | Okayama 2025",
+      "type": "highlights",
+      "series": "asia",
+      "circuit": "Okayama",
+      "date": "2025-08-31",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "8pogTovN1TU",
+      "title": "LIVE I Race 1 I Nurburgring 30 August 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 1 I Nurburgring 30 August 2025",
+      "date": "2025-08-30",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "OVMx9EpPCBg",
+      "title": "LIVE | Race 1 | Okayama 2025",
+      "type": "full",
+      "series": "asia",
+      "circuit": "Okayama",
+      "date": "2025-08-30",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "ZkJFVz7TR2k",
+      "title": "Highlights | Race 1 | Okayama 2025",
+      "type": "highlights",
+      "series": "asia",
+      "circuit": "Okayama",
+      "date": "2025-08-30",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "TzPD1x_uP-E",
+      "title": "Race 2 - Road America, 2025 17 August 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2 - Road America, 2025 17 August 2025",
+      "date": "2025-08-17",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "n593r3DeQvE",
       "title": "Race 2 - Road America, 2025 17 August 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 2 - Road America, 2025 17 August 2025",
       "date": "2025-08-17",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "VAqIRcPj-fM",
+      "title": "Race 1 - Road America, 2025 16 August 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1 - Road America, 2025 16 August 2025",
+      "date": "2025-08-16",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "KO9ZaRTtVOc",
       "title": "Race 1 - Road America, 2025 16 August 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 1 - Road America, 2025 16 August 2025",
       "date": "2025-08-16",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "uKFUpcBd5d4",
+      "title": "Extended Highlights | Race 1 | Magny-Cours 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Magny-Cours",
+      "date": "2025-08-04",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "y4RPCERD0n4",
       "title": "LIVE | Race 2 | Magny-Cours 3 August 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Magny-Cours 3 August 2025",
       "date": "2025-08-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "XdS1gYwutpE",
       "title": "LIVE | Race 1 | Magny-Cours 2 August 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Magny-Cours 2 August 2025",
       "date": "2025-08-02",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "NtNocJGjYGE",
       "title": "Race 2 | GT Festival Sandown 27 July 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 2 | GT Festival Sandown 27 July 2025",
       "date": "2025-07-27",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "cQwZ-dJtv_k",
       "title": "Race 1 | GT Festival Sandown 26 July 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 1 | GT Festival Sandown 26 July 2025",
       "date": "2025-07-26",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "XVrq_zsNgd4",
+      "title": "LIVE | Race 1 | GT Festival Sandown 2025",
+      "type": "full",
+      "series": "australia",
+      "circuit": "Sandown Raceway",
+      "date": "2025-07-26",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "rGHH4-FIOxQ",
+      "title": "Extended Highlights | Race 1 | Misano 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Misano",
+      "date": "2025-07-21",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "8AtJUlIaU0k",
+      "title": "LIVE I Race 2 I Misano 2025 20 July 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 2 I Misano 2025 20 July 2025",
+      "date": "2025-07-20",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "ZcNl2p9W-rk",
+      "title": "Race 2 - VIRginia International Raceway 20 July 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2 - VIRginia International Raceway 20 July 2025",
+      "date": "2025-07-20",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "f_kFVvxkXjs",
       "title": "LIVE | Race 2 | Misano 20 July 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Misano 20 July 2025",
       "date": "2025-07-20",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "8FZvFE2bVuE",
       "title": "Race 2 - VIRginia International Raceway, 2025 20 July 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 2 - VIRginia International Raceway, 2025 20 July 2025",
       "date": "2025-07-20",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "r8xT38rmBAk",
+      "title": "LIVE I Race 1 I Misano 2025 19 July 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 1 I Misano 2025 19 July 2025",
+      "date": "2025-07-19",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "RRI4WNmTJik?",
+      "title": "Race 1 - VIRginia International Raceway, 2025 19 July 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1 - VIRginia International Raceway, 2025 19 July 2025",
+      "date": "2025-07-19",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "1wtSYT961QU",
       "title": "LIVE | Race 1 | Misano 19 July 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Misano 19 July 2025",
       "date": "2025-07-19",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "IZ9OO3-J4ec",
       "title": "Race 1 - VIRginia International Raceway, 2025 19 July 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 1 - VIRginia International Raceway, 2025 19 July 2025",
       "date": "2025-07-19",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "eK0IHSm7Iv4",
+      "title": "Highlights | Race 2 | Fuji 2025",
+      "type": "highlights",
+      "series": "asia",
+      "circuit": "Fuji",
+      "date": "2025-07-14",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "QFLMYSiYk9U",
+      "title": "LIVE | Race 2 | Fuji 2025",
+      "type": "full",
+      "series": "asia",
+      "circuit": "Fuji",
+      "date": "2025-07-13",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "l0lnH-h6udY",
+      "title": "LIVE | Race 1 | Fuji 2025",
+      "type": "full",
+      "series": "asia",
+      "circuit": "Fuji",
+      "date": "2025-07-12",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "IPAdTSV8Ut0",
+      "title": "HIGHLIGHTS | Race 1 | Fuji 2025",
+      "type": "highlights",
+      "series": "asia",
+      "circuit": "Fuji",
+      "date": "2025-07-12",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "ViO6VhAFPF0",
       "title": "RACE HIGHLIGHTS | #Spa24H 1 July 2025",
       "type": "highlights",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "RACE | #Spa24H 1 July 2025",
       "date": "2025-07-01",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "tmLMo_1Yets",
+      "title": "LIVE I Race 2 I Spa-Francorchamps 2025 28 June 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 2 I Spa-Francorchamps 2025 28 June 2025",
+      "date": "2025-06-28",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "ohBUUFVWqoU",
       "title": "LIVE | Race | #Spa24H 28 June 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | #Spa24H 28 June 2025",
       "date": "2025-06-28",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "uWd_-aGpKiA",
+      "title": "Extended Highlights | Hours 1-5 | CrowdStrike 24 Hours of Spa 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Spa-Francorchamps",
+      "date": "2025-06-28",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "tjN_JhOLPHY",
+      "title": "LIVE I Race Two I Monza 22 September 2024",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race Two I Monza 22 September 2024",
+      "date": "2025-06-27",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "hLxcIvc-_nM",
+      "title": "LIVE I Race Two I Jeddah 30 November 2024",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race Two I Jeddah 30 November 2024",
+      "date": "2025-06-27",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "PKZ7H63AL0U",
+      "title": "LIVE I Race One I Jeddah 29 November 2024",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race One I Jeddah 29 November 2024",
+      "date": "2025-06-27",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "-F854t2ITi8",
+      "title": "LIVE I Race 1 I Spa-Francorchamps 2025 27 June 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 1 I Spa-Francorchamps 2025 27 June 2025",
+      "date": "2025-06-27",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "nqOV1JTp4Ak",
+      "title": "Race Highlights | Monza 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Monza",
+      "date": "2025-06-01",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "UP0qpxS0uCg",
       "title": "LIVE | Race | Monza 1 June 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Monza 1 June 2025",
       "date": "2025-06-01",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "f_7yb99R2Qw",
       "title": "Race 2 | EVENTelec GT Festival Queensland 1 June 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 2 | EVENTelec GT Festival Queensland 1 June 2025",
       "date": "2025-06-01",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "jgLOgAWugRE",
       "title": "Race 1 | EVENTelec GT Festival Queensland 31 May 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 1 | EVENTelec GT Festival Queensland 31 May 2025",
       "date": "2025-05-31",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "M0a9SI_apr8",
       "title": "LIVE | Race 2 | Bathurst International | Fanatec GT Australia 2024 10 November 2024",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Bathurst International | Fanatec GT Australia 2024 10 November 2024",
       "date": "2025-05-31",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "VGnNHUr1lN8",
+      "title": "LIVE I Race 2 I Zandvoort 2025 18 May 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 2 I Zandvoort 2025 18 May 2025",
+      "date": "2025-05-18",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "QnBiOZCxJAk",
+      "title": "Race 2 - Sebring International Raceway, 2025 18 May 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2 - Sebring International Raceway, 2025 18 May 2025",
+      "date": "2025-05-18",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "qQ1Z6jLdfAE",
       "title": "LIVE | Race 2 | Zandvoort 18 May 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Zandvoort 18 May 2025",
       "date": "2025-05-18",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "kCfpIEBoOIc",
+      "title": "Highlights | Race 2 | Zandvoort 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Zandvoort",
+      "date": "2025-05-18",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "YnBmliyhsns",
       "title": "Race 2 - Sebring International Raceway, 2025 18 May 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 2 - Sebring International Raceway, 2025 18 May 2025",
       "date": "2025-05-18",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "4v6-bOymF3c",
+      "title": "LIVE I Race 1 I Zandvoort 2025 17 May 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 1 I Zandvoort 2025 17 May 2025",
+      "date": "2025-05-17",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "QP0YcoEqw7w",
+      "title": "Race 1 - Sebring International Raceway 17 May 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1 - Sebring International Raceway 17 May 2025",
+      "date": "2025-05-17",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "Kd9GeuVOGjg",
       "title": "LIVE | Race | Circuit Zandvoort 17 May 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Circuit Zandvoort 17 May 2025",
       "date": "2025-05-17",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "3dJZFtL2Fvs",
       "title": "Race 1 - Sebring International Raceway, 2025 17 May 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 1 - Sebring International Raceway, 2025 17 May 2025",
       "date": "2025-05-17",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "7Ek3kxwoaVE",
+      "title": "LIVE | Race 2 | Mandalika 2025",
+      "type": "full",
+      "series": "asia",
+      "circuit": "Mandalika",
+      "date": "2025-05-11",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "7RipbAxkiJM",
+      "title": "Highlights | Race 2 | Mandalika 2025",
+      "type": "highlights",
+      "series": "asia",
+      "circuit": "Mandalika",
+      "date": "2025-05-11",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "E7W4B2BrI5A",
+      "title": "LIVE | Race 1 | Mandalika 2025",
+      "type": "full",
+      "series": "asia",
+      "circuit": "Mandalika",
+      "date": "2025-05-10",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "aKCDvSr6eUo",
+      "title": "Extended Highlights | Race 2 | Brands Hatch 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Brands Hatch",
+      "date": "2025-05-05",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "V2314AkMV3g",
+      "title": "Extended Highlights | Race 1 | Brands Hatch 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Brands Hatch",
+      "date": "2025-05-05",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "TKC1rmxuULI",
       "title": "LIVE | Race 2 | Brands Hatch 4 May 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 2 | Brands Hatch 4 May 2025",
       "date": "2025-05-04",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "fBMyyNTz1S0",
       "title": "LIVE | Race 1 | Brands Hatch 4 May 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race 1 | Brands Hatch 4 May 2025",
       "date": "2025-05-04",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "G12jCNce10o",
+      "title": "Race 2 Highlights | GT Festival Sydney 2025",
+      "type": "highlights",
+      "series": "australia",
+      "circuit": "Sydney Motorsport Park",
+      "date": "2025-05-04",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "E3s5GFgfIsY",
+      "title": "LIVE | Race 2 | GT Festival Sydney 2025",
+      "type": "full",
+      "series": "australia",
+      "circuit": "Sydney Motorsport Park",
+      "date": "2025-05-04",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "6UxwZ7qcESo",
       "title": "LIVE | Race | Jeddah 30 November 2024",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Jeddah 30 November 2024",
       "date": "2025-05-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "VWbzSvrlSlo",
       "title": "Race 1 | GT Festival Sydney 3 May 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 1 | GT Festival Sydney 3 May 2025",
       "date": "2025-05-03",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "BtOY01BqMyU",
+      "title": "LIVE | Race 1 | GT Festival Sydney 2025",
+      "type": "full",
+      "series": "australia",
+      "circuit": "Sydney Motorsport Park",
+      "date": "2025-05-03",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "MAYoDMqB2SE",
       "title": "Race 2 - Circuit of the Americas, 2025 27 April 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 2 - Circuit of the Americas, 2025 27 April 2025",
       "date": "2025-04-27",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "bW1UrKL_cuA",
       "title": "Race 1 - Circuit of the Americas, 2025 26 April 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 1 - Circuit of the Americas, 2025 26 April 2025",
       "date": "2025-04-26",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "OcjpGua3OCo",
+      "title": "Extended Highlights | Circuit Paul Ricard 2025",
+      "type": "highlights",
+      "series": "europe",
+      "circuit": "Circuit Paul Ricard",
+      "date": "2025-04-14",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "r4HzvYzXZ0c",
+      "title": "Highlights | Race 2 | Sepang 2025",
+      "type": "highlights",
+      "series": "asia",
+      "circuit": "Sepang",
+      "date": "2025-04-14",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "TouH6uISyK0",
+      "title": "LIVE I Race 2 I Circuit Paul Ricard 2025 13 April 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 2 I Circuit Paul Ricard 2025 13 April 2025",
+      "date": "2025-04-13",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "PNA-tyWKysU",
+      "title": "LIVE I Race 1 I Circuit Paul Ricard 2025 13 April 2025",
+      "type": "full",
+      "series": "gt4_europe",
+      "championship": "GT4",
+      "circuit": "I Race 1 I Circuit Paul Ricard 2025 13 April 2025",
+      "date": "2025-04-13",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "aLpz_TugM98",
       "title": "LIVE | Race | Circuit Paul Ricard 13 April 2025",
       "type": "full",
       "series": "europe",
+      "championship": "GTWC",
       "circuit": "Race | Circuit Paul Ricard 13 April 2025",
       "date": "2025-04-13",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "ExJX55Hm5NA",
+      "title": "LIVE | Race 1 | Sepang 2025",
+      "type": "full",
+      "series": "asia",
+      "circuit": "Sepang",
+      "date": "2025-04-12",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "6ftzFNu1M8U",
+      "title": "Highlights | Race 1 | Sepang 2025",
+      "type": "highlights",
+      "series": "asia",
+      "circuit": "Sepang",
+      "date": "2025-04-12",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "SQLyT7dRae8",
       "title": "LIVE | Race 2 | Phillip Island 6 April 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 2 | Phillip Island 6 April 2025",
       "date": "2025-04-06",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "De2sBqqpXps",
       "title": "LIVE | Race 1 | Phillip Island 5 April 2025",
       "type": "full",
       "series": "australia",
+      "championship": "GTWC",
       "circuit": "Race 1 | Phillip Island 5 April 2025",
       "date": "2025-04-05",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "nNGmGdwsdSI",
+      "title": "Race 2 - Sonoma Raceway, 2025 30 March 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 2 - Sonoma Raceway, 2025 30 March 2025",
+      "date": "2025-03-30",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "s8caW8df6Oc",
       "title": "Race 2 - Sonoma Raceway, 2025 30 March 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 2 - Sonoma Raceway, 2025 30 March 2025",
       "date": "2025-03-30",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
+    },
+    {
+      "id": "y_xdHewCxOI",
+      "title": "Race 1 - Sonoma Raceway, 2025 29 March 2025",
+      "type": "full",
+      "series": "gt4_america",
+      "championship": "GT4",
+      "circuit": "Race 1 - Sonoma Raceway, 2025 29 March 2025",
+      "date": "2025-03-29",
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "kmxlD8JuBP4",
       "title": "Race 2 - Barber Motorsports Park, 2024 8 September 2024",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 2 - Barber Motorsports Park, 2024 8 September 2024",
       "date": "2025-03-29",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "MfzjOTu5IgA",
       "title": "Race 1 - Sonoma Raceway, 2025 29 March 2025",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 1 - Sonoma Raceway, 2025 29 March 2025",
       "date": "2025-03-29",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     },
     {
       "id": "7Ygy_4PMJyg",
       "title": "Race 1 - Barber Motorsports Park, 2024 7 September 2024",
       "type": "full",
       "series": "america",
+      "championship": "GTWC",
       "circuit": "Race 1 - Barber Motorsports Park, 2024 7 September 2024",
       "date": "2025-03-29",
-      "metadata_checked_at": "2026-12-17T01:25:33+00:00"
+      "metadata_checked_at": "2026-12-17T03:50:06+00:00"
     }
   ]
 }
