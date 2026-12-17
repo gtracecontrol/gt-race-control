@@ -1402,7 +1402,7 @@ function partyRenderMembers(){
  const members=partyMembers();
  const host=members.find(member=>member.isHost);
  if(host)partyHostId=host.user_id;
- if(members.length){partyEl('partyPillText').textContent='IN PARTY';partyEl('partyOpenButton').classList.add('active');document.getElementById('globalPartyPillText').textContent='IN PARTY';document.getElementById('globalPartyOpenButton').classList.add('active');document.getElementById('globalPartyPillText').textContent='IN PARTY';document.getElementById('globalPartyOpenButton').classList.add('active');}
+ if(members.length){partyEl('partyPillText').textContent='IN PARTY';partyEl('partyOpenButton').classList.add('active');document.getElementById('globalPartyPillText').textContent='IN PARTY';document.getElementById('globalPartyOpenButton').classList.add('active');}
  partyEl('partyCount').textContent=members.length+'/'+PARTY_MAX_MEMBERS;
  partyEl('partyPresence').hidden=false;
  partyEl('partyAvatars').innerHTML='';
@@ -1552,7 +1552,7 @@ async function partyLeave(resetFeedback=true){
  if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
  if(partyChannel){try{await partyChannel.untrack();await partyChannel.unsubscribe();}catch(ignore){}partyChannel=null;}
  partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;
- partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');
+ partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');
  partyEl('partyAvatars').innerHTML='';
  partyEl('partyEmoteToggle').disabled=true;partyEl('partyEmotePicker').hidden=true;
  if(resetFeedback)partyFeedback('You left the party.');
@@ -1582,13 +1582,9 @@ partySetConfigState();
  const button=document.getElementById('youtubeSearchButton');
  const status=document.getElementById('youtubeSearchStatus');
  const results=document.getElementById('youtubeSearchResults');
-  const panel=document.getElementById('youtubeSearchPanel');
-  const toggle=document.getElementById('youtubeSearchToggle');
-  const setCollapsed=collapsed=>{panel.classList.toggle('collapsed',collapsed);toggle.setAttribute('aria-expanded',String(!collapsed));toggle.innerHTML=collapsed?'SHOW SEARCH <span>⌄</span>':'HIDE SEARCH <span>⌃</span>';};
-  toggle.addEventListener('click',()=>setCollapsed(!panel.classList.contains('collapsed')));
-
- form.addEventListener('submit',async event=>{
+  form.addEventListener('submit',async event=>{
   event.preventDefault();
+  document.getElementById('tabYoutube').click();
   const query=input.value.trim();
   if(!query){status.textContent='Enter something to search for.';input.focus();return;}
   button.disabled=true;button.textContent='SEARCHING...';
