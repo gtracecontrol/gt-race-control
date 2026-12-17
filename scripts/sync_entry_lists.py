@@ -72,6 +72,9 @@ def noticeboard(region, meeting_id):
             )
             if match:
                 title = match.group(1).strip()
+        if region in ("europe", "asia") and meeting_id in (73, 74, 230, 231, 233, 236, 238, 240):
+            page_title = soup.title.get_text(" ", strip=True) if soup.title else ""
+            print(f"Noticeboard title probe {region} #{meeting_id}: title={title!r}, page_title={page_title!r}, headings={headings[:4]!r}")
         year_match = re.search(r"\b(2025|2026)\b", title)
         if not title or not year_match:
             return None
