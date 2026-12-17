@@ -481,14 +481,36 @@ async function identifyEventFromVideo(videoId){
  }catch(error){
   try{const response=await fetch('https://noembed.com/embed?url='+encodeURIComponent(watchUrl));if(response.ok){const metadata=await response.json();videoTitle=metadata.title||'';}}catch(ignore){}
  }
- if(!videoTitle){setVideoTitle('YouTube video loaded');clearEventInfo('Video title unavailable. Event could not be identified.');setPlayerStatus('Video loaded, but YouTube did not provide a readable title.');return;}
- setVideoTitle(videoTitle);
+ if(videoTitle)setVideoTitle(videoTitle);
+ else setVideoTitle('YouTube video loaded');
  const title=videoTitle.toLocaleLowerCase();
  const match=window.GTWC_CALENDAR.find(event=>event.aliases.some(alias=>title.includes(alias.toLocaleLowerCase())));
  if(match){
   renderEvent(match);
   document.getElementById('eventState').textContent='MATCHED VIDEO TITLE';
   setPlayerStatus('Identified '+match.series+' at '+match.event+' from the YouTube title.');
+  return;
+ }
+ // Historical entry lists can identify an event even when it is not in the current season calendar.
+ const entryList=window.GTWC_ENTRY_LISTS?.[activeEntryKey];
+ if(entryList){
+  const historicalEvent={
+   event:entryList.event,
+   series:entryList.series,
+   country:'Italy',
+   start:'2025-05-30',
+   end:'2025-06-01',
+   round:'Endurance Cup',
+   calendarUrl:'https://www.gt-world-challenge-europe.com/calendar'
+  };
+  renderEvent(historicalEvent);
+  document.getElementById('eventState').textContent='HISTORICAL EVENT MATCH';
+  setPlayerStatus('Identified '+entryList.event+' '+entryList.season+' using its connected official entry list.');
+  return;
+ }
+ if(!videoTitle){
+  clearEventInfo('Video title unavailable. Event could not be identified.');
+  setPlayerStatus('Video loaded, but YouTube did not provide a readable title.');
  }else{
   clearEventInfo('YouTube title: '+videoTitle+' · No calendar match');
   setPlayerStatus('Video title found, but no matching event was found in the published calendar.');
