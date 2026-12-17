@@ -108,6 +108,10 @@ grant execute on function public.gtwc_respond_friend_request(uuid,text) to authe
 grant execute on function public.gtwc_send_party_invite(uuid,text) to authenticated;
 grant execute on function public.gtwc_respond_party_invite(uuid,text) to authenticated;
 
+-- Allow authenticated clients to read only rows permitted by the RLS policies.
+grant select on public.gtwc_friend_requests to authenticated;
+grant select on public.gtwc_party_invites to authenticated;
+
 -- Clients use the validated RPCs above, not direct table writes.
 revoke insert, update, delete on public.gtwc_friend_requests from authenticated;
 revoke insert, update, delete on public.gtwc_party_invites from authenticated;
