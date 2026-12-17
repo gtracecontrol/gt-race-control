@@ -5,9 +5,7 @@ window.GTWC_ENTRY_LISTS["2026-fuji-international-speedway-sro-gt-powertour"] = {
   "event": "Fuji International Speedway (SRO GT PowerTour)",
   "session": "Event entry list",
   "videoIds": [
-    "QX1mMYV_O8c",
     "R3tcycXqLMA",
-    "mIRPyIP9XXU",
     "puSwQmqwSD0",
     "u0mc_eUrwXk",
     "v1-MeRaA3hI"
