@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T00:00:00-08:00",
+  "generatedAt": "2026-12-17",
   "source": "Official SRO regional event noticeboards and verified event entry-list documents",
   "events": {
     "2025-monza": {
@@ -11,10 +11,20 @@
         "UP0qpxS0uCg",
         "nqOV1JTp4Ak"
       ]
+    },
+    "2025-the-bend": {
+      "file": "2025-the-bend.js",
+      "event": "The Bend",
+      "season": 2025,
+      "series": "australia",
+      "videoIds": [
+        "5JerBNQPjBQ"
+      ]
     }
   },
   "videoMap": {
     "UP0qpxS0uCg": "2025-monza",
-    "nqOV1JTp4Ak": "2025-monza"
+    "nqOV1JTp4Ak": "2025-monza",
+    "5JerBNQPjBQ": "2025-the-bend"
   }
 }
