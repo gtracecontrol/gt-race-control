@@ -240,6 +240,42 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
  .driver-sidebar{position:static;max-height:520px}
  .driver-sidebar .driver-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 }
+
+/* Compact driver rail and full-width broadcast */
+.broadcast-layout{grid-template-columns:minmax(230px,270px) minmax(0,1fr);gap:10px;align-items:start}
+.broadcast-panel{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important}
+.broadcast-panel>.head{grid-column:1!important}
+.broadcast-screen{grid-column:1!important;grid-row:2!important}
+.broadcast-screen .video{width:100%;height:auto;aspect-ratio:16/9;min-height:0;max-height:none}
+#playerStatus{display:none!important}
+.driver-sidebar{max-height:calc(100vh - 125px);top:8px}
+.driver-sidebar #driverDirectory{min-height:0}
+.driver-sidebar .head{padding:9px 10px;gap:5px}
+.driver-sidebar .head strong{font-size:9px;letter-spacing:.1em}
+.driver-sidebar .chip{font-size:8px;padding:4px 5px;white-space:nowrap}
+.driver-sidebar .driver-tools{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:5px;padding:7px}
+.driver-sidebar .driver-tools input{min-width:0;width:100%;padding:7px;font-size:10px}
+.driver-sidebar .driver-tools select{width:100%;min-width:0;padding:7px 4px;font-size:10px}
+.driver-sidebar .driver-summary{padding:7px 8px;font-size:9px;line-height:1.35}
+.driver-sidebar .driver-grid{gap:5px;padding:7px}
+.driver-sidebar .driver-car{padding:7px;background:#12151a;border-color:#292e36}
+.driver-sidebar .driver-car-top{margin-bottom:3px}
+.driver-sidebar .driver-number{font-size:15px}
+.driver-sidebar .driver-team{font-size:10px;line-height:1.2}
+.driver-sidebar .driver-class{font-size:8px;padding:2px 5px;min-width:0}
+.driver-sidebar .driver-car-model{font-size:9px;margin:0 0 3px;line-height:1.25}
+.driver-sidebar .driver-person{font-size:9px;padding:3px 0;line-height:1.2}
+.driver-sidebar .driver-person small{font-size:8px}
+.driver-sidebar .driver-foot{padding:0 8px 8px;font-size:8px;line-height:1.35}
+@media(max-width:980px){
+ .broadcast-layout{grid-template-columns:1fr}
+ .driver-sidebar{position:static;max-height:420px}
+ .driver-sidebar .driver-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+ .broadcast-screen{grid-column:1!important;grid-row:2!important}
+}
+@media(max-width:600px){
+ .driver-sidebar .driver-grid{grid-template-columns:1fr}
+}
 </style></head>
 <body>
 <header>
@@ -279,12 +315,12 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 <aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
    <div class="head"><strong>DRIVER & TEAM DIRECTORY</strong><span class="chip" id="entryState">SELECT A 2025 RACE</span></div>
    <div class="driver-tools">
-    <input id="driverSearch" type="search" placeholder="Search driver, team, car number, or manufacturer..." aria-label="Search drivers">
+    <input id="driverSearch" type="search" placeholder="Search driver, team, or #..." aria-label="Search drivers">
     <select id="driverClassFilter" aria-label="Filter by class"><option value="all">All classes</option><option>PRO</option><option>GOLD</option><option>SILVER</option><option>BRONZE</option></select>
    </div>
    <div class="driver-summary" id="driverSummary">Select the 2025 Monza race from the video library to load its official driver lineup.</div>
    <div class="driver-grid" id="driverGrid"><div class="library-empty">No event entry list selected.</div></div>
-   <div class="driver-foot"><span id="driverSource"></span> Driver categories: P = Platinum, G = Gold, S = Silver, B = Bronze. These are driver ratings; the class badge is the car's official event category.</div>
+   <div class="driver-foot"><span id="driverSource"></span> Class is assigned to the car. P / G / S / B indicate driver ratings.</div>
   </section></aside>
  </div>
 
