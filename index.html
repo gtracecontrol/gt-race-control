@@ -1969,16 +1969,7 @@ applyPreferences();
  activate(initial);
 })();
 
-/* Show the page scrollbar only while the document is actively scrolling. */
-(function autoHidePageScrollbar(){
- let hideTimer=null;
- const show=()=>{
-  document.documentElement.classList.add('page-scrolling');
-  clearTimeout(hideTimer);
-  hideTimer=setTimeout(()=>document.documentElement.classList.remove('page-scrolling'),2200);
- };
- window.addEventListener('scroll',show,{passive:true});
-})();
+;
 
 </script>
 </body></html>
@@ -2088,3 +2079,66 @@ applyPreferences();
  max-height:none!important;
  margin:0!important;
 }
+
+/* Final YouTube tab layout: center search against the full player header,
+   remove the unused intro gap, and use the browser's normal scrollbars. */
+#broadcastLayout.youtube-mode .broadcast-panel{position:relative!important}
+#broadcastLayout.youtube-mode .broadcast-panel>.broadcast-heading{
+ position:relative!important;
+ display:flex!important;
+ width:100%!important;
+ min-height:58px!important;
+ justify-content:space-between!important;
+ align-items:center!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading .player-search-tools{
+ position:absolute!important;
+ left:50%!important;
+ top:50%!important;
+ right:auto!important;
+ bottom:auto!important;
+ width:min(440px,42%)!important;
+ max-width:560px!important;
+ min-width:220px!important;
+ margin:0!important;
+ padding:0!important;
+ flex:none!important;
+ transform:translate(-50%,-50%)!important;
+ z-index:5!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search{
+ width:100%!important;
+ min-width:0!important;
+ height:38px!important;
+ margin:0!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading>strong{
+ max-width:22%!important;
+ flex:0 1 auto!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading>.chip{display:none!important}
+
+/* The YouTube landing title was creating an empty block above the player. */
+body:has(#broadcastLayout.youtube-mode) main{
+ padding-top:0!important;
+}
+#youtubeContent .youtube-tab-heading{display:none!important}
+#broadcastLayout.youtube-mode{
+ margin-top:0!important;
+ margin-bottom:24px!important;
+}
+#youtubeContent .youtube-search-status:empty,
+#youtubeContent .youtube-search-results:empty{display:none!important}
+
+/* Restore normal, always-available browser and results scrollbars. */
+html{scrollbar-width:auto!important;scrollbar-color:auto!important}
+html::-webkit-scrollbar{width:auto!important;height:auto!important}
+html::-webkit-scrollbar-track{background:auto!important}
+html::-webkit-scrollbar-thumb{background:auto!important;border:0!important;border-radius:0!important}
+#youtubeContent .youtube-search-results{
+ scrollbar-width:thin!important;
+ scrollbar-color:#626873 #11141a!important;
+}
+#youtubeContent .youtube-search-results::-webkit-scrollbar{width:8px!important;height:8px!important}
+#youtubeContent .youtube-search-results::-webkit-scrollbar-track{background:#11141a!important}
+#youtubeContent .youtube-search-results::-webkit-scrollbar-thumb{background:#626873!important;border-radius:6px!important}
