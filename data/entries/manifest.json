@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17",
-  "source": "Official SRO regional event noticeboards and verified event entry-list documents",
+  "generatedAt": "2026-12-17T01:36:57+00:00",
+  "source": "Official SRO regional event noticeboards and event entry-list PDFs",
   "events": {
     "2025-monza": {
       "file": "2025-monza.js",
@@ -27,4 +27,4 @@
     "nqOV1JTp4Ak": "2025-monza",
     "5JerBNQPjBQ": "2025-the-bend"
   }
-}
+}\n
