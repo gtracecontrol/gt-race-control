@@ -1188,6 +1188,11 @@ function partySend(payload){
  if(!partyChannel||!partyIsHost)return;
  partyChannel.send({type:'broadcast',event:'party',payload:{...payload,hostId:partyUser.id,at:Date.now()}});
 }
+function partySendControl(type){
+ if(!partyChannel||!partyUser||partyApplyingRemote)return;
+ const snapshot=partyCurrentSnapshot();
+ partyChannel.send({type:'broadcast',event:'party',payload:{...snapshot,type:'control',control:type,actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
+}
 
 function partyShowEmote(emoji){
  const layer=partyEl('partyEmoteLayer');
@@ -1214,9 +1219,9 @@ function partyCurrentSnapshot(){
  return {type:'snapshot',videoId:videoId&&videoId!=='gtworld-live'?videoId:'',time,state};
 }
 function partyApplyPlayback(payload){
- if(!partyChannel||partyIsHost||!payload||payload.hostId!==partyHostId)return;
+ if(!partyChannel||!payload||!payload.videoId)return;
  partyLastSnapshot=payload;
- if(payload.videoId&&payload.videoId!=='gtworld-live'&&payload.videoId!==pendingVideoId){
+ if(payload.videoId!=='gtworld-live'&&payload.videoId!==pendingVideoId){
   pendingVideoId=payload.videoId;
   partyEl('youtubeUrl').value='https://www.youtube.com/watch?v='+payload.videoId;
   if(ytPlayer&&typeof ytPlayer.loadVideoById==='function')ytPlayer.loadVideoById(payload.videoId);
@@ -1224,15 +1229,15 @@ function partyApplyPlayback(payload){
   setActiveEntryListForVideo(payload.videoId).then(()=>identifyEventFromVideo(payload.videoId));
   return;
  }
- if(!ytPlayer||!payload.videoId)return;
+ if(!ytPlayer)return;
  partyApplyingRemote=true;
  try{
   const current=ytPlayer.getCurrentTime()||0,target=Number(payload.time)||0;
-  if(Math.abs(current-target)>2.2)ytPlayer.seekTo(target,true);
+  if(Math.abs(current-target)>1.4)ytPlayer.seekTo(target,true);
   if(payload.state===1&&ytPlayer.getPlayerState()!==1)ytPlayer.playVideo();
   else if(payload.state===2&&ytPlayer.getPlayerState()!==2)ytPlayer.pauseVideo();
  }catch(ignore){}
- setTimeout(()=>{partyApplyingRemote=false;},350);
+ setTimeout(()=>{partyApplyingRemote=false;},500);
 }
 function partyHandleMessage(payload){
  if(!payload)return;
@@ -1241,19 +1246,14 @@ function partyHandleMessage(payload){
   partyLastSnapshot={...payload,state:0,time:0};
   partyApplyPlayback(partyLastSnapshot);return;
  }
+ if(payload.type==='control'&&payload.actorId&&payload.actorId!==partyUser?.id){partyApplyPlayback(payload);return;}
  if(payload.type==='emote'&&typeof payload.emoji==='string'&&['🎉','❤️','😂','🔥','🏎️'].includes(payload.emoji)){partyShowEmote(payload.emoji);return;}
  if(['snapshot','tick','play','pause'].includes(payload.type))partyApplyPlayback(payload);
 }
 function onYouTubeStateChange(event){
  if(!partyChannel||partyApplyingRemote)return;
- if(partyIsHost){
-  const snapshot=partyCurrentSnapshot();
-  if(event.data===1){snapshot.type='play';partySend(snapshot);}
-  else if(event.data===2){snapshot.type='pause';partySend(snapshot);}
- }else if(partyLastSnapshot&&event.data!==-1){
-  // If a guest uses the local YouTube controls, restore the host's authoritative state.
-  partyApplyPlayback(partyLastSnapshot);
- }
+ if(event.data===1)partySendControl('play');
+ else if(event.data===2)partySendControl('pause');
 }
 async function partyStartRoom(code,isHost){
  if(!partyClient){partyFeedback('Realtime service is not configured yet.');return;}
@@ -1263,7 +1263,7 @@ async function partyStartRoom(code,isHost){
  partyEl('partyEmoteToggle').disabled=false;partyEl('partyEmotePicker').hidden=true;
  partyEl('partyRoomCode').textContent=code;
  partyEl('partyRoom').hidden=false;partyEl('partyActions').hidden=true;
- partyEl('partyHostNote').textContent=isHost?'You are the host. Your play, pause, seek, and video selection control the party.':'The host controls playback. Your player will follow automatically.';
+ partyEl('partyHostNote').textContent=isHost?'Everyone in the party can play, pause, and seek. Only the host changes the selected video.':'Everyone can control play, pause, and seeking. Only the host changes the selected video.';
  partyFeedback(isHost?'Creating your room...':'Joining room...');
  partyChannel=partyClient.channel('gtwc-watch-party-'+code,{config:{private:true,presence:{key:partyUser.id},broadcast:{self:false}}});
  partyChannel.on('presence',{event:'sync'},()=>{
@@ -1284,9 +1284,9 @@ async function partyStartRoom(code,isHost){
   if(isHost){partySend(partyCurrentSnapshot());}
   else partyChannel.send({type:'broadcast',event:'party',payload:{type:'sync-request',hostId:partyHostId}});
   if(partySyncTimer)clearInterval(partySyncTimer);
-  partySyncTimer=setInterval(()=>{
-   if(partyIsHost)partySend({...partyCurrentSnapshot(),type:'tick'});
-  },2500);
+  // Playback changes are broadcast by whichever participant makes them.
+  // No host-only heartbeat, so it cannot override another participant's pause or seek.
+  partySyncTimer=null;
  });
 }
 async function partyCreate(){
