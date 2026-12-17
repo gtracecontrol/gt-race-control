@@ -4,6 +4,7 @@
 window.GTWC_ENTRY_LISTS = window.GTWC_ENTRY_LISTS || {};
 window.GTWC_ENTRY_LISTS['2025-monza'] = {
  season:2025, series:'GT World Challenge Europe', event:'Monza', session:'Endurance Cup',
+ videoIds:['UP0qpxS0uCg','nqOV1JTp4Ak'],
  source:'https://www.gt-world-challenge-europe.com/documents/notice/9294/21-6839632e7d12c71cf468d77f-30-05-2025-07-50.pdf',
  sourceLabel:'Official Monza entry list (v1, 30 May 2025)',
  entries:[
