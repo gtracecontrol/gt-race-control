@@ -1147,7 +1147,7 @@ function renderVideoLibrary(){
 }
 ['librarySearch','libraryType','librarySeries','libraryDuration','libraryViews','libraryOrder'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
 
-partyEl('settingsBackdrop').hidden=false;}
+
 function closeSettings(){partyEl('settingsBackdrop').hidden=true;}
 partyEl('partyAccount').addEventListener('click',e=>{if(!e.target.closest('button'))openSettings();});partyEl('partyAccount').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSettings();}});
 partyEl('settingsClose').addEventListener('click',closeSettings);partyEl('settingsBackdrop').addEventListener('click',e=>{if(e.target===partyEl('settingsBackdrop'))closeSettings();});
