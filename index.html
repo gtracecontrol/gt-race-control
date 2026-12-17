@@ -422,16 +422,32 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 /* Watch Party */
 .header-actions{display:flex;align-items:center;gap:18px}.party-header{display:flex;align-items:center;gap:10px}.party-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;background:#171719;border:1px solid #49302d;color:#f3e9e7;font-size:9px;font-weight:900;letter-spacing:.1em;white-space:nowrap}.party-pill i{width:7px;height:7px;border-radius:50%;background:#da291c;box-shadow:0 0 8px #da291c}.party-pill.active{border-color:#da291c;background:#241615}.party-presence{display:flex;align-items:center;gap:8px;color:#f4f2ed;font-size:10px;font-weight:900}.party-presence[hidden]{display:none}.party-avatars{display:flex;align-items:center}.party-avatar{width:25px;height:25px;border-radius:50%;border:2px solid #111318;object-fit:cover;margin-left:-6px;background:#343941}.party-avatar:first-child{margin-left:0}.party-avatar-fallback{display:grid;place-items:center;color:#fff;font-size:9px;font-weight:900}.party-backdrop{position:fixed;inset:0;z-index:1000;background:#000b;display:grid;place-items:center;padding:16px}.party-backdrop[hidden]{display:none}.party-dialog{width:min(100%,430px);background:#111318;border:1px solid #5b3431;border-top:3px solid #da291c;box-shadow:0 22px 80px #000c;padding:21px;color:#f4f2ed}.party-dialog-head{display:flex;justify-content:space-between;align-items:flex-start}.party-kicker{font-size:9px;font-weight:900;letter-spacing:.16em;color:#e65a50}.party-dialog h2{font-size:25px;margin:5px 0 0;letter-spacing:-.04em}.party-close{font-size:25px;padding:0 5px;background:transparent;border:0;color:#aaa}.party-intro{font-size:11px;color:#aeb4bd;line-height:1.6;margin:12px 0 17px}.party-account{display:flex;align-items:center;gap:10px;padding:11px;background:#191c23;border:1px solid #30333b}.party-account-avatar{width:35px;height:35px;display:grid;place-items:center;border-radius:50%;background:#343941;font-weight:900}.party-account>div:nth-child(2){min-width:0;flex:1}.party-account strong,.party-account small{display:block}.party-account strong{font-size:11px}.party-account small{font-size:9px;color:#969da8;margin-top:3px}.party-account button,.party-join-row button,.party-room-code button{font-size:9px;font-weight:900;letter-spacing:.07em;padding:8px 10px}.party-actions{display:grid;gap:10px;margin-top:14px}.party-primary{background:#da291c!important;border-color:#da291c!important;color:white!important;font-weight:900;letter-spacing:.1em;padding:12px}.party-join-row{display:flex;gap:8px}.party-join-row input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.16em;font-weight:900}.party-room{margin-top:15px}.party-room[hidden]{display:none}.party-room-code{display:flex;align-items:center;justify-content:space-between;background:#191c23;border:1px solid #30333b;padding:12px}.party-room-code small,.party-room-code strong{display:block}.party-room-code small{font-size:8px;color:#9da3ac;letter-spacing:.14em}.party-room-code strong{font-size:24px;letter-spacing:.2em;margin-top:3px}.party-room-status{font-size:10px;color:#aeb4bd;padding:12px 0 7px}.party-members{display:grid;gap:7px}.party-member{display:flex;align-items:center;gap:9px;padding:7px 9px;background:#191c23}.party-member img,.party-member .party-member-fallback{width:28px;height:28px;border-radius:50%;object-fit:cover;background:#343941;display:grid;place-items:center;font-size:10px;font-weight:900}.party-member span{font-size:10px;flex:1}.party-member small{font-size:8px;color:#e9a59e;letter-spacing:.08em}.party-host-note{font-size:9px;line-height:1.5;color:#9299a4;padding:10px 0}.party-leave{width:100%;padding:10px;color:#f2b3ac}.party-feedback{font-size:10px;color:#d4a69f;line-height:1.5;margin-top:13px}.party-config-note{font-size:9px;color:#747d89;line-height:1.55;margin:9px 0 0}.party-config-note a{color:#e5a39d}
 @media(max-width:700px){.header-actions{gap:8px;align-items:flex-end;flex-direction:column}.status{font-size:8px}.party-header{gap:6px}.party-pill{padding:6px 8px;font-size:8px}.party-avatar{width:21px;height:21px}.party-dialog{padding:16px}}
+
+/* Watch Party controls live beside the YouTube broadcast label */
+.broadcast-heading{display:flex;align-items:center;gap:10px;min-height:48px}
+.broadcast-heading>strong{flex:1}
+.broadcast-party-header{flex:0 0 auto;gap:8px}
+.broadcast-party-header .party-pill{padding:6px 9px;font-size:8px}
+.broadcast-party-header .party-avatar{width:23px;height:23px}
+.party-emote-wrap{position:relative}
+.party-emote-button{padding:6px 9px;font-size:8px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
+.party-emote-button:disabled{opacity:.4;cursor:not-allowed}
+.party-emote-picker{position:absolute;z-index:30;right:0;top:calc(100% + 7px);display:flex;gap:4px;padding:6px;background:#111318;border:1px solid #5b3431;box-shadow:0 8px 24px #000b}
+.party-emote-picker[hidden]{display:none}
+.party-emote-picker button{padding:5px 7px;font-size:17px;line-height:1;background:#20232a;border:1px solid #3a3e47}
+.party-emote-layer{position:absolute;inset:0;z-index:20;overflow:hidden;pointer-events:none}
+.party-flying-emote{position:absolute;bottom:12%;font-size:clamp(26px,4vw,46px);line-height:1;filter:drop-shadow(0 3px 5px #000b);animation:partyEmoteFloat 2.6s ease-out forwards;will-change:transform,opacity}
+@keyframes partyEmoteFloat{0%{opacity:0;transform:translate3d(0,20px,0) scale(.55) rotate(-10deg)}12%{opacity:1;transform:translate3d(0,0,0) scale(1.15) rotate(5deg)}70%{opacity:1}100%{opacity:0;transform:translate3d(var(--emote-drift,30px),-230px,0) scale(.8) rotate(18deg)}}
+@media(max-width:760px){.broadcast-heading{flex-wrap:wrap}.broadcast-heading>strong{flex-basis:calc(100% - 90px)}.broadcast-party-header{margin-left:auto}.party-emote-picker{right:0}}
+@media(prefers-reduced-motion:reduce){.party-flying-emote{animation-duration:1ms}}
+
 </style></head>
 <body>
 <header>
  <div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">Global multiclass timing and broadcast dashboard</div></div>
  <div class="header-actions">
   <div class="status" id="headerStatus">● GTWC RACE CONTROL <span style="color:#777">/</span> CALENDAR READY</div>
-  <div class="party-header">
-   <button type="button" class="party-pill" id="partyOpenButton"><i></i><span id="partyPillText">WATCH PARTY</span></button>
-   <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
-  </div>
+
  </div>
 </header>
 <div class="party-backdrop" id="partyBackdrop" hidden>
@@ -489,8 +505,12 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  </div>
   <div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
-  <div class="head broadcast-heading"><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span></div>
-  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div></div>
+  <div class="head broadcast-heading"><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span><div class="party-header broadcast-party-header">
+   <button type="button" class="party-pill" id="partyOpenButton"><i></i><span id="partyPillText">WATCH PARTY</span></button>
+   <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
+   <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div>
+  </div></div>
+  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
 <aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
@@ -1110,6 +1130,7 @@ function partyAvatar(user){const m=user?.user_metadata||{};return m.avatar_url||
 function partyInitials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?';}
 function partySetAccount(user){
  partyUser=user||null;
+ partyEl('partyEmoteToggle').disabled=!partyChannel;
  partyEl('partyAccountName').textContent=user?partyName(user):'Not signed in';
  partyEl('partyAccountHint').textContent=user?'Google account connected':'Sign in with Google to use your account photo.';
  partyEl('partyAccountAvatar').innerHTML='';
@@ -1167,6 +1188,24 @@ function partySend(payload){
  if(!partyChannel||!partyIsHost)return;
  partyChannel.send({type:'broadcast',event:'party',payload:{...payload,hostId:partyUser.id,at:Date.now()}});
 }
+
+function partyShowEmote(emoji){
+ const layer=partyEl('partyEmoteLayer');
+ if(!layer)return;
+ const item=document.createElement('span');
+ item.className='party-flying-emote';
+ item.textContent=emoji;
+ item.style.left=(12+Math.random()*76)+'%';
+ item.style.setProperty('--emote-drift',((Math.random()-.5)*100)+'px');
+ layer.appendChild(item);
+ item.addEventListener('animationend',()=>item.remove(),{once:true});
+ setTimeout(()=>item.remove(),3000);
+}
+function partySendEmote(emoji){
+ if(!partyChannel||!partyUser)return;
+ partyShowEmote(emoji);
+ partyChannel.send({type:'broadcast',event:'party',payload:{type:'emote',emoji,hostId:partyUser.id,at:Date.now()}});
+}
 function partyCurrentSnapshot(){
  let videoId=pendingVideoId;
  if(ytPlayer&&typeof ytPlayer.getVideoData==='function'){try{videoId=ytPlayer.getVideoData()?.video_id||videoId;}catch(ignore){}}
@@ -1202,6 +1241,7 @@ function partyHandleMessage(payload){
   partyLastSnapshot={...payload,state:0,time:0};
   partyApplyPlayback(partyLastSnapshot);return;
  }
+ if(payload.type==='emote'&&typeof payload.emoji==='string'&&['🎉','❤️','😂','🔥','🏎️'].includes(payload.emoji)){partyShowEmote(payload.emoji);return;}
  if(['snapshot','tick','play','pause'].includes(payload.type))partyApplyPlayback(payload);
 }
 function onYouTubeStateChange(event){
@@ -1220,6 +1260,7 @@ async function partyStartRoom(code,isHost){
  if(!partyUser){partyFeedback('Sign in with Google first.');return;}
  if(partyChannel)await partyLeave(false);
  partyRoomCode=code;partyIsHost=isHost;partyHostId=isHost?partyUser.id:'';
+ partyEl('partyEmoteToggle').disabled=false;partyEl('partyEmotePicker').hidden=true;
  partyEl('partyRoomCode').textContent=code;
  partyEl('partyRoom').hidden=false;partyEl('partyActions').hidden=true;
  partyEl('partyHostNote').textContent=isHost?'You are the host. Your play, pause, seek, and video selection control the party.':'The host controls playback. Your player will follow automatically.';
@@ -1264,9 +1305,12 @@ async function partyLeave(resetFeedback=true){
  partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;
  partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');
  partyEl('partyAvatars').innerHTML='';
+ partyEl('partyEmoteToggle').disabled=true;partyEl('partyEmotePicker').hidden=true;
  if(resetFeedback)partyFeedback('You left the party.');
 }
 partyEl('partyOpenButton').addEventListener('click',partyOpen);
+partyEl('partyEmoteToggle').addEventListener('click',()=>{if(!partyChannel)return;partyEl('partyEmotePicker').hidden=!partyEl('partyEmotePicker').hidden;});
+partyEl('partyEmotePicker').querySelectorAll('[data-emote]').forEach(button=>button.addEventListener('click',()=>{partySendEmote(button.dataset.emote);partyEl('partyEmotePicker').hidden=true;}));
 partyEl('partyCloseButton').addEventListener('click',partyCloseDialog);
 partyEl('partyBackdrop').addEventListener('click',event=>{if(event.target===partyEl('partyBackdrop'))partyCloseDialog();});
 partyEl('partySignInButton').addEventListener('click',partySignIn);
