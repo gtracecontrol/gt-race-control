@@ -555,7 +555,16 @@ async function identifyEventFromVideo(videoId){
  const entryList=window.GTWC_ENTRY_LISTS?.[activeEntryKey];
  if(entryList||video){
   const videoDate=video?.date||'';
-  const eventName=entryList?.event||video?.circuit||videoTitle||'Historical GTWC event';
+  const rawEventName=video?.circuit||videoTitle||'Historical GTWC event';
+  const cleanedEventName=String(rawEventName)
+   .replace(/^(?:LIVE|REPLAY|HIGHLIGHTS?|EXTENDED HIGHLIGHTS|FULL RACE)\s*[|I:-]*\s*/i,'')
+   .replace(/^(?:RACE)\s*(?:[123]|ONE|TWO)?\s*[|I:-]*\s*/i,'')
+   .replace(/^SRO GT Cup\s*[|I:-]\s*/i,'')
+   .replace(/\s+\d{1,2}\s+[A-Za-z]+\s+20\d{2}.*$/i,'')
+   .replace(/\s+20(?:25|26|27)\b.*$/i,'')
+   .replace(/\s+RACE\s*(?:[12]|ONE|TWO)\s*$/i,'')
+   .replace(/^[|I\s]+/,'').trim();
+  const eventName=entryList?.event||cleanedEventName||'Historical GTWC event';
   const season=Number(entryList?.season)||year;
   const region=String(video?.series||entryList?.series||'').toLowerCase();
   const regionSlug=region.includes('europe')?'europe':region.includes('america')?'america':region.includes('asia')?'asia':'australia';
