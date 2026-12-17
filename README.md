@@ -39,3 +39,8 @@ GitHub Pages deploys automatically on pushes to `main`. No API keys or secrets a
 - Dataset: `data/entries/2025-monza.js`. The Monza full-race library item loads this dataset automatically.
 - Driver category codes: P = Platinum, G = Gold, S = Silver, B = Bronze. These are separate from the car's overall entry class.
 - Additional 2025 event lists should be added as separate event-specific datasets. Do not reuse a season-wide lineup when an event-specific list exists, because driver lineups can change between rounds.
+
+
+## Watch Party
+
+The dashboard includes a lightweight Watch Party interface with room codes, Google profile avatars, a four-person limit, and host-led YouTube playback synchronization. It requires a Supabase project and Google sign-in provider. Follow [WATCH_PARTY_SETUP.md](WATCH_PARTY_SETUP.md) and populate `party-config.js` before creating rooms.
