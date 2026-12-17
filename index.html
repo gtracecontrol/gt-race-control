@@ -547,6 +547,29 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
 .broadcast-screen:before{content:"";position:absolute;z-index:10;left:0;right:0;top:0;height:4px;background:var(--gt-gradient,linear-gradient(90deg,var(--gt-red),var(--gt-red-hot),var(--gt-orange)));pointer-events:none}
 .broadcast-screen .video{outline:1px solid color-mix(in srgb,var(--gt-red) 28%,transparent);outline-offset:-1px}
 .event-briefing{border-top-color:var(--gt-red)}
+
+.app-tabs-actions{display:flex;align-items:center;gap:10px;margin-left:auto;flex:0 0 auto}
+.youtube-nav-loader{display:flex;align-items:center;gap:0;width:clamp(190px,24vw,320px);height:32px;border:1px solid #3a414d;border-radius:4px;background:#11141a;overflow:hidden}
+.youtube-nav-loader:focus-within{border-color:var(--gt-red);box-shadow:0 0 0 2px color-mix(in srgb,var(--gt-red) 13%,transparent)}
+.youtube-nav-loader input{width:100%;min-width:0;height:100%;padding:0 9px;border:0!important;outline:0!important;background:transparent!important;color:#f4f5f7;font-size:10px}
+.youtube-nav-loader input::placeholder{color:#7f8793}
+.youtube-nav-loader button{height:100%;padding:0 10px;border:0;border-left:1px solid #303640;border-radius:0;background:#1b1f26;color:#e9eaed;font-size:9px;font-weight:900;white-space:nowrap}
+.youtube-nav-loader button:hover{background:#292e37}
+.youtube-heading-top{display:flex;flex-direction:column;gap:7px}
+.youtube-heading-title-row{display:flex;align-items:center;gap:14px}
+.youtube-heading-title-row h1{margin:0}
+.youtube-heading-title-row .youtube-nav-search{width:clamp(200px,28vw,340px);height:34px;margin:0}
+.youtube-heading-top>.sub{margin:0}
+.youtube-tab-heading{align-items:flex-start}
+@media(max-width:700px){
+ .app-tabs-actions{gap:5px}
+ .youtube-nav-loader{width:clamp(105px,29vw,180px);height:29px}
+ .youtube-nav-loader input{font-size:9px;padding:0 5px}
+ .youtube-nav-loader button{padding:0 6px;font-size:8px}
+ .youtube-heading-title-row{gap:8px;flex-wrap:wrap}
+ .youtube-heading-title-row .youtube-nav-search{width:min(62vw,300px);height:31px}
+}
+
 </style></head>
 <body>
 <header>
@@ -564,9 +587,12 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
  <div class="app-tabs-left">
   <button type="button" class="app-tab selected" id="tabGtRace" role="tab" aria-selected="true" aria-controls="gtRaceContent" data-tab="gt"><span class="app-tab-icon">🏁</span> GT RACE CONTROL</button>
   <button type="button" class="app-tab" id="tabYoutube" role="tab" aria-selected="false" aria-controls="youtubeContent" data-tab="youtube"><span class="app-tab-icon">▶</span> YOUTUBE</button>
-  <form class="youtube-nav-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form>
+
  </div>
- <button type="button" class="party-pill global-party-button" id="globalPartyOpenButton"><i></i><span id="globalPartyPillText">WATCH PARTY</span></button>
+ <div class="app-tabs-actions">
+  <div class="youtube-nav-loader"><input id="youtubeTabUrl" type="url" placeholder="Paste YouTube link..." aria-label="YouTube video URL"><button type="button" id="youtubeTabLoad">LOAD</button></div>
+  <button type="button" class="party-pill global-party-button" id="globalPartyOpenButton"><i></i><span id="globalPartyPillText">WATCH PARTY</span></button>
+ </div>
 </nav>
 <div class="settings-backdrop" id="settingsBackdrop" hidden><section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-head"><div><div class="eyebrow">YOUR CLUB ACCOUNT</div><h2 id="settingsTitle">Profile & Preferences</h2><div class="settings-note" id="settingsAccountLabel"></div></div><button type="button" id="settingsClose" aria-label="Close settings">×</button></div>
 <div class="settings-section"><h3>PROFILE</h3><form id="settingsUsernameForm"><div class="settings-field"><label for="settingsUsername">Username</label><div class="settings-inline"><input id="settingsUsername" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><button type="submit" id="settingsUsernameSave">SAVE</button></div></div></form><div class="settings-note">Friends use your username to find and invite you.</div></div>
@@ -640,10 +666,9 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
  </div>
  </div>
  <section id="youtubeContent" class="youtube-tab-content" hidden>
-  <div class="youtube-tab-heading"><div><div class="eyebrow">WATCH TOGETHER</div><h1>YouTube</h1><p class="sub">Load any embeddable YouTube video and watch it in sync with your party.</p></div></div>
+  <div class="youtube-tab-heading"><div class="youtube-heading-top"><div class="youtube-heading-title"><div class="eyebrow">WATCH TOGETHER</div><div class="youtube-heading-title-row"><h1>YouTube</h1><form class="youtube-nav-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form></div></div><p class="sub">Load any embeddable YouTube video and watch it in sync with your party.</p></div></div>
   <div class="youtube-search-status" id="youtubeSearchStatus" role="status"></div>
    <div class="youtube-search-results" id="youtubeSearchResults"></div>
-  <div class="youtube-tab-loader"><input id="youtubeTabUrl" type="url" placeholder="Or paste a YouTube video, Shorts, or live URL..." aria-label="YouTube video URL"><button type="button" id="youtubeTabLoad">LOAD VIDEO</button></div>
   <div class="youtube-tab-note">The player, Watch Party room, reactions, and playback controls are shared with GT Race Control. Switching tabs will not leave your party.</div>
  </section>
   <div class="broadcast-layout" id="broadcastLayout">
