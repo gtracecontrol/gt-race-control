@@ -27,3 +27,13 @@ The dashboard links to official event entry lists and live pages. Driver, team, 
 ## Publish
 
 GitHub Pages deploys automatically on pushes to `main`. No API keys or secrets are required for the current static dashboard.
+
+
+## 2025 driver directory
+
+- The broadcast remains the source for live positions and timing. The dashboard does not calculate or imitate live timing.
+- The driver directory displays the selected video's event entry list, grouped by car, with car number, team, manufacturer/model, overall entry class, driver names, driver category, and nationality.
+- The first verified event dataset is the 2025 GT World Challenge Europe Monza Endurance Cup entry list (59 cars / 177 driver slots), sourced from the official SRO entry-list PDF posted 30 May 2025.
+- Dataset: `data/entries/2025-monza.js`. The Monza full-race library item loads this dataset automatically.
+- Driver category codes: P = Platinum, G = Gold, S = Silver, B = Bronze. These are separate from the car's overall entry class.
+- Additional 2025 event lists should be added as separate event-specific datasets. Do not reuse a season-wide lineup when an event-specific list exists, because driver lineups can change between rounds.
