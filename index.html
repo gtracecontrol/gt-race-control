@@ -736,6 +736,37 @@ html.page-scrolling::-webkit-scrollbar-thumb{background:#626873;border:2px solid
  #broadcastLayout.youtube-mode .broadcast-party-header{order:3;margin-left:auto}
 }
 
+
+/* Correct the YouTube layout offset: an older centering rule left a
+   translateX(-50%) on the full-width layout after its margins were reset. */
+#broadcastLayout.youtube-mode{
+ width:calc(100% - 24px)!important;
+ max-width:1800px!important;
+ margin:18px auto 28px!important;
+ padding:0!important;
+ transform:none!important;
+ left:auto!important;
+ right:auto!important;
+ box-sizing:border-box!important;
+}
+#broadcastLayout.youtube-mode .broadcast-panel{
+ width:100%!important;
+ max-width:none!important;
+ margin:0!important;
+ transform:none!important;
+ box-sizing:border-box!important;
+}
+#broadcastLayout.youtube-mode .broadcast-screen,
+#broadcastLayout.youtube-mode .broadcast-screen .video{
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ box-sizing:border-box!important;
+}
+@media(max-width:700px){
+ #broadcastLayout.youtube-mode{width:calc(100% - 12px)!important;margin:8px auto 24px!important}
+}
+
 </style></head>
 <body>
 <header>
