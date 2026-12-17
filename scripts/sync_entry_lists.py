@@ -224,6 +224,17 @@ def main():
     videos = videos_from_sources()
     events = {}
     video_map = {}
+    # Preserve the hand-verified Monza list even when the noticeboard scraper
+    # cannot parse that PDF revision. This also guarantees a valid manifest.
+    monza_file = OUT / "2025-monza.js"
+    if monza_file.exists():
+        monza_ids = ["UP0qpxS0uCg", "nqOV1JTp4Ak"]
+        events["2025-monza"] = {
+            "file": "2025-monza.js", "event": "Monza", "season": 2025,
+            "series": "europe", "videoIds": monza_ids
+        }
+        for video_id in monza_ids:
+            video_map[video_id] = "2025-monza"
     for board in sorted(found, key=lambda x: (x["region"], x["year"], x["meeting_id"])):
         region, year = board["region"], board["year"]
         event = re.sub(r"\s+20(?:25|26)$", "", board["title"], flags=re.I).strip()
