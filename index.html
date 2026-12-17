@@ -1768,6 +1768,7 @@ applyPreferences();
  const button=document.getElementById('youtubeSearchButton');
  const status=document.getElementById('youtubeSearchStatus');
  const results=document.getElementById('youtubeSearchResults');
+ document.addEventListener('click',event=>{if(!form.contains(event.target))input.blur();});
  const modeButtons=[...document.querySelectorAll('[data-search-type]')];
  let searchType='video';
  modeButtons.forEach(modeButton=>modeButton.addEventListener('click',()=>{
