@@ -34,7 +34,7 @@ alter table public.gtwc_xp_activity enable row level security;
 revoke all on public.gtwc_xp_activity from anon, authenticated;
 
 create or replace function public.gtwc_maintain_monthly_cinnamoroll_collection()
-returns void language plpgsql security definer set search_path=public as $
+returns void language plpgsql security definer set search_path=public as $$
 begin
   if auth.uid() is null then return; end if;
   update public.gtwc_profiles
@@ -45,19 +45,19 @@ begin
      and (cinnamoroll_collection_reset_version<1
        or cinnamoroll_collection_month<date_trunc('month',now())::date);
 end;
-$;
+$$;
 
 drop function if exists public.gtwc_get_my_profile();
 create function public.gtwc_get_my_profile()
 returns table(username text,display_name text,avatar_url text,watch_xp bigint,watch_minutes bigint,cinnamoroll_enabled boolean,last_cinnamoroll_bonus_at timestamptz,is_admin boolean,cinnamoroll_collection jsonb,last_test_flyby_at timestamptz)
-language plpgsql security definer set search_path=public as $
+language plpgsql security definer set search_path=public as $$
 begin
   perform public.gtwc_maintain_monthly_cinnamoroll_collection();
   return query
   select p.username,p.display_name,p.avatar_url,p.watch_xp,p.watch_minutes,p.cinnamoroll_enabled,p.last_cinnamoroll_bonus_at,p.is_admin,p.cinnamoroll_collection,p.last_test_flyby_at
   from public.gtwc_profiles p where p.user_id=auth.uid();
 end;
-$;
+$$;
 
 drop function if exists public.gtwc_award_watch_minute();
 drop function if exists public.gtwc_award_watch_minute(text);
