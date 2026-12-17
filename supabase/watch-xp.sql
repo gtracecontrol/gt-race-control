@@ -147,6 +147,7 @@ returns jsonb language plpgsql security definer set search_path=public as $$
 declare current_profile public.gtwc_profiles%rowtype; already_owned boolean;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
+  perform public.gtwc_maintain_monthly_cinnamoroll_collection();
   if p_collectible_id not in ('classic','angel','swing','carousel','cupcake','witch','teacup','flower','icecream','strawberry') then
     raise exception 'Unknown Cinnamoroll collectible.';
   end if;
@@ -182,7 +183,6 @@ end;
 $$;
 
 revoke all on function public.gtwc_get_my_profile() from public;
-revoke all on function public.gtwc_award_watch_minute(text) from public;
 revoke all on function public.gtwc_award_watch_minute(text,numeric) from public;
 revoke all on function public.gtwc_maintain_monthly_cinnamoroll_collection() from public;
 revoke all on function public.gtwc_get_xp_log() from public;
