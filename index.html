@@ -406,7 +406,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 </header>
 <main>
  <section class="top">
-  <div><div class="eyebrow">GT WORLD CHALLENGE · GLOBAL</div><h1>Race Control</h1><div class="sub" id="pageSub">Select a championship or event. The dashboard will adapt to the selected round.</div></div>
+  <div><div class="eyebrow">GT WORLD CHALLENGE · GLOBAL</div><h1>Race Control</h1></div>
   <div class="controls">
    <input id="youtubeUrl" value="" placeholder="Paste a YouTube race URL..." aria-label="YouTube video URL">
    <button id="loadGtWorldLive" type="button">GTWORLD LIVE</button>
@@ -710,7 +710,6 @@ function renderEvent(e){
  document.getElementById('topEventLocation').textContent=e.country||'--';
  document.getElementById('topEventDates').textContent=dateRange(e);
  document.getElementById('topEventRound').textContent=e.round||'--';
- document.getElementById('pageSub').textContent=e.series+' · '+e.event+' · '+e.country;
  document.getElementById('headerStatus').innerHTML='● GTWC RACE CONTROL <span style="color:#777">/</span> '+state;
  document.getElementById('eventState').textContent=state;
  setLinks('eventLinks',[['Official championship calendar',e.calendarUrl],['Official event and circuit information',e.calendarUrl]]);
