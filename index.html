@@ -464,9 +464,17 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
   </div>
   <section class="party-social" id="partySocial" hidden>
    <div class="party-social-heading"><strong>FRIENDS</strong><span id="partyFriendsCount">0 friends</span></div>
+   <div class="party-username-setup" id="partyUsernameSetup" hidden>
+    <div class="party-social-subhead">CHOOSE YOUR USERNAME</div>
+    <p class="party-social-empty">Pick a unique username. Friends will use it to find you.</p>
+    <form class="party-add-friend" id="partyUsernameForm">
+     <input id="partyUsernameInput" type="text" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" placeholder="3-20 letters, numbers or _" aria-label="Choose username" required>
+     <button type="submit">CLAIM</button>
+    </form>
+   </div>
    <form class="party-add-friend" id="partyAddFriendForm">
-    <input id="partyFriendEmail" type="email" autocomplete="email" placeholder="Friend's Google account email" aria-label="Friend's Google account email" required>
-    <button type="submit">ADD</button>
+     <input id="partyFriendEmail" type="text" maxlength="21" autocomplete="off" placeholder="Add friend by username" aria-label="Friend's username" required>
+     <button type="submit">ADD</button>
    </form>
    <div class="party-social-message" id="partySocialMessage" aria-live="polite"></div>
    <div class="party-social-section" id="partyIncomingRequests"></div>
@@ -1156,7 +1164,7 @@ function partySetAccount(user){
 }
 
 // Friends, online presence, and direct Watch Party invitations.
-let partyFriends=[],partyOnlineUsers={},partySocialChannel=null,partySocialRefreshTimer=null;
+let partyProfile=null,partyFriends=[],partyOnlineUsers={},partySocialChannel=null,partySocialRefreshTimer=null;
 function partySocialMessage(message){const el=partyEl('partySocialMessage');if(el)el.textContent=message||'';}
 function partySocialAvatar(name,url){
  if(url){const img=document.createElement('img');img.src=url;img.alt='';img.referrerPolicy='no-referrer';return img;}
@@ -1164,36 +1172,47 @@ function partySocialAvatar(name,url){
 }
 async function partyRefreshSocial(){
  if(!partyClient||!partyUser)return;
- const [friendsResult,requestsResult,invitesResult]=await Promise.all([
+ const [profileResult,friendsResult,requestsResult,invitesResult]=await Promise.all([
+  partyClient.rpc('gtwc_get_my_profile'),
   partyClient.rpc('gtwc_list_friends'),
   partyClient.rpc('gtwc_list_incoming_friend_requests'),
-  partyClient.from('gtwc_party_invites').select('id,from_user,room_code,created_at,expires_at').eq('to_user',partyUser.id).eq('status','pending').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false})
+  partyClient.rpc('gtwc_list_incoming_party_invites')
  ]);
- if(friendsResult.error||requestsResult.error||invitesResult.error){const err=friendsResult.error||requestsResult.error||invitesResult.error;partySocialMessage('Could not refresh Friends: '+err.message);return;}
+ if(profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error){const err=profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error;partySocialMessage('Could not refresh Friends: '+err.message);return;}
+ partyProfile=profileResult.data?.[0]||null;
+ const needsUsername=!partyProfile?.username;
+ partyEl('partyUsernameSetup').hidden=!needsUsername;
+ partyEl('partyAddFriendForm').hidden=needsUsername;
+ partyEl('partyIncomingRequests').hidden=needsUsername;
+ partyEl('partyIncomingInvites').hidden=needsUsername;
+ partyEl('partyFriendsList').parentElement.hidden=needsUsername;
+ if(needsUsername){partyEl('partyFriendsCount').textContent='Choose a username to get started';return;}
+ partyEl('partyAccountName').textContent='@'+partyProfile.username;
+ partyEl('partyAccountHint').textContent='GT Race Control username';
  partyFriends=friendsResult.data||[];
  partyEl('partyFriendsCount').textContent=partyFriends.length+' friend'+(partyFriends.length===1?'':'s');
  const requestWrap=partyEl('partyIncomingRequests');requestWrap.innerHTML='';
  (requestsResult.data||[]).forEach(req=>{
   const row=document.createElement('div');row.className='party-social-row';
-  row.appendChild(partySocialAvatar(req.display_name,req.avatar_url));const label=document.createElement('div');label.className='party-social-name';label.textContent=req.display_name||'Unknown user';const sub=document.createElement('small');sub.textContent='Friend request · Accept to add this person.';label.appendChild(sub);row.appendChild(label);
+  row.appendChild(partySocialAvatar(req.username,req.avatar_url));const label=document.createElement('div');label.className='party-social-name';label.textContent=req.username?'@'+req.username:'Unknown user';const sub=document.createElement('small');sub.textContent='Friend request · Accept to add this person.';label.appendChild(sub);row.appendChild(label);
   [['ACCEPT','accepted'],['DECLINE','declined']].forEach(([text,decision])=>{const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.addEventListener('click',async()=>{btn.disabled=true;const {error}=await partyClient.rpc('gtwc_respond_friend_request',{request_id:req.id,decision});if(error)partySocialMessage(error.message);else partySocialMessage(decision==='accepted'?'Friend added.':'Request declined.');await partyRefreshSocial();});row.appendChild(btn);});
   requestWrap.appendChild(row);
  });
  if(!(requestsResult.data||[]).length)requestWrap.innerHTML='';
  const inviteWrap=partyEl('partyIncomingInvites');inviteWrap.innerHTML='';
  (invitesResult.data||[]).forEach(inv=>{
-  const row=document.createElement('div');row.className='party-social-row';
-  const label=document.createElement('div');label.className='party-social-name';label.textContent='Watch Party invitation';const sub=document.createElement('small');sub.textContent='Room '+inv.room_code+' · expires soon';label.appendChild(sub);row.appendChild(label);
+  const row=document.createElement('div');row.className='party-social-row';row.appendChild(partySocialAvatar(inv.username,inv.avatar_url));
+  const label=document.createElement('div');label.className='party-social-name';label.textContent='@'+(inv.username||'Unknown');const sub=document.createElement('small');sub.textContent='invited you to a Watch Party · Room '+inv.room_code;label.appendChild(sub);row.appendChild(label);
   [['JOIN','accepted'],['DECLINE','declined']].forEach(([text,decision])=>{const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.addEventListener('click',async()=>{btn.disabled=true;const {data,error}=await partyClient.rpc('gtwc_respond_party_invite',{invite_id:inv.id,decision});if(error){partySocialMessage(error.message);btn.disabled=false;return;}if(decision==='accepted'){partyCloseDialog();await partyStartRoom(data?.[0]?.room_code||inv.room_code,false);}else{partySocialMessage('Invitation declined.');await partyRefreshSocial();}});row.appendChild(btn);});
   inviteWrap.appendChild(row);
  });
  const list=partyEl('partyFriendsList');list.innerHTML='';
- if(!partyFriends.length){list.innerHTML='<div class="party-social-empty">No friends yet. Add someone by their Google account email.</div>';return;}
+ if(!partyFriends.length){list.innerHTML='<div class="party-social-empty">No friends yet. Add someone by their @username.</div>';return;}
  partyFriends.forEach(friend=>{
-  const online=!!partyOnlineUsers[friend.user_id];const row=document.createElement('div');row.className='party-social-row';row.appendChild(partySocialAvatar(friend.display_name,friend.avatar_url));
-  const label=document.createElement('div');label.className='party-social-name';const status=document.createElement('small');status.innerHTML='<span class="'+(online?'party-online-dot':'party-offline-dot')+'"></span>'+(online?'ONLINE':'OFFLINE');label.textContent=friend.display_name||'Friend';label.appendChild(status);row.appendChild(label);
+  const online=!!partyOnlineUsers[friend.user_id];const row=document.createElement('div');row.className='party-social-row';row.appendChild(partySocialAvatar(friend.username,friend.avatar_url));
+  const label=document.createElement('div');label.className='party-social-name';const status=document.createElement('small');status.innerHTML='<span class="'+(online?'party-online-dot':'party-offline-dot')+'"></span>'+(online?'ONLINE':'OFFLINE');label.textContent=friend.username?'@'+friend.username:'Friend';label.appendChild(status);row.appendChild(label);
   const invite=document.createElement('button');invite.type='button';invite.textContent='INVITE';invite.disabled=!online||!partyChannel;invite.title=!partyChannel?'Create a party first':!online?'Friend is offline':'Invite to your party';
-  invite.addEventListener('click',async()=>{if(!partyChannel||!partyRoomCode){partySocialMessage('Create a Watch Party first, then invite your friend.');return;}invite.disabled=true;const {error}=await partyClient.rpc('gtwc_send_party_invite',{friend_id:friend.user_id,room_code:partyRoomCode});partySocialMessage(error?'Invite failed: '+error.message:'Party invitation sent to '+(friend.display_name||'your friend')+'.');invite.disabled=!partyChannel;});
+  invite.addEventListener('click',async()=>{if(!partyChannel||!partyRoomCode){partySocialMessage('Create a Watch Party first, then invite your friend.');return;}invite.disabled=true;const {error}=await partyClient.rpc('gtwc_send_party_invite',{friend_id:friend.user_id,room_code:partyRoomCode});partySocialMessage(error?'Invite failed: '+error.message:'Party invitation sent to '+('@'+friend.username||'your friend')+'.');invite.disabled=!partyChannel;});
   row.appendChild(invite);list.appendChild(row);
  });
 }
@@ -1210,7 +1229,7 @@ async function partyStartSocial(){
  });
  partySocialChannel.subscribe(async status=>{
   if(status!=='SUBSCRIBED')return;
-  await partySocialChannel.track({user_id:partyUser.id,name:partyName(partyUser),avatar:partyAvatar(partyUser)});
+  await partySocialChannel.track({user_id:partyUser.id,name:partyProfile?.username||'Racer',avatar:partyAvatar(partyUser)});
  });
  if(!partyClient.__gtwcSocialDbSubscription){
   partyClient.__gtwcSocialDbSubscription=partyClient.channel('gtwc-social-db-changes')
@@ -1226,11 +1245,19 @@ async function partyStopSocial(){
  if(partySocialChannel){try{await partySocialChannel.untrack();await partySocialChannel.unsubscribe();}catch(ignore){}partySocialChannel=null;}
  partyOnlineUsers={};partyFriends=[];partyEl('partySocial').hidden=true;
 }
-partyEl('partyAddFriendForm').addEventListener('submit',async event=>{
+partyEl('partyUsernameForm').addEventListener('submit',async event=>{
+  event.preventDefault();if(!partyUser)return;
+  const username=partyEl('partyUsernameInput').value.trim().replace(/^@/,'').toLowerCase();
+  const button=event.submitter;if(button)button.disabled=true;
+  const {error}=await partyClient.rpc('gtwc_set_username',{requested_username:username});
+  if(error)partySocialMessage(error.message);else{partySocialMessage('Username claimed. Welcome, @'+username+'!');partyEl('partyUsernameInput').value='';}
+  if(button)button.disabled=false;await partyRefreshSocial();
+ });
+ partyEl('partyAddFriendForm').addEventListener('submit',async event=>{
  event.preventDefault();if(!partyUser){partySocialMessage('Sign in first.');return;}
- const email=partyEl('partyFriendEmail').value.trim();if(!email)return;
+ const username=partyEl('partyFriendEmail').value.trim().replace(/^@/,'');if(!username)return;
  const button=event.submitter; if(button)button.disabled=true;
- const {error}=await partyClient.rpc('gtwc_send_friend_request',{lookup_email:email});
+ const {error}=await partyClient.rpc('gtwc_send_friend_request',{lookup_username:username});
  if(error)partySocialMessage(error.message);else{partySocialMessage('Friend request sent.');partyEl('partyFriendEmail').value='';}
  if(button)button.disabled=false;await partyRefreshSocial();
 });
