@@ -2,6 +2,10 @@ name: Sync GTWC event driver directories
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "scripts/sync_entry_lists.py"
+      - ".github/workflows/sync-entry-lists.yml"
   schedule:
     - cron: "41 9 1 * *"
 
