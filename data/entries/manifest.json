@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T01:38:22+00:00",
+  "generatedAt": "2026-12-17T01:40:03+00:00",
   "source": "Official SRO regional event noticeboards and event entry-list PDFs",
   "events": {
     "2025-monza": {
@@ -11,10 +11,211 @@
         "UP0qpxS0uCg",
         "nqOV1JTp4Ak"
       ]
+    },
+    "2025-sonoma-raceway": {
+      "file": "2025-sonoma-raceway.js",
+      "event": "Sonoma Raceway",
+      "season": 2025,
+      "series": "america",
+      "videoIds": [
+        "MfzjOTu5IgA",
+        "s8caW8df6Oc"
+      ]
+    },
+    "2025-circuit-of-the-americas": {
+      "file": "2025-circuit-of-the-americas.js",
+      "event": "Circuit of the Americas",
+      "season": 2025,
+      "series": "america",
+      "videoIds": [
+        "MAYoDMqB2SE",
+        "bW1UrKL_cuA"
+      ]
+    },
+    "2025-sebring-international-raceway": {
+      "file": "2025-sebring-international-raceway.js",
+      "event": "Sebring International Raceway",
+      "season": 2025,
+      "series": "america",
+      "videoIds": [
+        "3dJZFtL2Fvs",
+        "YnBmliyhsns"
+      ]
+    },
+    "2026-sonoma-raceway": {
+      "file": "2026-sonoma-raceway.js",
+      "event": "Sonoma Raceway",
+      "season": 2026,
+      "series": "america",
+      "videoIds": [
+        "uqLk1jGZYrk"
+      ]
+    },
+    "2025-phillip-island-grand-prix-circuit": {
+      "file": "2025-phillip-island-grand-prix-circuit.js",
+      "event": "Phillip Island Grand Prix Circuit",
+      "season": 2025,
+      "series": "australia",
+      "videoIds": [
+        "De2sBqqpXps",
+        "SQLyT7dRae8"
+      ]
+    },
+    "2025-sydney-motorsport-park": {
+      "file": "2025-sydney-motorsport-park.js",
+      "event": "Sydney Motorsport Park",
+      "season": 2025,
+      "series": "australia",
+      "videoIds": [
+        "BtOY01BqMyU",
+        "E3s5GFgfIsY",
+        "G12jCNce10o",
+        "VWbzSvrlSlo"
+      ]
+    },
+    "2025-queensland-raceway": {
+      "file": "2025-queensland-raceway.js",
+      "event": "Queensland Raceway",
+      "season": 2025,
+      "series": "australia",
+      "videoIds": [
+        "f_7yb99R2Qw",
+        "jgLOgAWugRE"
+      ]
+    },
+    "2025-sandown-international-raceway": {
+      "file": "2025-sandown-international-raceway.js",
+      "event": "Sandown International Raceway",
+      "season": 2025,
+      "series": "australia",
+      "videoIds": [
+        "NtNocJGjYGE",
+        "XVrq_zsNgd4",
+        "cQwZ-dJtv_k"
+      ]
+    },
+    "2025-shell-v-power-motorsport-park-the-bend": {
+      "file": "2025-shell-v-power-motorsport-park-the-bend.js",
+      "event": "Shell V-Power Motorsport Park (The Bend)",
+      "season": 2025,
+      "series": "australia",
+      "videoIds": [
+        "5JerBNQPjBQ",
+        "BtOY01BqMyU",
+        "E3s5GFgfIsY",
+        "G12jCNce10o",
+        "yRiJPSDJpyg"
+      ]
+    },
+    "2025-hampton-downs": {
+      "file": "2025-hampton-downs.js",
+      "event": "Hampton Downs",
+      "season": 2025,
+      "series": "australia",
+      "videoIds": [
+        "aNhpBFB3iDs",
+        "zEgGCZuvMUw"
+      ]
+    },
+    "2026-phillip-island-grand-prix-circuit": {
+      "file": "2026-phillip-island-grand-prix-circuit.js",
+      "event": "Phillip Island Grand Prix Circuit",
+      "season": 2026,
+      "series": "australia",
+      "videoIds": [
+        "LCp1-QaUXT0",
+        "NeI6llF6CXk"
+      ]
+    },
+    "2026-sydney-motorsport-park": {
+      "file": "2026-sydney-motorsport-park.js",
+      "event": "Sydney Motorsport Park",
+      "season": 2026,
+      "series": "australia",
+      "videoIds": [
+        "LP4GPO3EOEE",
+        "T7j_9SXZFB0"
+      ]
+    },
+    "2026-queensland-raceway": {
+      "file": "2026-queensland-raceway.js",
+      "event": "Queensland Raceway",
+      "season": 2026,
+      "series": "australia",
+      "videoIds": [
+        "Az4i_27a9t4",
+        "m3MUFtjWwB0"
+      ]
+    },
+    "2026-hidden-valley-raceway": {
+      "file": "2026-hidden-valley-raceway.js",
+      "event": "Hidden Valley Raceway",
+      "season": 2026,
+      "series": "australia",
+      "videoIds": [
+        "8SBLCwK7GbQ",
+        "sNjxajO2YAc"
+      ]
+    },
+    "2026-adelaide-parklands-circuit": {
+      "file": "2026-adelaide-parklands-circuit.js",
+      "event": "Adelaide Parklands Circuit",
+      "season": 2026,
+      "series": "australia",
+      "videoIds": [
+        "0KDErANhAz0",
+        "3F2TfFvpPY8"
+      ]
+    },
+    "2026-shell-v-power-motorsport-park-the-bend": {
+      "file": "2026-shell-v-power-motorsport-park-the-bend.js",
+      "event": "Shell V-Power Motorsport Park (The Bend)",
+      "season": 2026,
+      "series": "australia",
+      "videoIds": [
+        "BeytYolUJEY",
+        "LP4GPO3EOEE",
+        "T7j_9SXZFB0",
+        "j-FhPsWhRg4"
+      ]
     }
   },
   "videoMap": {
     "UP0qpxS0uCg": "2025-monza",
-    "nqOV1JTp4Ak": "2025-monza"
+    "nqOV1JTp4Ak": "2025-monza",
+    "MfzjOTu5IgA": "2025-sonoma-raceway",
+    "s8caW8df6Oc": "2025-sonoma-raceway",
+    "MAYoDMqB2SE": "2025-circuit-of-the-americas",
+    "bW1UrKL_cuA": "2025-circuit-of-the-americas",
+    "3dJZFtL2Fvs": "2025-sebring-international-raceway",
+    "YnBmliyhsns": "2025-sebring-international-raceway",
+    "uqLk1jGZYrk": "2026-sonoma-raceway",
+    "De2sBqqpXps": "2025-phillip-island-grand-prix-circuit",
+    "SQLyT7dRae8": "2025-phillip-island-grand-prix-circuit",
+    "BtOY01BqMyU": "2025-shell-v-power-motorsport-park-the-bend",
+    "E3s5GFgfIsY": "2025-shell-v-power-motorsport-park-the-bend",
+    "G12jCNce10o": "2025-shell-v-power-motorsport-park-the-bend",
+    "VWbzSvrlSlo": "2025-sydney-motorsport-park",
+    "f_7yb99R2Qw": "2025-queensland-raceway",
+    "jgLOgAWugRE": "2025-queensland-raceway",
+    "NtNocJGjYGE": "2025-sandown-international-raceway",
+    "XVrq_zsNgd4": "2025-sandown-international-raceway",
+    "cQwZ-dJtv_k": "2025-sandown-international-raceway",
+    "5JerBNQPjBQ": "2025-shell-v-power-motorsport-park-the-bend",
+    "yRiJPSDJpyg": "2025-shell-v-power-motorsport-park-the-bend",
+    "aNhpBFB3iDs": "2025-hampton-downs",
+    "zEgGCZuvMUw": "2025-hampton-downs",
+    "LCp1-QaUXT0": "2026-phillip-island-grand-prix-circuit",
+    "NeI6llF6CXk": "2026-phillip-island-grand-prix-circuit",
+    "LP4GPO3EOEE": "2026-shell-v-power-motorsport-park-the-bend",
+    "T7j_9SXZFB0": "2026-shell-v-power-motorsport-park-the-bend",
+    "Az4i_27a9t4": "2026-queensland-raceway",
+    "m3MUFtjWwB0": "2026-queensland-raceway",
+    "8SBLCwK7GbQ": "2026-hidden-valley-raceway",
+    "sNjxajO2YAc": "2026-hidden-valley-raceway",
+    "0KDErANhAz0": "2026-adelaide-parklands-circuit",
+    "3F2TfFvpPY8": "2026-adelaide-parklands-circuit",
+    "BeytYolUJEY": "2026-shell-v-power-motorsport-park-the-bend",
+    "j-FhPsWhRg4": "2026-shell-v-power-motorsport-park-the-bend"
   }
 }
