@@ -220,6 +220,22 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .driver-foot{padding:0 14px 14px;color:var(--muted);font-size:11px}
 @media(max-width:760px){.driver-grid{grid-template-columns:1fr}.driver-tools input{min-width:100%}}
 
+ 
+.driver-team-line{display:flex;align-items:center;gap:6px;min-width:0}
+.manufacturer-logo{width:25px;height:20px;object-fit:contain;flex:0 0 25px;filter:grayscale(1) brightness(0) invert(1);opacity:.9}
+.driver-team{min-width:0}
+.driver-person{align-items:center}
+.driver-person .driver-name{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.driver-person .driver-rating{font-size:9px;font-weight:800;letter-spacing:.04em;padding:2px 5px;border:1px solid #454b56;border-radius:2px;color:#dce1e8;white-space:nowrap}
+.driver-person .driver-rating.platinum{color:#f0d9ff;border-color:#9475a9}
+.driver-person .driver-rating.gold{color:#f4c84c;border-color:#8f7837}
+.driver-person .driver-rating.silver{color:#d2d8e0;border-color:#687482}
+.driver-person .driver-rating.bronze{color:#e1a36d;border-color:#96633d}
+.driver-person .driver-nationality{font-size:9px;color:#9ca5b2;white-space:nowrap}
+.driver-person .driver-status{font-size:8px;font-weight:900;letter-spacing:.05em;padding:2px 4px;border-radius:2px;background:#252b32;color:#c5ccd6;white-space:nowrap}
+.driver-person .driver-status.pro{background:#332323;color:#ff9a9f}
+.driver-person .driver-status.am{background:#253126;color:#a8d4ac}
+
 /* Broadcast with persistent driver information sidebar */
 .broadcast-layout{display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr);gap:12px;align-items:start;margin:14px 0}
 .broadcast-layout .broadcast-panel{grid-column:2;grid-row:1;margin:0;min-width:0}
@@ -398,7 +414,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    </div>
    <div class="driver-summary" id="driverSummary">Select the 2025 Monza race from the video library to load its official driver lineup.</div>
    <div class="driver-grid" id="driverGrid"><div class="library-empty">No event entry list selected.</div></div>
-   <div class="driver-foot"><span id="driverSource"></span> Class is assigned to the car. P / G / S / B indicate driver ratings.</div>
+   <div class="driver-foot"><span id="driverSource"></span> Car class is the entry category. Platinum / Gold are marked PRO, Bronze AM; Silver is shown without assuming professional or amateur status.</div>
   </section></aside>
  </div>
 
@@ -495,6 +511,21 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
 
 
 let activeEntryKey='';
+function manufacturerForCar(car){
+ const value=(car||'').toLowerCase();
+ if(value.includes('mercedes'))return {name:'Mercedes-AMG',slug:'mercedesbenz'};
+ if(value.includes('bmw'))return {name:'BMW',slug:'bmw'};
+ if(value.includes('ferrari'))return {name:'Ferrari',slug:'ferrari'};
+ if(value.includes('mclaren'))return {name:'McLaren',slug:'mclaren'};
+ if(value.includes('porsche'))return {name:'Porsche',slug:'porsche'};
+ if(value.includes('lamborghini'))return {name:'Lamborghini',slug:'lamborghini'};
+ if(value.includes('aston martin'))return {name:'Aston Martin',slug:'astonmartin'};
+ if(value.includes('audi'))return {name:'Audi',slug:'audi'};
+ if(value.includes('ford'))return {name:'Ford',slug:'ford'};
+ return {name:'',slug:''};
+}
+const driverRatingNames={P:'Platinum',G:'Gold',S:'Silver',B:'Bronze'};
+const nationalityNames={POL:'Poland',USA:'United States',SUI:'Switzerland',AUS:'Australia',DEN:'Denmark',GBR:'United Kingdom',SMR:'San Marino',NED:'Netherlands',ITA:'Italy',CAN:'Canada',BEL:'Belgium',GER:'Germany',NOR:'Norway',FRA:'France',RSA:'South Africa',TUR:'Türkiye',IRL:'Ireland',MON:'Monaco',POR:'Portugal',AUT:'Austria',IND:'India',UKR:'Ukraine',UAE:'United Arab Emirates',ECU:'Ecuador',BRA:'Brazil',QAT:'Qatar',THA:'Thailand',AND:'Andorra'};
 function renderDriverDirectory(){
  const list=window.GTWC_ENTRY_LISTS?.[activeEntryKey];
  const grid=document.getElementById('driverGrid');
@@ -513,11 +544,24 @@ function renderDriverDirectory(){
  rows.forEach(car=>{
   const card=document.createElement('article');card.className='driver-car';
   const clsName=car.entryClass.toLowerCase();
-  card.innerHTML='<div class="driver-car-top"><div><span class="driver-number">#'+car.number+'</span> <span class="driver-team"></span></div><span class="driver-class '+clsName+'">'+car.entryClass+'</span></div><div class="driver-car-model"></div><div class="driver-people"></div>';
+  card.innerHTML='<div class="driver-car-top"><div><span class="driver-number">#'+car.number+'</span> <span class="driver-team-line"><img class="manufacturer-logo" alt="" hidden><span class="driver-team"></span></span></div><span class="driver-class '+clsName+'">'+car.entryClass+'</span></div><div class="driver-car-model"></div><div class="driver-people"></div>';
+  const manufacturer=manufacturerForCar(car.car);
+  const logo=card.querySelector('.manufacturer-logo');
+  if(manufacturer.slug){logo.src='https://cdn.simpleicons.org/'+manufacturer.slug+'/ffffff';logo.alt=manufacturer.name;logo.hidden=false;logo.onerror=()=>{logo.hidden=true;};}
   card.querySelector('.driver-team').textContent=car.team;
   card.querySelector('.driver-car-model').textContent=car.car;
   const people=card.querySelector('.driver-people');
-  car.drivers.forEach(d=>{const row=document.createElement('div');row.className='driver-person';const name=document.createElement('span');name.textContent=d.name;const meta=document.createElement('small');meta.textContent=d.category+' · '+d.nationality;row.append(name,meta);people.appendChild(row);});
+  car.drivers.forEach(d=>{
+   const row=document.createElement('div');row.className='driver-person';
+   const name=document.createElement('span');name.className='driver-name';
+   const driverName=document.createElement('span');driverName.textContent=d.name;
+   const rating=document.createElement('span');rating.className='driver-rating '+({P:'platinum',G:'gold',S:'silver',B:'bronze'}[d.category]||'');rating.textContent=driverRatingNames[d.category]||d.category;
+   name.append(driverName,rating);
+   const status=document.createElement('span');status.className='driver-status '+(d.category==='P'||d.category==='G'?'pro':d.category==='B'?'am':'');status.textContent=d.category==='P'||d.category==='G'?'PRO':d.category==='B'?'AM':'';
+   if(status.textContent)name.appendChild(status);
+   const meta=document.createElement('small');meta.className='driver-nationality';meta.textContent=nationalityNames[d.nationality]||d.nationality;
+   row.append(name,meta);people.appendChild(row);
+  });
   grid.appendChild(card);
  });
 }
