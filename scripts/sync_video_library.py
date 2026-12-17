@@ -128,3 +128,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Scheduled and manual archive synchronization entry point.
