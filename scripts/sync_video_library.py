@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Sync official GT World Challenge race videos from the four SRO regional archives."""
+import json
+import re
+import time
+from datetime import datetime
+from urllib.parse import urlparse, parse_qs
+
+import requests
+from bs4 import BeautifulSoup
+
+SOURCES = {
+    "europe": "https://www.gt-world-challenge-europe.com/videos",
+    "america": "https://www.gt-world-challenge-america.com/videos",
+    "asia": "https://www.gt-world-challenge-asia.com/videos",
+    "australia": "https://www.gt-world-challenge-australia.com/videos",
+}
+YEAR_RE = re.compile(r"\b(\d{1,2}\s+[A-Za-z]+\s+20(?:25|26))\b")
+PAGE_RE = re.compile(r"\b\d+\s+of\s+(\d+)\b", re.I)
+SESSION_WORDS = ("qualifying", "practice", "superpole", "pole shootout", "warm up", "preview", "aftermovie", "postcard", "podcast")
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; GTWCRaceLibrary/1.0; +https://github.com/nickychinlab/gt-race-control)"}
+
+
+def classify(title):
+    text = title.lower()
+    if "highlight" in text and "race" in text:
+        return "highlights"
+    if any(word in text for word in SESSION_WORDS):
+        return None
+    if re.search(r"\b(race|replay)\b", text):
+        return "full"
+    return None
+
+
+def extract_date(anchor):
+    for node in [anchor, *list(anchor.parents)[:6]]:
+        text = node.get_text(" ", strip=True)
+        match = YEAR_RE.search(text)
+        if match:
+            try:
+                return datetime.strptime(match.group(1), "%d %B %Y").date().isoformat()
+            except ValueError:
+                try:
+                    return datetime.strptime(match.group(1), "%d %b %Y").date().isoformat()
+                except ValueError:
+                    pass
+    return None
+
+
+def extract_video_id(href):
+    parsed = urlparse(href)
+    query = parse_qs(parsed.query)
+    if query.get("v"):
+        return query["v"][0]
+    match = re.search(r"/embed/([A-Za-z0-9_-]{11})", parsed.path)
+    return match.group(1) if match else None
+
+
+def scrape_region(series, base_url, session):
+    first = session.get(base_url, timeout=30)
+    first.raise_for_status()
+    first_soup = BeautifulSoup(first.text, "html.parser")
+    page_match = PAGE_RE.search(first_soup.get_text(" ", strip=True))
+    page_count = int(page_match.group(1)) if page_match else 1
+    results = {}
+
+    for page_num in range(page_count):
+        if page_num == 0:
+            soup = first_soup
+        else:
+            response = session.get(base_url, params={"page_num": page_num}, timeout=30)
+            response.raise_for_status()
+            soup = BeautifulSoup(response.text, "html.parser")
+
+        for anchor in soup.select('a[href*="youtube-nocookie.com/watch"], a[href*="youtube.com/watch"]'):
+            title = anchor.get_text(" ", strip=True)
+            video_type = classify(title)
+            if not video_type:
+                continue
+            date = extract_date(anchor)
+            if not date:
+                year_match = re.search(r"\b20(?:25|26)\b", title)
+                if not year_match:
+                    continue
+                date = year_match.group(0) + "-01-01"
+            if not date.startswith(("2025-", "2026-")):
+                continue
+            video_id = extract_video_id(anchor.get("href", ""))
+            if not video_id:
+                continue
+            circuit = re.sub(r"\b(LIVE|REPLAY|HIGHLIGHTS?|EXTENDED HIGHLIGHTS)\b", "", title, flags=re.I)
+            circuit = re.sub(r"\s+", " ", circuit).strip(" |:-")
+            results[video_id] = {
+                "id": video_id,
+                "title": title,
+                "type": video_type,
+                "series": series,
+                "circuit": circuit or title,
+                "date": date,
+            }
+        time.sleep(0.15)
+
+    return list(results.values()), page_count
+
+
+def main():
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    all_videos = {}
+    report = {}
+    for series, url in SOURCES.items():
+        videos, pages = scrape_region(series, url, session)
+        report[series] = {"pages": pages, "race_videos": len(videos)}
+        for video in videos:
+            all_videos[video["id"]] = video
+
+    output = {
+        "generatedAt": datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+        "source": "Official GT World Challenge regional video archives",
+        "report": report,
+        "videos": sorted(all_videos.values(), key=lambda item: (item["date"], item["series"], item["title"]), reverse=True),
+    }
+    with open("video-library.json", "w", encoding="utf-8") as file:
+        json.dump(output, file, ensure_ascii=False, indent=2)
+        file.write("\n")
+    print(json.dumps({"report": report, "total_unique_videos": len(all_videos)}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
