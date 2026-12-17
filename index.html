@@ -1199,7 +1199,7 @@ html::-webkit-scrollbar-thumb{background:auto!important;border:0!important;borde
   <div class="status" id="headerStatus">● GTWC RACE CONTROL <span style="color:#777">/</span> CALENDAR READY</div>
   <div class="party-account header-account" id="partyAccount" role="button" tabindex="0" aria-label="Open profile and settings">
    <div class="party-account-avatar" id="partyAccountAvatar">?</div>
-   <div><strong id="partyAccountName">Not signed in</strong><small id="partyAccountHint">Sign in to your GT Race Control account.</small></div>
+   <div class="party-account-username"><strong id="partyAccountName">Not signed in</strong></div>
    <div class="xp-account-badge" id="xpAccountBadge" hidden aria-label="Watch XP level"><div class="xp-ring" id="xpAccountRing"><span id="xpAccountLevel">1</span></div><div class="xp-account-copy"><strong id="xpAccountLevelName">LEVEL 1</strong><small id="xpAccountPoints">0 XP</small></div></div>
    <button type="button" id="partySignInButton">SIGN IN</button>
   </div>
@@ -1949,7 +1949,6 @@ function partySetAccount(user){
  partyEl('partyEmoteToggle').disabled=!partyChannel;
  partyEl('partyAccountName').textContent=user?partyName(user):'Not signed in';
  if(partyEl('partySocial')){if(user)partyStartSocial();else partyStopSocial();}
- partyEl('partyAccountHint').textContent=user?'Google account connected':'Sign in with Google to use your account photo.';
  partyEl('partyAccountAvatar').innerHTML='';
  const avatar=partyAvatar(user);
  if(avatar){const img=document.createElement('img');img.src=avatar;img.alt='';img.referrerPolicy='no-referrer';img.style.cssText='width:35px;height:35px;border-radius:50%;object-fit:cover';partyEl('partyAccountAvatar').appendChild(img);}
@@ -2034,7 +2033,6 @@ async function partyRefreshSocial(){
   partyEl('partyFriendsList').parentElement.hidden=needsUsername;
   if(needsUsername){partyEl('partyFriendsCount').textContent='Choose a username to get started';return;}
   partyEl('partyAccountName').textContent='@'+partyProfile.username;
- partyEl('partyAccountHint').textContent='GT Race Control username';
  partyFriends=friendsResult.data||[];
  partyEl('partyFriendsCount').textContent=partyFriends.length+' friend'+(partyFriends.length===1?'':'s');
  const requestWrap=partyEl('partyIncomingRequests');requestWrap.innerHTML='';
