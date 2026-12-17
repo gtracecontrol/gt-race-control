@@ -1365,7 +1365,7 @@ function partySetConfigState(){
 async function partySignIn(){
  if(!partyClient){partyFeedback('Supabase is not configured yet.');return;}
  if(partyUser){await partyClient.auth.signOut();partySetAccount(null);partyFeedback('Signed out.');return;}
- const {error}=await partyClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
+ const {error}=await partyClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://brycky.boopandnoopsecretclub.workers.dev/'}});
  if(error)partyFeedback('Google sign-in failed: '+error.message);
 }
 function partyOpen(){partyEl('partyBackdrop').hidden=false;}
