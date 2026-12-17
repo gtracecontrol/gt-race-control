@@ -9,6 +9,8 @@ alter table public.gtwc_profiles
   add column if not exists last_cinnamoroll_bonus_at timestamptz,
   add column if not exists last_test_flyby_at timestamptz,
   add column if not exists cinnamoroll_collection jsonb not null default '[]'::jsonb,
+  add column if not exists cinnamoroll_collection_month date not null default date_trunc('month',now())::date,
+  add column if not exists cinnamoroll_collection_reset_version integer not null default 0,
   add column if not exists is_admin boolean not null default false;
 
 create table if not exists public.gtwc_xp_activity (
@@ -31,23 +33,45 @@ create index if not exists gtwc_xp_activity_user_created_idx
 alter table public.gtwc_xp_activity enable row level security;
 revoke all on public.gtwc_xp_activity from anon, authenticated;
 
+create or replace function public.gtwc_maintain_monthly_cinnamoroll_collection()
+returns void language plpgsql security definer set search_path=public as $
+begin
+  if auth.uid() is null then return; end if;
+  update public.gtwc_profiles
+     set cinnamoroll_collection='[]'::jsonb,
+         cinnamoroll_collection_month=date_trunc('month',now())::date,
+         cinnamoroll_collection_reset_version=1
+   where user_id=auth.uid()
+     and (cinnamoroll_collection_reset_version<1
+       or cinnamoroll_collection_month<date_trunc('month',now())::date);
+end;
+$;
+
 drop function if exists public.gtwc_get_my_profile();
 create function public.gtwc_get_my_profile()
 returns table(username text,display_name text,avatar_url text,watch_xp bigint,watch_minutes bigint,cinnamoroll_enabled boolean,last_cinnamoroll_bonus_at timestamptz,is_admin boolean,cinnamoroll_collection jsonb,last_test_flyby_at timestamptz)
-language sql security definer set search_path=public as $$
+language plpgsql security definer set search_path=public as $
+begin
+  perform public.gtwc_maintain_monthly_cinnamoroll_collection();
+  return query
   select p.username,p.display_name,p.avatar_url,p.watch_xp,p.watch_minutes,p.cinnamoroll_enabled,p.last_cinnamoroll_bonus_at,p.is_admin,p.cinnamoroll_collection,p.last_test_flyby_at
   from public.gtwc_profiles p where p.user_id=auth.uid();
-$$;
+end;
+$;
 
 drop function if exists public.gtwc_award_watch_minute();
 drop function if exists public.gtwc_award_watch_minute(text);
-create function public.gtwc_award_watch_minute(p_video_title text default null)
+drop function if exists public.gtwc_award_watch_minute(text,numeric);
+create function public.gtwc_award_watch_minute(p_video_title text default null,p_multiplier numeric default 1)
 returns jsonb language plpgsql security definer set search_path=public as $$
-declare current_profile public.gtwc_profiles%rowtype;
+declare current_profile public.gtwc_profiles%rowtype; awarded_xp bigint; safe_multiplier numeric;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
+  perform public.gtwc_maintain_monthly_cinnamoroll_collection();
+  safe_multiplier:=greatest(1,least(3.5,coalesce(p_multiplier,1)));
+  awarded_xp:=round(10*safe_multiplier)::bigint;
   update public.gtwc_profiles
-     set watch_xp=watch_xp+10,watch_minutes=watch_minutes+1,last_watch_xp_at=now()
+     set watch_xp=watch_xp+awarded_xp,watch_minutes=watch_minutes+1,last_watch_xp_at=now()
    where user_id=auth.uid()
      and (last_watch_xp_at is null or last_watch_xp_at<=now()-interval '55 seconds')
   returning * into current_profile;
@@ -57,8 +81,12 @@ begin
     return jsonb_build_object('awarded',false,'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes);
   end if;
   insert into public.gtwc_xp_activity(user_id,xp_delta,reason,source_title)
-  values(auth.uid(),10,'watch_minute',nullif(left(trim(coalesce(p_video_title,'')),300),''));
-  return jsonb_build_object('awarded',true,'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes);
+  values(auth.uid(),awarded_xp,'watch_minute',
+    case when safe_multiplier>1
+      then '[WATCH PARTY BONUS '||trim(to_char(safe_multiplier,'FM9.0'))||'x] '||nullif(left(trim(coalesce(p_video_title,'')),260),'')
+      else nullif(left(trim(coalesce(p_video_title,'')),300),'') end);
+  return jsonb_build_object('awarded',true,'xp_delta',awarded_xp,'multiplier',safe_multiplier,
+    'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes);
 end;
 $$;
 
@@ -69,6 +97,7 @@ returns jsonb language plpgsql security definer set search_path=public as $$
 declare current_profile public.gtwc_profiles%rowtype; already_owned boolean;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
+  perform public.gtwc_maintain_monthly_cinnamoroll_collection();
   if p_collectible_id not in ('classic','angel','swing','carousel','cupcake','witch','teacup','flower','icecream','strawberry') then
     raise exception 'Unknown Cinnamoroll collectible.';
   end if;
@@ -154,12 +183,15 @@ $$;
 
 revoke all on function public.gtwc_get_my_profile() from public;
 revoke all on function public.gtwc_award_watch_minute(text) from public;
+revoke all on function public.gtwc_award_watch_minute(text,numeric) from public;
+revoke all on function public.gtwc_maintain_monthly_cinnamoroll_collection() from public;
 revoke all on function public.gtwc_get_xp_log() from public;
 revoke all on function public.gtwc_set_cinnamoroll_enabled(boolean) from public;
 revoke all on function public.gtwc_claim_cinnamoroll_bonus(text) from public;
 revoke all on function public.gtwc_admin_reset_my_xp() from public;
 grant execute on function public.gtwc_get_my_profile() to authenticated;
-grant execute on function public.gtwc_award_watch_minute(text) to authenticated;
+grant execute on function public.gtwc_award_watch_minute(text,numeric) to authenticated;
+grant execute on function public.gtwc_maintain_monthly_cinnamoroll_collection() to authenticated;
 grant execute on function public.gtwc_get_xp_log() to authenticated;
 grant execute on function public.gtwc_set_cinnamoroll_enabled(boolean) to authenticated;
 grant execute on function public.gtwc_claim_cinnamoroll_bonus(text) to authenticated;
@@ -167,5 +199,9 @@ revoke all on function public.gtwc_claim_test_flyby(text) from public;
 grant execute on function public.gtwc_claim_test_flyby(text) to authenticated;
 grant execute on function public.gtwc_admin_reset_my_xp() to authenticated;
 
+-- Collection discoveries reset automatically at the start of each calendar month.
+-- The first profile refresh after this migration also wipes the existing collection once.
+-- XP, watch minutes, and level are never reset by the collection maintenance function.
+--
 -- To enable the admin XP reset control for your account, set is_admin=true
 -- for your profile row in the Supabase SQL Editor.
