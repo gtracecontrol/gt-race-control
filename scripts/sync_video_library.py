@@ -121,11 +121,12 @@ def enrich_video_metadata(videos):
     skipped = 0
     options = {
         "quiet": True,
-        "no_warnings": True,
+        "no_warnings": False,
         "skip_download": True,
-        "ignoreerrors": True,
-        "extractor_retries": 1,
-        "socket_timeout": 12,
+        "ignoreerrors": False,
+        "extractor_retries": 2,
+        "socket_timeout": 20,
+        "js_runtimes": {"deno": {}},
     }
 
     class QuietLogger:
@@ -133,10 +134,10 @@ def enrich_video_metadata(videos):
             pass
 
         def warning(self, message):
-            pass
+            print(f"yt-dlp warning: {message}")
 
         def error(self, message):
-            pass
+            print(f"yt-dlp error: {message}")
 
     options["logger"] = QuietLogger()
 
@@ -178,7 +179,15 @@ def enrich_video_metadata(videos):
                         video["duration"] = int(info["duration"])
                     if info.get("view_count") is not None:
                         video["view_count"] = int(info["view_count"])
+                if video.get("duration") is not None and video.get("view_count") is not None:
+                    video["metadata_status"] = "complete"
+                    video.pop("metadata_error", None)
+                else:
+                    video["metadata_status"] = "partial" if info else "unavailable"
+                    video["metadata_error"] = "Extractor returned no duration and/or view count."
             except Exception as error:
+                video["metadata_status"] = "unavailable"
+                video["metadata_error"] = str(error)[:240]
                 print(f"Metadata unavailable for {video['id']}: {error}")
             finally:
                 video["metadata_checked_at"] = now.isoformat(timespec="seconds")
