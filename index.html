@@ -597,6 +597,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">GTWC Europe</option><option value="america">GTWC America</option><option value="asia">GTWC Asia</option><option value="australia">GTWC Australia</option><option value="gt4_europe">GT4 Europe</option><option value="gt4_america">GT4 America</option></select>
    <select id="libraryDuration" aria-label="Filter by video duration"><option value="all">Any duration</option><option value="short">Under 30 min</option><option value="medium">30 min to 1 hour</option><option value="long">1 to 2 hours</option><option value="extra">Over 2 hours</option></select>
    <select id="libraryViews" aria-label="Filter by view count"><option value="all">Any views</option><option value="low">Under 10K views</option><option value="mid">10K to 50K views</option><option value="high">50K to 250K views</option><option value="viral">250K+ views</option></select>
+   <select id="libraryOrder" aria-label="Sort races and highlights by date"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select>
   </div>
   <div class="library-grid" id="libraryGrid"></div>
   <div class="library-foot">Browse full races and highlights by season, championship, or circuit. Select LOAD TO PLAYER to open a video in the broadcast panel.</div>
@@ -1039,6 +1040,7 @@ function renderVideoLibrary(){
  const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
  const type=document.getElementById('libraryType').value,series=document.getElementById('librarySeries').value;
  const duration=document.getElementById('libraryDuration').value,views=document.getElementById('libraryViews').value;
+ const order=document.getElementById('libraryOrder').value;
  const videos=VIDEO_LIBRARY.filter(v=>{
   const seconds=Number(v.duration),count=Number(v.view_count);
   const durationMatch=duration==='all'||(Number.isFinite(seconds)&&seconds>0&&(
@@ -1052,7 +1054,8 @@ function renderVideoLibrary(){
  document.getElementById('libraryCount').textContent=videos.length+' OF '+VIDEO_LIBRARY.length+' ITEMS';
  const grid=document.getElementById('libraryGrid');grid.innerHTML='';grid.className='library-tree';
  if(!videos.length){grid.innerHTML='<div class="library-empty">No videos match those filters.</div>';return;}
- const years=[...new Set(videos.map(v=>v.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
+ const sortDirection=order==='asc'?1:-1;
+ const years=[...new Set(videos.map(v=>v.date.slice(0,4)))].sort((a,b)=>a.localeCompare(b)*sortDirection);
  years.forEach(year=>{
   const yearSection=document.createElement('section');yearSection.className='library-year-group';
   const yearButton=document.createElement('button');yearButton.type='button';yearButton.className='library-year-toggle';yearButton.setAttribute('aria-expanded',String(libraryOpenYears.has(year)));yearButton.innerHTML='<span>'+year+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
@@ -1061,7 +1064,7 @@ function renderVideoLibrary(){
   yearButton.addEventListener('click',()=>{const open=yearSection.classList.toggle('is-expanded');yearButton.setAttribute('aria-expanded',String(open));if(open)libraryOpenYears.add(year);else libraryOpenYears.delete(year);});
   yearSection.append(yearButton,yearContent);
   [{type:'full',label:'RACES'},{type:'highlights',label:'HIGHLIGHTS'}].forEach(group=>{
-   const items=videos.filter(v=>v.date.startsWith(year)&&v.type===group.type);if(!items.length)return;
+   const items=videos.filter(v=>v.date.startsWith(year)&&v.type===group.type).sort((a,b)=>(String(a.date).localeCompare(String(b.date))*sortDirection)||String(a.title).localeCompare(String(b.title))*sortDirection);if(!items.length)return;
    const categorySection=document.createElement('section');categorySection.className='library-category-group';
    const categoryKey=year+'|'+group.type;
    const categoryButton=document.createElement('button');categoryButton.type='button';categoryButton.className='library-category-toggle';categoryButton.setAttribute('aria-expanded',String(libraryOpenCategories.has(categoryKey)));categoryButton.innerHTML='<span>'+group.label+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
@@ -1087,7 +1090,7 @@ function renderVideoLibrary(){
   grid.appendChild(yearSection);
  });
 }
-['librarySearch','libraryType','librarySeries','libraryDuration','libraryViews'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
+['librarySearch','libraryType','librarySeries','libraryDuration','libraryViews','libraryOrder'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
  const libraryPanel=document.getElementById('videoLibrary'),libraryHeading=document.getElementById('libraryHeading');
 function toggleLibrary(){const expanded=libraryPanel.classList.toggle('is-collapsed')===false;libraryHeading.setAttribute('aria-expanded',String(expanded));}
 libraryHeading.addEventListener('click',toggleLibrary);
