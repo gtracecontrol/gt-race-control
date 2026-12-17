@@ -1433,7 +1433,7 @@ document.getElementById('loadGtWorldLive').addEventListener('click',()=>{
  const host=document.getElementById('videoPlayerHost');if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(e){}}
  ytPlayer=null;playerReady=false;pendingVideoId='gtworld-live';
  host.innerHTML='<iframe title="Official GTWorld live broadcast" src="https://www.youtube.com/embed/live_stream?channel=UC-yHapH6mW1ceZ_5PDUf1_g&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0"></iframe>';
- document.getElementById('youtubeUrl').value='https://www.youtube.com/@GTWorld/live';
+ document.getElementById('youtubeTabUrl').value='https://www.youtube.com/@GTWorld/live';
  setVideoTitle('LIVE | GTWorld official live broadcast');
  const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/@GTWorld/live';link.hidden=false;
  setPlayerStatus('Official GTWorld channel selected. If no broadcast is live, YouTube may show the channel as unavailable.');
@@ -1858,7 +1858,7 @@ function renderVideoLibrary(){
     if(v.duration!=null){const pill=document.createElement('span');pill.className='library-stat-pill duration';pill.innerHTML='<span class="stat-icon" aria-hidden="true">◷</span><span>'+formatVideoDuration(v.duration)+'</span>';statsBar.appendChild(pill);}
     if(v.view_count!=null){const pill=document.createElement('span');pill.className='library-stat-pill views';pill.innerHTML='<span class="stat-icon" aria-hidden="true">◉</span><span>'+formatVideoViews(v.view_count)+'</span>';statsBar.appendChild(pill);}
     if(!statsBar.childElementCount){const empty=document.createElement('span');empty.className='library-stat-empty';empty.textContent='METADATA UNAVAILABLE';statsBar.appendChild(empty);}
-    card.querySelector('button').addEventListener('click',()=>{document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});}
+    card.querySelector('button').addEventListener('click',()=>loadYouTubeVideo(v.id));}
     cards.appendChild(card);
    });
    categoryContent.appendChild(cards);categorySection.append(categoryButton,categoryContent);yearContent.appendChild(categorySection);
