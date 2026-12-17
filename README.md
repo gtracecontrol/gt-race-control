@@ -9,18 +9,20 @@ A static browser-based GT racing dashboard published with GitHub Pages.
 - Championship filter and event dropdown.
 - Event-specific official calendar, entry-list, and live-page links.
 - YouTube replay URL loading and one-click GTWorld live channel.
+- Searchable video library with full races and highlights from GT World Challenge Europe, America, Asia, and Australia, plus GT4 Europe and GT4 America.
+- Cached YouTube video duration and view-count metadata, refreshed by scheduled archive sync.
 - No Adelaide race result, driver list, or lap chart is preloaded.
 
 ## Data and limitations
 
-The initial 2027 calendar is stored in `data/calendar-2027.js`. Europe dates are taken from the official Europe calendar. America, Asia, and Australia dates are provisional where indicated in the dashboard. Review the regional calendars for changes:
+The 2027 calendar is stored in `data/calendar-2027.js`. Historical 2025 and 2026 videos are identified using their own season and event-specific metadata, not by borrowing dates from the 2027 calendar. Europe dates are taken from the official Europe calendar. America, Asia, and Australia dates are provisional where indicated in the dashboard. Review the regional calendars for changes:
 
 - https://www.gt-world-challenge-europe.com/calendar
 - https://www.gt-world-challenge-america.com/calendar
 - https://www.gt-world-challenge-asia.com/calendar
 - https://www.gt-world-challenge-australia.com/calendar
 
-The dashboard links to official event entry lists and live pages. Driver, team, car number, class, session, and track-map data are not fabricated when they are not published.
+The dashboard links to official event entry lists and live pages. GTWC driver directories are mapped to specific event videos and seasons. GT4 video archives are included, but GT4 event-specific driver directories are not yet integrated. Driver, team, car number, class, session, and track-map data are not fabricated when they are not published.
 
 **Direct live timing is not yet integrated.** The official GT World app provides detailed live timing, but SRO has not documented a public developer API for the dashboard to consume. A direct integration requires an authorized data feed or a documented public endpoint from SRO or the relevant timing provider. Until then, live timing opens the official event source rather than displaying invented positions.
 
