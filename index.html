@@ -442,6 +442,12 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 @media(max-width:760px){.broadcast-heading{flex-wrap:wrap}.broadcast-heading>strong{flex-basis:calc(100% - 90px)}.broadcast-party-header{margin-left:auto}.party-emote-picker{right:0}}
 @media(prefers-reduced-motion:reduce){.party-flying-emote{animation-duration:1ms}}
 
+/* Keep player view controls on the Watch Party header's far right */
+.broadcast-view-controls{display:flex;align-items:center;gap:6px;margin-left:2px}
+.broadcast-view-controls #fullscreenDashboard,.broadcast-view-controls .center-view-button{align-self:center;padding:6px 9px;font-size:8px;line-height:1.2}
+@media(max-width:760px){.broadcast-party-header{flex-wrap:wrap;justify-content:flex-end}.broadcast-view-controls{margin-left:0}}
+
+
 
 /* Friends and direct party invitations */
 .party-social{margin-top:13px;border-top:1px solid #30333b;padding-top:12px}.party-social[hidden]{display:none}.party-social-heading,.party-social-subhead{display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:900;letter-spacing:.12em;color:#e8e5df}.party-social-heading span{font-size:8px;color:#9299a4;letter-spacing:0}.party-add-friend{display:flex;gap:7px;margin-top:9px}.party-add-friend input{flex:1;min-width:0;font-size:10px;padding:9px}.party-add-friend button,.party-social-row button{font-size:8px;font-weight:900;letter-spacing:.07em;padding:8px 10px}.party-social-message{font-size:9px;color:#d4a69f;min-height:14px;margin-top:5px}.party-social-section{margin-top:10px}.party-social-subhead{margin-bottom:7px}.party-friends-list,.party-social-list{display:grid;gap:6px}.party-social-row{display:flex;align-items:center;gap:8px;padding:7px;background:#191c23;border:1px solid #30333b}.party-social-row img,.party-social-avatar{width:27px;height:27px;border-radius:50%;object-fit:cover;background:#343941;display:grid;place-items:center;font-size:9px;font-weight:900}.party-social-name{min-width:0;flex:1;font-size:10px}.party-social-name small{display:block;color:#8f98a5;font-size:8px;margin-top:3px}.party-online-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4cba83;margin-right:5px}.party-offline-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#69717d;margin-right:5px}.party-social-empty{font-size:9px;color:#89919d;padding:7px 0}.party-social-row button{white-space:nowrap}.party-social-row button:disabled{opacity:.4}
@@ -518,8 +524,6 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
     <span class="event-race-fact">RACE <b id="topRaceFormat">--</b></span><span class="event-race-fact">TIME <b id="topRaceDuration">--</b></span><span class="event-race-fact">PITS <b id="topRaceStops">--</b></span><span class="event-race-fact">STINT <b id="topRaceStint">--</b></span><span class="event-race-fact">GRID <b id="topRaceGrid">--</b></span>
    </div>
   </section>
-  <button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button>
-  <button type="button" id="fullscreenDashboard" title="Enter dashboard fullscreen">FULLSCREEN</button>
   <div class="video-title" id="videoTitle" title="Current video">No video selected</div>
  </div>
  <div hidden aria-hidden="true">
@@ -531,6 +535,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    <button type="button" class="party-pill" id="partyOpenButton"><i></i><span id="partyPillText">WATCH PARTY</span></button>
    <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
    <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div>
+   <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="fullscreenDashboard" title="Enter dashboard fullscreen">FULLSCREEN</button></div>
   </div></div>
   <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
