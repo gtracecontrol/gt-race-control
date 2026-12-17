@@ -75,8 +75,11 @@ def noticeboard(region, meeting_id):
             return None
         docs = []
         for a in soup.select("a[href]"):
-            label = a.get_text(" ", strip=True)
             href = urljoin(url, a.get("href", ""))
+            # SRO noticeboards put the document title in the table row and
+            # use a generic "View" anchor for the actual PDF link.
+            parent_row = a.find_parent("tr")
+            label = parent_row.get_text(" ", strip=True) if parent_row else a.parent.get_text(" ", strip=True)
             combined = norm(label + " " + href)
             if not href.lower().split("?")[0].endswith(".pdf"):
                 continue
@@ -159,9 +162,16 @@ def parse_table_rows(pdf_path):
                         candidates.append((header_index + 1, merged))
                 for header_end, header in candidates:
                     h = normalize_header(header)
-                    number_col = find_col(h, "#", "car #", "car number", "number", "car no", "car no.")
+                    number_col = next((
+                        i for i, cell in enumerate(header)
+                        if re.fullmatch(r"(?:car\\s*)?#|car number|number|car no\\.?", str(cell or "").strip(), re.I)
+                    ), None)
+                    if number_col is None:
+                        number_col = find_col(h, "car number", "number", "car no", "car no.")
                     team_col = find_col(h, "team", "team name", "entrant", "entrant name", "entrant team", "team entrant")
-                    car_col = find_col(h, "car", "car make model", "car model", "make model", "car make", "car make model type")
+                    car_col = find_col(h, "car make model", "car model", "make model", "car make", "car make model type")
+                    if car_col is None:
+                        car_col = find_col(h, "car")
                     class_col = find_col(h, "class", "category", "championship", "entry class", "cup")
                     driver_cols = [i for i, value in enumerate(h) if re.fullmatch(r"driver ?[123](?: name)?", value)]
                     if not driver_cols and "starting driver" in h:
@@ -169,7 +179,7 @@ def parse_table_rows(pdf_path):
                     if None in (number_col, team_col, car_col, class_col) or not driver_cols:
                         continue
                     max_col = max(number_col, team_col, car_col, class_col, *driver_cols)
-                    for row in rows[header_end:]:
+                    for row in rows[header_end + 1:]:
                         if len(row) <= max_col:
                             continue
                         number = row[number_col].strip().lstrip("#")
