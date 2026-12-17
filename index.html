@@ -307,6 +307,23 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 @media(max-width:760px){.mode-toolbar{align-items:stretch;flex-direction:column}.event-info-bar{align-items:flex-start;flex-direction:column;gap:6px}.event-info-facts{justify-content:flex-start;gap:8px}}
 @media(max-width:420px){.event-info-main{gap:6px}.event-info-main strong{font-size:12px}.event-info-series{white-space:normal}}
 
+/* Event briefing: readable, high-contrast race information */
+.event-briefing{margin:0 0 12px;padding:14px;background:#111419;border:1px solid #343a44;border-top:3px solid #e43138}
+.event-briefing-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.event-briefing-head strong{font-size:14px;letter-spacing:.1em;color:#f5f6f8}
+.event-briefing-head span{font-size:11px;color:#c1c7d0}
+.event-brief-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.event-brief-item{min-width:0;padding:11px 12px;background:#1a1e26;border:1px solid #343a44}
+.event-brief-item small{display:block;margin-bottom:6px;font-size:10px;line-height:1.2;letter-spacing:.1em;font-weight:800;color:#aeb8c5}
+.event-brief-item strong{display:block;font-size:17px;line-height:1.25;color:#fff;font-weight:850;overflow-wrap:anywhere}
+.event-brief-item p{margin:5px 0 0;font-size:12px;line-height:1.45;color:#c5cbd4}
+.event-brief-notes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.event-brief-note{padding:11px 12px;background:#0d1015;border-left:3px solid #596574;color:#d0d5dc;font-size:12px;line-height:1.55}
+.event-brief-note b{color:#fff}
+.event-brief-sources{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}
+.event-brief-sources a{font-size:11px;color:#ff858b;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.event-brief-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.event-brief-notes{grid-template-columns:1fr}}
+@media(max-width:480px){.event-briefing{padding:10px}.event-brief-grid{grid-template-columns:1fr 1fr;gap:6px}.event-brief-item{padding:9px}.event-brief-item strong{font-size:15px}.event-brief-item p{font-size:11px}}
 /* Use more of the screen and make the driver list independently scrollable */
 main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-sizing:border-box}
 .broadcast-layout{grid-template-columns:minmax(290px,320px) minmax(0,1fr);gap:8px;width:100%}
@@ -400,6 +417,24 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
   </section>
   <div class="video-title" id="videoTitle" title="Current video">No video selected</div>
  </div>
+ <section class="event-briefing" id="eventBriefing" aria-live="polite">
+  <div class="event-briefing-head"><strong>RACE BRIEFING</strong><span id="briefingStatus">Race details appear when an event is identified</span></div>
+  <div class="event-brief-grid">
+   <div class="event-brief-item"><small>RACE</small><strong id="briefRace">--</strong><p id="briefRaceSub">Race format not identified</p></div>
+   <div class="event-brief-item"><small>RACE DURATION</small><strong id="briefDuration">--</strong><p id="briefDurationSub">Scheduled race time</p></div>
+   <div class="event-brief-item"><small>MANDATORY PIT STOPS</small><strong id="briefStops">--</strong><p id="briefStopsSub">Event-specific rules</p></div>
+   <div class="event-brief-item"><small>MAXIMUM DRIVING STINT</small><strong id="briefStint">--</strong><p id="briefStintSub">Driver stint limit</p></div>
+   <div class="event-brief-item"><small>CIRCUIT</small><strong id="briefCircuit">--</strong><p id="briefCircuitSub">Track information</p></div>
+   <div class="event-brief-item"><small>GRID / ENTRIES</small><strong id="briefEntries">--</strong><p id="briefEntriesSub">Cars and classes</p></div>
+   <div class="event-brief-item"><small>REFUELLING</small><strong id="briefRefuel">--</strong><p id="briefRefuelSub">Minimum refuelling time</p></div>
+   <div class="event-brief-item"><small>RACE FORMAT</small><strong id="briefFormat">--</strong><p id="briefFormatSub">How the race is run</p></div>
+  </div>
+  <div class="event-brief-notes">
+   <div class="event-brief-note" id="briefPitNote">Pit stop strategy details will appear when official event regulations are available.</div>
+   <div class="event-brief-note" id="briefStintNote">Driver change and stint requirements will appear when official event regulations are available.</div>
+  </div>
+  <div class="event-brief-sources" id="briefSources"></div>
+ </section>
  <div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
   <div class="head broadcast-heading"><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span></div>
@@ -626,11 +661,47 @@ function clearEventInfo(message){
  document.getElementById('topEventDates').textContent='DATES: --';
  document.getElementById('topEventRound').textContent='ROUND: --';
  document.getElementById('eventState').textContent='AWAITING EVENT';
+ renderEventBriefing({});
  setLinks('eventLinks',[]);
+}
+function renderEventBriefing(e){
+ const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value||'--';};
+ const list=window.GTWC_ENTRY_LISTS?.[activeEntryKey];
+ const isMonza2025=!!(list&&list.season===2025&&String(list.event).toLowerCase().includes('monza'));
+ const entries=list?.entries||[];
+ const classCounts=entries.reduce((acc,car)=>(acc[car.entryClass]=(acc[car.entryClass]||0)+1,acc),{});
+ const classSummary=Object.entries(classCounts).map(([name,count])=>name+' '+count).join(' · ');
+ const duration=e.raceDuration||(String(e.format||'').match(/\b\d+\s*hour/i)||[])[0]||'TBC';
+ put('briefRace',isMonza2025?'Endurance Cup Main Race':(e.raceName||e.session||e.format||'GT race'));
+ put('briefRaceSub',e.series||'GT World Challenge');
+ put('briefDuration',isMonza2025?'3 HOURS':duration.toUpperCase());
+ put('briefDurationSub',isMonza2025?'Scheduled race distance is time-based':'Official race duration where published');
+ put('briefStops',isMonza2025?'3 MANDATORY':(e.mandatoryPitStops!=null?String(e.mandatoryPitStops):'TBC'));
+ put('briefStopsSub',isMonza2025?'Two driver-change stops plus one refuel-only stop':'Check event-specific sporting bulletin');
+ put('briefStint',isMonza2025?'52 MIN':(e.maxDrivingStint||'TBC'));
+ put('briefStintSub',isMonza2025?'57 min extended limit when applicable':'Maximum stint depends on event regulations');
+ put('briefCircuit',isMonza2025?'Monza':(e.circuit||e.event));
+ put('briefCircuitSub',isMonza2025?'5.793 km · 11 corners · Italy':(e.country||'Circuit details not supplied'));
+ put('briefEntries',entries.length?entries.length+' CARS':(e.entryCount?String(e.entryCount):'TBC'));
+ put('briefEntriesSub',entries.length?(classSummary||'Official event entry list connected'):'Entry list not connected');
+ put('briefRefuel',isMonza2025?'44 SECONDS':(e.minimumRefuelTime||'TBC'));
+ put('briefRefuelSub',isMonza2025?'Minimum fuel nozzle connection time':'Set by event bulletin');
+ put('briefFormat',isMonza2025?'FORMAT B':(e.format||'TBC'));
+ put('briefFormatSub',isMonza2025?'Three-hour endurance race · rolling start':'Official event format');
+ put('briefPitNote',isMonza2025?'PIT STOP RULES: Three mandatory stops. Two stops require refuelling, all four tyres changed and a driver change. The third requires refuelling, but no driver change. Extra non-mandatory stops are permitted.':'PIT STOP RULES: The exact number and required work for mandatory stops are event-specific. They will be shown here when the official event bulletin is available.');
+ put('briefStintNote',isMonza2025?'DRIVER STINTS: Maximum driving stint is 52 minutes. The extended limit is 57 minutes when the race conditions qualify. Each driver must complete at least 45 minutes. Refuelling takes at least 44 seconds.':'DRIVER STINTS: Maximum driving time, minimum drive time and refuelling limits are confirmed in the event-specific regulations. Avoid assuming the same rules apply at every circuit.');
+ put('briefingStatus',isMonza2025?'OFFICIAL 2025 EVENT BULLETINS':(e.format?'EVENT FORMAT FOUND · EVENT RULES NOT YET VERIFIED':'EVENT DETAILS PARTIALLY AVAILABLE'));
+ const host=document.getElementById('briefSources');host.innerHTML='';
+ const sources=[];
+ if(list?.source)sources.push(['Official entry list',list.source]);
+ if(isMonza2025){sources.push(['Official Monza race timetable','https://api.gt-world-challenge-europe.com/images/results/233/2025%20GT%20World%20Challenge%20%20-%20Monza%20Official%20Detailed%20Timetable%20V1.pdf'],['Official Monza pit stop bulletin','https://www.gt-world-challenge-europe.com/documents/notice/9305/61-683a9a2c7d12c71cf46944c5-31-05-2025-05-57.pdf']);}
+ else if(e.calendarUrl)sources.push(['Official event calendar',e.calendarUrl]);
+ sources.forEach(([label,url])=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=label+' ↗';host.appendChild(a);});
 }
 function renderEvent(e){
  if(!e){clearEventInfo();return;}
  const state=statusFor(e);
+ renderEventBriefing(e);
  document.getElementById('topEventName').textContent=e.event;
  document.getElementById('topEventSeries').textContent=e.series+(e.provisional?' · PROVISIONAL CALENDAR':'');
  document.getElementById('topEventLocation').textContent='LOCATION: '+e.country;
