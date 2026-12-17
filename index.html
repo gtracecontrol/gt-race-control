@@ -1373,7 +1373,7 @@ html::-webkit-scrollbar-thumb{background:#626873!important;border:2px solid #101
 <script>
 let ytPlayer=null,pendingVideoId='',playerReady=false;
 const PLAYER_VOLUME_KEY='brycky-youtube-volume-v1';
-function readSavedPlayerVolume(){try{const n=Number(localStorage.getItem(PLAYER_VOLUME_KEY));return Number.isFinite(n)&&localStorage.getItem(PLAYER_VOLUME_KEY)!==null?Math.max(0,Math.min(100,n)):25;}catch(ignore){return 25;}}
+function readSavedPlayerVolume(){try{const saved=localStorage.getItem(PLAYER_VOLUME_KEY);if(saved===null)return 10;const n=Number(saved);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):10;}catch(ignore){return 10;}}
 function savePlayerVolume(){if(!playerReady||!ytPlayer||typeof ytPlayer.getVolume!=='function')return;try{localStorage.setItem(PLAYER_VOLUME_KEY,String(ytPlayer.getVolume()));}catch(ignore){}}
 function restorePlayerVolume(){if(!playerReady||!ytPlayer||typeof ytPlayer.setVolume!=='function')return;try{ytPlayer.setVolume(readSavedPlayerVolume());}catch(ignore){}}
 setInterval(savePlayerVolume,750);window.addEventListener('pagehide',savePlayerVolume);window.addEventListener('beforeunload',savePlayerVolume);
