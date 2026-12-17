@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T03:15:54+00:00",
+  "generatedAt": "2026-12-17T03:56:06.442Z",
   "source": "Official SRO regional event noticeboards and event entry-list PDFs",
   "events": {
     "2025-monza": {
@@ -221,7 +221,9 @@
       "event": "Beijing Street Circuit",
       "season": 2025,
       "series": "asia",
-      "videoIds": []
+      "videoIds": [
+        "9qjwALm7eWs"
+      ]
     },
     "2026-sepang-international-circuit": {
       "file": "2026-sepang-international-circuit.js",
@@ -276,14 +278,20 @@
       "event": "Beijing Street Circuit",
       "season": 2026,
       "series": "asia",
-      "videoIds": []
+      "videoIds": [
+        "I0PB49iD6XU",
+        "_QP623svRm4"
+      ]
     },
     "2026-shanghai-international-circuit": {
       "file": "2026-shanghai-international-circuit.js",
       "event": "Shanghai International Circuit",
       "season": 2026,
       "series": "asia",
-      "videoIds": []
+      "videoIds": [
+        "yKuL9oKLFHc",
+        "9psyz6xfIC0"
+      ]
     },
     "2025-circuit-paul-ricard": {
       "file": "2025-circuit-paul-ricard.js",
@@ -492,7 +500,17 @@
       "season": 2026,
       "series": "europe",
       "videoIds": [
-        "XRrtBlObmKk"
+        "XRrtBlObmKk",
+        "gFsI4V-PHHE"
+      ]
+    },
+    "2026-indianapolis-8-hour": {
+      "file": "2026-indianapolis-8-hour.js",
+      "event": "Indianapolis 8 Hour",
+      "season": 2026,
+      "series": "america",
+      "videoIds": [
+        "IOaGwDNTBSY"
       ]
     }
   },
@@ -617,6 +635,13 @@
     "h5sqFDh-PP0": "2026-barcelona",
     "j5rrauIEaiE": "2026-portimao",
     "uAR3tUAxdDw": "2026-portimao",
-    "XRrtBlObmKk": "2026-circuit-paul-ricard"
+    "XRrtBlObmKk": "2026-circuit-paul-ricard",
+    "yKuL9oKLFHc": "2026-shanghai-international-circuit",
+    "9psyz6xfIC0": "2026-shanghai-international-circuit",
+    "I0PB49iD6XU": "2026-beijing-street-circuit",
+    "_QP623svRm4": "2026-beijing-street-circuit",
+    "9qjwALm7eWs": "2025-beijing-street-circuit",
+    "gFsI4V-PHHE": "2026-circuit-paul-ricard",
+    "IOaGwDNTBSY": "2026-indianapolis-8-hour"
   }
 }
