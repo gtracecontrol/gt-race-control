@@ -2124,6 +2124,22 @@ function watchXpTick(){
  if(xpWatchAccumulatorMs>=60000)awardWatchXpMinute();
 }
 setInterval(watchXpTick,1000);
+function showFlybyXpPopup(x,y,collectibleName,isNew){
+ let style=document.getElementById('flybyXpPopupStyles');
+ if(!style){
+  style=document.createElement('style');style.id='flybyXpPopupStyles';
+  style.textContent='@keyframes flybyXpPop{0%{opacity:0;transform:translate(0,10px) scale(.65)}15%{opacity:1;transform:translate(0,0) scale(1.08)}28%{transform:translate(0,-3px) scale(1)}100%{opacity:0;transform:translate(0,-54px) scale(.96)}}@keyframes flybyClickBounce{0%{transform:scale(1)}35%{transform:scale(.82) rotate(-7deg)}70%{transform:scale(1.12) rotate(5deg)}100%{transform:scale(1) rotate(0)}}.flyby-click-bounce{animation:flybyClickBounce .42s ease-out}';
+  document.head.appendChild(style);
+ }
+ const popup=document.createElement('div');
+ popup.setAttribute('role','status');
+ popup.style.cssText='position:fixed;z-index:100001;left:'+Math.max(12,Math.min(innerWidth-150,x+18))+'px;top:'+Math.max(12,Math.min(innerHeight-80,y-22))+'px;pointer-events:none;white-space:nowrap;padding:8px 11px;border:1px solid #8be05d;border-radius:9px;background:linear-gradient(135deg,#17251a,#101b16);color:#c6ff8a;font:900 17px/1.1 Inter,Segoe UI,Arial,sans-serif;text-shadow:0 0 12px #8be05d66;box-shadow:0 5px 22px #000b;animation:flybyXpPop 1.35s cubic-bezier(.2,.8,.2,1) forwards';
+ popup.textContent='+500 XP';
+ if(isNew&&collectibleName){
+  const detail=document.createElement('small');detail.textContent='✦ '+collectibleName;detail.style.cssText='display:block;margin-top:4px;color:#f1d99a;font-size:10px;font-weight:700;text-shadow:none';popup.appendChild(detail);
+ }
+ document.body.appendChild(popup);setTimeout(()=>popup.remove(),1450);
+}
 function showCinnamorollFlyby(testMode=false){
  if(xpFlybyActive)return;
  const flyby=partyEl('cinnamorollFlyby');if(!flyby||!partyClient||!partyUser)return;
@@ -2145,8 +2161,10 @@ function showCinnamorollFlyby(testMode=false){
   el.style.cssText='position:fixed;z-index:100000;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(90vw,420px);padding:10px 14px;background:#11151b;border:1px solid '+(failed?'#b94b58':'#75b85a')+';color:#f3f5f7;font:600 12px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 8px 28px #0009';
   clearTimeout(el._hideTimer);el._hideTimer=setTimeout(()=>el.remove(),5000);
  };
- const claim=async()=>{
+ const claim=async(event)=>{
   if(claimed)return;
+  const clickX=event?.clientX??(flyby.getBoundingClientRect().left+flyby.offsetWidth/2),clickY=event?.clientY??(flyby.getBoundingClientRect().top+flyby.offsetHeight/2);
+  flyby.classList.remove('flyby-click-bounce');void flyby.offsetWidth;flyby.classList.add('flyby-click-bounce');
   claimed=true;flyby.disabled=true;if(!testMode)flyby.style.animationPlayState='paused';
   const finish=()=>{clearTimeout(timer);hide();};
   try{
@@ -2158,7 +2176,8 @@ function showCinnamorollFlyby(testMode=false){
    }
    partyProfile={...(partyProfile||{}),watch_xp:data.watch_xp,watch_minutes:data.watch_minutes,last_cinnamoroll_bonus_at:data.last_cinnamoroll_bonus_at,last_test_flyby_at:data.last_test_flyby_at,cinnamoroll_collection:data.cinnamoroll_collection||partyProfile?.cinnamoroll_collection||[]};
    renderWatchXp();renderCinnamorollCollection();loadXpLog();
-   notice('+'+(testMode?500:500)+' XP added! '+(data.new_collectible?'New collectible: '+collectible.name:'Collection already has '+collectible.name+'.'));
+   showFlybyXpPopup(clickX,clickY,collectible.name,!!data.new_collectible);
+   if(data.new_collectible)notice('New collectible discovered: '+collectible.name+'.');
    finish();
   }catch(error){
    console.error('Cinnamoroll fly-by claim failed:',error);
@@ -2168,7 +2187,7 @@ function showCinnamorollFlyby(testMode=false){
  };
  // Both regular and test fly-bys are claimed by clicking the character.
  // The test button only launches the fly-by; it must not auto-claim on spawn.
- flyby.onclick=event=>{event.preventDefault();claim();};
+ flyby.onclick=event=>{event.preventDefault();claim(event);};
  flyby.onpointerdown=null;
 }
 function maybeShowCinnamorollFlyby(){
