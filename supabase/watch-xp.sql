@@ -69,7 +69,7 @@ returns jsonb language plpgsql security definer set search_path=public as $$
 declare current_profile public.gtwc_profiles%rowtype; already_owned boolean;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
-  if p_collectible_id not in ('classic','angel','swing','carousel','cupcake') then
+  if p_collectible_id not in ('classic','angel','swing','carousel','cupcake','witch','teacup','flower','icecream','strawberry') then
     raise exception 'Unknown Cinnamoroll collectible.';
   end if;
   select coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
@@ -118,7 +118,7 @@ returns jsonb language plpgsql security definer set search_path=public as $$
 declare current_profile public.gtwc_profiles%rowtype; already_owned boolean;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
-  if p_collectible_id not in ('classic','angel','swing','carousel','cupcake') then
+  if p_collectible_id not in ('classic','angel','swing','carousel','cupcake','witch','teacup','flower','icecream','strawberry') then
     raise exception 'Unknown Cinnamoroll collectible.';
   end if;
   select coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
