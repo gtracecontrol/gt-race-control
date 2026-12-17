@@ -1166,7 +1166,7 @@ async function partyRefreshSocial(){
  if(!partyClient||!partyUser)return;
  const [friendsResult,requestsResult,invitesResult]=await Promise.all([
   partyClient.rpc('gtwc_list_friends'),
-  partyClient.from('gtwc_friend_requests').select('id,from_user,created_at').eq('to_user',partyUser.id).eq('status','pending').order('created_at',{ascending:false}),
+  partyClient.rpc('gtwc_list_incoming_friend_requests'),
   partyClient.from('gtwc_party_invites').select('id,from_user,room_code,created_at,expires_at').eq('to_user',partyUser.id).eq('status','pending').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false})
  ]);
  if(friendsResult.error||requestsResult.error||invitesResult.error){const err=friendsResult.error||requestsResult.error||invitesResult.error;partySocialMessage('Could not refresh Friends: '+err.message);return;}
@@ -1175,7 +1175,7 @@ async function partyRefreshSocial(){
  const requestWrap=partyEl('partyIncomingRequests');requestWrap.innerHTML='';
  (requestsResult.data||[]).forEach(req=>{
   const row=document.createElement('div');row.className='party-social-row';
-  const label=document.createElement('div');label.className='party-social-name';label.textContent='Friend request';const sub=document.createElement('small');sub.textContent='Accept to add this person to your friends.';label.appendChild(sub);row.appendChild(label);
+  row.appendChild(partySocialAvatar(req.display_name,req.avatar_url));const label=document.createElement('div');label.className='party-social-name';label.textContent=req.display_name||'Unknown user';const sub=document.createElement('small');sub.textContent='Friend request · Accept to add this person.';label.appendChild(sub);row.appendChild(label);
   [['ACCEPT','accepted'],['DECLINE','declined']].forEach(([text,decision])=>{const btn=document.createElement('button');btn.type='button';btn.textContent=text;btn.addEventListener('click',async()=>{btn.disabled=true;const {error}=await partyClient.rpc('gtwc_respond_friend_request',{request_id:req.id,decision});if(error)partySocialMessage(error.message);else partySocialMessage(decision==='accepted'?'Friend added.':'Request declined.');await partyRefreshSocial();});row.appendChild(btn);});
   requestWrap.appendChild(row);
  });
