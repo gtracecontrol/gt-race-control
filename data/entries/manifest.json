@@ -1,0 +1,20 @@
+{
+  "generatedAt": "2026-12-17T00:00:00-08:00",
+  "source": "Official SRO regional event noticeboards and verified event entry-list documents",
+  "events": {
+    "2025-monza": {
+      "file": "2025-monza.js",
+      "event": "Monza",
+      "season": 2025,
+      "series": "europe",
+      "videoIds": [
+        "UP0qpxS0uCg",
+        "nqOV1JTp4Ak"
+      ]
+    }
+  },
+  "videoMap": {
+    "UP0qpxS0uCg": "2025-monza",
+    "nqOV1JTp4Ak": "2025-monza"
+  }
+}
