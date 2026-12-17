@@ -84,7 +84,7 @@ returns table(user_id uuid, display_name text, avatar_url text)
 language sql
 security definer
 set search_path = public
-as $
+as $$
   select p.user_id, p.display_name, p.avatar_url
   from public.gtwc_friend_requests f
   join public.gtwc_profiles p
@@ -92,7 +92,7 @@ as $
   where f.status = 'accepted'
     and (f.from_user = auth.uid() or f.to_user = auth.uid())
   order by lower(p.display_name);
-$;
+$$;
 revoke all on function public.gtwc_list_friends() from public;
 grant execute on function public.gtwc_list_friends() to authenticated;
 
