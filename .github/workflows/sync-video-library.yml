@@ -20,13 +20,10 @@ permissions:
 
 concurrency:
   group: gt-race-control-data-sync
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   sync:
-    # Code pushes should not launch a full archive scrape. Use the manual
-    # workflow_dispatch button for the small metadata test or a full sync.
-    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -45,7 +42,7 @@ jobs:
       - name: Scrape official regional archives
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
-          METADATA_TEST_LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.test_limit || '0' }}
+          METADATA_TEST_LIMIT: ${{ github.event_name == 'workflow_dispatch' && inputs.test_limit || (github.event_name == 'push' && '5' || '0') }}
         run: python -u scripts/sync_video_library.py
       - name: Commit updated video library
         run: |
