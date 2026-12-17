@@ -44,6 +44,8 @@ def noticeboard(region, meeting_id):
     url = f"{REGIONS[region]}/noticeboard?meeting_id={meeting_id}"
     try:
         response = SESSION.get(url, timeout=14)
+        if region in ("europe", "asia") and meeting_id in (73, 74, 230, 231, 233, 236, 238, 240):
+            print(f"Noticeboard probe {region} #{meeting_id}: HTTP {response.status_code}, bytes={len(response.content)}, has_noticeboard={'noticeboard' in response.text.lower()}")
         if response.status_code != 200 or "noticeboard" not in response.text.lower():
             return None
         soup = BeautifulSoup(response.text, "html.parser")
@@ -96,6 +98,8 @@ def noticeboard(region, meeting_id):
                 if "provisional" in combined: score -= 5
                 docs.append((score, label or "Official event entry list", href))
         if not docs:
+            if region in ("europe", "asia") and meeting_id in (73, 74, 230, 231, 233, 236, 238, 240):
+                print(f"Noticeboard probe {region} #{meeting_id}: title={title!r}, page_title={soup.title.get_text(' ', strip=True) if soup.title else ''!r}, no matching entry-list PDFs")
             return None
         docs.sort(key=lambda item: item[0], reverse=True)
         year = year_match.group(1)
