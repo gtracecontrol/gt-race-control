@@ -101,9 +101,6 @@
       "series": "australia",
       "videoIds": [
         "5JerBNQPjBQ",
-        "BtOY01BqMyU",
-        "E3s5GFgfIsY",
-        "G12jCNce10o",
         "yRiJPSDJpyg"
       ]
     },
@@ -174,8 +171,6 @@
       "series": "australia",
       "videoIds": [
         "BeytYolUJEY",
-        "LP4GPO3EOEE",
-        "T7j_9SXZFB0",
         "j-FhPsWhRg4"
       ]
     },
@@ -266,9 +261,7 @@
       "season": 2026,
       "series": "asia",
       "videoIds": [
-        "QX1mMYV_O8c",
         "R3tcycXqLMA",
-        "mIRPyIP9XXU",
         "puSwQmqwSD0",
         "u0mc_eUrwXk",
         "v1-MeRaA3hI"
@@ -282,10 +275,8 @@
       "videoIds": [
         "2OBPqdVLmPM",
         "PX1s0y6JvZ8",
-        "QX1mMYV_O8c",
         "anBEshgjp8A",
-        "ecxgMXDznNw",
-        "mIRPyIP9XXU"
+        "ecxgMXDznNw"
       ]
     },
     "2026-beijing-street-circuit": {
@@ -411,16 +402,6 @@
         "_QxPKTI2EDs"
       ]
     },
-    "2026-circuit-paul-ricard": {
-      "file": "2026-circuit-paul-ricard.js",
-      "event": "Circuit Paul Ricard",
-      "season": 2026,
-      "series": "europe",
-      "videoIds": [
-        "XRrtBlObmKk",
-        "gFsI4V-PHHE"
-      ]
-    },
     "2026-brands-hatch": {
       "file": "2026-brands-hatch.js",
       "event": "Brands Hatch",
@@ -538,9 +519,9 @@
     "uqLk1jGZYrk": "2026-sonoma-raceway",
     "De2sBqqpXps": "2025-phillip-island-grand-prix-circuit",
     "SQLyT7dRae8": "2025-phillip-island-grand-prix-circuit",
-    "BtOY01BqMyU": "2025-shell-v-power-motorsport-park-the-bend",
-    "E3s5GFgfIsY": "2025-shell-v-power-motorsport-park-the-bend",
-    "G12jCNce10o": "2025-shell-v-power-motorsport-park-the-bend",
+    "BtOY01BqMyU": "2025-sydney-motorsport-park",
+    "E3s5GFgfIsY": "2025-sydney-motorsport-park",
+    "G12jCNce10o": "2025-sydney-motorsport-park",
     "VWbzSvrlSlo": "2025-sydney-motorsport-park",
     "f_7yb99R2Qw": "2025-queensland-raceway",
     "jgLOgAWugRE": "2025-queensland-raceway",
@@ -553,8 +534,8 @@
     "zEgGCZuvMUw": "2025-hampton-downs",
     "LCp1-QaUXT0": "2026-phillip-island-grand-prix-circuit",
     "NeI6llF6CXk": "2026-phillip-island-grand-prix-circuit",
-    "LP4GPO3EOEE": "2026-shell-v-power-motorsport-park-the-bend",
-    "T7j_9SXZFB0": "2026-shell-v-power-motorsport-park-the-bend",
+    "LP4GPO3EOEE": "2026-sydney-motorsport-park",
+    "T7j_9SXZFB0": "2026-sydney-motorsport-park",
     "Az4i_27a9t4": "2026-queensland-raceway",
     "m3MUFtjWwB0": "2026-queensland-raceway",
     "8SBLCwK7GbQ": "2026-hidden-valley-raceway",
@@ -588,9 +569,7 @@
     "Bf9mhTBTD94": "2026-pertamina-mandalika-international-circuit",
     "O8FxE9ukTFg": "2026-pertamina-mandalika-international-circuit",
     "ae17nZXIKw4": "2026-pertamina-mandalika-international-circuit",
-    "QX1mMYV_O8c": "2026-okayama-international-circuit-sro-gt-powertour",
     "R3tcycXqLMA": "2026-fuji-international-speedway-sro-gt-powertour",
-    "mIRPyIP9XXU": "2026-okayama-international-circuit-sro-gt-powertour",
     "puSwQmqwSD0": "2026-fuji-international-speedway-sro-gt-powertour",
     "u0mc_eUrwXk": "2026-fuji-international-speedway-sro-gt-powertour",
     "v1-MeRaA3hI": "2026-fuji-international-speedway-sro-gt-powertour",
@@ -604,7 +583,9 @@
     "_QP623svRm4": "2026-beijing-street-circuit",
     "-W7hBM0O_tE": "2026-shanghai-international-circuit",
     "9psyz6xfIC0": "2026-shanghai-international-circuit",
+    "QX1mMYV_O8c": "2026-shanghai-international-circuit",
     "aBoh1l00hFg": "2026-shanghai-international-circuit",
+    "mIRPyIP9XXU": "2026-shanghai-international-circuit",
     "yKuL9oKLFHc": "2026-shanghai-international-circuit",
     "OcjpGua3OCo": "2025-circuit-paul-ricard",
     "aLpz_TugM98": "2025-circuit-paul-ricard",
@@ -631,8 +612,6 @@
     "4aEqm5t3qzs": "2025-valencia",
     "VB6b1x1uFlY": "2025-valencia",
     "_QxPKTI2EDs": "2025-valencia",
-    "XRrtBlObmKk": "2026-circuit-paul-ricard",
-    "gFsI4V-PHHE": "2026-circuit-paul-ricard",
     "Bq_iDo6Ul2I": "2026-brands-hatch",
     "ECei0R8_pZU": "2026-brands-hatch",
     "51rrcLZCpYE": "2026-monza",
