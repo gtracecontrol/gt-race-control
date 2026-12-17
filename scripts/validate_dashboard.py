@@ -70,7 +70,7 @@ def main():
         require('"session": "Official Competition Entry List v2"' in paul_file, "2026 Paul Ricard is not using the official competition entry list")
         require("noticedocument_id=10270" in paul_file, "2026 Paul Ricard source is not the official v2 entry list")
         require('"isComplete": true' in paul_file, "2026 Paul Ricard official entry list is not marked complete")
-        payload = paul_file[paul_file.index("{"):paul_file.rfind(";")]
+        payload = paul_file[paul_file.index("= {") + 2:paul_file.rfind(";")]
         paul_data = json.loads(payload)
         paul_entries = paul_data.get("entries", [])
         require(len(paul_entries) == 58, f"2026 Paul Ricard v2 should contain 58 cars, found {len(paul_entries)}")
