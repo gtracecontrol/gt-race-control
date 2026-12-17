@@ -1724,6 +1724,7 @@ applyPreferences();
  const gtTail=document.getElementById('gtRaceTail');
  const youtube=document.getElementById('youtubeContent');
  const broadcast=document.getElementById('broadcastLayout');
+ const headerStatus=document.getElementById('headerStatus');
  function activate(tab){
   const isYoutube=tab==='youtube';
   tabs.forEach(button=>{
@@ -1734,6 +1735,7 @@ applyPreferences();
   gtTop.hidden=isYoutube;
   gtTail.hidden=isYoutube;
   youtube.hidden=!isYoutube;
+  headerStatus.hidden=isYoutube;
   broadcast.classList.toggle('youtube-mode',isYoutube);
   document.title=isYoutube?'YouTube | Brycky Secret Club':'GT Race Control | Brycky Secret Club';
   try{sessionStorage.setItem('brycky-active-tab',tab);}catch(ignore){}
