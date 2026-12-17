@@ -426,7 +426,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
     <span class="event-race-fact">RACE <b id="topRaceFormat">--</b></span><span class="event-race-fact">TIME <b id="topRaceDuration">--</b></span><span class="event-race-fact">PITS <b id="topRaceStops">--</b></span><span class="event-race-fact">STINT <b id="topRaceStint">--</b></span><span class="event-race-fact">GRID <b id="topRaceGrid">--</b></span>
    </div>
   </section>
-  <button type="button" class="center-view-button" id="centerViewButton" aria-pressed="false" title="Center the broadcast and driver directory">CENTER VIEW</button>
+  <button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button>
   <div class="video-title" id="videoTitle" title="Current video">No video selected</div>
  </div>
  <div hidden aria-hidden="true">
@@ -724,10 +724,7 @@ function renderUpcoming(){
 }
 const centerViewButton=document.getElementById('centerViewButton');
 centerViewButton.addEventListener('click',()=>{
- const enabled=document.getElementById('broadcastLayout').classList.toggle('centered-view');
- centerViewButton.setAttribute('aria-pressed',String(enabled));
- centerViewButton.textContent=enabled?'FULL WIDTH':'CENTER VIEW';
- centerViewButton.title=enabled?'Return the broadcast and driver directory to full width':'Center the broadcast and driver directory';
+ document.getElementById('broadcastLayout').scrollIntoView({behavior:'smooth',block:'start'});
 });
 document.querySelectorAll('.mode-button').forEach(button=>button.addEventListener('click',()=>{
  const live=button.dataset.mode==='live';document.body.classList.toggle('live-mode',live);
