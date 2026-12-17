@@ -2071,7 +2071,7 @@ async function loadXpLog(){
  data.forEach(entry=>{
   const row=document.createElement('div');row.className='xp-log-row';
   const info=document.createElement('div');const title=document.createElement('strong');title.textContent=entry.source_title||entry.reason||'XP earned';info.appendChild(title);
-  const detail=document.createElement('small');detail.textContent=(entry.reason==='watch_minute'?'Watch time':entry.reason==='cinnamoroll_bonus'?'Cinnamoroll bonus':'XP')+' · '+new Date(entry.created_at).toLocaleString();info.appendChild(detail);
+  const detail=document.createElement('small');detail.textContent=(entry.reason==='watch_minute'?'Watch time':entry.reason==='cinnamoroll_bonus'?'Cinnamoroll bonus':entry.reason==='test_flyby'?'Test fly-by':'XP')+' · '+new Date(entry.created_at).toLocaleString();info.appendChild(detail);
   const points=document.createElement('span');points.className='xp-log-points';points.textContent='+'+Number(entry.xp_delta||0).toLocaleString()+' XP';row.append(info,points);log.appendChild(row);
  });
 }
