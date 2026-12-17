@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T01:43:12+00:00",
+  "generatedAt": "2026-12-17T01:48:11+00:00",
   "source": "Official SRO regional event noticeboards and event entry-list PDFs",
   "events": {
     "2025-monza": {
@@ -313,6 +313,217 @@
         "mIRPyIP9XXU",
         "yKuL9oKLFHc"
       ]
+    },
+    "2025-circuit-paul-ricard": {
+      "file": "2025-circuit-paul-ricard.js",
+      "event": "Circuit Paul Ricard",
+      "season": 2025,
+      "series": "europe",
+      "videoIds": [
+        "OcjpGua3OCo",
+        "aLpz_TugM98"
+      ]
+    },
+    "2025-brands-hatch": {
+      "file": "2025-brands-hatch.js",
+      "event": "Brands Hatch",
+      "season": 2025,
+      "series": "europe",
+      "videoIds": [
+        "TKC1rmxuULI",
+        "V2314AkMV3g",
+        "aKCDvSr6eUo",
+        "fBMyyNTz1S0"
+      ]
+    },
+    "2025-crowdstrike-24-hours-of-spa": {
+      "file": "2025-crowdstrike-24-hours-of-spa.js",
+      "event": "CrowdStrike 24 Hours of Spa",
+      "season": 2025,
+      "series": "europe",
+      "videoIds": [
+        "ViO6VhAFPF0",
+        "ohBUUFVWqoU",
+        "uWd_-aGpKiA"
+      ]
+    },
+    "2025-misano": {
+      "file": "2025-misano.js",
+      "event": "Misano",
+      "season": 2025,
+      "series": "europe",
+      "videoIds": [
+        "1wtSYT961QU",
+        "f_kFVvxkXjs",
+        "rGHH4-FIOxQ"
+      ]
+    },
+    "2025-magny-cours": {
+      "file": "2025-magny-cours.js",
+      "event": "Magny-Cours",
+      "season": 2025,
+      "series": "europe",
+      "videoIds": [
+        "XdS1gYwutpE",
+        "uKFUpcBd5d4",
+        "y4RPCERD0n4"
+      ]
+    },
+    "2025-nurburgring": {
+      "file": "2025-nurburgring.js",
+      "event": "Nürburgring",
+      "season": 2025,
+      "series": "europe",
+      "videoIds": [
+        "Bf0otfAfbMA",
+        "b54HylZQKAo"
+      ]
+    },
+    "2025-barcelona": {
+      "file": "2025-barcelona.js",
+      "event": "Barcelona",
+      "season": 2025,
+      "series": "europe",
+      "videoIds": [
+        "9YHHS_c1we4",
+        "FJ9GvuGx21o"
+      ]
+    },
+    "2025-zandvoort": {
+      "file": "2025-zandvoort.js",
+      "event": "Zandvoort",
+      "season": 2025,
+      "series": "europe",
+      "videoIds": [
+        "Kd9GeuVOGjg",
+        "kCfpIEBoOIc",
+        "qQ1Z6jLdfAE"
+      ]
+    },
+    "2025-valencia": {
+      "file": "2025-valencia.js",
+      "event": "Valencia",
+      "season": 2025,
+      "series": "europe",
+      "videoIds": [
+        "4aEqm5t3qzs",
+        "VB6b1x1uFlY",
+        "_QxPKTI2EDs"
+      ]
+    },
+    "2026-circuit-paul-ricard": {
+      "file": "2026-circuit-paul-ricard.js",
+      "event": "Circuit Paul Ricard",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "XRrtBlObmKk",
+        "gFsI4V-PHHE"
+      ]
+    },
+    "2026-brands-hatch": {
+      "file": "2026-brands-hatch.js",
+      "event": "Brands Hatch",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "Bq_iDo6Ul2I",
+        "ECei0R8_pZU"
+      ]
+    },
+    "2026-monza": {
+      "file": "2026-monza.js",
+      "event": "Monza",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "51rrcLZCpYE",
+        "e_z4dptbjG8"
+      ]
+    },
+    "2026-crowdstrike-24-hours-of-spa": {
+      "file": "2026-crowdstrike-24-hours-of-spa.js",
+      "event": "CrowdStrike 24 Hours of Spa",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "iHpYb8lnMjU",
+        "l6nRCUDZGtk",
+        "laSDE0x35Mw"
+      ]
+    },
+    "2026-misano": {
+      "file": "2026-misano.js",
+      "event": "Misano",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "0gAbqfzkNw0",
+        "1ZQ4dVyJN38",
+        "1bbj47g_FOs",
+        "VNAfdw9Lm-o",
+        "cXh5PsUm-iA",
+        "iZh0_ZOdQC8"
+      ]
+    },
+    "2026-magny-cours": {
+      "file": "2026-magny-cours.js",
+      "event": "Magny-Cours",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "JfltqXWIKTA",
+        "NbY8E8uLIxs",
+        "S3gCKY1U1AU",
+        "_WZ9xRDKk4A",
+        "bCYIMdGZBYA",
+        "w4sO-SkIOw8"
+      ]
+    },
+    "2026-nurburgring": {
+      "file": "2026-nurburgring.js",
+      "event": "Nürburgring",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "tv8BABUQrps",
+        "u6gdE-WyrWc"
+      ]
+    },
+    "2026-zandvoort": {
+      "file": "2026-zandvoort.js",
+      "event": "Zandvoort",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "b6XBrNWM5lo",
+        "dRLskBRDPnc",
+        "kQ-qaSmoawM",
+        "on1SqJwt_eA"
+      ]
+    },
+    "2026-barcelona": {
+      "file": "2026-barcelona.js",
+      "event": "Barcelona",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "7YKLfBCWgcU",
+        "C70a-w2LPhM",
+        "UbO1tQfX8kk",
+        "gnaf0dHubR0",
+        "h5sqFDh-PP0"
+      ]
+    },
+    "2026-portimao": {
+      "file": "2026-portimao.js",
+      "event": "Portimao",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "j5rrauIEaiE",
+        "uAR3tUAxdDw"
+      ]
     }
   },
   "videoMap": {
@@ -377,9 +588,9 @@
     "Bf9mhTBTD94": "2026-pertamina-mandalika-international-circuit",
     "O8FxE9ukTFg": "2026-pertamina-mandalika-international-circuit",
     "ae17nZXIKw4": "2026-pertamina-mandalika-international-circuit",
-    "QX1mMYV_O8c": "2026-shanghai-international-circuit",
+    "QX1mMYV_O8c": "2026-okayama-international-circuit-sro-gt-powertour",
     "R3tcycXqLMA": "2026-fuji-international-speedway-sro-gt-powertour",
-    "mIRPyIP9XXU": "2026-shanghai-international-circuit",
+    "mIRPyIP9XXU": "2026-okayama-international-circuit-sro-gt-powertour",
     "puSwQmqwSD0": "2026-fuji-international-speedway-sro-gt-powertour",
     "u0mc_eUrwXk": "2026-fuji-international-speedway-sro-gt-powertour",
     "v1-MeRaA3hI": "2026-fuji-international-speedway-sro-gt-powertour",
@@ -394,6 +605,65 @@
     "-W7hBM0O_tE": "2026-shanghai-international-circuit",
     "9psyz6xfIC0": "2026-shanghai-international-circuit",
     "aBoh1l00hFg": "2026-shanghai-international-circuit",
-    "yKuL9oKLFHc": "2026-shanghai-international-circuit"
+    "yKuL9oKLFHc": "2026-shanghai-international-circuit",
+    "OcjpGua3OCo": "2025-circuit-paul-ricard",
+    "aLpz_TugM98": "2025-circuit-paul-ricard",
+    "TKC1rmxuULI": "2025-brands-hatch",
+    "V2314AkMV3g": "2025-brands-hatch",
+    "aKCDvSr6eUo": "2025-brands-hatch",
+    "fBMyyNTz1S0": "2025-brands-hatch",
+    "ViO6VhAFPF0": "2025-crowdstrike-24-hours-of-spa",
+    "ohBUUFVWqoU": "2025-crowdstrike-24-hours-of-spa",
+    "uWd_-aGpKiA": "2025-crowdstrike-24-hours-of-spa",
+    "1wtSYT961QU": "2025-misano",
+    "f_kFVvxkXjs": "2025-misano",
+    "rGHH4-FIOxQ": "2025-misano",
+    "XdS1gYwutpE": "2025-magny-cours",
+    "uKFUpcBd5d4": "2025-magny-cours",
+    "y4RPCERD0n4": "2025-magny-cours",
+    "Bf0otfAfbMA": "2025-nurburgring",
+    "b54HylZQKAo": "2025-nurburgring",
+    "9YHHS_c1we4": "2025-barcelona",
+    "FJ9GvuGx21o": "2025-barcelona",
+    "Kd9GeuVOGjg": "2025-zandvoort",
+    "kCfpIEBoOIc": "2025-zandvoort",
+    "qQ1Z6jLdfAE": "2025-zandvoort",
+    "4aEqm5t3qzs": "2025-valencia",
+    "VB6b1x1uFlY": "2025-valencia",
+    "_QxPKTI2EDs": "2025-valencia",
+    "XRrtBlObmKk": "2026-circuit-paul-ricard",
+    "gFsI4V-PHHE": "2026-circuit-paul-ricard",
+    "Bq_iDo6Ul2I": "2026-brands-hatch",
+    "ECei0R8_pZU": "2026-brands-hatch",
+    "51rrcLZCpYE": "2026-monza",
+    "e_z4dptbjG8": "2026-monza",
+    "iHpYb8lnMjU": "2026-crowdstrike-24-hours-of-spa",
+    "l6nRCUDZGtk": "2026-crowdstrike-24-hours-of-spa",
+    "laSDE0x35Mw": "2026-crowdstrike-24-hours-of-spa",
+    "0gAbqfzkNw0": "2026-misano",
+    "1ZQ4dVyJN38": "2026-misano",
+    "1bbj47g_FOs": "2026-misano",
+    "VNAfdw9Lm-o": "2026-misano",
+    "cXh5PsUm-iA": "2026-misano",
+    "iZh0_ZOdQC8": "2026-misano",
+    "JfltqXWIKTA": "2026-magny-cours",
+    "NbY8E8uLIxs": "2026-magny-cours",
+    "S3gCKY1U1AU": "2026-magny-cours",
+    "_WZ9xRDKk4A": "2026-magny-cours",
+    "bCYIMdGZBYA": "2026-magny-cours",
+    "w4sO-SkIOw8": "2026-magny-cours",
+    "tv8BABUQrps": "2026-nurburgring",
+    "u6gdE-WyrWc": "2026-nurburgring",
+    "b6XBrNWM5lo": "2026-zandvoort",
+    "dRLskBRDPnc": "2026-zandvoort",
+    "kQ-qaSmoawM": "2026-zandvoort",
+    "on1SqJwt_eA": "2026-zandvoort",
+    "7YKLfBCWgcU": "2026-barcelona",
+    "C70a-w2LPhM": "2026-barcelona",
+    "UbO1tQfX8kk": "2026-barcelona",
+    "gnaf0dHubR0": "2026-barcelona",
+    "h5sqFDh-PP0": "2026-barcelona",
+    "j5rrauIEaiE": "2026-portimao",
+    "uAR3tUAxdDw": "2026-portimao"
   }
 }
