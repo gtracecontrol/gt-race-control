@@ -202,8 +202,10 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-tag{font-size:10px;letter-spacing:.08em;color:var(--red);font-weight:800}
 .library-empty{padding:16px;color:var(--muted)}
 .library-foot{padding:0 14px 14px;color:var(--muted);font-size:11px}
-.video-library-panel.is-collapsed .library-tools,.video-library-panel.is-collapsed .library-grid,.video-library-panel.is-collapsed .library-foot{display:none}
-.video-library-panel.is-collapsed #libraryContents{display:none}
+#libraryContents{max-height:0;opacity:0;overflow:hidden;transition:max-height .38s ease,opacity .24s ease}
+.video-library-panel:not(.is-collapsed) #libraryContents{max-height:6000px;opacity:1}
+.library-heading .library-chevron{display:inline-block;transition:transform .2s ease;transform:rotate(0deg)}
+.video-library-panel:not(.is-collapsed) .library-heading .library-chevron{transform:rotate(90deg)}
 .library-heading-actions{display:flex;align-items:center;gap:10px}
 
 .driver-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
