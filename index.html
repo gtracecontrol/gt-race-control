@@ -280,7 +280,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 /* Video title shares the mode selector row */
 .mode-toolbar{display:flex;align-items:center;gap:14px;margin:0 0 10px;min-width:0}
 .mode-toolbar .mode-switch{flex:0 0 auto;margin:0}
-.video-title{min-width:0;flex:1;color:#c6cbd3;font-size:12px;font-weight:650;line-height:1.35;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-title{display:none;min-width:0;flex:1;color:#c6cbd3;font-size:12px;font-weight:650;line-height:1.35;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.mode-toolbar{gap:8px}.video-title{font-size:10px}}
 @media(max-width:420px){.mode-toolbar{align-items:flex-start;flex-direction:column}.video-title{text-align:left;width:100%}}
 
@@ -304,6 +304,26 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 @media(max-width:600px){
  main{padding:8px 6px}
  .driver-sidebar .driver-grid{grid-template-columns:1fr}
+}
+
+/* Compact event controls and identify the broadcast by its YouTube title */
+.event-selector-panel{margin:0 0 8px}
+.event-selector-panel>.head{display:none}
+.event-selector-panel .event-tools{display:grid;grid-template-columns:minmax(125px,.8fr) minmax(85px,.45fr) minmax(180px,1.4fr) auto;align-items:end;gap:6px;padding:7px 9px 4px}
+.event-selector-panel .event-tools label{font-size:8px;gap:3px}
+.event-selector-panel .event-tools select{height:30px;padding:4px 7px;font-size:11px}
+.event-selector-panel .event-tools button{height:30px;padding:4px 10px;font-size:9px}
+.event-selector-panel .event-detail{padding:2px 9px 7px;font-size:9px}
+.event-selector-panel .data-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.event-selector-panel .data-fact{padding:5px 8px}
+.event-selector-panel .data-fact small{font-size:7px}
+.event-selector-panel .data-fact strong{font-size:10px;margin-top:2px}
+.broadcast-heading{min-width:0}
+.broadcast-heading strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;letter-spacing:.035em}
+@media(max-width:650px){
+ .event-selector-panel .event-tools{grid-template-columns:1fr 1fr}
+ .event-selector-panel .event-tools label:nth-child(3){grid-column:1/-1}
+ .event-selector-panel .data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style></head>
 <body>
@@ -337,7 +357,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  </div><div class="video-title" id="videoTitle" title="Current video">No video selected</div></div>
  <div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
-  <div class="head"><strong>RACE BROADCAST</strong><span class="chip">YOUTUBE</span></div>
+  <div class="head broadcast-heading"><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span></div>
   <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
@@ -384,7 +404,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 let ytPlayer=null,pendingVideoId='',playerReady=false;
 const playerStatus=document.getElementById('playerStatus');
 function setPlayerStatus(message){playerStatus.textContent=message;}
-function setVideoTitle(title){const el=document.getElementById('videoTitle');if(el){el.textContent=title||'No video selected';el.title=title||'No video selected';}}
+function setVideoTitle(title){const value=title||'No video selected';['videoTitle','broadcastVideoTitle'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent=value;el.title=value;}})}
 function onYouTubeIframeAPIReady(){
  if(ytPlayer||pendingVideoId==='gtworld-live'||!window.YT||!YT.Player)return;
  const host=document.getElementById('videoPlayerHost');if(!host)return;
