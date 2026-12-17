@@ -17,7 +17,7 @@ Watch Party uses Supabase Realtime for room presence and playback messages, plus
 3. Add the Supabase callback URL shown in the Google provider settings as an authorized redirect URI in Google Cloud.
 4. Paste the Google client ID and client secret into the Supabase Google provider settings.
 5. In Supabase Authentication -> URL Configuration, add this site URL to the allowed redirect URLs:
-   `https://nickychinlab.github.io/gt-race-control/`
+   `https://gtracecontrol.github.io/gt-race-control/`
 6. Save the provider settings.
 
 ## 3. Enable private Realtime channels
@@ -40,7 +40,13 @@ with check (true);
 
 The app uses private channels. Only signed-in users can connect. The room code is the invitation token, so only share it with people you want in the room.
 
-## 4. Publish and test
+## 4. Enable Friends and direct invitations
+
+After the original `supabase/friends-and-invites.sql` script has completed successfully, run `supabase/friends-and-invites-rpcs.sql` in the Supabase SQL Editor. This adds validated database functions for sending/responding to friend requests and sending/responding to party invitations. The dashboard uses these functions rather than direct table writes.
+
+Friends are found by exact Google account email. Both users must sign in to the dashboard at least once so their profiles are created. Online status is shown only while a friend has the dashboard open and signed in.
+
+## 5. Publish and test
 
 1. Commit the updated `party-config.js` values to the repository.
 2. Wait for GitHub Pages to deploy.
