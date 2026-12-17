@@ -2180,7 +2180,7 @@ async function partyRefreshSocial(){
  if(profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error){const err=profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error;partySocialMessage('Could not refresh Friends: '+err.message);return;}
  const nextProfile=profileResult.data?.[0]||null;
  const nextFriends=friendsResult.data||[],nextRequests=requestsResult.data||[],nextInvites=invitesResult.data||[];
- const renderKey=JSON.stringify({profile:nextProfile,friends:nextFriends,requests:nextRequests,invites:nextInvites,online:partyOnlineUsers});
+ const renderKey=JSON.stringify({username:nextProfile?.username||'',friends:nextFriends,requests:nextRequests,invites:nextInvites,online:partyOnlineUsers});
  const profileChanged=JSON.stringify(partyProfile)!==JSON.stringify(nextProfile);
  partyProfile=nextProfile;
  if(renderKey===partySocialRenderKey)return;
