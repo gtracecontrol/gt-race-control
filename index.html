@@ -222,7 +222,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 
  
 .driver-team-line{display:flex;align-items:center;gap:6px;min-width:0}
-.manufacturer-logo{width:25px;height:20px;object-fit:contain;flex:0 0 25px;filter:grayscale(1) brightness(0) invert(1);opacity:.9}
+.manufacturer-logo{width:38px;height:34px;object-fit:contain;object-position:center;flex:0 0 38px;filter:none;opacity:1;display:block}.driver-team-line{gap:8px}
 .driver-team{min-width:0}
 .driver-person{align-items:center}
 .driver-person .driver-name{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
@@ -513,16 +513,16 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
 let activeEntryKey='';
 function manufacturerForCar(car){
  const value=(car||'').toLowerCase();
- if(value.includes('mercedes'))return {name:'Mercedes-AMG',slug:'mercedesbenz'};
- if(value.includes('bmw'))return {name:'BMW',slug:'bmw'};
- if(value.includes('ferrari'))return {name:'Ferrari',slug:'ferrari'};
- if(value.includes('mclaren'))return {name:'McLaren',slug:'mclaren'};
- if(value.includes('porsche'))return {name:'Porsche',slug:'porsche'};
- if(value.includes('lamborghini'))return {name:'Lamborghini',slug:'lamborghini'};
- if(value.includes('aston martin'))return {name:'Aston Martin',slug:'astonmartin'};
- if(value.includes('audi'))return {name:'Audi',slug:'audi'};
- if(value.includes('ford'))return {name:'Ford',slug:'ford'};
- return {name:'',slug:''};
+ if(value.includes('mercedes'))return {name:'Mercedes-AMG',logo:'https://upload.wikimedia.org/wikipedia/commons/9/90/Mercedes-Logo.svg'};
+ if(value.includes('bmw'))return {name:'BMW',logo:'https://upload.wikimedia.org/wikipedia/commons/4/44/BMW.svg'};
+ if(value.includes('ferrari'))return {name:'Ferrari',logo:'https://upload.wikimedia.org/wikipedia/en/d/d1/Ferrari-Logo.svg'};
+ if(value.includes('mclaren'))return {name:'McLaren',logo:'https://cdn.simpleicons.org/mclaren/ffffff'};
+ if(value.includes('porsche'))return {name:'Porsche',logo:'https://cdn.simpleicons.org/porsche/ffffff'};
+ if(value.includes('lamborghini'))return {name:'Lamborghini',logo:'https://cdn.simpleicons.org/lamborghini/ffffff'};
+ if(value.includes('aston martin'))return {name:'Aston Martin',logo:'https://cdn.simpleicons.org/astonmartin/ffffff'};
+ if(value.includes('audi'))return {name:'Audi',logo:'https://cdn.simpleicons.org/audi/ffffff'};
+ if(value.includes('ford'))return {name:'Ford',logo:'https://cdn.simpleicons.org/ford/ffffff'};
+ return {name:'',logo:''};
 }
 const driverRatingNames={P:'Platinum',G:'Gold',S:'Silver',B:'Bronze'};
 const nationalityNames={POL:'Poland',USA:'United States',SUI:'Switzerland',AUS:'Australia',DEN:'Denmark',GBR:'United Kingdom',SMR:'San Marino',NED:'Netherlands',ITA:'Italy',CAN:'Canada',BEL:'Belgium',GER:'Germany',NOR:'Norway',FRA:'France',RSA:'South Africa',TUR:'Türkiye',IRL:'Ireland',MON:'Monaco',POR:'Portugal',AUT:'Austria',IND:'India',UKR:'Ukraine',UAE:'United Arab Emirates',ECU:'Ecuador',BRA:'Brazil',QAT:'Qatar',THA:'Thailand',AND:'Andorra'};
@@ -547,7 +547,7 @@ function renderDriverDirectory(){
   card.innerHTML='<div class="driver-car-top"><div><span class="driver-number">#'+car.number+'</span> <span class="driver-team-line"><img class="manufacturer-logo" alt="" hidden><span class="driver-team"></span></span></div><span class="driver-class '+clsName+'">'+car.entryClass+'</span></div><div class="driver-car-model"></div><div class="driver-people"></div>';
   const manufacturer=manufacturerForCar(car.car);
   const logo=card.querySelector('.manufacturer-logo');
-  if(manufacturer.slug){logo.src='https://cdn.simpleicons.org/'+manufacturer.slug+'/ffffff';logo.alt=manufacturer.name;logo.hidden=false;logo.onerror=()=>{logo.hidden=true;};}
+  if(manufacturer.logo){logo.src=manufacturer.logo;logo.alt=manufacturer.name;logo.hidden=false;logo.onerror=()=>{logo.hidden=true;};}
   card.querySelector('.driver-team').textContent=car.team;
   card.querySelector('.driver-car-model').textContent=car.car;
   const people=card.querySelector('.driver-people');
