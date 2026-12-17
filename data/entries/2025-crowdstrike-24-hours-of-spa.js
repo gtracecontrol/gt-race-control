@@ -9,9 +9,32 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
     "ohBUUFVWqoU",
     "uWd_-aGpKiA"
   ],
-  "source": "https://www.gt-world-challenge-europe.com/get_noticedocument?noticedocument_id=9402",
-  "sourceLabel": "List of Competitors, Drivers and cars authorized to take part to the Bronze Test v1",
+  "source": "https://www.gt-world-challenge-europe.com/get_noticedocument?noticedocument_id=9425",
+  "sourceLabel": "List of Competitors, Drivers and Cars, authorized to take part to the competition v1",
   "entries": [
+    {
+      "number": "0",
+      "team": "Goodsmile Racing",
+      "car": "Mercedes-AMG GT3 EVO",
+      "entryClass": "PRO",
+      "drivers": [
+        {
+          "name": "/",
+          "category": "",
+          "nationality": ""
+        },
+        {
+          "name": "Nobuteru TANIGUCHI",
+          "category": "S",
+          "nationality": "JPN"
+        },
+        {
+          "name": "Tatsuya KATAOKA",
+          "category": "G",
+          "nationality": "JPN"
+        }
+      ]
+    },
     {
       "number": "2",
       "team": "Johor Motorsports JMR",
@@ -24,14 +47,37 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
           "nationality": "MAS"
         },
         {
-          "name": "/",
-          "category": "",
-          "nationality": ""
+          "name": "Prince Abu Bakar IBRAHIM",
+          "category": "S",
+          "nationality": "MAS"
         },
         {
-          "name": "/",
-          "category": "",
-          "nationality": ""
+          "name": "Jordan LOVE",
+          "category": "S",
+          "nationality": "AUS"
+        }
+      ]
+    },
+    {
+      "number": "3",
+      "team": "GetSpeed",
+      "car": "Mercedes-AMG GT3 EVO",
+      "entryClass": "SILVER",
+      "drivers": [
+        {
+          "name": "Yannick METTLER",
+          "category": "S",
+          "nationality": "SUI"
+        },
+        {
+          "name": "Anthony BARTONE",
+          "category": "S",
+          "nationality": "USA"
+        },
+        {
+          "name": "Karol BASZ",
+          "category": "S",
+          "nationality": "POL"
         }
       ]
     },
@@ -52,9 +98,78 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
           "nationality": "USA"
         },
         {
+          "name": "Colin BRAUN",
+          "category": "G",
+          "nationality": "USA"
+        }
+      ]
+    },
+    {
+      "number": "5",
+      "team": "Optimum Motorsport",
+      "car": "McLaren 720S GT3 EVO",
+      "entryClass": "GOLD",
+      "drivers": [
+        {
+          "name": "James ALLEN",
+          "category": "G",
+          "nationality": "AUS"
+        },
+        {
+          "name": "Largim ALI",
+          "category": "S",
+          "nationality": "DEN"
+        },
+        {
+          "name": "Michael PORTER",
+          "category": "S",
+          "nationality": "GBR"
+        }
+      ]
+    },
+    {
+      "number": "6",
+      "team": "GetSpeed",
+      "car": "Mercedes-AMG GT3 EVO",
+      "entryClass": "SILVER",
+      "drivers": [
+        {
+          "name": "Tanart SATHIENTHIRAKUL",
+          "category": "S",
+          "nationality": "THA"
+        },
+        {
+          "name": "Aaron WALKER",
+          "category": "S",
+          "nationality": "GBR"
+        },
+        {
+          "name": "Lin HODENIUS",
+          "category": "S",
+          "nationality": "NED"
+        }
+      ]
+    },
+    {
+      "number": "7",
+      "team": "Comtoyou Racing",
+      "car": "Aston Martin Vantage AMR GT3 EVO",
+      "entryClass": "PRO",
+      "drivers": [
+        {
           "name": "/",
           "category": "",
           "nationality": ""
+        },
+        {
+          "name": "Mattia DRUDI",
+          "category": "P",
+          "nationality": "SMR"
+        },
+        {
+          "name": "Nicki THIIM",
+          "category": "P",
+          "nationality": "DEN"
         }
       ]
     },
@@ -70,14 +185,60 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
           "nationality": "SUI"
         },
         {
+          "name": "Daniele DI AMATO",
+          "category": "S",
+          "nationality": "ITA"
+        },
+        {
+          "name": "Niccolò SCHIRÒ",
+          "category": "S",
+          "nationality": "ITA"
+        }
+      ]
+    },
+    {
+      "number": "9",
+      "team": "Boutsen VDS",
+      "car": "Mercedes-AMG GT3 EVO",
+      "entryClass": "PRO",
+      "drivers": [
+        {
           "name": "/",
           "category": "",
           "nationality": ""
         },
         {
-          "name": "/",
-          "category": "",
-          "nationality": ""
+          "name": "Mikael GRENIER",
+          "category": "G",
+          "nationality": "CAN"
+        },
+        {
+          "name": "Maximilian GÖTZ",
+          "category": "P",
+          "nationality": "GER"
+        }
+      ]
+    },
+    {
+      "number": "10",
+      "team": "Boutsen VDS",
+      "car": "Mercedes-AMG GT3 EVO",
+      "entryClass": "SILVER",
+      "drivers": [
+        {
+          "name": "Cesar GAZEAU",
+          "category": "S",
+          "nationality": "FRA"
+        },
+        {
+          "name": "Hugo COOK",
+          "category": "S",
+          "nationality": "GBR"
+        },
+        {
+          "name": "Loris CABIROU",
+          "category": "S",
+          "nationality": "FRA"
         }
       ]
     },
@@ -98,9 +259,9 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
           "nationality": "POR"
         },
         {
-          "name": "/",
-          "category": "",
-          "nationality": ""
+          "name": "Sebastian ALVAREZ",
+          "category": "S",
+          "nationality": "MEX"
         }
       ]
     },
@@ -111,19 +272,19 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
       "entryClass": "BRONZE",
       "drivers": [
         {
+          "name": "Felipe Fernandez LASER",
+          "category": "S",
+          "nationality": "GER"
+        },
+        {
           "name": "Christian HOOK",
           "category": "B",
           "nationality": "GER"
         },
         {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
+          "name": "David PEREL",
+          "category": "S",
+          "nationality": "RSA"
         }
       ]
     },
@@ -139,14 +300,129 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
           "nationality": "BRA"
         },
         {
+          "name": "Federico MALVESTITI",
+          "category": "S",
+          "nationality": "ITA"
+        },
+        {
+          "name": "Felice JELMINI",
+          "category": "S",
+          "nationality": "ITA"
+        }
+      ]
+    },
+    {
+      "number": "17",
+      "team": "Mercedes-AMG Team GetSpeed",
+      "car": "Mercedes-AMG GT3 EVO",
+      "entryClass": "PRO",
+      "drivers": [
+        {
           "name": "/",
           "category": "",
           "nationality": ""
         },
         {
+          "name": "Luca STOLZ",
+          "category": "P",
+          "nationality": "GER"
+        },
+        {
+          "name": "Jules GOUNON",
+          "category": "P",
+          "nationality": "AND"
+        }
+      ]
+    },
+    {
+      "number": "18",
+      "team": "Dinamic GT",
+      "car": "Porsche 911 GT3 R (992)",
+      "entryClass": "PRO",
+      "drivers": [
+        {
           "name": "/",
           "category": "",
           "nationality": ""
+        },
+        {
+          "name": "Matt CAMPBELL",
+          "category": "P",
+          "nationality": "AUS"
+        },
+        {
+          "name": "Bastian BUUS",
+          "category": "G",
+          "nationality": "DEN"
+        }
+      ]
+    },
+    {
+      "number": "19",
+      "team": "GRT - Grasser Racing Team",
+      "car": "Lamborghini Huracan GT3 EVO2",
+      "entryClass": "SILVER",
+      "drivers": [
+        {
+          "name": "Dante RAPPANGE",
+          "category": "S",
+          "nationality": "NED"
+        },
+        {
+          "name": "Ivan EKELCHIK",
+          "category": "S",
+          "nationality": "ND"
+        },
+        {
+          "name": "Jiatong LIANG",
+          "category": "S",
+          "nationality": "CHN"
+        }
+      ]
+    },
+    {
+      "number": "21",
+      "team": "Comtoyou Racing",
+      "car": "Aston Martin Vantage AMR GT3 EVO",
+      "entryClass": "SILVER",
+      "drivers": [
+        {
+          "name": "Nicolas BAERT",
+          "category": "S",
+          "nationality": "BEL"
+        },
+        {
+          "name": "Xavier MAASSEN",
+          "category": "S",
+          "nationality": "NED"
+        },
+        {
+          "name": "Kobe PAUWELS",
+          "category": "S",
+          "nationality": "BEL"
+        }
+      ]
+    },
+    {
+      "number": "22",
+      "team": "Schumacher CLRT",
+      "car": "Porsche 911 GT3 R (992)",
+      "entryClass": "PRO",
+      "drivers": [
+        {
+          "name": "/",
+          "category": "",
+          "nationality": ""
+        },
+        {
+          "name": "Ayhancan GUVEN",
+          "category": "P",
+          "nationality": "TUR"
+        },
+        {
+          "name": "Laurin HEINRICH",
+          "category": "G",
+          "nationality": "GER"
         }
       ]
     },
@@ -162,14 +438,37 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
           "nationality": "GER"
         },
         {
-          "name": "/",
-          "category": "",
-          "nationality": ""
+          "name": "Tommy FOSTER",
+          "category": "G",
+          "nationality": "GBR"
         },
         {
-          "name": "/",
-          "category": "",
-          "nationality": ""
+          "name": "Reece BARR",
+          "category": "S",
+          "nationality": "IRL"
+        }
+      ]
+    },
+    {
+      "number": "24",
+      "team": "Steller Motorsport",
+      "car": "Corvette Z06 GT3.R",
+      "entryClass": "SILVER",
+      "drivers": [
+        {
+          "name": "Matisse LISMONT",
+          "category": "S",
+          "nationality": "BEL"
+        },
+        {
+          "name": "Daniel ALI",
+          "category": "S",
+          "nationality": "CAN"
+        },
+        {
+          "name": "Lorcan HANAFIN",
+          "category": "S",
+          "nationality": "GBR"
         }
       ]
     },
@@ -185,14 +484,37 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
           "nationality": "SUI"
         },
         {
-          "name": "/",
-          "category": "",
-          "nationality": ""
+          "name": "Paul EVRARD",
+          "category": "S",
+          "nationality": "FRA"
         },
         {
-          "name": "/",
-          "category": "",
-          "nationality": ""
+          "name": "Reece GOLD",
+          "category": "S",
+          "nationality": "USA"
+        }
+      ]
+    },
+    {
+      "number": "26",
+      "team": "Sainteloc Racing",
+      "car": "Audi R8 LMS GT3 EVO II",
+      "entryClass": "SILVER",
+      "drivers": [
+        {
+          "name": "Lorenzo DONNIACUO",
+          "category": "S",
+          "nationality": "BEL"
+        },
+        {
+          "name": "Wyatt BRICHACEK",
+          "category": "S",
+          "nationality": "USA"
+        },
+        {
+          "name": "Ivan KLYMENKO",
+          "category": "S",
+          "nationality": "UKR"
         }
       ]
     },
@@ -203,19 +525,19 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
       "entryClass": "BRONZE",
       "drivers": [
         {
-          "name": "Abdulla Ali AL-KHELAIFI",
-          "category": "B",
-          "nationality": "QAT"
-        },
-        {
           "name": "Ibrahim AL-ABDULGHANI",
           "category": "B",
           "nationality": "QAT"
         },
         {
-          "name": "/",
-          "category": "",
-          "nationality": ""
+          "name": "Ghanim Salah AL-MAADHEED",
+          "category": "S",
+          "nationality": "QAT"
+        },
+        {
+          "name": "Abdulla Ali AL-KHELAIFI",
+          "category": "B",
+          "nationality": "QAT"
         }
       ]
     },
@@ -231,12 +553,12 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
           "nationality": "BEL"
         },
         {
-          "name": "Gregory SERVAIS",
+          "name": "Simon BALCAEN",
           "category": "B",
           "nationality": "BEL"
         },
         {
-          "name": "Simon BALCAEN",
+          "name": "Gregory SERVAIS",
           "category": "B",
           "nationality": "BEL"
         }
@@ -249,341 +571,88 @@ window.GTWC_ENTRY_LISTS["2025-crowdstrike-24-hours-of-spa"] = {
       "entryClass": "PRO-AM",
       "drivers": [
         {
+          "name": "Noam ABRAMCZYK",
+          "category": "S",
+          "nationality": "FRA"
+        },
+        {
+          "name": "Mathieu DETRY",
+          "category": "S",
+          "nationality": "BEL"
+        },
+        {
           "name": "Fabian DUFFIEUX",
           "category": "B",
           "nationality": "BEL"
-        },
-        {
-          "name": "Bo YUAN",
-          "category": "B",
-          "nationality": "CHN"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
         }
       ]
     },
     {
-      "number": "52",
-      "team": "AF Corse - Francorchamps Motors",
-      "car": "Ferrari 296 GT3",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Louis MACHIELS",
-          "category": "B",
-          "nationality": "BEL"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "66",
-      "team": "Tresor Attempto Racing",
-      "car": "Audi R8 LMS GT3 EVO II",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Andrey MUKOVOZ",
-          "category": "B",
-          "nationality": "ND"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "70",
-      "team": "AF Corse",
-      "car": "Ferrari 296 GT3",
-      "entryClass": "PRO-AM",
-      "drivers": [
-        {
-          "name": "Custodio TOLEDO",
-          "category": "B",
-          "nationality": "BRA"
-        },
-        {
-          "name": "Blake MCDONALD",
-          "category": "B",
-          "nationality": "USA"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "74",
-      "team": "Kessel Racing",
-      "car": "Ferrari 296 GT3",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Dustin BLATTNER",
-          "category": "B",
-          "nationality": "USA"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "80",
-      "team": "Lionspeed GP",
-      "car": "Porsche 911 GT3 R (992)",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Gabriel RINDONE",
-          "category": "B",
-          "nationality": "UAE"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "81",
-      "team": "Winward Racing",
-      "car": "Mercedes-AMG GT3 EVO",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Rinat SALIKHOV",
-          "category": "B",
-          "nationality": "ND"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "91",
-      "team": "Herberth Motorsport",
-      "car": "Porsche 911 GT3 R (992)",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Ralf BOHN",
-          "category": "B",
-          "nationality": "GER"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "93",
-      "team": "Ziggo Sport Tempesta",
-      "car": "Ferrari 296 GT3",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Jonathan HUI",
-          "category": "B",
-          "nationality": "HKG"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "97",
-      "team": "Rutronik Racing",
-      "car": "Porsche 911 GT3 R (992)",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Antares AU",
-          "category": "B",
-          "nationality": "HKG"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "100",
-      "team": "Beechdean AMR",
-      "car": "Aston Martin Vantage AMR GT3 EVO",
-      "entryClass": "PRO-AM",
-      "drivers": [
-        {
-          "name": "Andrew HOWARD",
-          "category": "B",
-          "nationality": "GBR"
-        },
-        {
-          "name": "Anthony MCINTOSH",
-          "category": "B",
-          "nationality": "USA"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "188",
-      "team": "Garage 59",
-      "car": "McLaren 720S GT3 EVO",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Shaun BALFE",
-          "category": "B",
-          "nationality": "GBR"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "222",
-      "team": "2 Seas Motorsport",
-      "car": "Mercedes-AMG GT3 EVO",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Charles DAWSON",
-          "category": "B",
-          "nationality": "GBR"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "270",
-      "team": "Comtoyou Racing",
-      "car": "Aston Martin Vantage AMR GT3 EVO",
-      "entryClass": "BRONZE",
-      "drivers": [
-        {
-          "name": "Alexandre LEROY",
-          "category": "B",
-          "nationality": "BEL"
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        },
-        {
-          "name": "/",
-          "category": "",
-          "nationality": ""
-        }
-      ]
-    },
-    {
-      "number": "991",
-      "team": "Paradine Competition",
+      "number": "30",
+      "team": "Team WRT",
       "car": "BMW M4 GT3 EVO",
-      "entryClass": "BRONZE",
+      "entryClass": "SILVER",
       "drivers": [
         {
-          "name": "Darren LEUNG",
-          "category": "B",
-          "nationality": "GBR"
+          "name": "Gustav BERGSTRÖM",
+          "category": "S",
+          "nationality": "SWE"
         },
+        {
+          "name": "Gilles STADSBADER",
+          "category": "S",
+          "nationality": "BEL"
+        },
+        {
+          "name": "Pierre-Louis CHOVET",
+          "category": "S",
+          "nationality": "FRA"
+        }
+      ]
+    },
+    {
+      "number": "31",
+      "team": "Team WRT",
+      "car": "BMW M4 GT3 EVO",
+      "entryClass": "PRO",
+      "drivers": [
         {
           "name": "/",
           "category": "",
           "nationality": ""
         },
         {
+          "name": "Dries VANTHOOR",
+          "category": "P",
+          "nationality": "BEL"
+        },
+        {
+          "name": "Sheldon VAN DER LINDE",
+          "category": "P",
+          "nationality": "RSA"
+        }
+      ]
+    },
+    {
+      "number": "32",
+      "team": "Team WRT",
+      "car": "BMW M4 GT3 EVO",
+      "entryClass": "PRO",
+      "drivers": [
+        {
           "name": "/",
           "category": "",
           "nationality": ""
+        },
+        {
+          "name": "Ugo DE WILDE",
+          "category": "G",
+          "nationality": "BEL"
+        },
+        {
+          "name": "Charles WEERTS",
+          "category": "P",
+          "nationality": "BEL"
         }
       ]
     }
