@@ -476,7 +476,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
   <div class="library-tools">
    <input id="librarySearch" type="search" placeholder="Search saved videos by circuit, series, or title..." aria-label="Search saved video collection">
    <select id="libraryType" aria-label="Filter video type"><option value="all">All saved videos</option><option value="full">Full races</option><option value="highlights">Highlights</option></select>
-   <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">Europe</option><option value="america">America</option><option value="asia">Asia</option><option value="australia">Australia</option></select>
+   <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">GTWC Europe</option><option value="america">GTWC America</option><option value="asia">GTWC Asia</option><option value="australia">GTWC Australia</option><option value="gt4_europe">GT4 Europe</option><option value="gt4_america">GT4 America</option></select>
   </div>
   <div class="library-grid" id="libraryGrid"></div>
   <div class="library-foot">Browse full races and highlights by season, championship, or circuit. Select LOAD TO PLAYER to open a video in the broadcast panel.</div>
@@ -543,7 +543,8 @@ async function identifyEventFromVideo(videoId){
  const video=VIDEO_LIBRARY.find(item=>item.id===videoId);
  const year=Number(String(video?.date||'').slice(0,4))||Number((title.match(/\\b20\\d{2}\\b/)||[])[0]);
  // A circuit-name match is valid only when the calendar event belongs to the same season.
- const match=year?window.GTWC_CALENDAR.find(event=>Number(String(event.start||'').slice(0,4))===year&&event.aliases.some(alias=>title.includes(alias.toLocaleLowerCase()))):null;
+ const isGt4=String(video?.series||'').startsWith('gt4_')||video?.championship==='GT4';
+ const match=year&&!isGt4?window.GTWC_CALENDAR.find(event=>Number(String(event.start||'').slice(0,4))===year&&event.aliases.some(alias=>title.includes(alias.toLocaleLowerCase()))):null;
  if(match){
   renderEvent(match);
   document.getElementById('eventState').textContent='MATCHED VIDEO TITLE';
@@ -558,14 +559,17 @@ async function identifyEventFromVideo(videoId){
   const season=Number(entryList?.season)||year;
   const region=String(video?.series||entryList?.series||'').toLowerCase();
   const regionSlug=region.includes('europe')?'europe':region.includes('america')?'america':region.includes('asia')?'asia':'australia';
+  const isGt4=String(video?.series||'').startsWith('gt4_')||video?.championship==='GT4';
+  const seriesLabel=entryList?.series||(isGt4?'GT4 '+regionSlug[0].toUpperCase()+regionSlug.slice(1):'GT World Challenge '+regionSlug[0].toUpperCase()+regionSlug.slice(1));
+  const calendarUrl=isGt4?(regionSlug==='europe'?'https://www.gt4europeanseries.com/calendar':'https://www.gt4-america.com/calendar'):'https://www.gt-world-challenge-'+regionSlug+'.com/calendar';
   const historicalEvent={
    event:eventName,
-   series:entryList?.series||('GT World Challenge '+regionSlug[0].toUpperCase()+regionSlug.slice(1)),
+   series:seriesLabel,
    country:'--',
    start:videoDate||String(season)+'-01-01',
    end:videoDate||String(season)+'-01-01',
    round:'Season '+season,
-   calendarUrl:'https://www.gt-world-challenge-'+regionSlug+'.com/calendar'
+   calendarUrl
   };
   renderEvent(historicalEvent);
   document.getElementById('eventState').textContent='HISTORICAL VIDEO MATCH';
@@ -871,6 +875,10 @@ function formatVideoViews(count){
 }
 const libraryOpenYears=new Set();
 const libraryOpenCategories=new Set();
+function librarySeriesLabel(series){
+ const labels={europe:'GTWC EUROPE',america:'GTWC AMERICA',asia:'GTWC ASIA',australia:'GTWC AUSTRALIA',gt4_europe:'GT4 EUROPE',gt4_america:'GT4 AMERICA'};
+ return labels[series]||String(series||'').toUpperCase();
+}
 function renderVideoLibrary(){
  const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
  const type=document.getElementById('libraryType').value,series=document.getElementById('librarySeries').value;
@@ -899,7 +907,7 @@ function renderVideoLibrary(){
     const card=document.createElement('article');card.className='library-card';
     const kind=v.type==='full'?'FULL RACE':'HIGHLIGHTS';
     if(v.placeholder){card.classList.add('library-missing');card.innerHTML='<div class="library-missing-mark">CONTENT NOT ADDED</div><div class="library-meta"><span class="library-tag">MISSING '+(v.type==='full'?'FULL RACES':'HIGHLIGHTS')+' · '+year+'</span><strong></strong><small class="library-missing-list"></small></div>';card.querySelector('strong').textContent=v.title;card.querySelector('.library-missing-list').textContent=v.missingItems||'No specific gaps recorded.';}
-    else{card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · GTWC '+v.series.toUpperCase()+' · '+v.date+'</small><small class="library-stats"></small><button type="button">LOAD TO PLAYER</button></div>';
+    else{card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · '+librarySeriesLabel(v.series)+' · '+v.date+'</small><small class="library-stats"></small><button type="button">LOAD TO PLAYER</button></div>';
     card.querySelector('strong').textContent=v.title;
     const stats=[formatVideoDuration(v.duration),formatVideoViews(v.view_count)].filter(Boolean);
     card.querySelector('.library-stats').textContent=stats.length?stats.join(' · '):'Duration and views pending metadata sync';
