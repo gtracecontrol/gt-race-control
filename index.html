@@ -1203,6 +1203,13 @@ html::-webkit-scrollbar-thumb{background:#626873!important;border:2px solid #101
 #youtubeContent .youtube-search-results::-webkit-scrollbar{width:8px!important;height:8px!important}
 #youtubeContent .youtube-search-results::-webkit-scrollbar-track{background:#101217!important}
 #youtubeContent .youtube-search-results::-webkit-scrollbar-thumb{background:#626873!important;border-radius:999px!important}
+
+/* Only show the XP activity hint while a signed-in user is actively earning watch time. */
+.xp-earning-indicator{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:5px 8px;border:1px solid #496b38;background:#142015;color:#b8ed83;border-radius:3px;font-size:9px;font-weight:900;letter-spacing:.1em;white-space:nowrap}
+.xp-earning-indicator i{width:7px;height:7px;border-radius:50%;background:#a7e66b;box-shadow:0 0 8px #a7e66b;display:inline-block;animation:xpEarnPulse 1.5s ease-in-out infinite}
+.xp-earning-indicator[hidden]{display:none!important}
+@keyframes xpEarnPulse{50%{opacity:.45;box-shadow:0 0 2px #a7e66b}}
+@media(max-width:760px){.xp-earning-indicator{font-size:8px;padding:4px 6px;gap:4px}}
 </style></head>
 <body>
 <header>
@@ -1316,7 +1323,7 @@ html::-webkit-scrollbar-thumb{background:#626873!important;border:2px solid #101
  </section>
   <div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
-  <div class="head broadcast-heading"><div class="player-search-tools"><form class="youtube-nav-search player-border-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos and channels" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form></div><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span><div class="party-header broadcast-party-header">
+  <div class="head broadcast-heading"><div class="player-search-tools"><form class="youtube-nav-search player-border-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos and channels" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form></div><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span><span class="xp-earning-indicator" id="xpEarningIndicator" role="status" aria-live="polite" hidden><i></i> EARNING XP</span><div class="party-header broadcast-party-header">
    <button type="button" class="party-pill" id="partyOpenButton"><i></i><span id="partyPillText">WATCH PARTY</span></button>
    <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
    <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div>
@@ -2061,8 +2068,15 @@ async function awardWatchXpMinute(){
 }
 function watchXpTick(){
  const now=Date.now(),delta=Math.min(1500,Math.max(0,now-xpLastTick));xpLastTick=now;
- if(!partyUser||!partyClient||!playerReady||!ytPlayer||pendingVideoId==='gtworld-live')return;
- try{if(ytPlayer.getPlayerState()===1){xpWatchAccumulatorMs+=delta;if(xpWatchAccumulatorMs>=60000)awardWatchXpMinute();}}catch(ignore){}
+ const indicator=partyEl('xpEarningIndicator');
+ let earning=false;
+ if(partyUser&&partyClient&&playerReady&&ytPlayer&&pendingVideoId!=='gtworld-live'){
+  try{earning=ytPlayer.getPlayerState()===1;}catch(ignore){}
+ }
+ if(indicator)indicator.hidden=!earning;
+ if(!earning)return;
+ xpWatchAccumulatorMs+=delta;
+ if(xpWatchAccumulatorMs>=60000)awardWatchXpMinute();
 }
 setInterval(watchXpTick,1000);
 function showCinnamorollFlyby(testMode=false){
