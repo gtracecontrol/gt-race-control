@@ -552,20 +552,24 @@ async function identifyEventFromVideo(videoId){
  }
  // Historical videos must never inherit a same-circuit event from the current-season calendar.
  const entryList=window.GTWC_ENTRY_LISTS?.[activeEntryKey];
- if(entryList){
+ if(entryList||video){
   const videoDate=video?.date||'';
+  const eventName=entryList?.event||video?.circuit||videoTitle||'Historical GTWC event';
+  const season=Number(entryList?.season)||year;
+  const region=String(video?.series||entryList?.series||'').toLowerCase();
+  const regionSlug=region.includes('europe')?'europe':region.includes('america')?'america':region.includes('asia')?'asia':'australia';
   const historicalEvent={
-   event:entryList.event,
-   series:entryList.series,
+   event:eventName,
+   series:entryList?.series||('GT World Challenge '+regionSlug[0].toUpperCase()+regionSlug.slice(1)),
    country:'--',
-   start:videoDate||String(entryList.season)+'-01-01',
-   end:videoDate||String(entryList.season)+'-01-01',
-   round:'Season '+entryList.season,
-   calendarUrl:'https://www.gt-world-challenge-'+(String(entryList.series||'').toLowerCase().includes('europe')?'europe':String(entryList.series||'').toLowerCase().includes('america')?'america':String(entryList.series||'').toLowerCase().includes('asia')?'asia':'australia')+'.com/calendar'
+   start:videoDate||String(season)+'-01-01',
+   end:videoDate||String(season)+'-01-01',
+   round:'Season '+season,
+   calendarUrl:'https://www.gt-world-challenge-'+regionSlug+'.com/calendar'
   };
   renderEvent(historicalEvent);
-  document.getElementById('eventState').textContent='HISTORICAL EVENT MATCH';
-  setPlayerStatus('Identified '+entryList.event+' '+entryList.season+' using its connected official entry list.');
+  document.getElementById('eventState').textContent='HISTORICAL VIDEO MATCH';
+  setPlayerStatus('Identified '+eventName+' '+season+' from the selected video metadata'+(entryList?' and its event-specific driver directory.':'.'));
   return;
  }
  if(!videoTitle){
