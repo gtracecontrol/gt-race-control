@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync official GT World Challenge race videos from the four SRO regional archives."""
+"""Sync official GTWC and GT4 race videos from SRO championship archives."""
 import json
 import re
 import time
@@ -15,6 +15,8 @@ SOURCES = {
     "america": "https://www.gt-world-challenge-america.com/videos",
     "asia": "https://www.gt-world-challenge-asia.com/videos",
     "australia": "https://www.gt-world-challenge-australia.com/videos",
+    "gt4_europe": "https://www.gt4europeanseries.com/videos",
+    "gt4_america": "https://www.gt4-america.com/videos",
 }
 YEAR_RE = re.compile(r"\b(\d{1,2}\s+[A-Za-z]+\s+20(?:25|26))\b")
 PAGE_RE = re.compile(r"\b\d+\s+of\s+(\d+)\b", re.I)
@@ -96,6 +98,7 @@ def scrape_region(series, base_url, session):
                 "title": title,
                 "type": video_type,
                 "series": series,
+                "championship": "GT4" if series.startswith("gt4_") else "GTWC",
                 "circuit": circuit or title,
                 "date": date,
             }
