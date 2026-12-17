@@ -98,7 +98,7 @@ def noticeboard(region, meeting_id):
             if not label:
                 label = a.parent.get_text(" ", strip=True) if a.parent else a.get_text(" ", strip=True)
             combined = norm(label + " " + href)
-            if not href.lower().split("?")[0].endswith(".pdf"):
+            if not href.lower().split("?")[0].endswith(".pdf") and "noticedocument_id=" not in href.lower():
                 continue
             if any(term in combined for term in (
                 "entry list", "entrylist", "competitors drivers and cars",
