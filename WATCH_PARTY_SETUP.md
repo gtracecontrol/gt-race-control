@@ -91,4 +91,6 @@ where email = 'YOUR_GOOGLE_EMAIL';
 
 The admin reset button then appears in Profile & Preferences and resets your own XP, watched minutes, and bonus cooldown. Do not mark another account as an admin unless you intend to grant it this testing control.
 
+The XP Activity list in Profile & Preferences shows the latest 50 XP awards, including the video title for watch-time XP and the Cinnamoroll bonus entry. Use REFRESH to reload the list. TEST FLY-BY previews the animation without granting XP. The updated SQL creates the private activity table and RPC used by the list.
+
 The browser reports completed playback minutes to Supabase, and the database rate-limits awards to one per account every 55 seconds. This prevents rapid repeat calls, but it is not a tamper-proof proof-of-playback system.
