@@ -1380,6 +1380,18 @@ function onYouTubeStateChange(event){
 async function partyStartRoom(code,isHost){
  if(!partyClient){partyFeedback('Realtime service is not configured yet.');return;}
  if(!partyUser){partyFeedback('Sign in with Google first.');return;}
+ // A username is required before creating or joining any Watch Party.
+ const {data:profileData,error:profileError}=await partyClient.rpc('gtwc_get_my_profile');
+ if(profileError){partyFeedback('Could not verify your username: '+profileError.message);return;}
+ partyProfile=profileData?.[0]||null;
+ if(!partyProfile?.username){
+  partyOpen();
+  await partyRefreshSocial();
+  partySocialMessage('Choose a username before creating or joining a Watch Party.');
+  partyEl('partyUsernameInput').focus();
+  partyFeedback('Choose a username in Friends before starting a Watch Party.');
+  return;
+ }
  if(partyChannel)await partyLeave(false);
  partyRoomCode=code;partyIsHost=isHost;partyHostId=isHost?partyUser.id:'';
  partyEl('partyEmoteToggle').disabled=false;partyEl('partyEmotePicker').hidden=true;
