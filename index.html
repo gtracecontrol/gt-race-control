@@ -687,7 +687,19 @@ function renderDriverDirectory(){
  const summary=document.getElementById('driverSummary');
  const state=document.getElementById('entryState');
  const seasonBadge=document.getElementById('driverSeasonBadge');
- if(!list){seasonBadge.hidden=true;seasonBadge.textContent='';state.textContent='ENTRY LIST NOT AVAILABLE';summary.textContent='No verified entry list is connected to this video yet. Driver information will appear when an official event entry list is added.';grid.innerHTML='<div class="library-empty">No event entry list available for this video yet.</div>';source.textContent='';return;}
+ if(!list){
+  seasonBadge.hidden=true;seasonBadge.textContent='';
+  if(pendingVideoId==='0F5-fOmu1sg'){
+   state.textContent='MULTI-EVENT SEASON REVIEW';
+   summary.textContent='This 2026 GTWC America season review covers multiple events. There is no single event entry list that accurately represents every race shown.';
+   grid.innerHTML='<div class="library-empty">Season-wide driver index is a separate view from an event entry list. No single-event roster is being substituted here.</div>';
+  }else{
+   state.textContent='ENTRY LIST NOT AVAILABLE';
+   summary.textContent='No verified entry list is connected to this video yet. Driver information will appear when an official event entry list is added.';
+   grid.innerHTML='<div class="library-empty">No event entry list available for this video yet.</div>';
+  }
+  source.textContent='';return;
+ }
  const q=(document.getElementById('driverSearch')?.value||'').trim().toLowerCase();
  const classSelect=document.getElementById('driverClassFilter');
  const previousClass=classSelect?.value||'all';
