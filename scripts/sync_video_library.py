@@ -105,29 +105,63 @@ def scrape_region(series, base_url, session):
 
 
 def enrich_video_metadata(videos):
-    """Add duration and view count using public YouTube metadata; retain cached values on errors."""
+    """Cache YouTube metadata and avoid repeatedly querying unavailable videos."""
     try:
         with open("video-library.json", "r", encoding="utf-8") as file:
             previous = {item["id"]: item for item in json.load(file).get("videos", [])}
     except (OSError, ValueError, KeyError):
         previous = {}
 
+    now = datetime.now().astimezone()
+    checked = 0
+    skipped = 0
     options = {
         "quiet": True,
         "no_warnings": True,
         "skip_download": True,
         "ignoreerrors": True,
-        "extractor_retries": 2,
-        "socket_timeout": 20,
+        "extractor_retries": 1,
+        "socket_timeout": 12,
     }
+
+    class QuietLogger:
+        def debug(self, message):
+            pass
+
+        def warning(self, message):
+            pass
+
+        def error(self, message):
+            pass
+
+    options["logger"] = QuietLogger
+
     with YoutubeDL(options) as ydl:
         total = len(videos)
         for index, video in enumerate(videos, start=1):
             cached = previous.get(video["id"], {})
-            if cached.get("duration") is not None:
-                video["duration"] = cached["duration"]
-            if cached.get("view_count") is not None:
-                video["view_count"] = cached["view_count"]
+            for field in ("duration", "view_count", "metadata_checked_at"):
+                if cached.get(field) is not None:
+                    video[field] = cached[field]
+
+            checked_at = None
+            if video.get("metadata_checked_at"):
+                try:
+                    checked_at = datetime.fromisoformat(
+                        video["metadata_checked_at"].replace("Z", "+00:00")
+                    )
+                except (TypeError, ValueError):
+                    checked_at = None
+
+            has_metadata = (
+                video.get("duration") is not None
+                and video.get("view_count") is not None
+            )
+            refresh_days = 30 if has_metadata else 7
+            if checked_at and (now - checked_at).total_seconds() < refresh_days * 86400:
+                skipped += 1
+                continue
+
             try:
                 info = ydl.extract_info(
                     "https://www.youtube.com/watch?v=" + video["id"],
@@ -140,9 +174,15 @@ def enrich_video_metadata(videos):
                         video["view_count"] = int(info["view_count"])
             except Exception as error:
                 print(f"Metadata unavailable for {video['id']}: {error}")
-            if index % 25 == 0 or index == total:
-                print(f"YouTube metadata checked: {index}/{total}")
-            time.sleep(0.15)
+            finally:
+                video["metadata_checked_at"] = now.isoformat(timespec="seconds")
+                checked += 1
+
+            if checked % 10 == 0:
+                print(f"YouTube metadata checked: {checked} attempted; {skipped} cached")
+            time.sleep(0.2)
+
+    print(f"YouTube metadata complete: {checked} attempted; {skipped} skipped using cache")
 
 
 def main():
@@ -160,7 +200,7 @@ def main():
     enrich_video_metadata(video_list)
 
     output = {
-        "generatedAt": datetime.utcnow().replace(microsecond=0).isoformat() + "Z",
+        "generatedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
         "source": "Official GT World Challenge regional video archives",
         "report": report,
         "videos": video_list,
