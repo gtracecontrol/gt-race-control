@@ -197,6 +197,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-card .library-meta{display:flex;flex:1;flex-direction:column;align-items:stretch;min-width:0}
 .library-card .library-meta strong{min-height:2.7em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .library-card .library-meta small{display:block;min-height:2.8em;line-height:1.4}
+.library-card .library-meta .library-stats{min-height:1.4em;margin-top:5px;color:#c2a9a3;font-size:10px;letter-spacing:.025em}
 .library-card .library-meta button{margin-top:auto;width:100%;flex:0 0 auto}.library-missing{background:#191417;border:1px dashed #854047;min-width:0}.library-missing-mark{padding:24px 12px 8px;color:#ff777d;font-size:10px;font-weight:850;letter-spacing:.12em}.library-missing .library-meta strong{color:#f0d5d7}.library-missing .library-meta small{display:block;color:#a99a9d;line-height:1.5}
 .library-thumb{aspect-ratio:16/9;background:#08090c;position:relative}
 .library-thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -785,10 +786,28 @@ async function loadArchiveVideos(){
  try{
   const response=await fetch('./video-library.json?updated='+Date.now(),{cache:'no-store'});if(!response.ok)return;
   const payload=await response.json(),known=new Set(VIDEO_LIBRARY.map(video=>video.id));let added=0;
-  (payload.videos||[]).forEach(video=>{if(video.id&& !known.has(video.id)){VIDEO_LIBRARY.push(video);known.add(video.id);added++;}});
+  (payload.videos||[]).forEach(video=>{
+   if(!video.id)return;
+   const existing=VIDEO_LIBRARY.find(item=>item.id===video.id);
+   if(existing){
+    if(video.duration!=null)existing.duration=video.duration;
+    if(video.view_count!=null)existing.view_count=video.view_count;
+   }else{VIDEO_LIBRARY.push(video);known.add(video.id);added++;}
+  });
   renderVideoLibrary();
   const count=document.getElementById('libraryCount');if(count)count.title='Includes '+added+' archive-synced videos from the latest update.';
  }catch(error){console.warn('Official archive sync is not available yet.',error);}
+}
+function formatVideoDuration(seconds){
+ if(!Number.isFinite(Number(seconds))||Number(seconds)<=0)return '';
+ const total=Math.floor(Number(seconds)),hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),secs=total%60;
+ if(hours)return hours+'h '+String(minutes).padStart(2,'0')+'m';
+ if(minutes)return minutes+'m '+String(secs).padStart(2,'0')+'s';
+ return secs+'s';
+}
+function formatVideoViews(count){
+ if(!Number.isFinite(Number(count))||Number(count)<0)return '';
+ return new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(Number(count))+' views';
 }
 function renderVideoLibrary(){
  const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
@@ -815,8 +834,10 @@ function renderVideoLibrary(){
     const card=document.createElement('article');card.className='library-card';
     const kind=v.type==='full'?'FULL RACE':'HIGHLIGHTS';
     if(v.placeholder){card.classList.add('library-missing');card.innerHTML='<div class="library-missing-mark">CONTENT NOT ADDED</div><div class="library-meta"><span class="library-tag">MISSING '+(v.type==='full'?'FULL RACES':'HIGHLIGHTS')+' · '+year+'</span><strong></strong><small class="library-missing-list"></small></div>';card.querySelector('strong').textContent=v.title;card.querySelector('.library-missing-list').textContent=v.missingItems||'No specific gaps recorded.';}
-    else{card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · GTWC '+v.series.toUpperCase()+' · '+v.date+'</small><button type="button">LOAD TO PLAYER</button></div>';
+    else{card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · GTWC '+v.series.toUpperCase()+' · '+v.date+'</small><small class="library-stats"></small><button type="button">LOAD TO PLAYER</button></div>';
     card.querySelector('strong').textContent=v.title;
+    const stats=[formatVideoDuration(v.duration),formatVideoViews(v.view_count)].filter(Boolean);
+    card.querySelector('.library-stats').textContent=stats.length?stats.join(' · '):'Duration and views pending metadata sync';
     card.querySelector('button').addEventListener('click',()=>{setActiveEntryList(v.entryKey||'');document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});}
     cards.appendChild(card);
    });
