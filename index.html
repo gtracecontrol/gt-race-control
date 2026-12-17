@@ -1424,13 +1424,13 @@ async function partyStartRoom(code,isHost){
  });
 }
 async function partyCreate(){
- if(!partyUser){await partySignIn();partyFeedback('Complete Google sign-in, then press CREATE PARTY again.');return;}
+ if(!partyUser){partyFeedback('Sign in using the account button in the top-right corner first.');return;}
  await partyStartRoom(partyCode(),true);
 }
 async function partyJoin(){
  const code=partyEl('partyCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
  if(code.length!==6){partyFeedback('Enter the six-character room code.');return;}
- if(!partyUser){await partySignIn();partyFeedback('Complete Google sign-in, then enter the room code again.');return;}
+ if(!partyUser){partyFeedback('Sign in using the account button in the top-right corner first.');return;}
  await partyStartRoom(code,false);
 }
 async function partyLeave(resetFeedback=true){
