@@ -80,8 +80,20 @@ def noticeboard(region, meeting_id):
             href = urljoin(url, a.get("href", ""))
             # SRO noticeboards put the document title in the table row and
             # use a generic "View" anchor for the actual PDF link.
-            parent_row = a.find_parent("tr")
-            label = parent_row.get_text(" ", strip=True) if parent_row else a.parent.get_text(" ", strip=True)
+            label = ""
+            for parent in a.parents:
+                if getattr(parent, "name", "") not in ("tr", "li", "div", "section"):
+                    continue
+                candidate_label = parent.get_text(" ", strip=True)
+                if 8 <= len(candidate_label) <= 300:
+                    label = candidate_label
+                    if any(term in norm(candidate_label) for term in (
+                        "entry list", "entrylist", "list of competitors",
+                        "competitors drivers and cars", "official entry list"
+                    )):
+                        break
+            if not label:
+                label = a.parent.get_text(" ", strip=True) if a.parent else a.get_text(" ", strip=True)
             combined = norm(label + " " + href)
             if not href.lower().split("?")[0].endswith(".pdf"):
                 continue
