@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Fast static checks for the GT Race Control dashboard before GitHub Pages deploy."""
+import json
+import re
+import subprocess
+import tempfile
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+INDEX = ROOT / "index.html"
+
+
+class InlineScripts(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.active = False
+        self.parts = []
+        self.current = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "script" and not dict(attrs).get("src"):
+            self.active = True
+            self.current = []
+
+    def handle_data(self, data):
+        if self.active:
+            self.current.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "script" and self.active:
+            self.parts.append("".join(self.current))
+            self.active = False
+            self.current = []
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("VALIDATION FAILED: " + message)
+
+
+def main():
+    index = INDEX.read_text(encoding="utf-8")
+    parser = InlineScripts()
+    parser.feed(index)
+    require(parser.parts, "no inline dashboard JavaScript was found")
+
+    with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
+        handle.write("\n".join(parser.parts))
+        script_path = handle.name
+    result = subprocess.run(["node", "--check", script_path], text=True, capture_output=True)
+    Path(script_path).unlink(missing_ok=True)
+    require(result.returncode == 0, "dashboard JavaScript syntax error: " + result.stderr.strip())
+
+    manifest = json.loads((ROOT / "data/entries/manifest.json").read_text(encoding="utf-8"))
+    events = manifest.get("events", {})
+    video_map = manifest.get("videoMap", {})
+    seen = {}
+    for key, event in events.items():
+        filename = event.get("file", "")
+        require(filename and (ROOT / "data/entries" / filename).is_file(), f"missing driver file for {key}")
+        for video_id in event.get("videoIds", []):
+            require(video_id not in seen, f"video {video_id} is assigned to both {seen.get(video_id)} and {key}")
+            seen[video_id] = key
+            require(video_map.get(video_id) == key, f"videoMap disagrees with event mapping for {video_id}")
+    require(set(video_map) == set(seen), "videoMap contains missing or orphaned mappings")
+    require("2026-circuit-paul-ricard" not in events, "preliminary 2026 Paul Ricard Bronze Test list is mapped as a race entry list")
+
+    library = json.loads((ROOT / "video-library.json").read_text(encoding="utf-8"))
+    ids = [video.get("id") for video in library.get("videos", [])]
+    require(len(ids) == len(set(ids)), "video-library.json contains duplicate YouTube IDs")
+    require("Number(String(event.start||'').slice(0,4))===year" in index, "season guard is missing from event matching")
+    require("libraryOpenYears" in index and "libraryOpenCategories" in index, "library expansion persistence is missing")
+    require("formatVideoDuration" in index and "formatVideoViews" in index, "video metadata display is missing")
+    require("chatgpt.com" not in index.lower(), "ChatGPT domain unexpectedly appears in dashboard source")
+
+    print(f"PASS: JavaScript syntax, {len(events)} event lists, {len(video_map)} unique driver mappings, {len(ids)} video records.")
+
+
+if __name__ == "__main__":
+    main()
