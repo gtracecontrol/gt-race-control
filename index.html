@@ -463,6 +463,8 @@ function onYouTubeIframeAPIReady(){
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
 const ytApi=document.createElement('script');ytApi.src='https://www.youtube.com/iframe_api';document.head.appendChild(ytApi);
 document.getElementById('loadGtWorldLive').addEventListener('click',()=>{
+ // Keep the selected dashboard mode in sync with the GTWorld Live action.
+ document.querySelector('.mode-button[data-mode="live"]')?.click();
  const host=document.getElementById('videoPlayerHost');if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(e){}}
  ytPlayer=null;playerReady=false;pendingVideoId='gtworld-live';
  host.innerHTML='<iframe title="Official GTWorld live broadcast" src="https://www.youtube.com/embed/live_stream?channel=UC-yHapH6mW1ceZ_5PDUf1_g&rel=0&playsinline=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;height:100%;border:0"></iframe>';
