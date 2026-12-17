@@ -485,6 +485,15 @@
         "j5rrauIEaiE",
         "uAR3tUAxdDw"
       ]
+    },
+    "2026-circuit-paul-ricard": {
+      "file": "2026-circuit-paul-ricard.js",
+      "event": "Circuit Paul Ricard",
+      "season": 2026,
+      "series": "europe",
+      "videoIds": [
+        "XRrtBlObmKk"
+      ]
     }
   },
   "videoMap": {
@@ -607,6 +616,7 @@
     "gnaf0dHubR0": "2026-barcelona",
     "h5sqFDh-PP0": "2026-barcelona",
     "j5rrauIEaiE": "2026-portimao",
-    "uAR3tUAxdDw": "2026-portimao"
+    "uAR3tUAxdDw": "2026-portimao",
+    "XRrtBlObmKk": "2026-circuit-paul-ricard"
   }
 }
