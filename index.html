@@ -506,13 +506,25 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 #broadcastLayout.youtube-mode .broadcast-heading{padding:12px 15px;min-height:54px}
 #broadcastLayout.youtube-mode .broadcast-screen .video iframe{position:absolute;inset:0;width:100%;height:100%}
 @media(max-width:650px){.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.youtube-search-card-copy{padding:7px}.youtube-search-card-copy strong{font-size:10px}#broadcastLayout.youtube-mode{padding:0 8px}.youtube-tab-content{padding:16px 10px}}.youtube-search-form button{width:100%;min-height:40px}.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.youtube-search-card-copy{padding:7px}.youtube-search-card-copy strong{font-size:10px}#broadcastLayout.youtube-mode{padding:0 8px}.youtube-tab-content{padding:16px 10px}}
+
+#partyAccount{cursor:pointer}#partyAccount:hover{border-color:var(--gt-red)}#partyAccount:focus-visible{outline:2px solid var(--gt-red);outline-offset:2px}
+.settings-backdrop{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:16px;background:#000c}.settings-backdrop[hidden]{display:none}.settings-dialog{width:min(100%,560px);max-height:88vh;overflow:auto;padding:22px;background:var(--panel);color:var(--white);border:1px solid #494047;border-top:3px solid var(--gt-red)}
+.settings-head{display:flex;justify-content:space-between;gap:12px;margin-bottom:18px}.settings-head h2{margin:4px 0;font-size:22px}.settings-section{padding:14px 0;border-top:1px solid var(--line)}.settings-section h3{font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.settings-field{display:grid;gap:6px;margin:10px 0}.settings-field label,.settings-note{font-size:10px;color:var(--muted)}.settings-field input,.settings-field select{width:100%;background:var(--panel2);color:var(--white);border:1px solid var(--line);padding:9px}.settings-inline{display:flex;gap:8px}.settings-inline input{flex:1;min-width:0}.settings-swatches{display:flex;gap:10px}.settings-swatch{width:30px;height:30px;padding:0;border-radius:50%;background:var(--swatch)}.settings-swatch[aria-pressed="true"]{outline:2px solid var(--white);outline-offset:3px}.settings-feedback{min-height:18px;color:#9bdc9b;font-size:10px}.settings-save{width:100%;margin-top:10px;background:var(--gt-red);color:white}
+body[data-theme="midnight"]{--bg:#070d18;--panel:#0d1727;--panel2:#142238;--line:#293c56;--muted:#9aaec8;--white:#eaf2ff}
+body[data-theme="charcoal"]{--bg:#17191c;--panel:#22262b;--panel2:#2b3036;--line:#41474f;--muted:#b0b7c0;--white:#f1f3f5}
+body[data-theme="light"]{color-scheme:light;--bg:#edf0f3;--panel:#fff;--panel2:#f2f4f7;--line:#d6dbe2;--muted:#596474;--white:#20252c;background:#edf0f3!important;color:#20252c}
+body[data-theme="light"] header,body[data-theme="light"] .app-tabs,body[data-theme="light"] .panel,body[data-theme="light"] .youtube-tab-content,body[data-theme="light"] .settings-dialog{background:#fff;color:#20252c;border-color:#d6dbe2}
+body[data-theme="light"] .head,body[data-theme="light"] th,body[data-theme="light"] .library-category-toggle,body[data-theme="light"] .library-year-toggle{background:#f1f3f6;color:#20252c}
+body[data-theme="light"] .party-account,body[data-theme="light"] .settings-field input,body[data-theme="light"] .settings-field select{background:#f1f3f6;color:#20252c}
+body[data-accent="blue"]{--gt-red:#2878e8;--gt-red-hot:#4a94ff;--red:#2878e8;--amber:#70b7ff}body[data-accent="purple"]{--gt-red:#9860df;--gt-red-hot:#b58af0;--red:#9860df;--amber:#d2a9ff}body[data-accent="green"]{--gt-red:#269b70;--gt-red-hot:#42c28e;--red:#269b70;--amber:#a5df76}body[data-accent="orange"]{--gt-red:#ed812b;--gt-red-hot:#ffa34e;--red:#ed812b;--amber:#ffd078}body[data-accent="red"]{--gt-red:#da291c;--gt-red-hot:#f2382b;--red:#da291c;--amber:#ff9e1b}
 </style></head>
 <body>
 <header>
  <div><div class="logo">BRYCKY <em>SECRET CLUB</em></div><div class="tagline">A private place to watch together</div></div>
  <div class="header-actions">
   <div class="status" id="headerStatus">● GTWC RACE CONTROL <span style="color:#777">/</span> CALENDAR READY</div>
-  <div class="party-account header-account" id="partyAccount">
+  <div class="party-account header-account" id="partyAccount" role="button" tabindex="0" aria-label="Open profile and settings">
    <div class="party-account-avatar" id="partyAccountAvatar">?</div>
    <div><strong id="partyAccountName">Not signed in</strong><small id="partyAccountHint">Sign in to your GT Race Control account.</small></div>
    <button type="button" id="partySignInButton">SIGN IN</button>
@@ -527,7 +539,10 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  </div>
  <button type="button" class="party-pill global-party-button" id="globalPartyOpenButton"><i></i><span id="globalPartyPillText">WATCH PARTY</span></button>
 </nav>
-<div class="party-backdrop" id="partyBackdrop" hidden>
+<div class="settings-backdrop" id="settingsBackdrop" hidden><section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-head"><div><div class="eyebrow">YOUR CLUB ACCOUNT</div><h2 id="settingsTitle">Profile & Preferences</h2><div class="settings-note" id="settingsAccountLabel"></div></div><button type="button" id="settingsClose" aria-label="Close settings">×</button></div>
+<div class="settings-section"><h3>PROFILE</h3><form id="settingsUsernameForm"><div class="settings-field"><label for="settingsUsername">Username</label><div class="settings-inline"><input id="settingsUsername" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required><button type="submit" id="settingsUsernameSave">SAVE</button></div></div></form><div class="settings-note">Friends use your username to find and invite you.</div></div>
+<div class="settings-section"><h3>APPEARANCE</h3><div class="settings-field"><label for="settingsTheme">Theme</label><select id="settingsTheme"><option value="dark">Dark - GT default</option><option value="midnight">Midnight blue</option><option value="charcoal">Charcoal</option><option value="light">Light</option></select></div><div class="settings-field"><label>Accent color</label><div class="settings-swatches" id="settingsAccents"><button type="button" class="settings-swatch" data-accent-choice="red" style="--swatch:#da291c" aria-label="Red" aria-pressed="true"></button><button type="button" class="settings-swatch" data-accent-choice="orange" style="--swatch:#ed812b" aria-label="Orange" aria-pressed="false"></button><button type="button" class="settings-swatch" data-accent-choice="blue" style="--swatch:#2878e8" aria-label="Blue" aria-pressed="false"></button><button type="button" class="settings-swatch" data-accent-choice="purple" style="--swatch:#9860df" aria-label="Purple" aria-pressed="false"></button><button type="button" class="settings-swatch" data-accent-choice="green" style="--swatch:#269b70" aria-label="Green" aria-pressed="false"></button></div></div></div>
+<div class="settings-section"><h3>VIDEO LIBRARY</h3><div class="settings-field"><label for="settingsSort">Default sorting</label><select id="settingsSort"><option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option><option value="views-desc">Most viewed first</option><option value="views-asc">Least viewed first</option></select></div></div><div class="settings-feedback" id="settingsFeedback" role="status"></div><button type="button" class="settings-save" id="settingsSave">SAVE PREFERENCES</button><div class="settings-note">Saved in this browser and, when signed in, your account profile.</div></section></div><div class="party-backdrop" id="partyBackdrop" hidden>
  <section class="party-dialog" role="dialog" aria-modal="true" aria-labelledby="partyDialogTitle">
   <div class="party-dialog-head"><div><span class="party-kicker">GT RACE CONTROL</span><h2 id="partyDialogTitle">Watch Party</h2></div><button type="button" class="party-close" id="partyCloseButton" aria-label="Close">×</button></div>
   <p class="party-intro">Watch the same broadcast together. The host controls playback for everyone.</p>
@@ -633,7 +648,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">GTWC Europe</option><option value="america">GTWC America</option><option value="asia">GTWC Asia</option><option value="australia">GTWC Australia</option><option value="gt4_europe">GT4 Europe</option><option value="gt4_america">GT4 America</option></select>
    <select id="libraryDuration" aria-label="Filter by video duration"><option value="all">Any duration</option><option value="short">Under 30 min</option><option value="medium">30 min to 1 hour</option><option value="long">1 to 2 hours</option><option value="extra">Over 2 hours</option></select>
    <select id="libraryViews" aria-label="Filter by view count"><option value="all">Any views</option><option value="low">Under 10K views</option><option value="mid">10K to 50K views</option><option value="high">50K to 250K views</option><option value="viral">250K+ views</option></select>
-   <select id="libraryOrder" aria-label="Sort races and highlights by date"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select>
+   <select id="libraryOrder" aria-label="Sort library"><option value="desc">Newest first</option><option value="asc">Oldest first</option><option value="views-desc">Most viewed first</option><option value="views-asc">Least viewed first</option></select>
   </div>
   <div class="library-grid" id="libraryGrid"></div>
   <div class="library-foot">Browse full races and highlights by season, championship, or circuit. Select LOAD TO PLAYER to open a video in the broadcast panel.</div>
@@ -1089,10 +1104,12 @@ function renderVideoLibrary(){
  });
  document.getElementById('libraryCount').textContent=videos.length+' OF '+VIDEO_LIBRARY.length+' ITEMS';
  const grid=document.getElementById('libraryGrid');grid.innerHTML='';grid.className='library-tree';
- const sortDirection=order==='asc'?1:-1;
+ const dateDirection=order==='asc'?1:-1;
+ const viewSort=order==='views-desc'||order==='views-asc';
+ const viewDirection=order==='views-asc'?1:-1;
  // Keep every season and both category dropdowns visible while filters are active.
  // Filters change the contents of each section, not the library navigation itself.
- const years=[...new Set(VIDEO_LIBRARY.map(v=>v.date.slice(0,4)))].sort((a,b)=>a.localeCompare(b)*sortDirection);
+ const years=[...new Set(VIDEO_LIBRARY.map(v=>v.date.slice(0,4)))].sort((a,b)=>a.localeCompare(b)*(viewSort?-1:dateDirection));
  years.forEach(year=>{
   const yearSection=document.createElement('section');yearSection.className='library-year-group';
   const yearButton=document.createElement('button');yearButton.type='button';yearButton.className='library-year-toggle';yearButton.setAttribute('aria-expanded',String(libraryOpenYears.has(year)));yearButton.innerHTML='<span>'+year+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
@@ -1101,7 +1118,7 @@ function renderVideoLibrary(){
   yearButton.addEventListener('click',()=>{const open=yearSection.classList.toggle('is-expanded');yearButton.setAttribute('aria-expanded',String(open));if(open)libraryOpenYears.add(year);else libraryOpenYears.delete(year);});
   yearSection.append(yearButton,yearContent);
   [{type:'full',label:'RACES'},{type:'highlights',label:'HIGHLIGHTS'}].forEach(group=>{
-   const items=videos.filter(v=>v.date.startsWith(year)&&v.type===group.type).sort((a,b)=>(String(a.date).localeCompare(String(b.date))*sortDirection)||String(a.title).localeCompare(String(b.title))*sortDirection);
+   const items=videos.filter(v=>v.date.startsWith(year)&&v.type===group.type).sort((a,b)=>viewSort?((Number(a.view_count)||0)-(Number(b.view_count)||0))*viewDirection:(String(a.date).localeCompare(String(b.date))*dateDirection)||String(a.title).localeCompare(String(b.title))*dateDirection);
    const categorySection=document.createElement('section');categorySection.className='library-category-group';
    const categoryKey=year+'|'+group.type;
    const categoryButton=document.createElement('button');categoryButton.type='button';categoryButton.className='library-category-toggle';categoryButton.setAttribute('aria-expanded',String(libraryOpenCategories.has(categoryKey)));categoryButton.innerHTML='<span>'+group.label+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
@@ -1129,6 +1146,20 @@ function renderVideoLibrary(){
  });
 }
 ['librarySearch','libraryType','librarySeries','libraryDuration','libraryViews','libraryOrder'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
+
+const SETTINGS_KEY='brycky-user-preferences-v1',defaultPreferences={theme:'dark',accent:'red',sort:'date-desc'};
+function readPreferences(){try{return {...defaultPreferences,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')};}catch(ignore){return {...defaultPreferences};}}
+let userPreferences=readPreferences();
+function applyPreferences(p=userPreferences){userPreferences={...defaultPreferences,...p};document.body.dataset.theme=userPreferences.theme;document.body.dataset.accent=userPreferences.accent;const so=document.getElementById('libraryOrder');if(so)so.value=userPreferences.sort==='date-asc'?'asc':userPreferences.sort==='views-desc'?'views-desc':userPreferences.sort==='views-asc'?'views-asc':'desc';const th=document.getElementById('settingsTheme');if(th)th.value=userPreferences.theme;const ss=document.getElementById('settingsSort');if(ss)ss.value=userPreferences.sort;document.querySelectorAll('[data-accent-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accentChoice===userPreferences.accent)));if(typeof renderVideoLibrary==='function')renderVideoLibrary();}
+function openSettings(){if(!partyUser){partySignIn();return;}partyEl('settingsAccountLabel').textContent='Signed in as '+(partyProfile?.username?'@'+partyProfile.username:partyName(partyUser));partyEl('settingsUsername').value=partyProfile?.username||'';partyEl('settingsFeedback').textContent='';applyPreferences();partyEl('settingsBackdrop').hidden=false;}
+function closeSettings(){partyEl('settingsBackdrop').hidden=true;}
+partyEl('partyAccount').addEventListener('click',e=>{if(!e.target.closest('button'))openSettings();});partyEl('partyAccount').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSettings();}});
+partyEl('settingsClose').addEventListener('click',closeSettings);partyEl('settingsBackdrop').addEventListener('click',e=>{if(e.target===partyEl('settingsBackdrop'))closeSettings();});
+partyEl('settingsTheme').addEventListener('change',e=>{userPreferences.theme=e.target.value;applyPreferences();});partyEl('settingsSort').addEventListener('change',e=>{userPreferences.sort=e.target.value;applyPreferences();});partyEl('settingsAccents').querySelectorAll('[data-accent-choice]').forEach(b=>b.addEventListener('click',()=>{userPreferences.accent=b.dataset.accentChoice;applyPreferences();}));
+partyEl('settingsSave').addEventListener('click',async()=>{const b=partyEl('settingsSave');b.disabled=true;try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(userPreferences));if(partyClient&&partyUser){const {data,error}=await partyClient.auth.updateUser({data:{...(partyUser.user_metadata||{}),brycky_preferences:userPreferences}});if(error)throw error;if(data?.user)partyUser=data.user;}partyEl('settingsFeedback').textContent='Preferences saved.';}catch(error){partyEl('settingsFeedback').textContent='Saved on this browser. Account sync unavailable: '+error.message;}finally{b.disabled=false;}});
+partyEl('settingsUsernameForm').addEventListener('submit',async e=>{e.preventDefault();if(!partyUser||!partyClient)return;const username=partyEl('settingsUsername').value.trim().replace(/^@/,'').toLowerCase(),b=partyEl('settingsUsernameSave');b.disabled=true;const {error}=await partyClient.rpc('gtwc_set_username',{requested_username:username});if(error){partyEl('settingsFeedback').textContent=error.message;b.disabled=false;return;}partyEl('settingsFeedback').textContent='Username updated to @'+username+'.';await partyRefreshSocial();partyEl('settingsAccountLabel').textContent='Signed in as @'+username;b.disabled=false;});
+applyPreferences();
+
  const libraryPanel=document.getElementById('videoLibrary'),libraryHeading=document.getElementById('libraryHeading');
 function toggleLibrary(){const expanded=libraryPanel.classList.toggle('is-collapsed')===false;libraryHeading.setAttribute('aria-expanded',String(expanded));}
 libraryHeading.addEventListener('click',toggleLibrary);
@@ -1250,6 +1281,7 @@ function partyAvatar(user){const m=user?.user_metadata||{};return m.avatar_url||
 function partyInitials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?';}
 function partySetAccount(user){
  partyUser=user||null;
+ const saved=user?.user_metadata?.brycky_preferences;if(saved&&typeof saved==='object'){userPreferences={...defaultPreferences,...saved};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(userPreferences));}catch(ignore){}}applyPreferences(userPreferences);
  partyEl('partyEmoteToggle').disabled=!partyChannel;
  partyEl('partyAccountName').textContent=user?partyName(user):'Not signed in';
  if(partyEl('partySocial')){if(user)partyStartSocial();else partyStopSocial();}
