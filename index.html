@@ -460,10 +460,20 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 .party-social{margin-top:13px;border-top:1px solid #30333b;padding-top:12px}.party-social[hidden]{display:none}.party-social-heading,.party-social-subhead{display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:900;letter-spacing:.12em;color:#e8e5df}.party-social-heading span{font-size:8px;color:#9299a4;letter-spacing:0}.party-add-friend{display:flex;gap:7px;margin-top:9px}.party-add-friend input{flex:1;min-width:0;font-size:10px;padding:9px}.party-add-friend button,.party-social-row button{font-size:8px;font-weight:900;letter-spacing:.07em;padding:8px 10px}.party-social-message{font-size:9px;color:#d4a69f;min-height:14px;margin-top:5px}.party-social-section{margin-top:10px}.party-social-subhead{margin-bottom:7px}.party-friends-list,.party-social-list{display:grid;gap:6px}.party-social-row{display:flex;align-items:center;gap:8px;padding:7px;background:#191c23;border:1px solid #30333b}.party-social-row img,.party-social-avatar{width:27px;height:27px;border-radius:50%;object-fit:cover;background:#343941;display:grid;place-items:center;font-size:9px;font-weight:900}.party-social-name{min-width:0;flex:1;font-size:10px}.party-social-name small{display:block;color:#8f98a5;font-size:8px;margin-top:3px}.party-online-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4cba83;margin-right:5px}.party-offline-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#69717d;margin-right:5px}.party-social-empty{font-size:9px;color:#89919d;padding:7px 0}.party-social-row button{white-space:nowrap}.party-social-row button:disabled{opacity:.4}
 
 /* Brycky multi-purpose app navigation */
-.app-tabs{display:flex;align-items:stretch;gap:6px;padding:0 clamp(14px,2.4vw,34px);background:#0b0c0f;border-bottom:1px solid #303138}
-.app-tab{display:flex;align-items:center;gap:9px;padding:13px 17px 12px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#9299a4;font-size:10px;font-weight:900;letter-spacing:.13em}
+.app-tabs{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 clamp(14px,2.4vw,34px);min-height:51px;background:#0b0c0f;border-bottom:1px solid #303138}
+.app-tabs-left{display:flex;align-items:center;gap:6px;min-width:0}
+.app-tab{display:flex;align-items:center;gap:9px;padding:16px 17px 14px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#9299a4;font-size:10px;font-weight:900;letter-spacing:.13em;white-space:nowrap}
 .app-tab:hover{background:#17191e;border-color:#555}.app-tab.selected{color:#f4f5f7;border-bottom-color:var(--gt-red);background:linear-gradient(180deg,transparent,#da291c12)}
 .app-tab-icon{font-size:14px;line-height:1}
+.youtube-nav-search{display:flex;align-items:center;width:clamp(170px,22vw,290px);height:31px;margin-left:7px;border:1px solid #3a414d;border-radius:4px;background:#11141a;overflow:hidden}
+.youtube-nav-search:focus-within{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c22}
+.youtube-nav-search input{width:100%;min-width:0;height:100%;padding:0 10px;border:0!important;outline:0!important;background:transparent!important;color:#f4f5f7;font-size:11px}
+.youtube-nav-search input::placeholder{color:#7f8793}
+.youtube-nav-search button{height:100%;min-width:36px;padding:0;border:0;border-left:1px solid #303640;border-radius:0;background:#1b1f26;color:#e9eaed;font-size:19px;line-height:1}
+.youtube-nav-search button:hover{background:#292e37;color:white}
+.global-party-button{margin-left:auto;flex:0 0 auto;min-height:32px;padding:7px 12px;border:1px solid #3b424e;border-radius:4px;background:#191d24;color:#e9eaed;font-size:9px;font-weight:900;letter-spacing:.08em}
+.global-party-button:hover{border-color:var(--gt-red);background:#242932}
+.global-party-button.active{border-color:#da291c;color:#fff;background:#da291c1a}
 .youtube-tab-content{padding:18px 0 16px;border-bottom:1px solid #292d35;margin-bottom:14px}
 .youtube-tab-content[hidden]{display:none}
 .youtube-tab-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:13px}
@@ -476,25 +486,11 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 #broadcastLayout.youtube-mode{grid-template-columns:minmax(0,1fr)}
 #broadcastLayout.youtube-mode .driver-sidebar{display:none}
 #gtRaceContent[hidden],#gtRaceTail[hidden]{display:none}
-@media(max-width:600px){.app-tabs{padding:0 10px}.app-tab{flex:1;justify-content:center;padding:12px 8px;font-size:9px}.youtube-tab-loader{flex-direction:column}.youtube-tab-loader input,.youtube-tab-loader button{width:100%}}
+@media(max-width:700px){.app-tabs{padding:0 8px;gap:6px}.app-tabs-left{gap:2px;flex:1}.app-tab{padding:13px 7px 11px;font-size:8px;letter-spacing:.04em;gap:4px}.youtube-nav-search{width:clamp(105px,28vw,180px);margin-left:3px}.global-party-button{padding:7px 8px;font-size:8px;letter-spacing:.02em}.youtube-tab-loader{flex-direction:column}.youtube-tab-loader input,.youtube-tab-loader button{width:100%}}
 
 /* YouTube discovery and wide cinema-style player */
 .youtube-tab-content{max-width:1600px;margin:0 auto 16px;padding:22px clamp(14px,2.2vw,34px) 18px;border:1px solid #292d35;border-top:2px solid var(--gt-red);background:linear-gradient(180deg,#121419,#0d0f13);box-shadow:0 12px 30px #0005}
 .youtube-tab-heading{max-width:1500px;margin:0 auto 18px}
-.youtube-search-panel{max-width:1500px;margin:0 auto 18px;overflow:hidden;border:1px solid #303640;border-radius:8px;background:linear-gradient(135deg,#171a20,#101217)}
-.youtube-search-topline{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 17px}
-.youtube-search-topline strong{display:block;margin-top:3px;color:#f1f2f4;font-size:14px}
-.youtube-search-topline small{display:block;margin-top:4px;color:#9299a4;font-size:10px}
-.youtube-search-toggle{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #454b56;border-radius:5px;background:#20242c;color:#e9eaed;font-size:9px;font-weight:900;letter-spacing:.08em}
-.youtube-search-toggle:hover{border-color:var(--gt-red);background:#292d35}
-.youtube-search-toggle span{font-size:14px;line-height:10px}
-.youtube-search-body{padding:0 17px 15px}
-.youtube-search-panel.collapsed .youtube-search-body{display:none}
-.youtube-search-form{display:flex;gap:9px;width:100%}
-.youtube-search-form input{flex:1;min-width:0;width:auto;min-height:48px;padding:0 15px;border:1px solid #3a414d;border-radius:5px;background:#090b0f;color:#f4f5f7;font-size:13px}
-.youtube-search-form input:focus{outline:2px solid #da291c66;border-color:var(--gt-red)}
-.youtube-search-form button{min-width:145px;border-radius:5px;font-size:10px;font-weight:900;letter-spacing:.08em}
-.youtube-search-form button span{font-size:17px;vertical-align:-1px;margin-right:4px}
 .youtube-search-status{min-height:28px;padding:10px 2px;color:#9299a4;font-size:10px}
 .youtube-search-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .youtube-search-card{min-width:0;overflow:hidden;border:1px solid #303640;border-radius:6px;background:#15181e;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
@@ -509,7 +505,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 #broadcastLayout.youtube-mode .broadcast-screen .video{width:100%;height:auto;aspect-ratio:16/9;min-height:0;max-height:none}
 #broadcastLayout.youtube-mode .broadcast-heading{padding:12px 15px;min-height:54px}
 #broadcastLayout.youtube-mode .broadcast-screen .video iframe{position:absolute;inset:0;width:100%;height:100%}
-@media(max-width:650px){.youtube-search-form{flex-direction:column}.youtube-search-form button{width:100%;min-height:42px}.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.youtube-search-card-copy{padding:7px}.youtube-search-card-copy strong{font-size:10px}.youtube-search-topline{align-items:flex-start;padding:12px}.youtube-search-topline small{max-width:230px;line-height:1.4}.youtube-search-body{padding:0 12px 12px}.youtube-search-toggle{padding:8px;font-size:8px}#broadcastLayout.youtube-mode{padding:0 8px}.youtube-tab-content{padding:16px 10px}}.youtube-search-form button{width:100%;min-height:40px}.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.youtube-search-card-copy{padding:7px}.youtube-search-card-copy strong{font-size:10px}#broadcastLayout.youtube-mode{padding:0 8px}.youtube-tab-content{padding:16px 10px}}
+@media(max-width:650px){.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.youtube-search-card-copy{padding:7px}.youtube-search-card-copy strong{font-size:10px}#broadcastLayout.youtube-mode{padding:0 8px}.youtube-tab-content{padding:16px 10px}}.youtube-search-form button{width:100%;min-height:40px}.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.youtube-search-card-copy{padding:7px}.youtube-search-card-copy strong{font-size:10px}#broadcastLayout.youtube-mode{padding:0 8px}.youtube-tab-content{padding:16px 10px}}
 </style></head>
 <body>
 <header>
@@ -524,8 +520,12 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  </div>
 </header>
 <nav class="app-tabs" role="tablist" aria-label="Club sections">
- <button type="button" class="app-tab selected" id="tabGtRace" role="tab" aria-selected="true" aria-controls="gtRaceContent" data-tab="gt"><span class="app-tab-icon">🏁</span> GT RACE CONTROL</button>
- <button type="button" class="app-tab" id="tabYoutube" role="tab" aria-selected="false" aria-controls="youtubeContent" data-tab="youtube"><span class="app-tab-icon">▶</span> YOUTUBE</button>
+ <div class="app-tabs-left">
+  <button type="button" class="app-tab selected" id="tabGtRace" role="tab" aria-selected="true" aria-controls="gtRaceContent" data-tab="gt"><span class="app-tab-icon">🏁</span> GT RACE CONTROL</button>
+  <button type="button" class="app-tab" id="tabYoutube" role="tab" aria-selected="false" aria-controls="youtubeContent" data-tab="youtube"><span class="app-tab-icon">▶</span> YOUTUBE</button>
+  <form class="youtube-nav-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form>
+ </div>
+ <button type="button" class="party-pill global-party-button" id="globalPartyOpenButton"><i></i><span id="globalPartyPillText">WATCH PARTY</span></button>
 </nav>
 <div class="party-backdrop" id="partyBackdrop" hidden>
  <section class="party-dialog" role="dialog" aria-modal="true" aria-labelledby="partyDialogTitle">
@@ -597,13 +597,8 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  </div>
  <section id="youtubeContent" class="youtube-tab-content" hidden>
   <div class="youtube-tab-heading"><div><div class="eyebrow">WATCH TOGETHER</div><h1>YouTube</h1><p class="sub">Load any embeddable YouTube video and watch it in sync with your party.</p></div></div>
-  <div class="youtube-search-panel" id="youtubeSearchPanel">
-   <div class="youtube-search-topline"><div><div class="eyebrow">VIDEO DISCOVERY</div><strong>Find something to watch</strong><small>Search YouTube, then load a result into your shared player.</small></div><button type="button" class="youtube-search-toggle" id="youtubeSearchToggle" aria-expanded="true">HIDE SEARCH <span>⌃</span></button></div>
-   <div class="youtube-search-body" id="youtubeSearchBody">
-    <form class="youtube-search-form" id="youtubeSearchForm"><input id="youtubeSearchInput" type="search" placeholder="Search races, highlights, channels, or any YouTube video..." aria-label="Search YouTube videos" maxlength="100"><button type="submit" id="youtubeSearchButton"><span>⌕</span> SEARCH</button></form>
-    <div class="youtube-search-status" id="youtubeSearchStatus" role="status">Search for a video to get started.</div><div class="youtube-search-results" id="youtubeSearchResults"></div>
-   </div>
-  </div>
+  <div class="youtube-search-status" id="youtubeSearchStatus" role="status"></div>
+   <div class="youtube-search-results" id="youtubeSearchResults"></div>
   <div class="youtube-tab-loader"><input id="youtubeTabUrl" type="url" placeholder="Or paste a YouTube video, Shorts, or live URL..." aria-label="YouTube video URL"><button type="button" id="youtubeTabLoad">LOAD VIDEO</button></div>
   <div class="youtube-tab-note">The player, Watch Party room, reactions, and playback controls are shared with GT Race Control. Switching tabs will not leave your party.</div>
  </section>
@@ -1407,7 +1402,7 @@ function partyRenderMembers(){
  const members=partyMembers();
  const host=members.find(member=>member.isHost);
  if(host)partyHostId=host.user_id;
- if(members.length){partyEl('partyPillText').textContent='IN PARTY';partyEl('partyOpenButton').classList.add('active');document.getElementById('globalPartyPillText').textContent='IN PARTY';document.getElementById('globalPartyOpenButton').classList.add('active');}
+ if(members.length){partyEl('partyPillText').textContent='IN PARTY';partyEl('partyOpenButton').classList.add('active');document.getElementById('globalPartyPillText').textContent='IN PARTY';document.getElementById('globalPartyOpenButton').classList.add('active');document.getElementById('globalPartyPillText').textContent='IN PARTY';document.getElementById('globalPartyOpenButton').classList.add('active');}
  partyEl('partyCount').textContent=members.length+'/'+PARTY_MAX_MEMBERS;
  partyEl('partyPresence').hidden=false;
  partyEl('partyAvatars').innerHTML='';
@@ -1557,7 +1552,7 @@ async function partyLeave(resetFeedback=true){
  if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
  if(partyChannel){try{await partyChannel.untrack();await partyChannel.unsubscribe();}catch(ignore){}partyChannel=null;}
  partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;
- partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');
+ partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');
  partyEl('partyAvatars').innerHTML='';
  partyEl('partyEmoteToggle').disabled=true;partyEl('partyEmotePicker').hidden=true;
  if(resetFeedback)partyFeedback('You left the party.');
@@ -1613,7 +1608,7 @@ partySetConfigState();
     const channel=document.createElement('small');channel.textContent=video.channelTitle||'YouTube';copy.appendChild(channel);
     const details=document.createElement('small');details.textContent=[video.publishedAt?new Date(video.publishedAt).toLocaleDateString():null,video.duration||null,video.viewCount!=null?new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(video.viewCount)+' views':null].filter(Boolean).join(' · ');copy.appendChild(details);
     card.appendChild(copy);
-    const load=()=>{document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+video.id;document.getElementById('loadVideo').click();setCollapsed(true);document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});};
+    const load=()=>{document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+video.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});};
     card.addEventListener('click',load);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();load();}});
     results.appendChild(card);
    });
