@@ -30,6 +30,7 @@ export default {
     }
 
     const query = (url.searchParams.get("q") || "").trim().slice(0, 100);
+    const searchType = url.searchParams.get("type") === "channel" ? "channel" : "video";
     if (query.length < 2) {
       return json({ error: "Enter at least two characters to search." }, 400);
     }
@@ -41,10 +42,9 @@ export default {
 
     const searchParams = new URLSearchParams({
       part: "snippet",
-      type: "video",
-      videoEmbeddable: "true",
-      videoSyndicated: "true",
-      maxResults: "12",
+      type: searchType,
+      ...(searchType === "video" ? { videoEmbeddable: "true", videoSyndicated: "true" } : {}),
+      maxResults: searchType === "video" ? "50" : "50",
       safeSearch: "moderate",
       regionCode: "US",
       q: query,
@@ -62,6 +62,22 @@ export default {
           return json({ error: "YouTube search has reached its daily API quota. Try again tomorrow." }, 429);
         }
         return json({ error: "YouTube search could not complete. Check the API key and YouTube Data API v3 settings." }, 502);
+      }
+
+      if (searchType === "channel") {
+        const channels = (searchData.items || []).map((item) => {
+          const snippet = item.snippet || {};
+          const thumbnails = snippet.thumbnails || {};
+          return {
+            id: item.id?.channelId,
+            title: snippet.title || "Untitled channel",
+            description: snippet.description || "",
+            thumbnail: thumbnails.high?.url || thumbnails.medium?.url || thumbnails.default?.url || "",
+          };
+        }).filter((channel) => channel.id);
+        return new Response(JSON.stringify({ channels }), {
+          headers: { ...JSON_HEADERS, "cache-control": "public, max-age=60" },
+        });
       }
 
       const ids = (searchData.items || [])
