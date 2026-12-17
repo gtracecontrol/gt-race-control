@@ -683,6 +683,15 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
  :fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video{width:min(100%,calc((100vh - 125px)*16/9));max-height:calc(100vh - 125px)}
 }
 
+
+/* Fade the actual page/browser scrollbar, not just the YouTube results panel. */
+html{scrollbar-width:thin;scrollbar-color:transparent transparent}
+html::-webkit-scrollbar{width:9px;height:9px}
+html::-webkit-scrollbar-track{background:transparent}
+html::-webkit-scrollbar-thumb{background:transparent;border-radius:999px;border:2px solid transparent;background-clip:padding-box;transition:background-color .2s ease}
+html.page-scrolling{scrollbar-color:#626873 transparent}
+html.page-scrolling::-webkit-scrollbar-thumb{background:#626873;border:2px solid transparent;background-clip:padding-box}
+
 </style></head>
 <body>
 <header>
@@ -1909,5 +1918,17 @@ applyPreferences();
  try{if(sessionStorage.getItem('brycky-active-tab')==='youtube')initial='youtube';}catch(ignore){}
  activate(initial);
 })();
+
+/* Show the page scrollbar only while the document is actively scrolling. */
+(function autoHidePageScrollbar(){
+ let hideTimer=null;
+ const show=()=>{
+  document.documentElement.classList.add('page-scrolling');
+  clearTimeout(hideTimer);
+  hideTimer=setTimeout(()=>document.documentElement.classList.remove('page-scrolling'),2200);
+ };
+ window.addEventListener('scroll',show,{passive:true});
+})();
+
 </script>
 </body></html>
