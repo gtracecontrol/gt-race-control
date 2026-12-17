@@ -570,6 +570,17 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
  .youtube-heading-title-row .youtube-nav-search{width:min(62vw,300px);height:31px}
 }
 
+
+/* Compact YouTube-style search results */
+.youtube-search-results{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 12px}
+.youtube-search-card{border:0;border-radius:0;background:transparent;box-shadow:none}
+.youtube-search-card:hover,.youtube-search-card:focus-visible{border-color:transparent;transform:none;box-shadow:none}
+.youtube-search-card img{border-radius:8px;aspect-ratio:16/9}
+.youtube-search-card-copy{padding:8px 1px 0}
+.youtube-search-card-copy strong{min-height:0;-webkit-line-clamp:2;font-size:13px;font-weight:600;line-height:1.35;color:#f1f2f4}
+.youtube-search-card-copy small{margin-top:5px;font-size:11px;line-height:1.4;color:#a1a7b0}
+.youtube-nav-search button{font-size:13px;min-width:32px}
+@media(max-width:650px){.youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 9px}.youtube-search-card-copy strong{font-size:12px}.youtube-search-card-copy small{font-size:10px}}
 </style></head>
 <body>
 <header>
