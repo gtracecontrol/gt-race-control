@@ -48,7 +48,10 @@ def noticeboard(region, meeting_id):
             return None
         soup = BeautifulSoup(response.text, "html.parser")
         text = soup.get_text(" ", strip=True)
-        if not any(year in text for year in YEARS):
+        # Use the event header date, not the site's copyright year in the footer.
+        header_text = text[:5000]
+        year_match = re.search(r"\\b(2025|2026)\\b", header_text)
+        if not year_match:
             return None
         heading = soup.find(["h1", "h2"])
         title = heading.get_text(" ", strip=True) if heading else soup.title.get_text(" ", strip=True)
@@ -76,7 +79,7 @@ def noticeboard(region, meeting_id):
         if not docs:
             return None
         docs.sort(key=lambda item: item[0], reverse=True)
-        year = next((y for y in YEARS if y in text), "")
+        year = year_match.group(1)
         return {
             "region": region, "meeting_id": meeting_id, "year": year,
             "title": title, "page_url": url, "documents": docs
