@@ -1298,7 +1298,7 @@ window.GTWC_ENTRY_LISTS["2026-circuit-paul-ricard"] = {
   },
   {
     "number": "992",
-    "team": "Parad ine Competition",
+    "team": "Paradine Competition",
     "car": "BMW M4 GT3 EVO",
     "entryClass": "GOLD",
     "drivers": [
