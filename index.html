@@ -187,7 +187,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .event-selector-panel,.data-panel{margin-bottom:14px}.event-tools{display:grid;grid-template-columns:1fr 120px minmax(260px,2fr) auto;gap:10px;padding:14px;align-items:end}.event-tools label{display:flex;flex-direction:column;gap:5px;color:#9299a4;font-size:9px;letter-spacing:.12em;font-weight:800}.event-tools select{width:100%;min-width:0;background:#15181e;color:#f4f5f7;border:1px solid #383d46;padding:10px;border-radius:3px;font:inherit;font-size:12px;letter-spacing:0}.event-tools button{height:37px}.event-detail{padding:0 14px 12px;color:#8f98a4;font-size:10px}.data-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-bottom:1px solid #292d35}.data-fact{padding:13px 15px;border-right:1px solid #292d35;border-bottom:1px solid #20242b;min-width:0}.data-fact small{display:block;color:#858d99;font-size:9px;letter-spacing:.13em;font-weight:800}.data-fact strong{display:block;margin-top:5px;font-size:13px;font-weight:650;color:#f0f2f5;overflow-wrap:anywhere}.source-links{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px}.source-links a,.live-links a{color:#ff777d;text-decoration:none;font-size:11px;border:1px solid #3b3031;padding:7px 9px;border-radius:3px}.source-links a:hover,.live-links a:hover{background:#261819;border-color:#da291c}.event-list{padding:4px 12px 10px}.event-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:transparent;border:0;border-bottom:1px solid #292d35;border-radius:0;padding:11px 4px}.event-row span:first-child{display:flex;flex-direction:column;gap:3px}.event-row b{font-size:12px;color:#f1f2f4}.event-row small{font-size:10px;color:#9299a4}.event-row span:last-child{font-size:10px;color:#b7bec8;white-space:nowrap}.event-row:hover{background:#191c22}.live-timing-panel{margin-top:14px}
 @media(max-width:760px){.event-tools{grid-template-columns:1fr 1fr}.event-tools label:nth-child(3){grid-column:1/-1}.event-tools button{grid-column:1/-1}.data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.event-row{align-items:flex-start;flex-direction:column;gap:4px}}
 
-/* 2025 video library */
+/* Video library */
 .library-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
 .library-tools input{flex:1;min-width:180px;width:auto}
 .library-tools select{font:inherit;background:#101115;color:var(--white);border:1px solid #45434b;padding:8px;min-width:130px}
@@ -204,8 +204,6 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-foot{padding:0 14px 14px;color:var(--muted);font-size:11px}
 .video-library-panel.is-collapsed .library-tools,.video-library-panel.is-collapsed .library-grid,.video-library-panel.is-collapsed .library-foot{display:none}
 .library-heading-actions{display:flex;align-items:center;gap:10px}
-.library-toggle{background:#17191f;border:1px solid #45434b;color:var(--white);padding:6px 10px;font:inherit;font-size:10px;font-weight:800;letter-spacing:.08em;cursor:pointer}
-.library-toggle:hover{border-color:var(--red);color:#ff777d}
 
 .driver-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}
 .driver-tools input{flex:1;min-width:190px;width:auto}
@@ -305,12 +303,13 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .mode-toolbar{display:flex;align-items:stretch;gap:10px;margin:0 0 10px;min-width:0}
 .mode-toolbar .mode-switch{flex:0 0 auto;margin:0;display:flex;align-items:center}
 .video-title{display:none}
-.event-info-bar{display:flex;align-items:center;justify-content:space-between;gap:9px;flex:1;min-width:0;padding:5px 8px;background:#111419;border:1px solid #292e37;border-left:2px solid #e43138}
-.event-info-main{display:flex;align-items:baseline;gap:6px;min-width:0;flex-wrap:nowrap}
-.event-info-label{font-size:7px;letter-spacing:.12em;font-weight:850;color:#ff6268;white-space:nowrap}
-.event-info-main strong{font-size:12px;letter-spacing:.01em;color:#f4f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.event-info-series{font-size:9px;color:#929ba8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.event-info-facts{display:flex;align-items:center;justify-content:flex-end;gap:4px 7px;flex-wrap:wrap;color:#aeb5bf;font-size:8px;font-weight:700;letter-spacing:.035em}.event-race-fact{white-space:nowrap;color:#7f8997}.event-race-fact b{color:#f1f3f6;font-size:9px;font-weight:850;margin-left:2px}
+.event-info-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:1;min-width:0;min-height:42px;padding:8px 12px;background:#111419;border:1px solid #292e37;border-left:3px solid #e43138}
+.event-info-main{display:flex;align-items:baseline;gap:9px;min-width:0;flex-wrap:nowrap}
+.event-info-label{font-size:10px;letter-spacing:.13em;font-weight:900;color:#ff6268;white-space:nowrap}
+.event-info-main strong{font-size:16px;line-height:1.2;letter-spacing:.01em;color:#f4f5f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-info-series{font-size:11px;color:#b2bac5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-info-facts{display:flex;align-items:center;justify-content:flex-end;gap:5px 10px;flex-wrap:wrap;color:#c0c6cf;font-size:10px;font-weight:750;letter-spacing:.035em}.event-race-fact{white-space:nowrap;color:#9da7b4}.event-race-fact b{color:#f1f3f6;font-size:11px;font-weight:900;margin-left:3px}
+@media(max-width:1100px){.event-info-bar{align-items:flex-start;flex-direction:column;gap:6px}.event-info-facts{justify-content:flex-start}}
 #fullscreenDashboard{white-space:nowrap;align-self:center;background:#17191f;border:1px solid #454b56;color:#dce1e8;padding:8px 10px;font-size:9px;font-weight:850;letter-spacing:.06em;cursor:pointer}
 #fullscreenDashboard:hover{border-color:#da291c;color:#fff;background:#211416}
 .broadcast-panel,.driver-sidebar #driverDirectory{border:1px solid #4a3837;box-shadow:0 0 0 1px #17191f,0 0 0 2px #2c1a19,0 14px 34px #0009}
@@ -464,7 +463,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  </div>
 
  <section class="panel video-library-panel is-collapsed" id="videoLibrary">
-  <div class="head"><strong>2025 VIDEO LIBRARY</strong><div class="library-heading-actions"><span class="chip" id="libraryCount">CURATED STARTER COLLECTION</span><button class="library-toggle" id="libraryToggle" type="button" aria-expanded="false" aria-controls="libraryContents">EXPAND +</button></div></div><div id="libraryContents">
+  <div class="head library-heading" id="libraryHeading" role="button" tabindex="0" aria-expanded="false" aria-controls="libraryContents"><strong class="library-heading-title"><span class="library-chevron" aria-hidden="true">›</span> LIBRARY</strong><div class="library-heading-actions"><span class="chip" id="libraryCount">CURATED COLLECTION</span></div></div><div id="libraryContents">
   <div class="library-tools">
    <input id="librarySearch" type="search" placeholder="Search circuit, series, or video..." aria-label="Search video library">
    <select id="libraryType" aria-label="Filter video type"><option value="all">All videos</option><option value="full">Full races</option><option value="highlights">Highlights</option></select>
@@ -663,25 +662,48 @@ const VIDEO_LIBRARY_2025=[
  {id:'9YHHS_c1we4',title:'LIVE | Race | Barcelona 2025',type:'full',series:'europe',circuit:'Barcelona',date:'2025-10-12'},
  {id:'FJ9GvuGx21o',title:'Extended Highlights | Race | Barcelona 2025',type:'highlights',series:'europe',circuit:'Barcelona',date:'2025-10-13'}
 ];
+const VIDEO_LIBRARY_2026=[
+  {id:'XRrtBlObmKk',title:'LIVE | Race | Circuit Paul Ricard 2026',type:'full',series:'europe',circuit:'Circuit Paul Ricard',date:'2026-04-11'},
+  {id:'51rrcLZCpYE',title:'LIVE | Race | Monza 2026',type:'full',series:'europe',circuit:'Monza',date:'2026-05-31'},
+  {id:'uAR3tUAxdDw',title:'LIVE | Race | Portimão 2026',type:'full',series:'europe',circuit:'Portimão',date:'2026-10-17'},
+  {id:'gFsI4V-PHHE',title:'Extended Highlights | Circuit Paul Ricard 2026',type:'highlights',series:'europe',circuit:'Circuit Paul Ricard',date:'2026-04-13'},
+  {id:'e_z4dptbjG8',title:'Race Highlights | Monza 2026',type:'highlights',series:'europe',circuit:'Monza',date:'2026-05-31'},
+  {id:'gnaf0dHubR0',title:'Extended Highlights | Race 2 | Barcelona 2026',type:'highlights',series:'europe',circuit:'Barcelona',date:'2026-10-04'},
+  {id:'j5rrauIEaiE',title:'Highlights | Race | Portimão 2026',type:'highlights',series:'europe',circuit:'Portimão',date:'2026-10-17'}
+];
+const VIDEO_LIBRARY=[...VIDEO_LIBRARY_2025,...VIDEO_LIBRARY_2026];
 function renderVideoLibrary(){
  const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
  const type=document.getElementById('libraryType').value,series=document.getElementById('librarySeries').value;
- const videos=VIDEO_LIBRARY_2025.filter(v=>(type==='all'||v.type===type)&&(series==='all'||v.series===series)&&(!search||(v.title+' '+v.circuit+' '+v.series).toLowerCase().includes(search)));
- document.getElementById('libraryCount').textContent=videos.length+' OF '+VIDEO_LIBRARY_2025.length+' VIDEOS';
+ const videos=VIDEO_LIBRARY.filter(v=>(type==='all'||v.type===type)&&(series==='all'||v.series===series)&&(!search||(v.title+' '+v.circuit+' '+v.series+' '+v.date).toLowerCase().includes(search)));
+ document.getElementById('libraryCount').textContent=videos.length+' OF '+VIDEO_LIBRARY.length+' VIDEOS';
  const grid=document.getElementById('libraryGrid');grid.innerHTML='';
  if(!videos.length){grid.innerHTML='<div class="library-empty">No videos match those filters.</div>';return;}
- videos.forEach(v=>{
-  const card=document.createElement('article');card.className='library-card';
-  const kind=v.type==='full'?'FULL RACE':'HIGHLIGHTS';
-  card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · 2025</span><strong></strong><small>'+v.circuit+' · GTWC '+v.series.toUpperCase()+' · '+v.date+'</small><button type="button">LOAD TO PLAYER</button></div>';
-  card.querySelector('strong').textContent=v.title;
-  card.querySelector('button').addEventListener('click',()=>{setActiveEntryList(v.entryKey||'');document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});
-  grid.appendChild(card);
+ const years=[...new Set(videos.map(v=>v.date.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
+ years.forEach(year=>{
+  const yearLabel=document.createElement('div');yearLabel.className='library-year';yearLabel.textContent=year;grid.appendChild(yearLabel);
+  [{type:'full',label:'RACES'},{type:'highlights',label:'HIGHLIGHTS'}].forEach(group=>{
+   const items=videos.filter(v=>v.date.startsWith(year)&&v.type===group.type);
+   if(!items.length)return;
+   const category=document.createElement('div');category.className='library-category';category.textContent=group.label;grid.appendChild(category);
+   const cards=document.createElement('div');cards.className='library-grid';
+   items.forEach(v=>{
+    const card=document.createElement('article');card.className='library-card';
+    const kind=v.type==='full'?'FULL RACE':'HIGHLIGHTS';
+    card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · GTWC '+v.series.toUpperCase()+' · '+v.date+'</small><button type="button">LOAD TO PLAYER</button></div>';
+    card.querySelector('strong').textContent=v.title;
+    card.querySelector('button').addEventListener('click',()=>{setActiveEntryList(v.entryKey||'');document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});
+    cards.appendChild(card);
+   });
+   grid.appendChild(cards);
+  });
  });
 }
 ['librarySearch','libraryType','librarySeries'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
- const libraryPanel=document.getElementById('videoLibrary'),libraryToggle=document.getElementById('libraryToggle');
- libraryToggle.addEventListener('click',()=>{const collapsed=libraryPanel.classList.toggle('is-collapsed');libraryToggle.textContent=collapsed?'EXPAND +':'COLLAPSE -';libraryToggle.setAttribute('aria-expanded',String(!collapsed));});
+ const libraryPanel=document.getElementById('videoLibrary'),libraryHeading=document.getElementById('libraryHeading');
+function toggleLibrary(){const expanded=libraryPanel.classList.toggle('is-collapsed')===false;libraryHeading.setAttribute('aria-expanded',String(expanded));}
+libraryHeading.addEventListener('click',toggleLibrary);
+libraryHeading.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleLibrary();}});
 
 const dateFmt=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const today=new Date();today.setHours(0,0,0,0);
