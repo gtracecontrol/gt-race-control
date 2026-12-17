@@ -48,14 +48,29 @@ def noticeboard(region, meeting_id):
             return None
         soup = BeautifulSoup(response.text, "html.parser")
         text = soup.get_text(" ", strip=True)
-        # Use the event header date, not the site's copyright year in the footer.
-        header_text = text[:5000]
-        year_match = re.search(r"\b(2025|2026)\b", header_text)
-        if not year_match:
-            return None
-        heading = soup.find(["h1", "h2"])
-        title = heading.get_text(" ", strip=True) if heading else soup.title.get_text(" ", strip=True)
-        if not title or "noticeboard" not in title.lower():
+        # SRO noticeboards commonly have a generic page title and the actual
+        # circuit/season in a separate heading (for example "Adelaide Parklands Circuit 2026").
+        headings = [
+            node.get_text(" ", strip=True)
+            for node in soup.select("h1, h2, h3")
+            if node.get_text(" ", strip=True)
+        ]
+        title = next(
+            (value for value in headings
+             if re.search(r"\b(2025|2026)\b", value)
+             and "noticeboard" not in value.lower()),
+            ""
+        )
+        if not title and soup.title:
+            page_title = soup.title.get_text(" ", strip=True)
+            match = re.search(
+                r"Noticeboard\s*,\s*(.+?)\s*,\s*(?:Australia|United States(?: of America)?|USA|Europe|Asia)\s*,\s*[^|]*?\b(2025|2026)\b",
+                page_title, re.I
+            )
+            if match:
+                title = match.group(1).strip()
+        year_match = re.search(r"\b(2025|2026)\b", title)
+        if not title or not year_match:
             return None
         docs = []
         for a in soup.select("a[href]"):
@@ -90,19 +105,32 @@ def noticeboard(region, meeting_id):
 
 def parse_table_rows(pdf_path):
     parsed = []
+    table_settings = [
+        None,
+        {"vertical_strategy": "text", "horizontal_strategy": "text"},
+        {"vertical_strategy": "lines", "horizontal_strategy": "text"},
+        {"vertical_strategy": "text", "horizontal_strategy": "lines"},
+    ]
     with pdfplumber.open(pdf_path) as pdf:
         for page in pdf.pages:
-            for table in page.extract_tables() or []:
+            tables = []
+            for settings in table_settings:
+                try:
+                    extracted = page.extract_tables(table_settings=settings) if settings else page.extract_tables()
+                    tables.extend(extracted or [])
+                except Exception:
+                    continue
+            for table in tables:
                 if not table:
                     continue
                 rows = [[re.sub(r"\s+", " ", str(cell or "")).strip() for cell in row] for row in table]
-                for header_index, header in enumerate(rows[:8]):
+                for header_index, header in enumerate(rows[:12]):
                     h = [norm(cell) for cell in header]
-                    if not any(x in ("team", "team name", "entrant", "entrant name") for x in h):
+                    if not any(x in ("team", "team name", "entrant", "entrant name", "entrant team") for x in h):
                         continue
-                    if not any(x in ("#", "car #", "car number", "number") for x in h):
+                    if not any(x in ("#", "car #", "car number", "number", "car no", "car no.") for x in h):
                         continue
-                    driver_cols = [i for i, value in enumerate(h) if re.fullmatch(r"driver ?[123]", value)]
+                    driver_cols = [i for i, value in enumerate(h) if re.fullmatch(r"driver ?[123](?: name)?", value)]
                     if not driver_cols:
                         continue
                     def col(*names):
@@ -110,10 +138,10 @@ def parse_table_rows(pdf_path):
                             if value in names:
                                 return i
                         return None
-                    number_col = col("#", "car #", "car number", "number")
-                    team_col = col("team", "team name", "entrant", "entrant name")
-                    car_col = col("car", "car make model", "car model", "make model")
-                    class_col = col("class", "category", "championship")
+                    number_col = col("#", "car #", "car number", "number", "car no", "car no.")
+                    team_col = col("team", "team name", "entrant", "entrant name", "entrant team")
+                    car_col = col("car", "car make model", "car model", "make model", "car make")
+                    class_col = col("class", "category", "championship", "entry class")
                     if None in (number_col, team_col, car_col, class_col):
                         continue
                     for row in rows[header_index + 1:]:
@@ -198,7 +226,7 @@ def main():
     video_map = {}
     for board in sorted(found, key=lambda x: (x["region"], x["year"], x["meeting_id"])):
         region, year = board["region"], board["year"]
-        event = re.sub(r"^noticeboard\s*,?\s*", "", board["title"], flags=re.I).strip()
+        event = re.sub(r"\s+20(?:25|26)$", "", board["title"], flags=re.I).strip()
         key = f"{year}-{slug(event)}"
         pdf_url = board["documents"][0][2]
         label = board["documents"][0][1]
