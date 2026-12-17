@@ -3,14 +3,6 @@ name: Deploy Brycky to Cloudflare Workers
 on:
   push:
     branches: [main]
-    paths:
-      - "index.html"
-      - "worker.js"
-      - "wrangler.jsonc"
-      - "video-library.json"
-      - "drivers/**"
-      - "data/**"
-      - ".github/workflows/cloudflare-deploy.yml"
   workflow_dispatch:
 
 permissions:
@@ -30,13 +22,16 @@ jobs:
       - name: Validate dashboard and event mappings
         run: python scripts/validate_dashboard.py
 
-      - name: Deploy Worker, static assets, and YouTube API secret
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
-          secrets: |
-            YOUTUBE_API_KEY
+      - name: Upload YouTube API key to Worker
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE }}
+        run: |
+          printf '%s' "$YOUTUBE_API_KEY" | npx --yes wrangler@4 secret put YOUTUBE_API_KEY --config wrangler.jsonc
+
+      - name: Deploy Worker and static assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy --config wrangler.jsonc
