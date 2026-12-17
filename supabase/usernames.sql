@@ -26,6 +26,7 @@ language sql security definer set search_path = public as $$
  select p.username,p.display_name,p.avatar_url from public.gtwc_profiles p where p.user_id=auth.uid();
 $$;
 
+drop function if exists public.gtwc_send_friend_request(text);
 create or replace function public.gtwc_send_friend_request(lookup_username text)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare target_id uuid; request_id uuid;
@@ -43,6 +44,7 @@ begin
 end;
 $$;
 
+drop function if exists public.gtwc_list_friends();
 create or replace function public.gtwc_list_friends()
 returns table(user_id uuid,username text,avatar_url text)
 language sql security definer set search_path = public as $$
@@ -51,6 +53,7 @@ language sql security definer set search_path = public as $$
  where f.status='accepted' and (f.from_user=auth.uid() or f.to_user=auth.uid()) order by lower(p.username);
 $$;
 
+drop function if exists public.gtwc_list_incoming_friend_requests();
 create or replace function public.gtwc_list_incoming_friend_requests()
 returns table(id uuid,from_user uuid,username text,avatar_url text)
 language sql security definer set search_path = public as $$
