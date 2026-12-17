@@ -751,8 +751,13 @@ window.GTWC_ENTRY_LISTS["2026-circuit-paul-ricard"] = {
     "entryClass": "PRO",
     "drivers": [
       {
+        "name": "Franck PERERA",
+        "category": "P",
+        "nationality": "FRA"
+      },
+      {
         "name": "Maximilian PAUL",
-        "category": "",
+        "category": "G",
         "nationality": "GER"
       },
       {
@@ -1142,7 +1147,7 @@ window.GTWC_ENTRY_LISTS["2026-circuit-paul-ricard"] = {
         "nationality": "NED"
       },
       {
-        "name": "Andrea FRASINETTI",
+        "name": "Andrea FRASSINETI",
         "category": "S",
         "nationality": "ITA"
       },
@@ -1270,7 +1275,7 @@ window.GTWC_ENTRY_LISTS["2026-circuit-paul-ricard"] = {
   },
   {
     "number": "991",
-    "team": "Parad ine Competition",
+    "team": "Paradine Competition",
     "car": "BMW M4 GT3 EVO",
     "entryClass": "BRONZE",
     "drivers": [
