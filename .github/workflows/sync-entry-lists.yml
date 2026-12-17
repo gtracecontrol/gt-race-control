@@ -13,8 +13,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: gt-entry-list-sync
-  cancel-in-progress: true
+  group: gt-race-control-data-sync
+  cancel-in-progress: false
 
 jobs:
   sync:
