@@ -134,7 +134,7 @@ def enrich_video_metadata(videos):
         def error(self, message):
             pass
 
-    options["logger"] = QuietLogger
+    options["logger"] = QuietLogger()
 
     with YoutubeDL(options) as ydl:
         total = len(videos)
