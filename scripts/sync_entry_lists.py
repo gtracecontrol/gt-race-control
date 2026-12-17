@@ -145,7 +145,7 @@ def parse_table_rows(pdf_path):
             for table in tables:
                 if not table:
                     continue
-                rows = [[re.sub(r"\\s+", " ", str(cell or "")).strip() for cell in row] for row in table]
+                rows = [[re.sub(r"\s+", " ", str(cell or "")).strip() for cell in row] for row in table]
                 candidates = []
                 for header_index in range(min(12, len(rows))):
                     candidates.append((header_index, rows[header_index]))
@@ -280,7 +280,7 @@ def main():
     added = 0
     for board in sorted(found, key=lambda x: (x["region"], x["year"], x["meeting_id"])):
         region, year = board["region"], board["year"]
-        event = re.sub(r"\\s+20(?:25|26)$", "", board["title"], flags=re.I).strip()
+        event = re.sub(r"\s+20(?:25|26)$", "", board["title"], flags=re.I).strip()
         key = f"{year}-{slug(event)}"
         entries = []
         chosen_url = ""
