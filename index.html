@@ -580,7 +580,7 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
   if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
   const host=document.getElementById('videoPlayerHost');
   if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;playerReady=false;}
-  pendingVideoId=id;setVideoTitle('Loading video title...');setActiveEntryList(entryListKeyForVideo(id));const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
+  pendingVideoId=id;setVideoTitle('Loading video title...');setActiveEntryListForVideo(id);const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
   identifyEventFromVideo(id);
   if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
   else{if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
@@ -589,10 +589,43 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
 
 
 let activeEntryKey='';
+let entryManifest=null;
+const entryScriptLoads=new Map();
+async function loadEntryManifest(){
+ try{
+  const response=await fetch('./data/entries/manifest.json?updated='+Date.now(),{cache:'no-store'});
+  if(response.ok)entryManifest=await response.json();
+ }catch(error){console.warn('Event entry-list manifest is not available yet.',error);}
+}
+function loadEntryScript(file){
+ if(entryScriptLoads.has(file))return entryScriptLoads.get(file);
+ const promise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='./data/entries/'+file;
+  script.onload=resolve;
+  script.onerror=()=>reject(new Error('Could not load '+file));
+  document.head.appendChild(script);
+ });
+ entryScriptLoads.set(file,promise);
+ return promise;
+}
+async function setActiveEntryListForVideo(videoId){
+ if(!entryManifest)await loadEntryManifest();
+ const key=entryListKeyForVideo(videoId);
+ if(!key){setActiveEntryList('');return;}
+ const event=entryManifest?.events?.[key];
+ if(event?.file&&!window.GTWC_ENTRY_LISTS?.[key]){
+  try{await loadEntryScript(event.file);}
+  catch(error){console.warn('Event entry list failed to load.',error);setActiveEntryList('');return;}
+ }
+ setActiveEntryList(key);
+}
 function normalizeEntryEvent(value){
  return String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 }
 function entryListKeyForVideo(videoId){
+ const mapped=entryManifest?.videoMap?.[videoId];
+ if(mapped)return mapped;
  const video=VIDEO_LIBRARY.find(item=>item.id===videoId);
  const lists=window.GTWC_ENTRY_LISTS||{};
  for(const [key,list] of Object.entries(lists)){
@@ -856,7 +889,7 @@ function renderVideoLibrary(){
     card.querySelector('strong').textContent=v.title;
     const stats=[formatVideoDuration(v.duration),formatVideoViews(v.view_count)].filter(Boolean);
     card.querySelector('.library-stats').textContent=stats.length?stats.join(' · '):'Duration and views pending metadata sync';
-    card.querySelector('button').addEventListener('click',()=>{setActiveEntryList(v.entryKey||'');document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});}
+    card.querySelector('button').addEventListener('click',()=>{document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});}
     cards.appendChild(card);
    });
    categoryContent.appendChild(cards);categorySection.append(categoryButton,categoryContent);yearContent.appendChild(categorySection);
