@@ -598,6 +598,23 @@ header:after,.panel:before{background:var(--gt-gradient,linear-gradient(90deg,va
  #youtubeContent{padding-top:14px;padding-bottom:6px}
 }
 
+
+/* Clean, rounded YouTube search presentation */
+#youtubeContent{border:0;background:transparent;box-shadow:none}
+#youtubeContent .youtube-heading-title-row .youtube-nav-search{
+  border:1px solid #505762;
+  border-radius:999px;
+  background:#11141a;
+  overflow:hidden;
+}
+#youtubeContent .youtube-heading-title-row .youtube-nav-search:focus-within{
+  border-color:var(--gt-red);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--gt-red) 16%,transparent);
+}
+#youtubeContent .youtube-heading-title-row .youtube-nav-search button{
+  border-radius:0 999px 999px 0;
+}
+
 </style></head>
 <body>
 <header>
