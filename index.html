@@ -221,10 +221,12 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 @media(max-width:760px){.driver-grid{grid-template-columns:1fr}.driver-tools input{min-width:100%}}
 
  
-.driver-car-top>div:first-child{display:flex;align-items:center;gap:8px;min-width:0}
-.driver-team-line{display:flex;align-items:center;gap:3px;min-width:0}
+.driver-car-top>div:first-child{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto;overflow:hidden}
+.driver-car-top>.driver-class{flex:0 0 auto;white-space:nowrap}
+.driver-team-line{display:flex;align-items:center;gap:3px;min-width:0;flex:1 1 auto;overflow:hidden}
+.driver-team{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .manufacturer-logo{width:58px;height:54px;object-fit:contain;object-position:center;flex:0 0 58px;filter:none;opacity:1;display:block}
-.manufacturer-bmw{width:54px;height:54px;flex-basis:54px}.manufacturer-mercedes{width:54px;height:54px;flex-basis:54px;filter:brightness(0) invert(1)}.manufacturer-ferrari{width:58px;height:56px;flex-basis:58px}.manufacturer-porsche{width:54px;height:56px;flex-basis:54px}.manufacturer-lamborghini{width:58px;height:56px;flex-basis:58px}.manufacturer-aston-martin{width:62px;height:50px;flex-basis:62px}
+.manufacturer-bmw{width:54px;height:54px;flex-basis:54px}.manufacturer-mercedes{width:54px;height:54px;flex-basis:54px;filter:brightness(0) invert(1)}.manufacturer-ferrari{width:58px;height:56px;flex-basis:58px}.manufacturer-porsche{width:54px;height:56px;flex-basis:54px}.manufacturer-lamborghini{width:58px;height:56px;flex-basis:58px}.manufacturer-aston-martin{width:62px;height:50px;flex-basis:62px}.manufacturer-corvette{width:58px;height:56px;flex-basis:58px}
 .driver-team{min-width:0;line-height:1.2}
 .driver-person{align-items:center}
 .driver-person .driver-name{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
@@ -571,6 +573,7 @@ function manufacturerForCar(car){
  if(value.includes('lamborghini'))return {name:'Lamborghini',slug:'lamborghini',logo:base+'logo_169.png&w=400'};
  if(value.includes('aston martin'))return {name:'Aston Martin',slug:'aston-martin',logo:'https://cdn.simpleicons.org/astonmartin/FFFFFF'};
  if(value.includes('audi'))return {name:'Audi',slug:'audi',logo:base+'logo_164.png&w=400'};
+ if(value.includes('corvette')||value.includes('chevrolet'))return {name:'Corvette',slug:'corvette',logo:base+'logo_166.png&w=400'};
  if(value.includes('ford'))return {name:'Ford',slug:'ford',logo:base+'logo_168.png&w=400'};
  return {name:'',slug:'',logo:''};
 }
