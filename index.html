@@ -460,12 +460,12 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
 <aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
-   <div class="head"><strong>DRIVER & TEAM DIRECTORY</strong><span class="chip" id="entryState">SELECT A 2025 RACE</span></div>
+   <div class="head"><strong>DRIVER & TEAM DIRECTORY</strong><span class="chip" id="entryState">SELECT A RACE OR HIGHLIGHT</span></div>
    <div class="driver-tools">
     <input id="driverSearch" type="search" placeholder="Search driver, team, or #..." aria-label="Search drivers">
     <select id="driverClassFilter" aria-label="Filter by class"><option value="all">All classes</option><option>PRO</option><option>GOLD</option><option>SILVER</option><option>BRONZE</option></select>
    </div>
-   <div class="driver-summary" id="driverSummary">Select the 2025 Monza race from the video library to load its official driver lineup.</div>
+   <div class="driver-summary" id="driverSummary">Select any supported race or highlights video. The matching official event entry list will load when available.</div>
    <div class="driver-grid" id="driverGrid"><div class="library-empty">No event entry list selected.</div></div>
    <div class="driver-foot"><span id="driverSource"></span> Car class is the entry category. Platinum / Gold are marked PRO, Bronze AM; Silver is shown without assuming professional or amateur status.</div>
   </section></aside>
@@ -580,7 +580,7 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
   if(!/^[\w-]{11}$/.test(id)){alert('Please paste a valid YouTube watch, share, live, or embed link.');return;}
   const host=document.getElementById('videoPlayerHost');
   if(host.querySelector('iframe[title="Official GTWorld live broadcast"]')){host.innerHTML='<div id="videoPlayer"></div>';ytPlayer=null;playerReady=false;}
-  pendingVideoId=id;setVideoTitle('Loading video title...');setActiveEntryList(id==='UP0qpxS0uCg'?'2025-monza':'');const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
+  pendingVideoId=id;setVideoTitle('Loading video title...');setActiveEntryList(entryListKeyForVideo(id));const link=document.getElementById('openYoutube');link.href='https://www.youtube.com/watch?v='+id;link.hidden=false;
   identifyEventFromVideo(id);
   if(ytPlayer&&typeof ytPlayer.loadVideoById==='function'){ytPlayer.loadVideoById(id);setPlayerStatus('Loading selected YouTube video...');}
   else{if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';onYouTubeIframeAPIReady();setPlayerStatus('Loading YouTube player...');}
@@ -589,6 +589,24 @@ document.getElementById('loadVideo').addEventListener('click',()=>{
 
 
 let activeEntryKey='';
+function normalizeEntryEvent(value){
+ return String(value||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+}
+function entryListKeyForVideo(videoId){
+ const video=VIDEO_LIBRARY.find(item=>item.id===videoId);
+ const lists=window.GTWC_ENTRY_LISTS||{};
+ for(const [key,list] of Object.entries(lists)){
+  if((list.videoIds||[]).includes(videoId))return key;
+  if(!video||!list.event||!list.season)continue;
+  const year=Number(String(video.date||'').slice(0,4));
+  const series=normalizeEntryEvent(list.series),videoSeries=normalizeEntryEvent(video.series);
+  const event=normalizeEntryEvent(list.event),circuit=normalizeEntryEvent(video.circuit);
+  const seriesMatches=series.includes(videoSeries)||videoSeries.includes(series.replace('gt world challenge ',''));
+  const eventMatches=event===circuit||event.includes(circuit)||circuit.includes(event);
+  if(year===Number(list.season)&&seriesMatches&&eventMatches)return key;
+ }
+ return video?.entryKey||'';
+}
 function manufacturerForCar(car){
  const value=(car||'').toLowerCase();
  const base='https://www.gt-world-challenge-europe.com/timthumb.php?src=%2Fimages%2Fcompetitors%2F';
