@@ -358,7 +358,10 @@ def main():
         "source": "Official SRO regional event noticeboards and event entry-list PDFs",
         "events": events, "videoMap": video_map
     }
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
+    if previous.get("events", {}) == events and previous.get("videoMap", {}) == video_map:
+        print("Verified event mappings are unchanged; leaving the manifest untouched.")
+    else:
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     print(f"Manifest contains {len(events)} event lists and maps {len(video_map)} race/highlight videos; added {added} new event lists.")
 
 
