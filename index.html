@@ -192,7 +192,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-tools input{flex:1;min-width:180px;width:auto}
 .library-tools select{font:inherit;background:#101115;color:var(--white);border:1px solid #45434b;padding:8px;min-width:130px}
 .library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:12px}.library-tree{padding:12px 14px 14px}.library-year-group{border-top:1px solid #30333b;padding:8px 0}.library-year-toggle,.library-category-toggle{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:9px;width:100%;text-align:left;background:transparent;border:0;border-bottom:0;padding:7px 4px;color:#f2f3f5}.library-year-toggle{font-size:14px;font-weight:850;letter-spacing:.08em}.library-category-toggle{font-size:10px;font-weight:800;letter-spacing:.12em;color:#e35a60;padding:7px 4px}.library-tree-chevron{display:inline-block;flex:0 0 12px;width:12px;margin-left:auto;font-size:17px;line-height:1;transform:rotate(0deg);transition:transform .16s ease}.library-year-toggle[aria-expanded="true"] .library-tree-chevron,.library-category-toggle[aria-expanded="true"] .library-tree-chevron{transform:rotate(90deg)}.library-year-content,.library-category-content{display:none}.library-year-group.is-expanded>.library-year-content,.library-category-group.is-expanded>.library-category-content{display:block}.library-category-group{margin:0 0 10px 14px;padding-left:12px;border-left:2px solid #343840}.library-category-group .library-grid{padding:0;gap:10px}
-.library-card{background:#15171d;border:1px solid #30333b;min-width:0}
+.library-card{background:#15171d;border:1px solid #30333b;min-width:0}.library-missing{background:#191417;border:1px dashed #854047;min-width:0}.library-missing-mark{padding:24px 12px 8px;color:#ff777d;font-size:10px;font-weight:850;letter-spacing:.12em}.library-missing .library-meta strong{color:#f0d5d7}.library-missing .library-meta small{display:block;color:#a99a9d;line-height:1.5}
 .library-thumb{aspect-ratio:16/9;background:#08090c;position:relative}
 .library-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .library-meta{padding:10px}
@@ -642,6 +642,10 @@ function renderDriverDirectory(){
 function setActiveEntryList(key){activeEntryKey=key||'';document.getElementById('driverSearch').value='';document.getElementById('driverClassFilter').value='all';renderDriverDirectory();}
 ['driverSearch','driverClassFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='driverSearch'?'input':'change',renderDriverDirectory));
 const VIDEO_LIBRARY_2025=[
+ {id:'',title:'Highlights missing: more GTWC Europe 2025 event highlights have not been added yet.',type:'highlights',series:'europe',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
+ {id:'',title:'Highlights missing: America 2025 event highlights are not yet in the library.',type:'highlights',series:'america',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
+ {id:'',title:'Highlights missing: additional Asia 2025 event highlights are not yet in the library.',type:'highlights',series:'asia',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
+ {id:'',title:'Highlights missing: additional Australia 2025 event highlights are not yet in the library.',type:'highlights',series:'australia',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
  {id:'aLpz_TugM98',title:'LIVE | Race | Circuit Paul Ricard 2025',type:'full',series:'europe',circuit:'Circuit Paul Ricard',date:'2025-04-12'},
  {id:'OcjpGua3OCo',title:'Extended Highlights | Circuit Paul Ricard 2025',type:'highlights',series:'europe',circuit:'Circuit Paul Ricard',date:'2025-04-14'},
  {id:'fBMyyNTz1S0',title:'LIVE | Race 1 | Brands Hatch 2025',type:'full',series:'europe',circuit:'Brands Hatch',date:'2025-05-04'},
@@ -704,6 +708,10 @@ const VIDEO_LIBRARY_2025=[
  {id:'zEgGCZuvMUw',title:'LIVE | Race 2 | GT Festival Hampton Downs 2025',type:'full',series:'australia',circuit:'Hampton Downs',date:'2025-11-02'},
 ];
 const VIDEO_LIBRARY_2026=[
+ {id:'',title:'Highlights missing: more GTWC Europe 2026 event highlights have not been added yet.',type:'highlights',series:'europe',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
+ {id:'',title:'Highlights missing: additional America 2026 race highlights are not yet in the library.',type:'highlights',series:'america',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
+ {id:'',title:'Highlights missing: additional Asia 2026 event highlights are not yet in the library.',type:'highlights',series:'asia',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
+ {id:'',title:'Highlights missing: Australia 2026 event highlights are not yet in the library.',type:'highlights',series:'australia',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
  {id:'XRrtBlObmKk',title:'LIVE | Race | Circuit Paul Ricard 2026',type:'full',series:'europe',circuit:'Circuit Paul Ricard',date:'2026-04-11'},
  {id:'Bq_iDo6Ul2I',title:'LIVE | Race 1 | Brands Hatch 2026',type:'full',series:'europe',circuit:'Brands Hatch',date:'2026-05-03'},
  {id:'ECei0R8_pZU',title:'LIVE | Race 2 | Brands Hatch 2026',type:'full',series:'europe',circuit:'Brands Hatch',date:'2026-05-03'},
@@ -791,9 +799,10 @@ function renderVideoLibrary(){
    items.forEach(v=>{
     const card=document.createElement('article');card.className='library-card';
     const kind=v.type==='full'?'FULL RACE':'HIGHLIGHTS';
-    card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · GTWC '+v.series.toUpperCase()+' · '+v.date+'</small><button type="button">LOAD TO PLAYER</button></div>';
+    if(v.placeholder){card.classList.add('library-missing');card.innerHTML='<div class="library-missing-mark">CONTENT NOT ADDED</div><div class="library-meta"><span class="library-tag">MISSING HIGHLIGHTS · '+year+'</span><strong></strong><small>Placeholder only. No verified video link is available in the library yet.</small></div>';card.querySelector('strong').textContent=v.title;}
+    else{card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · GTWC '+v.series.toUpperCase()+' · '+v.date+'</small><button type="button">LOAD TO PLAYER</button></div>';
     card.querySelector('strong').textContent=v.title;
-    card.querySelector('button').addEventListener('click',()=>{setActiveEntryList(v.entryKey||'');document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});
+    card.querySelector('button').addEventListener('click',()=>{setActiveEntryList(v.entryKey||'');document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});}
     cards.appendChild(card);
    });
    categoryContent.appendChild(cards);categorySection.append(categoryButton,categoryContent);yearContent.appendChild(categorySection);
