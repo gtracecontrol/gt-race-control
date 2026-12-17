@@ -63,8 +63,9 @@ def noticeboard(region, meeting_id):
         )
         if not title and soup.title:
             page_title = soup.title.get_text(" ", strip=True)
+            # Event locations include individual countries, not just regional labels.
             match = re.search(
-                r"Noticeboard\s*,\s*(.+?)\s*,\s*(?:Australia|United States(?: of America)?|USA|Europe|Asia)\s*,\s*[^|]*?\b(2025|2026)\b",
+                r"Noticeboard\s*,\s*(.+?)\s*,\s*.*?\b(2025|2026)\b",
                 page_title, re.I
             )
             if match:
