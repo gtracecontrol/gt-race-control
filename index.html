@@ -190,8 +190,10 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 
 /* Video library */
 .library-tools{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line)}.archive-source{padding:12px 14px;border-bottom:1px solid var(--line);background:#101217}.archive-source-title{font-size:10px;font-weight:900;letter-spacing:.12em;color:var(--amber);margin-bottom:8px}.archive-source-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.archive-source-links a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;background:#1a1c23;border:1px solid #383b45;border-left:3px solid var(--red);color:#f3f4f6;text-decoration:none;font-size:11px;font-weight:850}.archive-source-links a:hover{background:#28212a;border-color:#a84b53}.archive-source-links small{display:block;color:var(--muted);font-size:9px;font-weight:500;margin-top:3px}@media(max-width:700px){.archive-source-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.library-tools input{flex:1;min-width:180px;width:auto}
-.library-tools select{font:inherit;background:#101115;color:var(--white);border:1px solid #45434b;padding:8px;min-width:130px}
+.library-tools input{flex:1 1 240px;min-width:180px;width:auto}
+.library-tools select{font:inherit;background:#15171d;color:var(--white);border:1px solid #383d46;padding:9px 30px 9px 10px;min-width:130px;flex:1 1 145px;border-radius:4px;font-size:11px}
+.library-tools input,.library-tools select{min-height:37px}
+@media(max-width:700px){.library-tools input{flex-basis:100%}.library-tools select{flex:1 1 calc(50% - 8px);min-width:0}}
 .library-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;padding:12px}.library-tree{padding:12px 14px 14px}.library-year-group{border-top:1px solid #30333b;padding:8px 0}.library-year-toggle,.library-category-toggle{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-bottom:0;padding:7px 4px;color:#f2f3f5}.library-year-toggle{font-size:14px;font-weight:850;letter-spacing:.08em}.library-category-toggle{font-size:10px;font-weight:800;letter-spacing:.12em;color:#e35a60;padding:7px 4px}.library-tree-chevron{display:inline-block;flex:0 0 auto;width:auto;margin:0;font-size:17px;line-height:1;transform:rotate(0deg);transition:transform .16s ease}.library-year-toggle[aria-expanded="true"] .library-tree-chevron,.library-category-toggle[aria-expanded="true"] .library-tree-chevron{transform:rotate(90deg)}.library-year-content,.library-category-content{display:none}.library-year-group.is-expanded>.library-year-content,.library-category-group.is-expanded>.library-category-content{display:block}.library-category-group{margin:0 0 10px 14px;padding-left:12px;border-left:2px solid #343840}.library-category-group .library-grid{padding:0;gap:10px}
 .library-card{background:#15171d;border:1px solid #30333b;min-width:0;display:flex;flex-direction:column}
 .library-card .library-thumb{flex:0 0 auto}
@@ -202,7 +204,11 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-card .library-meta button{margin-top:auto;width:100%;flex:0 0 auto}.library-missing{background:#191417;border:1px dashed #854047;min-width:0}.library-missing-mark{padding:24px 12px 8px;color:#ff777d;font-size:10px;font-weight:850;letter-spacing:.12em}.library-missing .library-meta strong{color:#f0d5d7}.library-missing .library-meta small{display:block;color:#a99a9d;line-height:1.5}
 .library-thumb{aspect-ratio:16/9;background:#08090c;position:relative}
 .library-thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.library-thumb-stats{position:absolute;left:7px;right:7px;bottom:7px;display:flex;justify-content:flex-start;align-items:center;gap:6px;padding:5px 7px;background:rgba(5,7,10,.88);border:1px solid rgba(255,255,255,.14);color:#f5f5f5;font-size:10px;font-weight:800;letter-spacing:.025em;text-shadow:0 1px 2px #000;backdrop-filter:blur(4px)}
+.library-thumb-stats{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:flex-start;align-items:center;gap:6px;flex-wrap:wrap}
+.library-stat-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;background:rgba(12,15,19,.82);border:1px solid rgba(255,255,255,.16);border-radius:4px;color:#f4f5f7;font-size:10px;font-weight:750;letter-spacing:.015em;text-shadow:0 1px 2px #000;backdrop-filter:blur(5px);box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.library-stat-pill .stat-icon{color:#f0787d;font-size:12px;line-height:1}
+.library-stat-pill.views .stat-icon{color:#d5b78b}
+.library-stat-empty{padding:5px 8px;background:rgba(12,15,19,.82);border-radius:4px;color:#c4c8ce;font-size:9px;letter-spacing:.06em}
 .library-meta{padding:10px}
 .library-meta strong{display:block;font-size:13px;line-height:1.35;margin:6px 0}
 .library-meta small{color:var(--muted)}
@@ -589,6 +595,8 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    <input id="librarySearch" type="search" placeholder="Search saved videos by circuit, series, or title..." aria-label="Search saved video collection">
    <select id="libraryType" aria-label="Filter video type"><option value="all">All saved videos</option><option value="full">Full races</option><option value="highlights">Highlights</option></select>
    <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">GTWC Europe</option><option value="america">GTWC America</option><option value="asia">GTWC Asia</option><option value="australia">GTWC Australia</option><option value="gt4_europe">GT4 Europe</option><option value="gt4_america">GT4 America</option></select>
+   <select id="libraryDuration" aria-label="Filter by video duration"><option value="all">Any duration</option><option value="short">Under 30 min</option><option value="medium">30 min to 1 hour</option><option value="long">1 to 2 hours</option><option value="extra">Over 2 hours</option></select>
+   <select id="libraryViews" aria-label="Filter by view count"><option value="all">Any views</option><option value="low">Under 10K views</option><option value="mid">10K to 50K views</option><option value="high">50K to 250K views</option><option value="viral">250K+ views</option></select>
   </div>
   <div class="library-grid" id="libraryGrid"></div>
   <div class="library-foot">Browse full races and highlights by season, championship, or circuit. Select LOAD TO PLAYER to open a video in the broadcast panel.</div>
@@ -1030,7 +1038,17 @@ function librarySeriesLabel(series){
 function renderVideoLibrary(){
  const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
  const type=document.getElementById('libraryType').value,series=document.getElementById('librarySeries').value;
- const videos=VIDEO_LIBRARY.filter(v=>(type==='all'||v.type===type)&&(series==='all'||v.series===series)&&(!search||(v.title+' '+v.circuit+' '+v.series+' '+v.date).toLowerCase().includes(search)));
+ const duration=document.getElementById('libraryDuration').value,views=document.getElementById('libraryViews').value;
+ const videos=VIDEO_LIBRARY.filter(v=>{
+  const seconds=Number(v.duration),count=Number(v.view_count);
+  const durationMatch=duration==='all'||(Number.isFinite(seconds)&&seconds>0&&(
+   (duration==='short'&&seconds<1800)||(duration==='medium'&&seconds>=1800&&seconds<3600)||
+   (duration==='long'&&seconds>=3600&&seconds<7200)||(duration==='extra'&&seconds>=7200)));
+  const viewsMatch=views==='all'||(Number.isFinite(count)&&(
+   (views==='low'&&count<10000)||(views==='mid'&&count>=10000&&count<50000)||
+   (views==='high'&&count>=50000&&count<250000)||(views==='viral'&&count>=250000)));
+  return (type==='all'||v.type===type)&&(series==='all'||v.series===series)&&durationMatch&&viewsMatch&&(!search||(v.title+' '+v.circuit+' '+v.series+' '+v.date).toLowerCase().includes(search));
+ });
  document.getElementById('libraryCount').textContent=videos.length+' OF '+VIDEO_LIBRARY.length+' ITEMS';
  const grid=document.getElementById('libraryGrid');grid.innerHTML='';grid.className='library-tree';
  if(!videos.length){grid.innerHTML='<div class="library-empty">No videos match those filters.</div>';return;}
@@ -1057,8 +1075,10 @@ function renderVideoLibrary(){
     if(v.placeholder){card.classList.add('library-missing');card.innerHTML='<div class="library-missing-mark">CONTENT NOT ADDED</div><div class="library-meta"><span class="library-tag">MISSING '+(v.type==='full'?'FULL RACES':'HIGHLIGHTS')+' · '+year+'</span><strong></strong><small class="library-missing-list"></small></div>';card.querySelector('strong').textContent=v.title;card.querySelector('.library-missing-list').textContent=v.missingItems||'No specific gaps recorded.';}
     else{card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""><div class="library-thumb-stats"></div></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · '+librarySeriesLabel(v.series)+' · '+v.date+'</small><button type="button">LOAD TO PLAYER</button></div>';
     card.querySelector('strong').textContent=v.title;
-    const stats=[formatVideoDuration(v.duration),formatVideoViews(v.view_count)].filter(Boolean);
-    card.querySelector('.library-thumb-stats').textContent=stats.length?stats.join(' · '):'METADATA UNAVAILABLE';
+    const statsBar=card.querySelector('.library-thumb-stats');
+    if(v.duration!=null){const pill=document.createElement('span');pill.className='library-stat-pill duration';pill.innerHTML='<span class="stat-icon" aria-hidden="true">◷</span><span>'+formatVideoDuration(v.duration)+'</span>';statsBar.appendChild(pill);}
+    if(v.view_count!=null){const pill=document.createElement('span');pill.className='library-stat-pill views';pill.innerHTML='<span class="stat-icon" aria-hidden="true">◉</span><span>'+formatVideoViews(v.view_count)+'</span>';statsBar.appendChild(pill);}
+    if(!statsBar.childElementCount){const empty=document.createElement('span');empty.className='library-stat-empty';empty.textContent='METADATA UNAVAILABLE';statsBar.appendChild(empty);}
     card.querySelector('button').addEventListener('click',()=>{document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});}
     cards.appendChild(card);
    });
@@ -1067,7 +1087,7 @@ function renderVideoLibrary(){
   grid.appendChild(yearSection);
  });
 }
-['librarySearch','libraryType','librarySeries'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
+['librarySearch','libraryType','librarySeries','libraryDuration','libraryViews'].forEach(id=>document.getElementById(id).addEventListener(id==='librarySearch'?'input':'change',renderVideoLibrary));
  const libraryPanel=document.getElementById('videoLibrary'),libraryHeading=document.getElementById('libraryHeading');
 function toggleLibrary(){const expanded=libraryPanel.classList.toggle('is-collapsed')===false;libraryHeading.setAttribute('aria-expanded',String(expanded));}
 libraryHeading.addEventListener('click',toggleLibrary);
