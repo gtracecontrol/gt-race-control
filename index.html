@@ -202,6 +202,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 .library-card .library-meta button{margin-top:auto;width:100%;flex:0 0 auto}.library-missing{background:#191417;border:1px dashed #854047;min-width:0}.library-missing-mark{padding:24px 12px 8px;color:#ff777d;font-size:10px;font-weight:850;letter-spacing:.12em}.library-missing .library-meta strong{color:#f0d5d7}.library-missing .library-meta small{display:block;color:#a99a9d;line-height:1.5}
 .library-thumb{aspect-ratio:16/9;background:#08090c;position:relative}
 .library-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.library-thumb-stats{position:absolute;left:7px;right:7px;bottom:7px;display:flex;justify-content:flex-start;align-items:center;gap:6px;padding:5px 7px;background:rgba(5,7,10,.88);border:1px solid rgba(255,255,255,.14);color:#f5f5f5;font-size:10px;font-weight:800;letter-spacing:.025em;text-shadow:0 1px 2px #000;backdrop-filter:blur(4px)}
 .library-meta{padding:10px}
 .library-meta strong{display:block;font-size:13px;line-height:1.35;margin:6px 0}
 .library-meta small{color:var(--muted)}
@@ -1054,10 +1055,10 @@ function renderVideoLibrary(){
     const card=document.createElement('article');card.className='library-card';
     const kind=v.type==='full'?'FULL RACE':'HIGHLIGHTS';
     if(v.placeholder){card.classList.add('library-missing');card.innerHTML='<div class="library-missing-mark">CONTENT NOT ADDED</div><div class="library-meta"><span class="library-tag">MISSING '+(v.type==='full'?'FULL RACES':'HIGHLIGHTS')+' · '+year+'</span><strong></strong><small class="library-missing-list"></small></div>';card.querySelector('strong').textContent=v.title;card.querySelector('.library-missing-list').textContent=v.missingItems||'No specific gaps recorded.';}
-    else{card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · '+librarySeriesLabel(v.series)+' · '+v.date+'</small><small class="library-stats"></small><button type="button">LOAD TO PLAYER</button></div>';
+    else{card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""><div class="library-thumb-stats"></div></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · '+librarySeriesLabel(v.series)+' · '+v.date+'</small><button type="button">LOAD TO PLAYER</button></div>';
     card.querySelector('strong').textContent=v.title;
     const stats=[formatVideoDuration(v.duration),formatVideoViews(v.view_count)].filter(Boolean);
-    card.querySelector('.library-stats').textContent=stats.length?stats.join(' · '):'Duration and views pending metadata sync';
+    card.querySelector('.library-thumb-stats').textContent=stats.length?stats.join(' · '):'METADATA UNAVAILABLE';
     card.querySelector('button').addEventListener('click',()=>{document.getElementById('youtubeUrl').value='https://www.youtube.com/watch?v='+v.id;document.getElementById('loadVideo').click();document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});});}
     cards.appendChild(card);
    });
