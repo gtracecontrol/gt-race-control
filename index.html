@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin">
-<title>GT Race Control</title>
+<title>Brycky Private Club</title>
 <style>
 :root{color-scheme:dark;--bg:#090a0d;--panel:#111318;--panel2:#191c23;--line:#30333b;--muted:#a3a6ad;--white:#f4f2ed;--red:#ff414d;--green:#b6f34a;--amber:#ffc247;--pro:#ff2d75;--proam:#ff7a00;--am:#c8ff00;--trophy:#00e5ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:13px/1.35 "Segoe UI",Arial,sans-serif}header{height:58px;padding:0 22px;background:#101115;border-bottom:1px solid #343238;display:flex;align-items:center;justify-content:space-between}.logo{font-size:17px;font-weight:900;letter-spacing:.12em}.logo em{font-style:normal;color:var(--red)}.tagline,.muted{color:var(--muted)}.tagline{font-size:11px;margin-top:2px}.status{font-size:11px;color:var(--amber);letter-spacing:.08em}main{max-width:1500px;margin:auto;padding:16px 20px}.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--red);font-weight:800;text-transform:uppercase}h1{font-size:24px;margin:2px 0}.sub{color:var(--muted)}.controls{display:flex;gap:6px;flex-wrap:wrap}input,button{font:inherit;border-radius:2px;border:0;border-bottom:2px solid #55505a;padding:8px 9px;background:#101115;color:var(--white)}input{width:min(340px,60vw)}button{cursor:pointer;background:#242229;padding:8px 11px;border-bottom:2px solid #ff414d}button:hover{background:#34303a;border-bottom-color:#ffc247}.layout{display:grid;grid-template-columns:minmax(570px,1.12fr) minmax(350px,.88fr);gap:12px}.panel{background:var(--panel);border:0;border-top:2px solid #6a6260;border-bottom:1px solid #51464a;position:relative;overflow:hidden}.panel:before{content:"";position:absolute;top:0;left:0;width:58px;height:3px;background:linear-gradient(90deg,var(--red) 0 55%,var(--amber) 55% 100%);z-index:2}.panel:after{content:"";position:absolute;right:0;top:0;width:42px;height:3px;background:repeating-linear-gradient(135deg,#777 0 3px,transparent 3px 6px);opacity:.65}.head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #39343a;gap:8px}.head strong{font-size:12px;letter-spacing:.1em}.chip{font-size:10px;font-weight:800;letter-spacing:.08em;background:#29252b;padding:5px 8px;border-radius:1px;border-left:2px solid var(--amber)}.filters{display:flex;gap:2px;flex-wrap:wrap}.filters button{font-size:10px;font-weight:800;padding:6px 8px;background:transparent;color:#c0bac2;border-bottom:2px solid transparent}.filters button.selected{background:#2b242b;color:#fff;border-bottom-color:var(--amber)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th{font-size:9px;letter-spacing:.07em;color:var(--muted);background:#17171c;text-align:right;padding:8px 8px}td{padding:7px 8px;text-align:right;border-top:1px solid #29272d;font-variant-numeric:tabular-nums}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}.position{font-size:16px;font-weight:900}.number{font-size:16px;font-weight:900}.driver{font-weight:700}.team{font-size:11px;color:var(--muted)}.class{display:inline-block;min-width:55px;text-align:center;padding:3px 5px;border-radius:2px;font-size:9px;font-weight:900}.pro{background:#3b1023;color:#ff70a5;border-left:3px solid var(--pro);box-shadow:inset 0 0 10px #ff2d751c}.proam{background:#3d2008;color:#ffad52;border-left:3px solid var(--proam);box-shadow:inset 0 0 10px #ff7a001c}.am{background:#26320a;color:#d9ff55;border-left:3px solid var(--am);box-shadow:inset 0 0 10px #c8ff001c}.trophy{background:#082f36;color:#62f0ff;border-left:3px solid var(--trophy);box-shadow:inset 0 0 10px #00e5ff1c}.classpos{font-weight:900;color:var(--green)}.classgap{font-weight:700;color:#e4dce5}.leaderstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #39343a;background:#0d0e12}.leadercard{padding:9px 10px 8px;border-right:1px solid #39343a;position:relative;min-width:0}.leadercard:last-child{border-right:0}.leadercard:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--class-color)}.leadercard .label{font-size:9px;font-weight:900;letter-spacing:.12em;color:var(--class-color)}.leadercard strong{display:block;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leadercard small{display:block;color:var(--muted);font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leadercard.procard{--class-color:var(--pro)}.leadercard.proamcard{--class-color:var(--proam)}.leadercard.amcard{--class-color:var(--am)}.leadercard.trophycard{--class-color:var(--trophy)}.stripe{height:4px;background:repeating-linear-gradient(135deg,#555 0 4px,#17171c 4px 8px);opacity:.65}.gap{color:#d7e0ea}.demo{padding:8px 12px;color:var(--amber);font-size:10px;border-top:1px solid #293442}.video{aspect-ratio:16/9;background:#05080d;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted)}.video iframe{width:100%;height:100%;border:0}.video b{color:var(--white)}.hint{padding:8px 12px;border-top:1px solid #293442;font-size:10px;color:var(--muted)}.guide{padding:10px 13px;color:#c7d2df}.guide p{margin:6px 0}.guide b{color:#fff}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:8px 10px 4px}.stat{background:transparent;border:0;border-right:1px solid #293442;padding:4px 9px;border-radius:0}.stat:last-child{border-right:0}.stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase}.stat strong{font-size:19px}.callout{margin-top:12px;padding:10px 13px;background:#141216;border:0;border-left:4px solid var(--red);border-right:1px solid #51464a;border-radius:0;color:#d5cfd5;position:relative}.callout:before{content:"";display:block;height:3px;width:80px;background:repeating-linear-gradient(90deg,var(--amber) 0 10px,transparent 10px 15px);margin:-10px 0 9px -13px}.callout b{color:#fff}.foot{font-size:11px;color:#718095;margin:12px 2px}@media(max-width:980px){.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}@media(max-width:700px){.leaderstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.leadercard:nth-child(2){border-right:0}.leadercard:nth-child(-n+2){border-bottom:1px solid #39343a}}@media(max-width:600px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}header{padding:0 14px}}
@@ -451,10 +451,29 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 
 /* Friends and direct party invitations */
 .party-social{margin-top:13px;border-top:1px solid #30333b;padding-top:12px}.party-social[hidden]{display:none}.party-social-heading,.party-social-subhead{display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:900;letter-spacing:.12em;color:#e8e5df}.party-social-heading span{font-size:8px;color:#9299a4;letter-spacing:0}.party-add-friend{display:flex;gap:7px;margin-top:9px}.party-add-friend input{flex:1;min-width:0;font-size:10px;padding:9px}.party-add-friend button,.party-social-row button{font-size:8px;font-weight:900;letter-spacing:.07em;padding:8px 10px}.party-social-message{font-size:9px;color:#d4a69f;min-height:14px;margin-top:5px}.party-social-section{margin-top:10px}.party-social-subhead{margin-bottom:7px}.party-friends-list,.party-social-list{display:grid;gap:6px}.party-social-row{display:flex;align-items:center;gap:8px;padding:7px;background:#191c23;border:1px solid #30333b}.party-social-row img,.party-social-avatar{width:27px;height:27px;border-radius:50%;object-fit:cover;background:#343941;display:grid;place-items:center;font-size:9px;font-weight:900}.party-social-name{min-width:0;flex:1;font-size:10px}.party-social-name small{display:block;color:#8f98a5;font-size:8px;margin-top:3px}.party-online-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#4cba83;margin-right:5px}.party-offline-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#69717d;margin-right:5px}.party-social-empty{font-size:9px;color:#89919d;padding:7px 0}.party-social-row button{white-space:nowrap}.party-social-row button:disabled{opacity:.4}
+
+/* Brycky multi-purpose app navigation */
+.app-tabs{display:flex;align-items:stretch;gap:6px;padding:0 clamp(14px,2.4vw,34px);background:#0b0c0f;border-bottom:1px solid #303138}
+.app-tab{display:flex;align-items:center;gap:9px;padding:13px 17px 12px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#9299a4;font-size:10px;font-weight:900;letter-spacing:.13em}
+.app-tab:hover{background:#17191e;border-color:#555}.app-tab.selected{color:#f4f5f7;border-bottom-color:var(--gt-red);background:linear-gradient(180deg,transparent,#da291c12)}
+.app-tab-icon{font-size:14px;line-height:1}
+.youtube-tab-content{padding:18px 0 16px;border-bottom:1px solid #292d35;margin-bottom:14px}
+.youtube-tab-content[hidden]{display:none}
+.youtube-tab-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:13px}
+.youtube-tab-heading h1{margin:5px 0;font-size:25px}
+.youtube-tab-heading p{margin:0}
+.youtube-tab-loader{display:flex;gap:8px;max-width:820px}
+.youtube-tab-loader input{width:auto;flex:1;min-width:0}
+.youtube-tab-loader button{white-space:nowrap}
+.youtube-tab-note{margin-top:10px;color:#9299a4;font-size:10px;line-height:1.55}
+#broadcastLayout.youtube-mode{grid-template-columns:minmax(0,1fr)}
+#broadcastLayout.youtube-mode .driver-sidebar{display:none}
+#gtRaceContent[hidden],#gtRaceTail[hidden]{display:none}
+@media(max-width:600px){.app-tabs{padding:0 10px}.app-tab{flex:1;justify-content:center;padding:12px 8px;font-size:9px}.youtube-tab-loader{flex-direction:column}.youtube-tab-loader input,.youtube-tab-loader button{width:100%}}
 </style></head>
 <body>
 <header>
- <div><div class="logo">GT <em>RACE CONTROL</em></div><div class="tagline">Global multiclass timing and broadcast dashboard</div></div>
+ <div><div class="logo">BRYCKY <em>PRIVATE CLUB</em></div><div class="tagline">A private place to watch together</div></div>
  <div class="header-actions">
   <div class="status" id="headerStatus">● GTWC RACE CONTROL <span style="color:#777">/</span> CALENDAR READY</div>
   <div class="party-account header-account" id="partyAccount">
@@ -464,6 +483,10 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
   </div>
  </div>
 </header>
+<nav class="app-tabs" role="tablist" aria-label="Club sections">
+ <button type="button" class="app-tab selected" id="tabGtRace" role="tab" aria-selected="true" aria-controls="gtRaceContent" data-tab="gt"><span class="app-tab-icon">🏁</span> GT RACE CONTROL</button>
+ <button type="button" class="app-tab" id="tabYoutube" role="tab" aria-selected="false" aria-controls="youtubeContent" data-tab="youtube"><span class="app-tab-icon">▶</span> YOUTUBE</button>
+</nav>
 <div class="party-backdrop" id="partyBackdrop" hidden>
  <section class="party-dialog" role="dialog" aria-modal="true" aria-labelledby="partyDialogTitle">
   <div class="party-dialog-head"><div><span class="party-kicker">GT RACE CONTROL</span><h2 id="partyDialogTitle">Watch Party</h2></div><button type="button" class="party-close" id="partyCloseButton" aria-label="Close">×</button></div>
@@ -503,6 +526,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  </section>
 </div>
 <main>
+ <div id="gtRaceContent" class="gt-tab-content">
  <section class="top">
   <div><div class="eyebrow">GT WORLD CHALLENGE · GLOBAL</div><h1>Race Control</h1></div>
   <div class="controls">
@@ -529,6 +553,12 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  <div hidden aria-hidden="true">
   <span id="briefRace">--</span><span id="briefRaceSub">--</span><span id="briefDuration">--</span><span id="briefDurationSub">--</span><span id="briefStops">--</span><span id="briefStopsSub">--</span><span id="briefStint">--</span><span id="briefStintSub">--</span><span id="briefCircuit">--</span><span id="briefCircuitSub">--</span><span id="briefEntries">--</span><span id="briefEntriesSub">--</span><span id="briefRefuel">--</span><span id="briefRefuelSub">--</span><span id="briefFormat">--</span><span id="briefFormatSub">--</span><span id="briefPitNote">--</span><span id="briefStintNote">--</span><span id="briefingStatus">--</span><div id="briefSources"></div>
  </div>
+ </div>
+ <section id="youtubeContent" class="youtube-tab-content" hidden>
+  <div class="youtube-tab-heading"><div><div class="eyebrow">WATCH TOGETHER</div><h1>YouTube</h1><p class="sub">Load any embeddable YouTube video and watch it in sync with your party.</p></div></div>
+  <div class="youtube-tab-loader"><input id="youtubeTabUrl" type="url" placeholder="Paste a YouTube video, Shorts, or live URL..." aria-label="YouTube video URL"><button type="button" id="youtubeTabLoad">LOAD VIDEO</button></div>
+  <div class="youtube-tab-note">The player, Watch Party room, reactions, and playback controls are shared with GT Race Control. Switching tabs will not leave your party.</div>
+ </section>
   <div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
   <div class="head broadcast-heading"><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span><div class="party-header broadcast-party-header">
@@ -551,7 +581,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
    <div class="driver-foot"><span id="driverSource"></span> Car class is the entry category. Platinum / Gold are marked PRO, Bronze AM; Silver is shown without assuming professional or amateur status.</div>
   </section></aside>
  </div>
-
+ <div id="gtRaceTail" class="gt-tab-content">
  <section class="panel video-library-panel is-collapsed" id="videoLibrary">
   <div class="head library-heading" id="libraryHeading" role="button" tabindex="0" aria-expanded="false" aria-controls="libraryContents"><strong class="library-heading-title">LIBRARY <span class="library-chevron" aria-hidden="true">›</span></strong><div class="library-heading-actions"><span class="chip" id="libraryCount">SAVED VIDEO SHORTLIST</span></div></div><div id="libraryContents">
   <div class="library-tools">
@@ -576,6 +606,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
  </div>
 
  <div class="foot">Calendar dates reflect SRO's published 2027 calendars at the time of this build. America, Asia, and Australia dates are marked provisional where applicable. Driver and team information is loaded from event-specific official entry lists. Timing remains in the broadcast.</div>
+</div>
 </main>
 <script src="data/calendar-2027.js"></script>
 <script src="data/entries/2025-monza.js"></script>
@@ -1461,5 +1492,45 @@ partyEl('partyLeaveButton').addEventListener('click',()=>partyLeave());
 partyEl('partyCreateButton').disabled=true;partyEl('partyJoinButton').disabled=true;
 partySetConfigState();
 
+
+/* App tab switching. The broadcast player stays mounted so the active Watch Party
+   and YouTube iframe survive navigation between the two sections. */
+(function initAppTabs(){
+ const tabs=[...document.querySelectorAll('.app-tab')];
+ const gtTop=document.getElementById('gtRaceContent');
+ const gtTail=document.getElementById('gtRaceTail');
+ const youtube=document.getElementById('youtubeContent');
+ const broadcast=document.getElementById('broadcastLayout');
+ function activate(tab){
+  const isYoutube=tab==='youtube';
+  tabs.forEach(button=>{
+   const active=button.dataset.tab===tab;
+   button.classList.toggle('selected',active);
+   button.setAttribute('aria-selected',String(active));
+  });
+  gtTop.hidden=isYoutube;
+  gtTail.hidden=isYoutube;
+  youtube.hidden=!isYoutube;
+  broadcast.classList.toggle('youtube-mode',isYoutube);
+  document.title=isYoutube?'YouTube | Brycky Private Club':'GT Race Control | Brycky Private Club';
+  try{sessionStorage.setItem('brycky-active-tab',tab);}catch(ignore){}
+ }
+ tabs.forEach(button=>button.addEventListener('click',()=>activate(button.dataset.tab)));
+ const tabUrl=document.getElementById('youtubeTabUrl');
+ document.getElementById('youtubeTabLoad').addEventListener('click',()=>{
+  const value=tabUrl.value.trim();
+  if(!value)return;
+  document.getElementById('youtubeUrl').value=value;
+  document.getElementById('loadVideo').click();
+ });
+ tabUrl.addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('youtubeTabLoad').click();});
+ document.getElementById('loadVideo').addEventListener('click',()=>{
+  const value=document.getElementById('youtubeUrl').value.trim();
+  if(value)tabUrl.value=value;
+ });
+ let initial='gt';
+ try{if(sessionStorage.getItem('brycky-active-tab')==='youtube')initial='youtube';}catch(ignore){}
+ activate(initial);
+})();
 </script>
 </body></html>
