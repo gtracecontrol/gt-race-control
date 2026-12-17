@@ -6,9 +6,6 @@ window.GTWC_ENTRY_LISTS["2025-shell-v-power-motorsport-park-the-bend"] = {
   "session": "Event entry list",
   "videoIds": [
     "5JerBNQPjBQ",
-    "BtOY01BqMyU",
-    "E3s5GFgfIsY",
-    "G12jCNce10o",
     "yRiJPSDJpyg"
   ],
   "source": "https://www.gt-world-challenge-australia.com/documents/notice/451/GTWCAus_RD5_The+Bend_Final+Entry+List+V1.pdf",
