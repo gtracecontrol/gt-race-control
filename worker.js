@@ -43,8 +43,6 @@ export default {
     const searchParams = new URLSearchParams({
       part: "snippet",
       type: "video,channel",
-      videoEmbeddable: "true",
-      videoSyndicated: "true",
       maxResults: "50",
       safeSearch: "moderate",
       regionCode: "US",
@@ -81,7 +79,7 @@ export default {
       let detailsById = new Map();
       if (ids.length) {
         const detailsParams = new URLSearchParams({
-          part: "contentDetails,statistics",
+          part: "contentDetails,statistics,status",
           id: ids.join(","),
           key: env.YOUTUBE_API_KEY,
         });
@@ -92,7 +90,10 @@ export default {
         detailsById = new Map((detailsData.items || []).map((item) => [item.id, item]));
       }
 
-      const videos = videosFound.map((item) => {
+      const videos = videosFound.filter((item) => {
+        const status = detailsById.get(item.id.videoId)?.status;
+        return !status || status.embeddable !== false;
+      }).map((item) => {
         const id = item.id.videoId;
         const snippet = item.snippet || {};
         const details = detailsById.get(id) || {};
