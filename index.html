@@ -642,12 +642,11 @@ function renderDriverDirectory(){
 function setActiveEntryList(key){activeEntryKey=key||'';document.getElementById('driverSearch').value='';document.getElementById('driverClassFilter').value='all';renderDriverDirectory();}
 ['driverSearch','driverClassFilter'].forEach(id=>document.getElementById(id).addEventListener(id==='driverSearch'?'input':'change',renderDriverDirectory));
 const VIDEO_LIBRARY_2025=[
- {id:'',title:'Missing full-race videos',missingItems:'CrowdStrike 24 Hours of Spa - full race',type:'full',series:'europe',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
- {id:'',title:'Missing full-race videos',missingItems:'Sonoma Race 2; Circuit of the Americas Races 1 and 2; Virginia International Raceway Races 1 and 2; Indianapolis 8 Hour',type:'full',series:'america',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
+ {id:'',title:'Missing full-race videos',missingItems:'Circuit of the Americas Races 1 and 2; Virginia International Raceway Races 1 and 2; Indianapolis 8 Hour',type:'full',series:'america',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
  {id:'',title:'Missing full-race videos',missingItems:'Sepang Race 2; Chang International Circuit Races 1 and 2',type:'full',series:'asia',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
- {id:'',title:'Missing highlights',missingItems:'Monza; Zandvoort Races 1 and 2; Misano Race 2; Magny-Cours Race 2; Valencia Race 2',type:'highlights',series:'europe',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
+ {id:'',title:'Missing highlights',missingItems:'Zandvoort Race 1; Misano Race 2; Magny-Cours Race 2; Valencia Race 2',type:'highlights',series:'europe',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
  {id:'',title:'Missing highlights',missingItems:'Sonoma Races 1 and 2; Circuit of the Americas Races 1 and 2; Sebring Races 1 and 2; Virginia International Raceway Races 1 and 2; Road America Races 1 and 2; Barber Motorsports Park Races 1 and 2; Indianapolis 8 Hour',type:'highlights',series:'america',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
- {id:'',title:'Missing highlights',missingItems:'Chang International Circuit Races 1 and 2; Mandalika Race 1; Fuji Race 1; Beijing Race 2',type:'highlights',series:'asia',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
+ {id:'',title:'Missing highlights',missingItems:'Chang International Circuit Races 1 and 2; Mandalika Race 1; Beijing Race 2',type:'highlights',series:'asia',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
  {id:'',title:'Missing highlights',missingItems:'Phillip Island Races 1 and 2; Sydney Race 1; Queensland Raceway Races 1 and 2; Sandown Races 1 and 2; The Bend Races 1 and 2; Hampton Downs Races 1 and 2',type:'highlights',series:'australia',circuit:'Coverage gap',date:'2025-12-31',placeholder:true},
  {id:'aLpz_TugM98',title:'LIVE | Race | Circuit Paul Ricard 2025',type:'full',series:'europe',circuit:'Circuit Paul Ricard',date:'2025-04-12'},
  {id:'OcjpGua3OCo',title:'Extended Highlights | Circuit Paul Ricard 2025',type:'highlights',series:'europe',circuit:'Circuit Paul Ricard',date:'2025-04-14'},
@@ -658,6 +657,11 @@ const VIDEO_LIBRARY_2025=[
  {id:'Kd9GeuVOGjg',title:'LIVE | Race 1 | Zandvoort 2025',type:'full',series:'europe',circuit:'Zandvoort',date:'2025-05-17'},
  {id:'qQ1Z6jLdfAE',title:'LIVE | Race 2 | Zandvoort 2025',type:'full',series:'europe',circuit:'Zandvoort',date:'2025-05-18'},
  {id:'UP0qpxS0uCg',title:'Full Race | Monza | GT World Challenge Europe Endurance Cup',type:'full',series:'europe',circuit:'Monza',date:'2025-06-01',entryKey:'2025-monza'},
+ {id:'ohBUUFVWqoU',title:'LIVE | Race | CrowdStrike 24 Hours of Spa 2025',type:'full',series:'europe',circuit:'Spa-Francorchamps',date:'2025-06-28'},
+ {id:'nqOV1JTp4Ak',title:'Race Highlights | Monza 2025',type:'highlights',series:'europe',circuit:'Monza',date:'2025-06-01'},
+ {id:'kCfpIEBoOIc',title:'Highlights | Race 2 | Zandvoort 2025',type:'highlights',series:'europe',circuit:'Zandvoort',date:'2025-05-18'},
+ {id:'s8caW8df6Oc',title:'LIVE | Race 2 | Sonoma Raceway 2025',type:'full',series:'america',circuit:'Sonoma Raceway',date:'2025-03-30'},
+ {id:'IPAdTSV8Ut0',title:'HIGHLIGHTS | Race 1 | Fuji 2025',type:'highlights',series:'asia',circuit:'Fuji',date:'2025-07-12'},
  {id:'uWd_-aGpKiA',title:'Extended Highlights | Hours 1-5 | CrowdStrike 24 Hours of Spa 2025',type:'highlights',series:'europe',circuit:'Spa-Francorchamps',date:'2025-06-28'},
  {id:'ViO6VhAFPF0',title:'Race Highlights | CrowdStrike 24 Hours of Spa 2025',type:'highlights',series:'europe',circuit:'Spa-Francorchamps',date:'2025-07-01'},
  {id:'1wtSYT961QU',title:'LIVE | Race 1 | Misano 2025',type:'full',series:'europe',circuit:'Misano',date:'2025-07-19'},
@@ -712,8 +716,8 @@ const VIDEO_LIBRARY_2025=[
 ];
 const VIDEO_LIBRARY_2026=[
  {id:'',title:'Missing highlights',missingItems:'Brands Hatch Races 1 and 2; CrowdStrike 24 Hours of Spa; Misano Race 2; Nürburgring; Zandvoort Races 1 and 2; Barcelona Race 1',type:'highlights',series:'europe',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
- {id:'',title:'Missing event highlights',missingItems:'Sonoma; Circuit of the Americas; Sebring; Road Atlanta; Road America; Barber Motorsports Park; Indianapolis 8 Hour. A season-review video is present, but individual event highlights are not.',type:'highlights',series:'america',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
- {id:'',title:'Missing highlights',missingItems:'Sepang Race 1; Fuji Race 2; Beijing Race 2; Shanghai Races 1 and 2',type:'highlights',series:'asia',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
+ {id:'',title:'Missing event highlights',missingItems:'Sonoma; Circuit of the Americas; Sebring; Road Atlanta; Road America; Barber Motorsports Park. A season-review video and Indianapolis 8 Hour race highlights are present, but individual event highlights for these six rounds are not.',type:'highlights',series:'america',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
+ {id:'',title:'Missing highlights',missingItems:'Sepang Race 1; Fuji Race 2; Shanghai Race 2',type:'highlights',series:'asia',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
  {id:'',title:'Missing highlights',missingItems:'Phillip Island Races 1 and 2; The Bend Races 1 and 2; Queensland Raceway Races 1 and 2; Hidden Valley Races 1 and 2; Sydney Races 1 and 2; Adelaide Races 1 and 2',type:'highlights',series:'australia',circuit:'Coverage gap',date:'2026-12-31',placeholder:true},
  {id:'XRrtBlObmKk',title:'LIVE | Race | Circuit Paul Ricard 2026',type:'full',series:'europe',circuit:'Circuit Paul Ricard',date:'2026-04-11'},
  {id:'Bq_iDo6Ul2I',title:'LIVE | Race 1 | Brands Hatch 2026',type:'full',series:'europe',circuit:'Brands Hatch',date:'2026-05-03'},
@@ -762,6 +766,9 @@ const VIDEO_LIBRARY_2026=[
  {id:'R3tcycXqLMA',title:'LIVE | Race 1 | Fuji 2026',type:'full',series:'asia',circuit:'Fuji',date:'2026-07-11'},
  {id:'puSwQmqwSD0',title:'LIVE | Race 2 | Fuji 2026',type:'full',series:'asia',circuit:'Fuji',date:'2026-07-12'},
  {id:'_QP623svRm4',title:'Highlights | Race 1 | Beijing 2026',type:'highlights',series:'asia',circuit:'Beijing',date:'2026-10-03'},
+ {id:'I0PB49iD6XU',title:'HIGHLIGHTS | Beijing | Race 2 | GT World Challenge Asia 2026',type:'highlights',series:'asia',circuit:'Beijing',date:'2026-10-04'},
+ {id:'9psyz6xfIC0',title:'HIGHLIGHTS | Race 1 | Shanghai 2026',type:'highlights',series:'asia',circuit:'Shanghai',date:'2026-10-31'},
+ {id:'IOaGwDNTBSY',title:'RACE HIGHLIGHTS | DESDER Indy 8 Hour + IGTC 2026',type:'highlights',series:'america',circuit:'Indianapolis 8 Hour',date:'2026-10-10'},
  {id:'ecxgMXDznNw',title:'Highlights | Race 2 | Okayama 2026',type:'highlights',series:'asia',circuit:'Okayama',date:'2026-08-30'},
  {id:'anBEshgjp8A',title:'Highlights | Race 1 | Okayama 2026',type:'highlights',series:'asia',circuit:'Okayama',date:'2026-08-29'},
  {id:'ae17nZXIKw4',title:'Highlights | Race 2 | Mandalika 2026',type:'highlights',series:'asia',circuit:'Mandalika',date:'2026-05-03'},
