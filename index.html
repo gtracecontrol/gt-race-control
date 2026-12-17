@@ -2000,3 +2000,91 @@ applyPreferences();
  #broadcastLayout.youtube-mode .broadcast-heading>strong{order:1;max-width:100%}
  #broadcastLayout.youtube-mode .broadcast-party-header{order:2;margin-left:auto}
 }
+
+/* Give the regular YouTube player a little more room. */
+#broadcastLayout.youtube-mode{
+ width:calc(100% - 12px)!important;
+ max-width:1920px!important;
+}
+#broadcastLayout.youtube-mode .broadcast-panel{max-width:none!important}
+
+/* In dashboard fullscreen, let the 16:9 video itself fill the viewport height.
+   Center it horizontally and vertically without cropping the picture. */
+:fullscreen #broadcastLayout.youtube-mode{
+ position:fixed!important;
+ inset:0!important;
+ width:100vw!important;
+ height:100vh!important;
+ max-width:none!important;
+ max-height:none!important;
+ margin:0!important;
+ padding:0!important;
+ transform:none!important;
+ display:block!important;
+ overflow:hidden!important;
+ background:#000!important;
+ z-index:99999!important;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-panel{
+ position:absolute!important;
+ inset:0!important;
+ width:100vw!important;
+ height:100vh!important;
+ max-width:none!important;
+ max-height:none!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ background:#000!important;
+ display:block!important;
+ overflow:hidden!important;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-heading,
+:fullscreen #broadcastLayout.youtube-mode .hint,
+:fullscreen #broadcastLayout.youtube-mode .driver-sidebar{
+ display:none!important;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen{
+ position:absolute!important;
+ inset:0!important;
+ width:100vw!important;
+ height:100vh!important;
+ min-width:0!important;
+ min-height:0!important;
+ margin:0!important;
+ padding:0!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ overflow:hidden!important;
+ background:#000!important;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video{
+ position:relative!important;
+ inset:auto!important;
+ flex:0 0 auto!important;
+ width:min(100vw,177.7778vh)!important;
+ height:min(100vh,56.25vw)!important;
+ max-width:100vw!important;
+ max-height:100vh!important;
+ min-width:0!important;
+ min-height:0!important;
+ aspect-ratio:16/9!important;
+ margin:0!important;
+ padding:0!important;
+ outline:0!important;
+}
+:fullscreen #broadcastLayout.youtube-mode .broadcast-screen .video iframe,
+:fullscreen #broadcastLayout.youtube-mode #videoPlayerHost,
+:fullscreen #broadcastLayout.youtube-mode #videoPlayer{
+ position:absolute!important;
+ inset:0!important;
+ display:block!important;
+ width:100%!important;
+ height:100%!important;
+ max-width:none!important;
+ max-height:none!important;
+ margin:0!important;
+}
