@@ -1150,8 +1150,10 @@ function partyRenderMembers(){
  partyEl('partyAvatars').innerHTML='';
  partyEl('partyMembers').innerHTML='';
  members.forEach(member=>{
-  const avatar=document.createElement('div');avatar.className='party-avatar'+(member.avatar?'':' party-avatar-fallback');avatar.title=member.name+(member.isHost?' (Host)':'');
-  if(member.avatar){const img=document.createElement('img');img.src=member.avatar;img.alt='';img.referrerPolicy='no-referrer';img.className='party-avatar';avatar.appendChild(img);}else avatar.textContent=partyInitials(member.name);
+  let avatar;
+  if(member.avatar){avatar=document.createElement('img');avatar.src=member.avatar;avatar.alt='';avatar.referrerPolicy='no-referrer';avatar.className='party-avatar';}
+  else{avatar=document.createElement('div');avatar.className='party-avatar party-avatar-fallback';avatar.textContent=partyInitials(member.name);}
+  avatar.title=member.name+(member.isHost?' (Host)':'');
   partyEl('partyAvatars').appendChild(avatar);
   const row=document.createElement('div');row.className='party-member';
   if(member.avatar){const img=document.createElement('img');img.src=member.avatar;img.alt='';img.referrerPolicy='no-referrer';row.appendChild(img);}else{const fallback=document.createElement('div');fallback.className='party-member-fallback';fallback.textContent=partyInitials(member.name);row.appendChild(fallback);}
