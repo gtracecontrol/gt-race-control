@@ -68,7 +68,7 @@ def main():
     if paul_key in events:
         paul_file = (ROOT / "data/entries" / events[paul_key]["file"]).read_text(encoding="utf-8")
         require('"session": "Official Competition Entry List v2"' in paul_file, "2026 Paul Ricard is not using the official competition entry list")
-        require('"noticedocument_id=10270"' in paul_file, "2026 Paul Ricard source is not the official v2 entry list")
+        require("noticedocument_id=10270" in paul_file, "2026 Paul Ricard source is not the official v2 entry list")
         require('"isComplete": true' in paul_file, "2026 Paul Ricard official entry list is not marked complete")
         require("XRrtBlObmKk" in events[paul_key].get("videoIds", []), "2026 Paul Ricard race video is not mapped to its driver list")
 
