@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: gt-video-library-sync
+  group: gt-race-control-data-sync
   cancel-in-progress: false
 
 jobs:
