@@ -198,6 +198,11 @@ def parse_table_rows(pdf_path):
                             })
                     if parsed:
                         return parsed
+            if not parsed:
+                sample_text = (page.extract_text() or "").replace(chr(10), " | ")[:900]
+                print(f"PDF extraction diagnostic: text={sample_text!r}")
+                if tables:
+                    print(f"PDF table diagnostic: {tables[0][:3]!r}")
     return parsed
 
 def videos_from_sources():
