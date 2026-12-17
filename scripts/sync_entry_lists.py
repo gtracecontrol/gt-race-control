@@ -130,8 +130,6 @@ def noticeboard(region, meeting_id):
 
 def entry_list_index_boards(region, year):
     """Read the official event-specific entry-list index where noticeboards omit PDFs."""
-    if region != "asia":
-        return []
     base_url = REGIONS[region] + "/entry-lists"
     try:
         response = SESSION.get(base_url, timeout=18)
@@ -143,13 +141,13 @@ def entry_list_index_boards(region, year):
                 season_id = option.get("value")
                 break
         if not season_id:
-            # The Asia archive currently exposes season 2025 as filter id 9.
-            if year == "2025":
+            # Known Asia archive season IDs are used only as a fallback.
+            if region == "asia" and year == "2025":
                 season_id = "9"
-            elif year == "2026":
+            elif region == "asia" and year == "2026":
                 season_id = "10"
             else:
-                print(f"No official Asia entry-list season selector found for {year}.")
+                print(f"No official {region} entry-list season selector found for {year}.")
                 return []
         index_url = base_url + "?filter_season_id=" + str(season_id)
         response = SESSION.get(index_url, timeout=18)
@@ -177,10 +175,10 @@ def entry_list_index_boards(region, year):
                 "title": event, "page_url": index_url,
                 "documents": [(3, label, href)]
             })
-        print(f"Asia official entry-list index {year}: found {len(boards)} event PDFs.")
+        print(f"{region.title()} official entry-list index {year}: found {len(boards)} event PDFs.")
         return boards
     except requests.RequestException as error:
-        print(f"Could not read Asia official entry-list index for {year}: {error}")
+        print(f"Could not read {region} official entry-list index for {year}: {error}")
         return []
 
 def parse_table_rows(pdf_path):
@@ -338,9 +336,26 @@ def main():
             if result:
                 found.append(result)
     print(f"Found {len(found)} event noticeboards in the requested seasons.")
-    for year in YEARS:
-        found.extend(entry_list_index_boards("asia", year))
     videos = videos_from_sources()
+    noticeboard_found = list(found)
+    for region in REGIONS:
+        for year in YEARS:
+            for index_board in entry_list_index_boards(region, year):
+                index_video_ids = set(event_video_ids(index_board["title"], year, region, videos))
+                if not index_video_ids:
+                    continue
+                matched_board = None
+                for board in noticeboard_found:
+                    if board["region"] != region or board["year"] != year:
+                        continue
+                    if index_video_ids.intersection(event_video_ids(board["title"], year, region, videos)):
+                        matched_board = board
+                        break
+                if matched_board:
+                    matched_board["documents"].extend(index_board["documents"])
+                    matched_board["documents"].sort(key=lambda item: item[0], reverse=True)
+                else:
+                    found.append(index_board)
 
     # Start from the last known-good manifest. A failed scrape must never erase
     # verified event mappings or replace a working driver list with an empty file.
