@@ -322,21 +322,42 @@ def videos_from_sources():
 
 
 def event_video_ids(event, year, region, videos):
+    """Match videos to one event using a full venue phrase or an explicit venue alias.
+
+    Do not split an event name into generic words: that caused Sydney/The Bend and
+    Fuji/Okayama/Shanghai entry lists to claim the same videos.
+    """
     event_name = norm(event)
-    ignored = {"circuit", "international", "speedway", "raceway", "grand", "prix", "park", "hours", "round", "event"}
-    aliases = {event_name}
-    aliases.update(token for token in event_name.split() if len(token) >= 3 and token not in ignored)
-    for suffix in ("international circuit", "international speedway", "grand prix circuit", "grand prix", "raceway", "circuit", "international", "park"):
-        aliases = {re.sub(r"\b" + re.escape(suffix) + r"\b", "", item).strip() for item in aliases}
-    aliases = {item for item in aliases if len(item) >= 3 and item not in ignored}
+    aliases = {event_name} if event_name else set()
+    venue_aliases = {
+        "shell v power motorsport park the bend": {"the bend"},
+        "fuji international speedway": {"fuji"},
+        "okayama international circuit": {"okayama"},
+        "pertamina mandalika international circuit": {"mandalika"},
+        "sepang international circuit": {"sepang"},
+        "phillip island grand prix circuit": {"phillip island"},
+        "crowdstrike 24 hours of spa": {"spa24h", "spa 24h", "spa francorchamps"},
+        "circuit paul ricard": {"paul ricard"},
+        "circuit of the americas": {"circuit of the americas", "cota"},
+        "hidden valley raceway": {"hidden valley"},
+        "adelaide parklands circuit": {"adelaide"},
+        "sydney motorsport park": {"sydney"},
+        "queensland raceway": {"queensland"},
+        "mount panorama circuit": {"mount panorama", "bathurst"},
+        "indianapolis motor speedway": {"indianapolis"},
+        "nurburgring": {"nurburgring"},
+    }
+    for venue, values in venue_aliases.items():
+        if venue in event_name or event_name in venue:
+            aliases.update(norm(value) for value in values)
+    aliases = {alias for alias in aliases if len(alias) >= 4}
     matched = []
     for video in videos:
         if str(video.get("date", "")).startswith(year) and video.get("series") == region:
             haystack = norm(video.get("circuit", "") + " " + video.get("title", ""))
-            if any(alias in haystack or haystack in alias for alias in aliases):
+            if any(alias in haystack for alias in aliases):
                 matched.append(video["id"])
     return sorted(set(matched))
-
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
@@ -410,6 +431,10 @@ def main():
         chosen_label = ""
         # Try all official entry-list candidates, not just the first PDF link.
         for score, label, pdf_url in board["documents"]:
+            # A Bronze Test authorization list is not the event race entry list.
+            if "bronze test" in label.lower():
+                print(f"  Skipping non-race Bronze Test document for {event}.")
+                continue
             temp = OUT / f".{key}.pdf"
             try:
                 response = SESSION.get(pdf_url, timeout=35)
@@ -466,6 +491,23 @@ def main():
         added += 1
         print(f"Added {event} {year}: {len(entries)} cars, {len(video_ids)} videos.")
         time.sleep(0.1)
+
+    # Recalculate every event's video IDs from strict venue aliases. This also
+    # removes stale and overlapping IDs left by earlier broad-token matching.
+    video_map = {}
+    for key, item in events.items():
+        expected_ids = event_video_ids(
+            item.get("event", ""), str(item.get("season", "")),
+            item.get("series", ""), videos
+        )
+        item["videoIds"] = expected_ids
+        for video_id in expected_ids:
+            if video_id in video_map:
+                raise RuntimeError(
+                    f"Ambiguous video mapping for {video_id}: "
+                    f"{video_map[video_id]} and {key}"
+                )
+            video_map[video_id] = key
 
     # Never write an empty manifest after an upstream parsing or availability failure.
     if not events:
