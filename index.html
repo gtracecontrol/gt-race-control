@@ -222,7 +222,7 @@ body.live-mode .broadcast-panel>.head{grid-column:1}
 
  
 .driver-team-line{display:flex;align-items:center;gap:6px;min-width:0}
-.manufacturer-logo{width:30px;height:28px;object-fit:contain;object-position:center;flex:0 0 30px;filter:none;opacity:1;display:block}.driver-team-line{gap:7px}.manufacturer-bmw{width:27px;height:27px;flex-basis:27px}.manufacturer-mercedes{width:25px;height:25px;flex-basis:25px;filter:brightness(0) invert(1)}.manufacturer-ferrari{width:32px;height:34px;flex-basis:32px}.manufacturer-porsche{width:29px;height:35px;flex-basis:29px}.manufacturer-lamborghini{width:34px;height:34px;flex-basis:34px}.manufacturer-aston-martin{width:36px;height:26px;flex-basis:36px}
+.manufacturer-logo{width:40px;height:38px;object-fit:contain;object-position:center;flex:0 0 40px;filter:none;opacity:1;display:block}.driver-team-line{gap:9px}.manufacturer-bmw{width:38px;height:38px;flex-basis:38px}.manufacturer-mercedes{width:36px;height:36px;flex-basis:36px;filter:brightness(0) invert(1)}.manufacturer-ferrari{width:42px;height:44px;flex-basis:42px}.manufacturer-porsche{width:38px;height:44px;flex-basis:38px}.manufacturer-lamborghini{width:42px;height:42px;flex-basis:42px}.manufacturer-aston-martin{width:48px;height:36px;flex-basis:48px}
 .driver-team{min-width:0}
 .driver-person{align-items:center}
 .driver-person .driver-name{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
@@ -544,7 +544,7 @@ function manufacturerForCar(car){
  if(value.includes('mclaren'))return {name:'McLaren',slug:'mclaren',logo:base+'logo_170.png&w=400'};
  if(value.includes('porsche'))return {name:'Porsche',slug:'porsche',logo:base+'logo_172.png&w=400'};
  if(value.includes('lamborghini'))return {name:'Lamborghini',slug:'lamborghini',logo:base+'logo_169.png&w=400'};
- if(value.includes('aston martin'))return {name:'Aston Martin',slug:'aston-martin',logo:base+'logo_163.png&w=400'};
+ if(value.includes('aston martin'))return {name:'Aston Martin',slug:'aston-martin',logo:'https://cdn.simpleicons.org/astonmartin/FFFFFF'};
  if(value.includes('audi'))return {name:'Audi',slug:'audi',logo:base+'logo_164.png&w=400'};
  if(value.includes('ford'))return {name:'Ford',slug:'ford',logo:base+'logo_168.png&w=400'};
  return {name:'',slug:'',logo:''};
