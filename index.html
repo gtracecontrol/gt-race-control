@@ -2007,6 +2007,10 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 /* Watched/in-progress badges on poster cards are absolutely positioned: anchor them to the card, not the page. */
 .plex-media-card{position:relative}
 .plex-now-playing-details>.plex-current-episode:first-child{margin:0 0 22px}
+.plex-detail-dup-note{display:none}
+.plex-detail-view.plex-detail-duplicate>:not(.plex-detail-toolbar):not(.plex-detail-dup-note){display:none!important}
+.plex-detail-view.plex-detail-duplicate>.plex-detail-dup-note{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;border:1px solid #343b46;border-left:3px solid var(--gt-red);background:#171b22;color:#c1c8d2;font-size:14px}
+.plex-detail-dup-note button{font-size:12px;letter-spacing:.08em}
 /* Ratings row and cast strip from Plex metadata */
 .plex-ratings-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:2px 0 14px}
 .plex-rating-chip{display:inline-flex;align-items:center;gap:7px;font-size:clamp(14px,1vw,17px);font-weight:800;color:#f2f4f7}
@@ -3985,6 +3989,8 @@ applyPreferences();
   }
   toolbar.appendChild(back);
   const label=document.createElement('span');label.className='plex-detail-kicker';label.textContent=type==='episode'?'EPISODE DETAILS':'PLEX LIBRARY';toolbar.appendChild(label);detail.appendChild(toolbar);
+  detail.dataset.showKey=isShow?String(full.ratingKey||ratingKey||''):'';
+  {const note=document.createElement('div');note.className='plex-detail-dup-note';const text=document.createElement('span');text.textContent='This show is already open above, under the player.';const jump=document.createElement('button');jump.type='button';jump.textContent='↑ GO TO IT';jump.addEventListener('click',()=>$('plexNowPlayingDetails')?.scrollIntoView({behavior:'smooth',block:'start'}));note.append(text,jump);detail.appendChild(note);}
   detail.appendChild(plexDetailHero(full,isShow?'show':'episode'));
   if(isShow){
    const list=document.createElement('div');list.className='plex-season-list';detail.appendChild(list);
@@ -4031,6 +4037,7 @@ applyPreferences();
    });
    if(!seasonNumbers.length){const empty=document.createElement('div');empty.className='plex-detail-empty';empty.textContent='No season information is available.';seasonPanels.appendChild(empty);}else activateSeason(defaultSeason);
   }
+  plexHideDuplicateShow();
   setStatus('',false,true);
  }
  async function loadChildren(item){
@@ -4254,6 +4261,13 @@ applyPreferences();
   }catch(error){setStatus('Could not open this Plex title: '+error.message,true);}
  }
  let plexNowPlayingSequence=0;
+ /* Guard: the same show's details, cast and seasons must render once. The now-playing panel owns them
+    while that show is playing, so the library's copy collapses to a link back up to the panel. */
+ function plexHideDuplicateShow(){
+  const detail=$('plexDetailView'),panel=$('plexNowPlayingDetails');
+  const duplicate=!!(detail&&panel&&panel.isConnected&&!detail.hidden&&detail.dataset.showKey&&detail.dataset.showKey===panel.dataset.showKey);
+  detail?.classList.toggle('plex-detail-duplicate',duplicate);
+ }
  async function renderPlexNowPlayingDetails(item){
   const sequence=++plexNowPlayingSequence;
   const screen=$('video')?.closest('.broadcast-screen');if(!screen)return;
@@ -4283,7 +4297,7 @@ applyPreferences();
   const heading=document.createElement('div');heading.className='plex-now-playing-heading';
   const label=document.createElement('span');label.textContent=isEpisode?'SERIES DETAILS':'NOW PLAYING · TITLE DETAILS';heading.appendChild(label);
   const title=document.createElement('h2');
-  if(isEpisode&&item.grandparentRatingKey){const showLink=document.createElement('button');showLink.type='button';showLink.className='plex-series-title-link plex-now-playing-series-link';showLink.textContent=primary.title||item.grandparentTitle||'Series';showLink.title='View all seasons and episodes';showLink.addEventListener('click',async()=>{await showPlexDetail({type:'show',title:item.grandparentTitle||primary.title,ratingKey:item.grandparentRatingKey,key:item.grandparentKey,thumb:item.grandparentThumb,year:item.grandparentYear,librarySectionID:item.librarySectionID});$('plexContent')?.scrollIntoView({behavior:'smooth',block:'start'});});title.appendChild(showLink);}
+  if(isEpisode&&item.grandparentRatingKey){const showLink=document.createElement('button');showLink.type='button';showLink.className='plex-series-title-link plex-now-playing-series-link';showLink.textContent=primary.title||item.grandparentTitle||'Series';showLink.title='View all seasons and episodes';showLink.addEventListener('click',async()=>{const tabsEl=panel.querySelector('.plex-season-tabs');if(tabsEl){tabsEl.scrollIntoView({behavior:'smooth',block:'start'});return;}await showPlexDetail({type:'show',title:item.grandparentTitle||primary.title,ratingKey:item.grandparentRatingKey,key:item.grandparentKey,thumb:item.grandparentThumb,year:item.grandparentYear,librarySectionID:item.librarySectionID});$('plexContent')?.scrollIntoView({behavior:'smooth',block:'start'});});title.appendChild(showLink);}
   else title.textContent=primary.title||item.title||'Now Playing';
   heading.appendChild(title);panel.appendChild(heading);
   const meta=document.createElement('p');meta.className='plex-now-playing-meta';
@@ -4315,7 +4329,9 @@ applyPreferences();
     panel.append(tabs,body);activate(grouped.has(currentSeason)?currentSeason:[...grouped.keys()].sort((a,b)=>a-b).pop());
    }
   }
+  panel.dataset.showKey=isEpisode?String(item.grandparentRatingKey||''):'';
   screen.insertAdjacentElement('afterend',panel);
+  plexHideDuplicateShow();
  }
  async function playPlexItem(item,{broadcast=true,autoplay=true}={}){
   if(!connection){setStatus('Connect to Plex before starting playback.',true);return;}
