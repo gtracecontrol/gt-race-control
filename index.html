@@ -1263,6 +1263,224 @@ html::-webkit-scrollbar-thumb{background:#626873!important;border:2px solid #101
   padding:8px 10px!important;
  }
 }
+/* Responsive mobile layout. This is the same app and DOM, with a touch-first
+   layout at phone widths. Desktop styling is intentionally unchanged. */
+@media (max-width:760px){
+ html,body{width:100%;max-width:100%;overflow-x:hidden}
+ body{font-size:14px;-webkit-text-size-adjust:100%}
+ header{height:auto;min-height:58px;padding:10px 12px;gap:10px;align-items:center}
+ .logo{font-size:15px;letter-spacing:.08em}
+ .tagline{font-size:10px}
+ .header-actions{min-width:0;max-width:58%;gap:6px;align-items:flex-end;flex-direction:column}
+ .header-actions .status{display:none}
+ .header-account{min-width:0;width:auto;max-width:100%;padding:4px 6px;gap:6px}
+ .header-account .party-account-avatar{width:29px;height:29px;flex-basis:29px}
+ .header-account strong{max-width:100px;font-size:10px}
+ .header-account small{display:none}
+ .header-account button{padding:7px 8px;font-size:9px}
+ .app-tabs{position:relative;display:flex;flex-wrap:wrap;gap:0;padding:0 8px 7px;min-height:0}
+ .app-tabs-left{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ .app-tab{justify-content:center;min-width:0;padding:12px 5px 10px;font-size:9px;letter-spacing:.06em;white-space:normal}
+ .app-tabs-actions{width:100%;margin:5px 0 0;display:flex;justify-content:space-between;gap:8px}
+ .youtube-nav-loader{width:auto;max-width:none;min-width:0;flex:1}
+ .youtube-nav-loader input{width:100%;min-width:0;font-size:16px;padding:8px}
+ .youtube-nav-loader button,.global-party-button{min-height:36px;padding:8px 10px;font-size:9px}
+ main{width:100%;padding:12px 9px}
+ .top{gap:9px;margin-bottom:10px}
+ .top h1,h1{font-size:21px}
+ .controls{width:100%}
+ .controls button,.controls a{flex:1;justify-content:center;min-height:40px}
+ .mode-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-bottom:10px}
+ .mode-toolbar .mode-switch{display:grid;width:100%;grid-template-columns:1fr 1fr}
+ .mode-toolbar .mode-switch button{min-height:39px}
+ .mode-toolbar .event-selector-panel{width:100%;display:block}
+ .mode-toolbar .event-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:9px}
+ .mode-toolbar .event-tools label{min-width:0;font-size:9px}
+ .mode-toolbar .event-tools label:nth-child(3){grid-column:1/-1}
+ .mode-toolbar .event-tools select,.mode-toolbar .event-tools button{width:100%;height:40px;min-width:0;font-size:12px}
+ .event-info-bar{width:100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px}
+ .event-info-main{min-width:0}
+ .event-info-main strong{overflow-wrap:anywhere}
+ .event-info-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;width:100%}
+ .event-race-fact{min-width:0;overflow-wrap:anywhere;font-size:9px}
+ .broadcast-layout{display:flex!important;flex-direction:column;align-items:stretch;gap:12px;width:100%;margin:10px 0 16px}
+ .broadcast-panel{order:0;width:100%;min-width:0}
+ .broadcast-layout:not(.youtube-mode) .driver-sidebar{order:1;position:static;width:100%;max-height:none;min-height:0;overflow:visible}
+ .broadcast-layout:not(.youtube-mode) .driver-sidebar #driverDirectory{max-height:none;min-height:0;overflow:visible}
+ .broadcast-layout:not(.youtube-mode) .driver-sidebar .driver-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:420px;overflow:auto}
+ .broadcast-heading{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;padding:10px!important;min-height:0!important}
+ #broadcastLayout.youtube-mode{width:100%!important;max-width:none!important;margin:10px 0 16px!important}
+ #broadcastLayout.youtube-mode .broadcast-panel{width:100%!important;max-width:none!important}
+ #broadcastLayout.youtube-mode .broadcast-heading .player-search-tools{position:relative!important;inset:auto!important;transform:none!important;order:0!important;display:flex!important;flex:1 1 100%!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;z-index:2}
+ #broadcastLayout.youtube-mode .broadcast-heading .player-border-search{width:100%!important;height:42px!important;min-width:0!important}
+ #broadcastLayout.youtube-mode .player-border-search input{min-width:0;width:100%;font-size:16px!important;padding:0 12px!important}
+ #broadcastLayout.youtube-mode .player-border-search button{min-width:44px!important}
+ #broadcastLayout.youtube-mode .broadcast-heading>strong{order:1!important;flex:1 1 100%!important;max-width:100%!important;white-space:normal!important;font-size:11px}
+ #broadcastLayout.youtube-mode .broadcast-party-header{order:2!important;margin-left:0!important;display:flex;flex-wrap:wrap;gap:6px}
+ #broadcastLayout.youtube-mode .broadcast-view-controls{order:3!important;margin-left:auto;display:flex;gap:5px}
+ #broadcastLayout.youtube-mode .broadcast-view-controls button{min-height:34px;padding:7px;font-size:8px}
+ .broadcast-screen{width:100%;min-width:0}
+ .broadcast-screen .video,#broadcastLayout.youtube-mode .broadcast-screen .video{width:100%!important;max-width:100%!important;min-width:0!important;aspect-ratio:16/9!important;height:auto!important;padding:0!important}
+ .broadcast-screen .video iframe,#videoPlayerHost,#videoPlayer{width:100%;height:100%}
+ .hint{padding:9px 10px;font-size:10px}
+ .driver-sidebar .head{align-items:flex-start;flex-wrap:wrap}
+ .driver-sidebar .driver-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(105px,.45fr);gap:7px}
+ .driver-sidebar .driver-tools input,.driver-sidebar .driver-tools select{width:100%;min-width:0;font-size:16px}
+ .driver-sidebar .driver-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .library-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px}
+ .library-tools input{grid-column:1/-1;min-width:0;width:100%;font-size:16px}
+ .library-tools select{width:100%;min-width:0;flex:auto;font-size:12px}
+ .youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .youtube-search-card{min-width:0}
+ .youtube-search-card img{width:100%;height:auto}
+ .youtube-search-card-copy strong{overflow-wrap:anywhere}
+ .scroll,.position-chart-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .settings-backdrop,.party-backdrop{padding:8px;align-items:end}
+ .settings-dialog,.party-dialog{width:100%;max-width:none;max-height:90dvh;overflow:auto;padding:15px;border-radius:10px 10px 0 0}
+ .settings-inline,.party-add-friend,.party-join-row{display:flex;flex-wrap:wrap;gap:7px}
+ .settings-inline input,.party-add-friend input,.party-join-row input{flex:1 1 100%;width:100%;min-width:0;font-size:16px}
+ .settings-inline button,.party-add-friend button,.party-join-row button{min-height:40px}
+ input,select,textarea{font-size:16px}
+ button{touch-action:manipulation}
+}
+@media (max-width:480px){
+ header{padding:9px 9px}
+ .logo{font-size:13px}
+ .tagline{font-size:9px}
+ .header-account{padding:3px}
+ .header-account strong{max-width:74px;font-size:9px}
+ .header-account button{font-size:8px;padding:6px}
+ .app-tab{font-size:8px;letter-spacing:.035em}
+ main{padding:10px 7px}
+ .event-info-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .leaderstrip{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .leadercard{padding:8px}
+ .leadercard strong{font-size:13px}
+ .broadcast-heading{gap:6px!important}
+ #broadcastLayout.youtube-mode .broadcast-party-header{width:100%;justify-content:flex-start}
+ #broadcastLayout.youtube-mode .broadcast-view-controls{margin-left:0}
+ .broadcast-layout:not(.youtube-mode) .driver-sidebar .driver-grid{grid-template-columns:1fr}
+ .driver-sidebar .driver-tools{grid-template-columns:1fr}
+ .library-tools{grid-template-columns:1fr}
+ .library-tools input{grid-column:auto}
+ .youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px}
+ .youtube-search-card-copy strong{font-size:11px}
+ .youtube-search-card-copy small{font-size:9px}
+ .replay-controls{gap:7px}
+ .replay-controls button{min-height:38px}
+ .data-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .archive-source-links{grid-template-columns:1fr}
+}
+@media (max-width:760px) and (orientation:landscape){
+ .broadcast-screen .video{max-height:calc(100vw * .5625)}
+ .settings-dialog,.party-dialog{max-height:94dvh}
+}
+
+
+/* Mobile navigation: keep the two app tabs on their own dedicated row.
+   The URL loader and Watch Party controls always sit underneath, never over tabs. */
+@media (max-width:760px){
+  nav.app-tabs{
+    position:relative!important;
+    z-index:20!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+    align-items:stretch!important;
+    gap:7px!important;
+    width:100%!important;
+    min-height:0!important;
+    padding:8px 9px 9px!important;
+    overflow:visible!important;
+  }
+  nav.app-tabs .app-tabs-left{
+    grid-column:1!important;
+    grid-row:1!important;
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    width:100%!important;
+    min-width:0!important;
+    gap:6px!important;
+  }
+  nav.app-tabs .app-tab{
+    display:flex!important;
+    justify-content:center!important;
+    align-items:center!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:42px!important;
+    margin:0!important;
+    padding:10px 5px!important;
+    white-space:normal!important;
+    line-height:1.25!important;
+    font-size:9px!important;
+    position:relative!important;
+    z-index:1!important;
+  }
+  nav.app-tabs .app-tabs-actions{
+    grid-column:1!important;
+    grid-row:2!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto!important;
+    align-items:center!important;
+    width:100%!important;
+    min-width:0!important;
+    margin:0!important;
+    gap:7px!important;
+    position:relative!important;
+    z-index:2!important;
+  }
+  nav.app-tabs .youtube-nav-loader{
+    display:flex!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:38px!important;
+    flex:initial!important;
+    position:relative!important;
+  }
+  nav.app-tabs .youtube-nav-loader input{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    height:100%!important;
+    font-size:16px!important;
+    padding:7px 8px!important;
+  }
+  nav.app-tabs .youtube-nav-loader button,
+  nav.app-tabs .global-party-button{
+    min-height:38px!important;
+    white-space:nowrap!important;
+    margin:0!important;
+  }
+}
+@media (max-width:380px){
+  nav.app-tabs .global-party-button{padding:7px 8px!important;font-size:8px!important}
+  nav.app-tabs .app-tab{font-size:8px!important}
+}
+
+
+/* The iframe API mounts inside this host. Give the host real dimensions on
+   every layout so both GT and YouTube selections render into the visible frame. */
+#videoPlayerHost{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+}
+#videoPlayerHost>iframe,
+#videoPlayerHost>#videoPlayer,
+#videoPlayerHost>#videoPlayer>iframe{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  border:0!important;
+}
 </style></head>
 <body>
 <header>
