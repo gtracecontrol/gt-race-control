@@ -2148,7 +2148,7 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
  <div class="settings-note" style="margin-top:9px" id="xpWatchStats">0 minutes watched · 0 XP earned</div>
  <label class="xp-setting-row"><span><strong>Mystery XP bonus chance</strong><small>After 20 minutes watched, there is a 10% chance each hour of active GT, YouTube, or Plex playback. Click Cinnamoroll for 500 XP.</small></span><input type="checkbox" id="settingsCinnamorollEnabled" checked></label>
  <div class="xp-log-heading"><strong>XP ACTIVITY</strong><button type="button" id="xpLogRefresh">REFRESH</button></div>
- <button type="button" class="xp-test-flyby" id="xpTestFlyby">TEST FLY-BY · NO XP</button>
+ <button type="button" class="xp-test-flyby" id="xpTestFlyby">TEST FLY-BY · +500 XP</button>
  <div class="xp-log" id="xpLog" aria-live="polite"><div class="xp-log-empty">Sign in to view your XP activity.</div></div>
  <div class="xp-collection" id="xpCollection"><div class="xp-collection-head"><strong>COLLECTION</strong><span id="xpCollectionCount">0 / 9 found · RESETS MONTHLY</span></div><div class="xp-collection-grid" id="xpCollectionGrid"></div></div>
  <button type="button" class="xp-admin-reset" id="xpAdminReset">RESET MY PROGRESS</button>
@@ -3004,11 +3004,13 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
   island.hidden=!active;trigger.hidden=false;fullscreenIslandButton.title=active?'Exit video fullscreen':'Enter video fullscreen';fullscreenIslandButton.setAttribute('aria-label',active?'Exit video fullscreen':'Enter video fullscreen');trigger.title=active?'Exit video fullscreen':'Enter video fullscreen';
   if(playbackPanel&&playbackHome){if(active&&playbackPanel.parentNode!==island)island.appendChild(playbackPanel);else if(!active&&playbackPanel.parentNode===island){playbackPanel.hidden=true;playbackToggle?.setAttribute('aria-expanded','false');playbackButton?.setAttribute('aria-expanded','false');if(playbackHomeNext&&playbackHomeNext.parentNode===playbackHome)playbackHome.insertBefore(playbackPanel,playbackHomeNext);else playbackHome.appendChild(playbackPanel);}}
   if(flyby){
-   if(active&&flyby.parentNode!==videoSurface)videoSurface.appendChild(flyby);
-   else if(!active&&flyby.parentNode===videoSurface&&flybyHome){
+   // Moving a node restarts its CSS animations, so capture progress and restore it after the move.
+   const moveFlyby=move=>{const progress=new Map(flyby.getAnimations().map(a=>[a.animationName,a.currentTime]));move();if(!progress.size)return;flyby.getAnimations().forEach(a=>{const t=progress.get(a.animationName);if(t!=null)a.currentTime=t;});};
+   if(active&&flyby.parentNode!==videoSurface)moveFlyby(()=>videoSurface.appendChild(flyby));
+   else if(!active&&flyby.parentNode===videoSurface&&flybyHome)moveFlyby(()=>{
     if(flybyHomeNext&&flybyHomeNext.parentNode===flybyHome)flybyHome.insertBefore(flyby,flybyHomeNext);
     else flybyHome.appendChild(flyby);
-   }
+   });
   }
   if(active){renderAvatars();syncStatus();}
  }
@@ -3197,15 +3199,15 @@ function showCinnamorollFlyby({testMode=false}={}){
   flyby.classList.remove('flyby-click-bounce');void flyby.offsetWidth;flyby.classList.add('flyby-click-bounce');
   claimed=true;flyby.disabled=true;flyby.style.animationPlayState='paused';
   const finish=()=>{clearTimeout(timer);hide();};
-  if(testMode){notice('Fly-by test complete. No XP was awarded.');finish();return;}
   try{
-   const {data,error}=await partyClient.rpc('gtwc_claim_cinnamoroll_bonus',{p_collectible_id:collectible.id});
+   // The test fly-by uses its own RPC (no cooldown or watch-time gate) but the same award and notification path.
+   const {data,error}=await partyClient.rpc(testMode?'gtwc_claim_test_flyby':'gtwc_claim_cinnamoroll_bonus',{p_collectible_id:collectible.id});
    if(error)throw error;
    if(!data?.awarded){
     const reason='This bonus is not available yet. Check that bonuses are enabled and you have watched at least 20 minutes.';
     notice(reason,true);finish();return;
    }
-   partyProfile={...(partyProfile||{}),watch_xp:data.watch_xp,watch_minutes:data.watch_minutes,last_cinnamoroll_bonus_at:data.last_cinnamoroll_bonus_at,cinnamoroll_collection:data.cinnamoroll_collection||partyProfile?.cinnamoroll_collection||[],cinnamoroll_collection_found:data.cinnamoroll_collection_found||partyProfile?.cinnamoroll_collection_found||{}};
+   partyProfile={...(partyProfile||{}),watch_xp:data.watch_xp,watch_minutes:data.watch_minutes,last_cinnamoroll_bonus_at:data.last_cinnamoroll_bonus_at??partyProfile?.last_cinnamoroll_bonus_at,cinnamoroll_collection:data.cinnamoroll_collection||partyProfile?.cinnamoroll_collection||[],cinnamoroll_collection_found:data.cinnamoroll_collection_found||partyProfile?.cinnamoroll_collection_found||{}};
    renderWatchXp();renderCinnamorollCollection();loadXpLog();
    showFlybyXpPopup(clickX,clickY,collectible.name,!!data.new_collectible);
    if(data.new_collectible)notice('New collectible discovered: '+collectible.name+'.');
@@ -3235,11 +3237,11 @@ async function loadXpLog(){
  if(!data?.length){log.innerHTML='<div class="xp-log-empty">No XP earned yet. Start watching GT, YouTube, or Plex to get started.</div>';return;}
  log.replaceChildren();
  data.forEach(entry=>{
-  const isCinnamoroll=entry.reason==='cinnamoroll_bonus';
+  const isCinnamoroll=entry.reason==='cinnamoroll_bonus'||entry.reason==='test_flyby';
   const row=document.createElement('div');row.className='xp-log-row'+(isCinnamoroll?' cinnamoroll-entry':'');
   const info=document.createElement('div');const title=document.createElement('strong');
   title.textContent=entry.source_title||entry.reason||'XP earned';info.appendChild(title);
-  const detail=document.createElement('small');detail.textContent=(entry.reason==='watch_minute'?'Watch time':isCinnamoroll?'Mystery XP bonus':'XP')+' · '+new Date(entry.created_at).toLocaleString();info.appendChild(detail);
+  const detail=document.createElement('small');detail.textContent=(entry.reason==='watch_minute'?'Watch time':entry.reason==='test_flyby'?'Test fly-by':isCinnamoroll?'Mystery XP bonus':'XP')+' · '+new Date(entry.created_at).toLocaleString();info.appendChild(detail);
   const points=document.createElement('span');points.className='xp-log-points';points.textContent='+'+Number(entry.xp_delta||0).toLocaleString()+' XP';row.append(info,points);log.appendChild(row);
  });
 }
