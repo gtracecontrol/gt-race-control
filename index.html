@@ -2274,6 +2274,7 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
      <label class="playback-toggle" for="plexNormalizeSetting">Normalize loudness<input type="checkbox" id="plexNormalizeSetting"></label>
      <label class="playback-toggle" for="plexDialogSetting">Boost dialog<input type="checkbox" id="plexDialogSetting"></label>
      <label for="plexSubtitleSetting">Subtitles</label><select id="plexSubtitleSetting"><option value="-1">Off</option></select>
+     <p class="playback-settings-note" id="plexSubtitleStatus" aria-live="polite"></p>
      <label for="plexSubtitleColorSetting">Subtitle color</label><select id="plexSubtitleColorSetting"><option value="white">White</option><option value="yellow">Yellow</option><option value="cyan">Cyan</option><option value="green">Green</option></select>
      <label for="plexSubtitlePositionSetting">Subtitle position</label><select id="plexSubtitlePositionSetting"><option value="bottom">Bottom</option><option value="top">Top</option></select>
      <label for="plexSubtitleSizeSetting">Subtitle size</label><select id="plexSubtitleSizeSetting"><option value="tiny">Tiny</option><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option><option value="huge">Huge</option></select>
@@ -3881,7 +3882,7 @@ applyPreferences();
  }
  window.bryckySetPlexSubtitleTrack=function(index){
   const tracks=window.bryckyGetPlexTracks().subtitles;
-  plexSelectedSubtitleId=Number(index)<0?null:(tracks[Number(index)]?.id??null);
+  plexSelectedSubtitleId=Number(index)<0?null:(tracks[Number(index)]?.id??null);plexSubtitleStatus='';
   const chosen=plexSelectedSubtitleTrack();
   try{localStorage.setItem(plexSubtitlePrefKey,chosen?(plexSubtitleLanguage(chosen)||'en'):'off');}catch(ignore){}
   return restartPlexWithTrackOptions();
@@ -4113,7 +4114,7 @@ applyPreferences();
  const plexTextSubtitleCodecs=['srt','subrip','ass','ssa','mov_text','webvtt','vtt','text'];
  const plexSubtitleBurnIds=new Set();
  let plexLastStreamOffset=0;
- let plexSubtitleRun=0,plexSubtitleTrackEl=null,plexSubtitleBlobUrl='';
+ let plexSubtitleRun=0,plexCueBase=0,plexCueExternal=false,plexCues=[],plexCueKey='',plexCueFrame=0,plexSubtitleStatus='Off';
  function plexSelectedSubtitleTrack(){return plexSelectedSubtitleId===null?null:(plexPartStreams().find(track=>track.id===plexSelectedSubtitleId)||null);}
  function plexSubtitleMode(){
   if(plexSelectedSubtitleId===null)return 'none';
@@ -4123,8 +4124,7 @@ applyPreferences();
  }
  function clearPlexSidecarSubtitle(){
   plexSubtitleRun++;
-  if(plexSubtitleTrackEl){try{plexSubtitleTrackEl.remove();}catch(ignore){}plexSubtitleTrackEl=null;}
-  if(plexSubtitleBlobUrl){try{URL.revokeObjectURL(plexSubtitleBlobUrl);}catch(ignore){}plexSubtitleBlobUrl='';}
+  plexCues=[];plexCueKey='';cancelAnimationFrame(plexCueFrame);plexCueFrame=0;
   const overlay=document.querySelector('#video .plex-cue-overlay');if(overlay){overlay.replaceChildren();overlay.hidden=true;}
  }
  function plexAssTime(t){const m=/^(\d+):(\d{2}):(\d{2})[.,](\d{1,3})/.exec(String(t).trim());if(!m)return null;return String(m[1]).padStart(2,'0')+':'+m[2]+':'+m[3]+'.'+m[4].padEnd(3,'0').slice(0,3);}
@@ -4169,17 +4169,15 @@ applyPreferences();
    const vtt=plexSubtitleToVtt(await response.text());
    if(!vtt)throw new Error('no subtitle cues returned');
    if(run!==plexSubtitleRun)return;
-   plexSubtitleBlobUrl=URL.createObjectURL(new Blob([vtt],{type:'text/vtt'}));
-   const el=document.createElement('track');el.kind='subtitles';el.label=plexTrackLabel(track,'Subtitles');el.srclang=track.languageCode||'en';el.src=plexSubtitleBlobUrl;
-   video.appendChild(el);plexSubtitleTrackEl=el;
-   /* The browser parses and times the cues; Brycky draws them so color, size, position and offset can be styled. */
-   el.track.addEventListener('cuechange',renderPlexCues);
-   el.addEventListener('load',()=>{try{el.track.mode='hidden';}catch(ignore){}applyPlexSubtitleOffset();});
-   try{el.track.mode='hidden';}catch(ignore){}
-   applyPlexCueStyle();
+   /* Brycky parses and draws the cues itself (no <track> element), so browser text-track modes, native HLS and hls.js can't hide them, and color, size, position and offset all apply. */
+   const cues=parsePlexVtt(vtt);
+   if(!cues.length)throw new Error('subtitle file had no readable cues');
+   plexCues=cues;plexCueExternal=!!track.key;plexSubtitleStatus=plexTrackLabel(track,'Subtitles')+' · '+cues.length+' lines';
+   applyPlexCueStyle();watchPlexCues(video);renderPlexCues();
   }catch(error){
    if(run!==plexSubtitleRun)return;
    console.warn('Plex subtitle track unavailable; burning subtitles into the video instead:',error);
+   plexSubtitleStatus='Text track failed ('+(error?.message||error)+'), Plex is burning them in';
    plexSubtitleBurnIds.add(track.id);
    restartPlexWithTrackOptions();
   }
@@ -4204,18 +4202,50 @@ applyPreferences();
   /* Size follows the video's height (theater, fullscreen, resize) with one observer. */
   if(video&&window.ResizeObserver&&plexCueResize?.video!==video){plexCueResize?.observer.disconnect();const observer=new ResizeObserver(()=>applyPlexCueStyle());observer.observe(video);plexCueResize={video,observer};}
  }
+ function plexVttTime(value){const m=/^(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/.exec(String(value).trim());return m?(Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3])+Number(m[4].padEnd(3,'0'))/1000):NaN;}
+ function parsePlexVtt(vtt){
+  const cues=[];
+  String(vtt||'').replace(/\r\n?/g,'\n').split(/\n{2,}/).forEach(block=>{
+   const lines=block.split('\n'),at=lines.findIndex(line=>line.includes('-->'));if(at<0)return;
+   const [from,to]=lines[at].split('-->'),start=plexVttTime(from),end=plexVttTime(String(to||'').trim().split(/\s+/)[0]);
+   const text=lines.slice(at+1).join('\n').trim();
+   if(Number.isFinite(start)&&Number.isFinite(end)&&end>start&&text)cues.push({start,end,text});
+  });
+  return cues.sort((a,b)=>a.start-b.start);
+ }
+ /* Build a cue line as DOM nodes: keep <i>, <b> and <u>, drop every other tag, never parse HTML. */
+ function plexCueLine(text){
+  const line=document.createElement('div');let parent=line;const stack=[];
+  String(text).split(/(<\/?[ibu]>)/i).forEach(part=>{
+   const tag=/^<(\/)?([ibu])>$/i.exec(part);
+   if(tag){if(tag[1]){if(stack.length){stack.pop();parent=stack[stack.length-1]||line;}}else{const el=document.createElement(tag[2].toLowerCase());parent.appendChild(el);stack.push(el);parent=el;}return;}
+   const clean=part.replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,'\u00a0');
+   if(clean)parent.appendChild(document.createTextNode(clean));
+  });
+  return line;
+ }
  function renderPlexCues(){
-  const el=plexCueOverlay(),track=plexSubtitleTrackEl?.track;if(!el)return;
-  const active=track?.activeCues?[...track.activeCues]:[];
-  el.replaceChildren(...active.map(cue=>{const line=document.createElement('div');try{line.append(cue.getCueAsHTML());}catch(ignore){line.textContent=cue.text||'';}return line;}));
+  const el=plexCueOverlay(),video=$('plexVideoPlayer');if(!el)return;
+  /* External files use the movie's full timeline; add the stream's start when Plex numbers a restarted stream from zero. */
+  const time=(video?.currentTime||0)+(plexCueExternal?plexCueBase:0)-plexSubtitleOffset;
+  /* Binary search for the last cue that started, then walk back over overlapping ones. */
+  let lo=0,hi=plexCues.length-1,last=-1;while(lo<=hi){const mid=(lo+hi)>>1;if(plexCues[mid].start<=time){last=mid;lo=mid+1;}else hi=mid-1;}
+  const active=[];for(let i=last;i>=0&&i>last-8;i--)if(plexCues[i].end>time)active.unshift(plexCues[i]);
+  const key=active.map(cue=>cue.start).join('|');if(key===plexCueKey)return;plexCueKey=key;
+  el.replaceChildren(...active.map(cue=>plexCueLine(cue.text)));
   el.hidden=!active.length;
  }
- function applyPlexSubtitleOffset(){
-  const cues=plexSubtitleTrackEl?.track?.cues;if(!cues)return;
-  for(const cue of cues){if(!cue.bryckyBase)cue.bryckyBase=[cue.startTime,cue.endTime];cue.startTime=Math.max(0,cue.bryckyBase[0]+plexSubtitleOffset);cue.endTime=Math.max(0,cue.bryckyBase[1]+plexSubtitleOffset);}
-  renderPlexCues();
+ /* One rAF loop while playing (cheap: a binary search and a string compare per frame), plus seek and pause updates. */
+ function watchPlexCues(video){
+  if(!video||video.bryckyCueWatch)return;video.bryckyCueWatch=true;
+  const tick=()=>{plexCueFrame=0;if(!plexCues.length)return;renderPlexCues();if(!video.paused&&!video.ended)plexCueFrame=requestAnimationFrame(tick);};
+  const kick=()=>{if(plexCues.length&&!plexCueFrame)plexCueFrame=requestAnimationFrame(tick);};
+  ['play','playing','seeked','timeupdate'].forEach(name=>video.addEventListener(name,kick));
  }
+ function applyPlexSubtitleOffset(){plexCueKey='';renderPlexCues();}
  window.bryckyGetPlexSubtitleOffset=()=>plexSubtitleOffset;
+ /* What the subtitle pipeline is doing right now, shown in the settings panel and handy from the console. */
+ window.bryckySubtitleStatus=function(){const mode=plexSubtitleMode();return mode==='none'?'Off':mode==='burn'&&!plexCues.length?(plexSubtitleStatus.startsWith('Text track failed')?plexSubtitleStatus:'Burned into the video by Plex (image subtitles)'):plexCues.length?plexSubtitleStatus:'Loading subtitles…';};
  window.bryckySetPlexSubtitleOffset=function(seconds){plexSubtitleOffset=Math.max(-30,Math.min(30,Number(seconds)||0));applyPlexSubtitleOffset();return plexSubtitleMode()==='sidecar';};
  window.bryckyPlexSubtitleStyleChanged=function(sizeChanged){applyPlexCueStyle();if(sizeChanged&&plexSubtitleMode()==='burn')restartPlexWithTrackOptions();};
  /* Normalize loudness (compressor + makeup gain) and Boost dialog (cut rumble, lift the 1-4 kHz voice band), built only once one is turned on. */
@@ -4288,6 +4318,9 @@ applyPreferences();
   stopPlexPlayback();
   const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
   plexLastStreamOffset=offset;applyPlexStreamParams(stream,offset);
+  /* Learn whether this stream's clock starts at the requested offset or at zero, once it is actually playing. */
+  plexCueBase=0;
+  video.addEventListener('playing',()=>{plexCueBase=offset>5&&video.currentTime<offset-3?offset:0;plexCueKey='';renderPlexCues();},{once:true});
   if(video.canPlayType('application/vnd.apple.mpegurl')){
    /* Web Audio can only process cross-origin media fetched in CORS mode, so ask for it when loudness or dialog effects are on. */
    if(plexAudioEffectsOn())video.crossOrigin='anonymous';
@@ -4693,6 +4726,7 @@ applyPreferences();
   if(preferredSubtitle)sub.value=String(preferredSubtitle.index);
   else if([...sub.options].some(option=>option.value===subValue))sub.value=subValue;
   if([...audio.options].some(option=>option.value===audioValue))audio.value=audioValue;
+  $('plexSubtitleStatus').textContent=window.bryckySubtitleStatus?.()||'';
   $('plexTrackNote').textContent=tracks.subtitles.length||tracks.audio.length?'Tracks loaded from Plex metadata. Changing a track restarts your stream at the current position.':'Plex metadata did not report alternate audio or subtitle streams for this item.';
  }
  function refresh(){
