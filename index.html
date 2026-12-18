@@ -4070,6 +4070,7 @@ applyPreferences();
  function normalizeServer(value){return String(value||'').trim().replace(/\/+$/,'');}
  function plexUrl(base,path,token){const url=new URL(base+path);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));if(token)url.searchParams.set('X-Plex-Token',token);return url;}
  async function fetchWithTimeout(url,options={},ms=8000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(url,{...options,headers:{Accept:'application/json',...(options.headers||{})},signal:controller.signal});}finally{clearTimeout(timer);}}
+ async function fetchTextWithTimeout(url,options={},ms=15000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{const response=await fetch(url,{...options,headers:{Accept:'text/plain, text/vtt, application/x-subrip, */*',...(options.headers||{})},signal:controller.signal,cache:'no-store'});const body=response.ok?await response.text():'';return {response,body};}finally{clearTimeout(timer);}}
  function reportPlexTimeline(state){
   const video=$('plexVideoPlayer');
   if(!video||!connection||!selectedPlexItem)return;
@@ -4529,8 +4530,10 @@ applyPreferences();
    for(const [name,url,timeout] of tries){
     if(run!==plexSubtitleRun)return;
     try{
-     const response=await fetchWithTimeout(url,{headers:{Accept:'text/plain, text/vtt, application/x-subrip, */*'}},timeout);
-     const body=response.ok?await response.text():'';
+     /* Keep the abort timer alive until the response body has been fully read.
+        fetchWithTimeout only bounded the headers, allowing a stalled Plex body to
+        leave the UI stuck on "Loading subtitles…" forever. */
+     const {response,body}=await fetchTextWithTimeout(url,{headers:{Accept:'text/plain, text/vtt, application/x-subrip, */*'}},timeout);
      vtt=response.ok?plexSubtitleToVtt(body):'';
      attempts.push(name+': HTTP '+response.status+' '+(response.headers.get('content-type')||'?').split(';')[0]+(response.ok&&!vtt?' "'+body.slice(0,60).replace(/\s+/g,' ')+'"':''));
      if(vtt&&parsePlexVtt(vtt).length){source=name;break;}
