@@ -2844,15 +2844,27 @@ async function partyStartSocial(){
  if(partySocialRefreshTimer){clearInterval(partySocialRefreshTimer);partySocialRefreshTimer=null;}
  if(partySocialChannel){try{await partySocialChannel.untrack();await partySocialChannel.unsubscribe();}catch(ignore){}partySocialChannel=null;}
  partyEl('partySocial').hidden=false;
- partySocialChannel=partyClient.channel('gtwc-friends-online',{config:{private:true,presence:{key:partyUser.id}}});
- partySocialChannel.on('presence',{event:'sync'},()=>{
+ // Presence is intentionally a public Realtime topic. Private topics require
+ // separate realtime.messages policies and silently left every friend offline
+ // when those policies are not installed in the Supabase project.
+ const socialChannel=partyClient.channel('gtwc-friends-online',{config:{presence:{key:partyUser.id}}});
+ partySocialChannel=socialChannel;
+ socialChannel.on('presence',{event:'sync'},()=>{
+  if(partySocialChannel!==socialChannel)return;
   partyOnlineUsers={};
-  Object.values(partySocialChannel.presenceState()).flat().forEach(meta=>{if(meta.user_id)partyOnlineUsers[meta.user_id]=meta;});
+  Object.values(socialChannel.presenceState()).flat().forEach(meta=>{if(meta.user_id)partyOnlineUsers[meta.user_id]=meta;});
   partyRefreshSocial();
  });
- partySocialChannel.subscribe(async status=>{
-  if(status!=='SUBSCRIBED')return;
-  await partySocialChannel.track({user_id:partyUser.id,name:partyProfile?.username||'Racer',avatar:partyAvatar(partyUser)});
+ socialChannel.subscribe(async status=>{
+  if(partySocialChannel!==socialChannel)return;
+  if(status==='SUBSCRIBED'){
+   const {error}=await socialChannel.track({user_id:partyUser.id,name:partyProfile?.username||'Racer',avatar:partyAvatar(partyUser)});
+   if(error){partySocialMessage('Online status could not start: '+error.message);return;}
+   partyOnlineUsers[partyUser.id]={user_id:partyUser.id,name:partyProfile?.username||'Racer',avatar:partyAvatar(partyUser)};
+   partyRefreshSocial();
+  }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+   partySocialMessage('Friends online status disconnected ('+status+'). Reopen Friends or refresh the page to reconnect.');
+  }
  });
  if(!partyClient.__gtwcSocialDbSubscription){
   partyClient.__gtwcSocialDbSubscription=partyClient.channel('gtwc-social-db-changes')
@@ -2865,8 +2877,8 @@ async function partyStartSocial(){
 }
 async function partyStopSocial(){
  if(partySocialRefreshTimer){clearInterval(partySocialRefreshTimer);partySocialRefreshTimer=null;}
- if(partySocialChannel){try{await partySocialChannel.untrack();await partySocialChannel.unsubscribe();}catch(ignore){}partySocialChannel=null;}
- partyOnlineUsers={};partyFriends=[];partyEl('partySocial').hidden=true;
+ if(partySocialChannel){const channel=partySocialChannel;partySocialChannel=null;try{await channel.untrack();await channel.unsubscribe();}catch(ignore){}}
+ partyOnlineUsers={};partyFriends=[];partySocialRenderKey='';partyEl('partySocial').hidden=true;
 }
 partyEl('partyChangeUsernameButton').addEventListener('click',()=>{
    partyEl('partyUsernameForm').hidden=false;
