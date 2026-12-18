@@ -2157,6 +2157,18 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 /* Plex Home profile picker with native Plex avatars and initials as a reliable fallback. */
 .plex-profile-picker{position:relative;display:flex;align-items:center;gap:7px;min-width:0}.plex-profile-caption{font-size:9px;letter-spacing:.12em;color:#9299a4;font-weight:800}.plex-profile-current{display:flex;align-items:center;gap:8px;min-width:145px;padding:5px 8px;background:#171a20;border:1px solid #393e48;border-radius:4px;color:#f4f5f7;text-align:left}.plex-profile-current-name{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:650}.plex-profile-chevron{margin-left:auto;color:#9299a4}.plex-profile-avatar{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#343a46,#1b2029);border:1px solid #555d6b;color:#f5f5f7;font-size:12px;font-weight:800;letter-spacing:0}.plex-profile-avatar.is-large{width:32px;height:32px;flex-basis:32px}.plex-profile-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.plex-profile-menu{position:fixed;z-index:2147483000;top:0;left:0;min-width:205px;max-width:min(280px,85vw);padding:5px;background:#11141a;border:1px solid #3a404b;border-radius:6px;box-shadow:0 14px 36px #000b}.plex-profile-option{display:flex;width:100%;align-items:center;gap:9px;padding:7px 8px;border:1px solid transparent;border-radius:4px;background:transparent;text-align:left;color:#e9ebef}.plex-profile-option:hover,.plex-profile-option[aria-selected=true]{background:#242932;border-color:#424956}.plex-profile-option-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.plex-profile-option-check{color:#b6f34a;font-weight:900}.plex-profile-current:disabled{opacity:.55;cursor:wait}
 @media(max-width:700px){.plex-profile-picker{flex-wrap:wrap}.plex-profile-current{min-width:0}}
+
+/* Embedded YouTube homepage experiment */
+.youtube-home-content{max-width:1800px!important;padding:18px clamp(10px,1.8vw,26px)!important}
+.youtube-home-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px}
+.youtube-home-heading h1{margin:3px 0 0;font-size:clamp(18px,2vw,25px);font-weight:750;letter-spacing:-.03em;color:#f5f6f8}
+.youtube-home-open{flex:0 0 auto;padding:9px 13px;border:1px solid #4b515b;border-radius:5px;color:#f3f4f6;text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.06em;background:#191c22}
+.youtube-home-open:hover{border-color:var(--gt-red);background:#211416}
+.youtube-home-frame-wrap{width:100%;height:min(78vh,980px);min-height:560px;overflow:hidden;border:1px solid #303640;border-radius:7px;background:#0b0d11}
+.youtube-home-frame{display:block;width:100%;height:100%;border:0;background:#0b0d11}
+.youtube-home-note{margin:9px 2px 0;color:#9299a4;font-size:10px;line-height:1.5}
+@media(max-width:700px){.youtube-home-content{padding:12px 8px!important}.youtube-home-frame-wrap{height:72vh;min-height:440px}.youtube-home-heading h1{font-size:18px}.youtube-home-open{padding:8px 9px;font-size:9px}}
+
 </style>
 <style>
 /* Plex playback settings remain available from the bottom playback bar only. */
@@ -2291,11 +2303,17 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
   <span id="briefRace">--</span><span id="briefRaceSub">--</span><span id="briefDuration">--</span><span id="briefDurationSub">--</span><span id="briefStops">--</span><span id="briefStopsSub">--</span><span id="briefStint">--</span><span id="briefStintSub">--</span><span id="briefCircuit">--</span><span id="briefCircuitSub">--</span><span id="briefEntries">--</span><span id="briefEntriesSub">--</span><span id="briefRefuel">--</span><span id="briefRefuelSub">--</span><span id="briefFormat">--</span><span id="briefFormatSub">--</span><span id="briefPitNote">--</span><span id="briefStintNote">--</span><span id="briefingStatus">--</span><div id="briefSources"></div>
  </div>
  </div>
- <section id="youtubeContent" class="youtube-tab-content" hidden>
-  <div class="youtube-tab-heading"><div class="youtube-heading-top"><div class="youtube-heading-title"><div class="eyebrow">WATCH TOGETHER</div><div class="youtube-heading-title-row"><h1>YouTube</h1></div></div></div></div>
-  
+ <section id="youtubeContent" class="youtube-tab-content youtube-home-content" hidden>
+  <div class="youtube-home-heading">
+   <div><div class="eyebrow">WATCH TOGETHER</div><h1>YouTube Home</h1></div>
+   <a class="youtube-home-open" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">OPEN YOUTUBE ↗</a>
+  </div>
+  <div class="youtube-home-frame-wrap">
+   <iframe id="youtubeHomeFrame" class="youtube-home-frame" src="https://www.youtube.com/" title="YouTube Home" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+  <p class="youtube-home-note">If YouTube blocks the embedded homepage or asks you to sign in repeatedly, use Open YouTube. The browser may not allow YouTube sign-in inside an embedded page.</p>
   <div class="youtube-search-status" id="youtubeSearchStatus" role="status"></div>
-   <div class="youtube-search-results" id="youtubeSearchResults"></div>
+  <div class="youtube-search-results" id="youtubeSearchResults"></div>
  </section>
  <section id="plexContent" class="plex-content" hidden aria-label="Plex">
   <div class="plex-browser">
