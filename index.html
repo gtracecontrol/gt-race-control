@@ -3469,23 +3469,24 @@ function partyResetCorrectionRate(){
 const PARTY_SESSION_KEY='brycky-watch-party-v1',PARTY_SESSION_MAX_AGE=12*3600*1000;
 let partyRejoining=false,partyRejoinTimer=null,partyRejoinAttempted=false,partyRejoinRetry=null;
 let partyRoomReconnectTimer=null,partyRoomReconnectDelay=0,partyRoomReconnectInFlight=false;
+let partyReconnectGeneration=0,partyLeaveRequested=false;
 function partyScheduleRoomReconnect(channel,status){
  if(!channel||partyChannel!==channel||partyRoomReconnectTimer||partyRoomReconnectInFlight||!partyRoomCode||!partyUser)return;
- const code=partyRoomCode,isHost=partyIsHost,userId=partyUser.id;
+ const code=partyRoomCode,isHost=partyIsHost,userId=partyUser.id,generation=partyReconnectGeneration;
  partyRoomReconnectDelay=Math.min(15000,partyRoomReconnectDelay?partyRoomReconnectDelay*2:1000);
  const delay=partyRoomReconnectDelay;
  partyDebugLog('room-reconnect-scheduled',{status,delay,channelState:channel.state});
  partyFeedback('Watch Party connection lost. Reconnecting...');
  partyRoomReconnectTimer=setTimeout(async()=>{
   partyRoomReconnectTimer=null;
-  if(partyChannel!==channel||partyUser?.id!==userId)return;
+  if(partyChannel!==channel||partyUser?.id!==userId||partyLeaveRequested||generation!==partyReconnectGeneration)return;
   if(document.hidden){partyScheduleRoomReconnect(channel,'tab-hidden');return;}
   if(channel.state==='joined'){partyRoomReconnectDelay=0;return;}
   partyRoomReconnectInFlight=true;
   try{
    partyDebugLog('room-reconnect-start',{status,channelState:channel.state});
-   await partyLeave(false);
-   if(partyUser?.id===userId)await partyStartRoom(code,isHost,{rejoin:true});
+   await partyLeave(false,true);
+   if(partyUser?.id===userId&&!partyLeaveRequested&&generation===partyReconnectGeneration)await partyStartRoom(code,isHost,{rejoin:true});
   }catch(error){partyDebugLog('room-reconnect-error',{message:error?.message||String(error)});}
   finally{partyRoomReconnectInFlight=false;}
  },delay);
@@ -4481,11 +4482,13 @@ let partySettleTimer=null;
 function partyHoldRemote(maxMs){partyApplyingRemote=true;clearTimeout(partySettleTimer);partySettleTimer=setTimeout(partySettleRemote,maxMs);}
 function partySettleRemote(){clearTimeout(partySettleTimer);partySettleTimer=setTimeout(()=>{partySettleTimer=null;partyApplyingRemote=false;},250);}
 async function partyStartRoom(code,isHost,{rejoin=false}={}){
+ const startGeneration=++partyReconnectGeneration;partyLeaveRequested=false;
  if(!partyClient){partyFeedback('Realtime service is not configured yet.');return;}
  if(!partyUser){partyFeedback('Sign in with Google first.');return;}
  // A username is required before creating or joining any Watch Party.
  const {data:profileData,error:profileError}=await partyClient.rpc('gtwc_get_my_profile');
  if(profileError){partyFeedback('Could not verify your username: '+profileError.message);return;}
+ if(startGeneration!==partyReconnectGeneration||partyLeaveRequested)return;
  partyProfile=profileData?.[0]||null;
  if(!partyProfile?.username){
   partyOpen();
@@ -4495,7 +4498,8 @@ async function partyStartRoom(code,isHost,{rejoin=false}={}){
   partyFeedback('Choose a username in Friends before starting a Watch Party.');
   return;
  }
- if(partyChannel)await partyLeave(false);
+ if(partyChannel)await partyLeave(false,true);
+ if(startGeneration!==partyReconnectGeneration||partyLeaveRequested)return;
  if(isHost&&!rejoin)partyKickedUserIds.clear();
  partyRejoining=rejoin;
  partyRoomCode=code;partyIsHost=isHost;partyHostId=isHost?partyUser.id:'';partySharedRoster=[];
@@ -4573,7 +4577,8 @@ async function partyJoin(){
  await partyStartRoom(code,false);
 }
 let partyLeavingPromise=null;
-function partyLeave(resetFeedback=true){
+function partyLeave(resetFeedback=true,internalReconnect=false){
+ if(!internalReconnect){partyReconnectGeneration++;partyLeaveRequested=true;}
  if(partyLeavingPromise)return partyLeavingPromise;
  partyLeavingPromise=(async()=>{
   if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
@@ -4616,7 +4621,7 @@ partyEl('partyCreateButton').addEventListener('click',partyCreate);
 partyEl('partyJoinButton').addEventListener('click',partyJoin);
 partyEl('partyCodeInput').addEventListener('input',event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
 partyEl('partyCopyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(partyRoomCode);partyFeedback('Room code copied. Send it to your friends.');}catch(ignore){partyFeedback('Room code: '+partyRoomCode);}finally{await partyMenuResync();}});
-partyEl('partyLeaveButton').addEventListener('click',()=>partyLeave());
+partyEl('partyLeaveButton').addEventListener('click',()=>partyLeave(true));
 partyEl('partySyncNow').addEventListener('click',async()=>{
  try{
  if(!partyChannel){partyFlashReadout('Join a party first','Join a Watch Party before syncing.');return;}
