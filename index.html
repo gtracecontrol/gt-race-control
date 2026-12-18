@@ -1808,7 +1808,7 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
    <span class="xp-earning-indicator" id="xpEarningIndicator" role="status" aria-live="polite" hidden><i></i> EARNING XP</span><span class="xp-party-bonus-indicator" id="xpPartyBonusIndicator" role="status" aria-live="polite" title="Extra XP earned while watching together" hidden><i></i> WATCH PARTY BONUS · 1.5X</span>
    <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
    <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div>
-   <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="playbackSettingsToggle" title="Playback settings" aria-label="Playback settings" aria-expanded="false">⚙</button><button type="button" id="fullscreenDashboard" title="Enter dashboard fullscreen">FULLSCREEN</button></div>
+   <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="playbackSettingsToggle" title="Playback settings" aria-label="Playback settings" aria-expanded="false">⚙</button><button type="button" id="fullscreenDashboard" title="Enter theater mode">THEATER</button></div>
   </div></div>
   <div class="playback-settings-panel" id="playbackSettingsPanel" hidden>
     <div class="playback-settings-head"><strong>PLAYBACK SETTINGS</strong><button type="button" id="playbackSettingsClose" aria-label="Close playback settings">×</button></div>
@@ -2476,8 +2476,8 @@ function renderUpcoming(){
 const fullscreenButton=document.getElementById('fullscreenDashboard');
 function syncFullscreenButton(){
  const active=!!document.fullscreenElement;
- fullscreenButton.textContent=active?'EXIT FULLSCREEN':'FULLSCREEN';
- fullscreenButton.title=active?'Exit dashboard fullscreen':'Enter dashboard fullscreen';
+ fullscreenButton.textContent=active?'EXIT THEATER':'THEATER';
+ fullscreenButton.title=active?'Exit theater mode':'Enter theater mode';
 }
 fullscreenButton.addEventListener('click',async()=>{
  try{
