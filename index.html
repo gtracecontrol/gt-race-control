@@ -3945,8 +3945,8 @@ async function partySignIn(){
  const {error}=await partyClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:'https://brycky.boopandnoopsecretclub.workers.dev/'}});
  if(error)partyFeedback('Google sign-in failed: '+error.message);
 }
-function partyOpen(){partyEl('partyBackdrop').hidden=false;partySyncSocialPolling();}
-function partyCloseDialog(){partyEl('partyBackdrop').hidden=true;partySyncSocialPolling();}
+async function partyOpen(){partyEl('partyBackdrop').hidden=false;partySyncSocialPolling();await partyMenuResync();}
+async function partyCloseDialog(){partyEl('partyBackdrop').hidden=true;partySyncSocialPolling();await partyMenuResync();}
 function partyCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];return code;}
 function partyMembers(){
  if(!partyChannel)return [];
