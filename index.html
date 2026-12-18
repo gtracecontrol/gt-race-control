@@ -4126,8 +4126,19 @@ applyPreferences();
   if(seasonTab&&viewState.detail)saveView({detail:{...viewState.detail,parentIndex:Number(seasonTab.dataset.season)||0}});
   if(target.closest('#plexDetailView .plex-detail-back:not(.plex-detail-back-show),#plexGlobalSearchClear'))saveView({detail:null});
  },true);
+ /* A refresh leaves the old page's Plex transcode running. Plex keeps treating this browser as busy with that item, so a new stream of the
+    same episode would not start until another episode replaced it. Stop it when the page goes away, and again before restoring. */
+ const plexLiveSessionKey='brycky-plex-live-transcode';
+ function plexStopUrl(saved){const url=plexUrl(saved.server,'/video/:/transcode/universal/stop',saved.token);url.searchParams.set('session',saved.session);return url;}
+ window.addEventListener('pagehide',()=>{if(!plexTranscodeSession||!connection)return;try{fetch(plexStopUrl({server:connection.server,token:connection.token,session:plexTranscodeSession}),{keepalive:true,headers:{Accept:'application/json'}}).catch(()=>{});}catch(ignore){}});
+ async function stopStalePlexTranscode(){
+  let saved=null;try{saved=JSON.parse(sessionStorage.getItem(plexLiveSessionKey)||'null');sessionStorage.removeItem(plexLiveSessionKey);}catch(ignore){}
+  if(!saved?.session||!saved.server||saved.session===plexTranscodeSession)return;
+  try{await fetchWithTimeout(plexStopUrl(saved),{},3000);}catch(ignore){}
+ }
  async function restorePlexView(){
   if(viewRestored)return;viewRestored=true;
+  await stopStalePlexTranscode();
   if(!plexTabActive())return;
   const {playing,detail,scrollY}=viewState;
   if(playing?.ratingKey||playing?.key)await playPlexItem(playing,{broadcast:false,autoplay:!!playing.wasPlaying,startAt:Number(playing.time)||0,keepCollapsed:true});
@@ -4872,6 +4883,7 @@ applyPreferences();
   const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
   /* Every stream receives a fresh session. stopPlexPlayback has already retired the previous one. */
   plexTranscodeSession=clientId()+'-'+Date.now().toString(36)+'-'+streamRequest;
+  try{sessionStorage.setItem(plexLiveSessionKey,JSON.stringify({session:plexTranscodeSession,server:connection.server,token:connection.token}));}catch(ignore){}
   /* Always ask Plex for the stream from the start and seek the player to the resume point, the same way scrubbing works.
      Passing the resume point as Plex's own offset produced a stream that could not play after a refresh, and its timestamps restarted at 0. */
   const seekTo=Math.max(0,Number(offset)||0);
