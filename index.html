@@ -1263,6 +1263,37 @@ html::-webkit-scrollbar-thumb{background:#626873!important;border:2px solid #101
   padding:8px 10px!important;
  }
 }
+
+/* Plex launch area */
+.plex-content{max-width:1180px;margin:24px auto 36px;padding:0 clamp(12px,2.2vw,30px)}
+.plex-shell{position:relative;overflow:hidden;background:linear-gradient(145deg,#171a20 0%,#101216 62%,#0c0e12 100%);border:1px solid #343943;border-top:2px solid var(--gt-red);box-shadow:0 14px 38px #0007}
+.plex-shell:before{content:"";position:absolute;top:0;left:0;width:110px;height:2px;background:var(--gt-gradient,linear-gradient(90deg,var(--gt-red),var(--gt-orange)))}
+.plex-hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.75fr);gap:28px;align-items:center;padding:clamp(22px,4vw,42px)}
+.plex-kicker{font-size:9px;font-weight:900;letter-spacing:.2em;color:var(--gt-orange)}
+.plex-title{margin:9px 0 8px;font-size:clamp(27px,4vw,42px);font-weight:850;letter-spacing:-.045em;color:#f5f6f8}
+.plex-copy{max-width:620px;color:#aeb5bf;font-size:13px;line-height:1.7}
+.plex-launch{display:inline-flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;padding:13px 18px;background:var(--gt-red);border:1px solid var(--gt-red);border-radius:3px;color:#fff;text-decoration:none;font-size:10px;font-weight:950;letter-spacing:.12em;box-shadow:0 7px 22px color-mix(in srgb,var(--gt-red) 22%,transparent);transition:transform .15s,filter .15s}
+.plex-launch:hover{transform:translateY(-1px);filter:brightness(1.12)}
+.plex-launch-mark{font-size:17px;line-height:1}
+.plex-side-mark{display:grid;place-items:center;min-height:190px;border:1px solid #303640;background:radial-gradient(ellipse at center,#292d35 0%,#15181e 58%,#101216 100%);position:relative}
+.plex-side-mark:before,.plex-side-mark:after{content:"";position:absolute;width:72%;height:1px;background:linear-gradient(90deg,transparent,var(--gt-red),transparent)}
+.plex-side-mark:before{top:28%}.plex-side-mark:after{bottom:28%}
+.plex-wordmark{font-size:clamp(28px,5vw,48px);font-weight:900;letter-spacing:.13em;color:#f4f5f7;text-shadow:0 4px 20px #000}
+.plex-wordmark span{color:#e5a43d}
+.plex-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #30343c;background:#0d0f13}
+.plex-feature{padding:17px 19px;border-right:1px solid #30343c}
+.plex-feature:last-child{border-right:0}
+.plex-feature b{display:block;margin-bottom:6px;color:#f0f2f5;font-size:10px;letter-spacing:.1em}
+.plex-feature p{margin:0;color:#929aa6;font-size:11px;line-height:1.55}
+.plex-footnote{padding:13px 19px;border-top:1px solid #292d35;color:#838c98;font-size:10px;line-height:1.6}
+body.plex-mode main{padding-top:8px}
+body.plex-mode .app-tabs-actions{display:none}
+body[data-theme="light"] .plex-shell{background:linear-gradient(145deg,#fff,#f1f3f6);border-color:#d6dbe2}
+body[data-theme="light"] .plex-title,body[data-theme="light"] .plex-wordmark,body[data-theme="light"] .plex-feature b{color:#20252c}
+body[data-theme="light"] .plex-copy,body[data-theme="light"] .plex-feature p,body[data-theme="light"] .plex-footnote{color:#596474}
+body[data-theme="light"] .plex-side-mark{background:radial-gradient(ellipse at center,#fff 0%,#e8ecf1 70%)}
+body[data-theme="light"] .plex-features{background:#f6f7f9}
+@media(max-width:720px){.plex-hero{grid-template-columns:1fr;gap:18px;padding:22px 17px}.plex-side-mark{min-height:115px}.plex-features{grid-template-columns:1fr}.plex-feature{border-right:0;border-bottom:1px solid #30343c;padding:13px 16px}.plex-feature:last-child{border-bottom:0}.plex-footnote{padding:12px 16px}}
 </style></head>
 <body>
 <header>
@@ -1281,6 +1312,7 @@ html::-webkit-scrollbar-thumb{background:#626873!important;border:2px solid #101
  <div class="app-tabs-left">
   <button type="button" class="app-tab selected" id="tabGtRace" role="tab" aria-selected="true" aria-controls="gtRaceContent" data-tab="gt"><span class="app-tab-icon">🏁</span> GT RACE CONTROL</button>
   <button type="button" class="app-tab" id="tabYoutube" role="tab" aria-selected="false" aria-controls="youtubeContent" data-tab="youtube"><span class="app-tab-icon">▶</span> YOUTUBE</button>
+  <button type="button" class="app-tab" id="tabPlex" role="tab" aria-selected="false" aria-controls="plexContent" data-tab="plex"><span class="app-tab-icon">▣</span> PLEX</button>
 
  </div>
  <div class="app-tabs-actions">
@@ -1371,6 +1403,25 @@ html::-webkit-scrollbar-thumb{background:#626873!important;border:2px solid #101
   
   <div class="youtube-search-status" id="youtubeSearchStatus" role="status"></div>
    <div class="youtube-search-results" id="youtubeSearchResults"></div>
+ </section>
+ <section id="plexContent" class="plex-content" hidden aria-label="Plex">
+  <div class="plex-shell">
+   <div class="plex-hero">
+    <div>
+     <div class="plex-kicker">YOUR PRIVATE MEDIA LIBRARY</div>
+     <h1 class="plex-title">Movie night, on your terms.</h1>
+     <p class="plex-copy">Open your Plex library and watch together using Plex's own Watch Together feature. You and Brynna can sign in with your separate Plex accounts and keep your libraries, profiles, and playback controls exactly as Plex designed them.</p>
+     <a class="plex-launch" href="https://app.plex.tv/desktop" target="_blank" rel="noopener noreferrer"><span>OPEN PLEX</span><span class="plex-launch-mark" aria-hidden="true">↗</span></a>
+    </div>
+    <div class="plex-side-mark" aria-hidden="true"><div class="plex-wordmark">PLE<span>X</span></div></div>
+   </div>
+   <div class="plex-features">
+    <div class="plex-feature"><b>YOUR EXISTING ACCOUNTS</b><p>Sign in to Plex as yourself. Brynna signs in with her own account that has access to your shared server.</p></div>
+    <div class="plex-feature"><b>NATIVE WATCH TOGETHER</b><p>Start a Watch Together session from Plex. Playback sync and invitations stay managed by Plex.</p></div>
+    <div class="plex-feature"><b>BRYCKY STAYS HERE</b><p>Plex opens in a separate browser tab, so this dashboard remains open whenever you want to come back.</p></div>
+   </div>
+   <div class="plex-footnote">Plex Web is opened separately rather than embedded in this page. This keeps Plex sign-in, playback, and Watch Together working in their supported environment. If Plex asks you to sign in, use your normal Plex account.</div>
+  </div>
  </section>
   <div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
@@ -2648,27 +2699,32 @@ applyPreferences();
 })();
 
 /* App tab switching. The broadcast player stays mounted so the active Watch Party
-   and YouTube iframe survive navigation between the two sections. */
+   and YouTube iframe survive navigation between sections. */
 (function initAppTabs(){
  const tabs=[...document.querySelectorAll('.app-tab')];
  const gtTop=document.getElementById('gtRaceContent');
  const gtTail=document.getElementById('gtRaceTail');
  const youtube=document.getElementById('youtubeContent');
+ const plex=document.getElementById('plexContent');
  const broadcast=document.getElementById('broadcastLayout');
  const headerStatus=document.getElementById('headerStatus');
  function activate(tab){
   const isYoutube=tab==='youtube';
+  const isPlex=tab==='plex';
   tabs.forEach(button=>{
    const active=button.dataset.tab===tab;
    button.classList.toggle('selected',active);
    button.setAttribute('aria-selected',String(active));
   });
-  gtTop.hidden=isYoutube;
-  gtTail.hidden=isYoutube;
+  gtTop.hidden=isYoutube||isPlex;
+  gtTail.hidden=isYoutube||isPlex;
   youtube.hidden=!isYoutube;
-  headerStatus.hidden=isYoutube;
+  plex.hidden=!isPlex;
+  broadcast.hidden=isPlex;
+  headerStatus.hidden=isYoutube||isPlex;
   broadcast.classList.toggle('youtube-mode',isYoutube);
-  document.title=isYoutube?'YouTube | Brycky Secret Club':'GT Race Control | Brycky Secret Club';
+  document.body.classList.toggle('plex-mode',isPlex);
+  document.title=isYoutube?'YouTube | Brycky Secret Club':isPlex?'Plex | Brycky Secret Club':'GT Race Control | Brycky Secret Club';
   try{sessionStorage.setItem('brycky-active-tab',tab);}catch(ignore){}
  }
  tabs.forEach(button=>button.addEventListener('click',()=>activate(button.dataset.tab)));
@@ -2676,7 +2732,7 @@ applyPreferences();
  document.getElementById('youtubeTabLoad').addEventListener('click',()=>loadYouTubeVideo(tabUrl.value));
  tabUrl.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loadYouTubeVideo(tabUrl.value);}});
  let initial='gt';
- try{if(sessionStorage.getItem('brycky-active-tab')==='youtube')initial='youtube';}catch(ignore){}
+ try{const saved=sessionStorage.getItem('brycky-active-tab');if(saved==='youtube'||saved==='plex')initial=saved;}catch(ignore){}
  activate(initial);
 })();
 
