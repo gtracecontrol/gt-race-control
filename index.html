@@ -2006,6 +2006,7 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 @media(max-width:700px){.plex-now-playing-summary,.plex-detail-hero-episode .plex-detail-summary{font-size:15px!important}.plex-current-episode strong{font-size:18px!important}.plex-current-episode p,.plex-now-playing-details .plex-episode-copy small{font-size:13px!important}.plex-now-playing-details .plex-episode-copy strong{font-size:16px!important}.plex-now-playing-details .plex-episode-row{grid-template-columns:88px minmax(0,1fr)!important}}
 /* Watched/in-progress badges on poster cards are absolutely positioned: anchor them to the card, not the page. */
 .plex-media-card{position:relative}
+.plex-now-playing-details>.plex-current-episode:first-child{margin:0 0 22px}
 /* Ratings row and cast strip from Plex metadata */
 .plex-ratings-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:2px 0 14px}
 .plex-rating-chip{display:inline-flex;align-items:center;gap:7px;font-size:clamp(14px,1vw,17px);font-weight:800;color:#f2f4f7}
@@ -4273,8 +4274,14 @@ applyPreferences();
   if(sequence!==plexNowPlayingSequence)return;
   const oldPanel=$('plexNowPlayingDetails');if(oldPanel)oldPanel.remove();
   const primary=show||item;
+  /* The episode being watched leads; the general show info follows. */
+  if(isEpisode){
+   const current=document.createElement('div');current.className='plex-current-episode';
+   const currentTitle=document.createElement('strong');currentTitle.textContent='NOW PLAYING  ·  '+String(item.parentIndex||1)+' × '+String(item.index||1)+'  ·  '+(item.title||'Untitled episode');current.appendChild(currentTitle);
+   const currentDescription=document.createElement('p');currentDescription.textContent=item.summary||'';current.appendChild(currentDescription);panel.appendChild(current);
+  }
   const heading=document.createElement('div');heading.className='plex-now-playing-heading';
-  const label=document.createElement('span');label.textContent=isEpisode?'NOW PLAYING · SERIES DETAILS':'NOW PLAYING · TITLE DETAILS';heading.appendChild(label);
+  const label=document.createElement('span');label.textContent=isEpisode?'SERIES DETAILS':'NOW PLAYING · TITLE DETAILS';heading.appendChild(label);
   const title=document.createElement('h2');
   if(isEpisode&&item.grandparentRatingKey){const showLink=document.createElement('button');showLink.type='button';showLink.className='plex-series-title-link plex-now-playing-series-link';showLink.textContent=primary.title||item.grandparentTitle||'Series';showLink.title='View all seasons and episodes';showLink.addEventListener('click',async()=>{await showPlexDetail({type:'show',title:item.grandparentTitle||primary.title,ratingKey:item.grandparentRatingKey,key:item.grandparentKey,thumb:item.grandparentThumb,year:item.grandparentYear,librarySectionID:item.librarySectionID});$('plexContent')?.scrollIntoView({behavior:'smooth',block:'start'});});title.appendChild(showLink);}
   else title.textContent=primary.title||item.title||'Now Playing';
@@ -4287,9 +4294,6 @@ applyPreferences();
   const genres=Array.isArray(primary.Genre)?primary.Genre:[];if(genres.length){const chips=document.createElement('div');chips.className='plex-detail-genres';genres.forEach(g=>{const chip=document.createElement('span');chip.textContent=g.tag||g;chips.appendChild(chip);});panel.appendChild(chips);}
   {const cast=plexCastRow(primary);if(cast)panel.appendChild(cast);}
   if(isEpisode){
-   const current=document.createElement('div');current.className='plex-current-episode';
-   const currentTitle=document.createElement('strong');currentTitle.textContent='CURRENT EPISODE  ·  '+String(item.parentIndex||1)+' × '+String(item.index||1)+'  ·  '+(item.title||'Untitled episode');current.appendChild(currentTitle);
-   const currentDescription=document.createElement('p');currentDescription.textContent=item.summary||'';current.appendChild(currentDescription);panel.appendChild(current);
    if(episodes.length){
     const grouped=new Map();episodes.forEach(ep=>{const n=Number(ep.parentIndex)||0;if(!grouped.has(n))grouped.set(n,[]);grouped.get(n).push(ep);});
     const tabs=document.createElement('div');tabs.className='plex-season-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Show seasons');
