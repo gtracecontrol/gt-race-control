@@ -3427,14 +3427,17 @@ applyPreferences();
   if(type==='episode'){const actions=document.createElement('div');actions.className='plex-episode-detail-actions';const play=document.createElement('button');play.type='button';play.className='plex-detail-action';play.textContent='▶ PLAY EPISODE';play.addEventListener('click',()=>playPlexItem(item));actions.appendChild(play);const state=plexWatchedState(item);const label=document.createElement('span');label.className='plex-episode-state '+state.className;label.textContent=state.label;actions.appendChild(label);info.appendChild(actions);}
   hero.appendChild(info);return hero;
  }
+ let plexGlobalResultsWasHidden=true;
  async function showPlexDetail(item){
   const detail=$('plexDetailView'),homeRows=$('plexHomeRows'),globalResults=$('plexGlobalResults');
+  plexGlobalResultsWasHidden=globalResults.hidden;
+  $('plexHomeArea').hidden=false;
   setStatus('Loading '+(item.title||'title')+' details…');
   const key=itemKey(item);let full=item;
   if(key){try{const response=await plexRequest(key+'?includeGuids=1');full=rows(response)[0]||item;}catch(error){console.warn('Could not load full Plex metadata:',error);}}
   homeRows.hidden=true;globalResults.hidden=true;detail.hidden=false;detail.replaceChildren();
   const toolbar=document.createElement('div');toolbar.className='plex-detail-toolbar';
-  const back=document.createElement('button');back.type='button';back.className='plex-detail-back';back.textContent='← BACK TO HOME';back.addEventListener('click',()=>{detail.hidden=true;homeRows.hidden=false;globalResults.hidden=false;});toolbar.appendChild(back);
+  const back=document.createElement('button');back.type='button';back.className='plex-detail-back';back.textContent='← BACK TO HOME';back.addEventListener('click',()=>{detail.hidden=true;homeRows.hidden=false;globalResults.hidden=plexGlobalResultsWasHidden;});toolbar.appendChild(back);
   const label=document.createElement('span');label.className='plex-detail-kicker';label.textContent='PLEX LIBRARY';toolbar.appendChild(label);detail.appendChild(toolbar);
   const type=String(full.type||item.type||'').toLowerCase();
   detail.appendChild(plexDetailHero(full,type==='episode'?'episode':'show'));
