@@ -4697,9 +4697,10 @@ applyPreferences();
   const match=plexProfiles.find(p=>ids.includes(String(p.id)))||(active?.uuid&&plexProfiles.find(p=>p.uuid&&p.uuid===active.uuid))||(name&&plexProfiles.find(p=>p.name.toLowerCase()===name))||null;
   const selected=match||{id:'',name:active?.name||'CURRENT PROFILE',thumb:''};
   lastProfileValue=String(selected.id||'');
-  $('plexProfileCurrentAvatar').replaceWith(makeProfileAvatar(selected,plexOwnerToken,true));
-  $('plexProfileCurrentAvatar').id='plexProfileCurrentAvatar';
-  $('plexProfileCurrentName').textContent=selected.name;
+  const oldAvatar=$('plexProfileCurrentAvatar'),newAvatar=makeProfileAvatar(selected,plexOwnerToken,true);
+  newAvatar.id='plexProfileCurrentAvatar';
+  if(oldAvatar)oldAvatar.replaceWith(newAvatar);else current.prepend(newAvatar);
+  const currentName=$('plexProfileCurrentName');if(currentName)currentName.textContent=selected.name;
   menu.replaceChildren();
   plexProfiles.forEach(profile=>{
    const option=document.createElement('button');option.type='button';option.className='plex-profile-option';option.dataset.profileId=profile.id;option.setAttribute('role','option');option.setAttribute('aria-selected',String(String(profile.id)===lastProfileValue));
