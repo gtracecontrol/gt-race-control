@@ -3442,9 +3442,18 @@ loadArchiveVideos();
 const PARTY_MAX_MEMBERS=4;
 const PARTY_CONFIG=window.GTWC_PARTY_CONFIG||{};
 let partyClient=null,partyUser=null,partyChannel=null,partyRoomCode='',partyIsHost=false,partyHostId='',partyApplyingRemote=false,partySyncTimer=null,partyLastSnapshot=null;
-let partyPositionTimer=null,partyRemotePosition=null,partyLastAutoSyncAt=0,partyAutoSyncEnabled=true,partyCorrectionVideo=null;
+let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,partyUserIntentAt=0;
+['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{partyUserIntentAt=performance.now();},{capture:true,passive:true}));
+/* Sync engine state. Drift is always measured against the host. Small drift is closed by nudging the playback
+   speed (inaudible, no rebuffer); only drift over 2s seeks, and the seek aims ahead by the time this viewer's
+   player needs to buffer after a seek ("lead"), which is learned from how each seek lands. */
+const PARTY_SEEK_DRIFT=2.0,PARTY_NUDGE_START=0.25,PARTY_NUDGE_STOP=0.08,PARTY_IN_SYNC=0.2;
+let partyNudge={target:null,rate:1,active:false,coarse:false,triedFine:false},partyLatency=0.08,partyPingSent=null,partyLastPingAt=0;
+let partySeekLead={youtube:0.6,plex:1.0},partyPendingLeadCheck=null,partyLastCorrectionSeek=0,partyOverCount=0,partyGuestPositions={},partyReadoutFlash=null,partyLastPositionSent=0;
 function partyResetCorrectionRate(){
- if(partyCorrectionVideo){try{partyCorrectionVideo.playbackRate=1;}catch(ignore){}partyCorrectionVideo=null;}
+ const nudge=partyNudge;partyNudge={target:null,rate:1,active:false,coarse:nudge.coarse,triedFine:nudge.triedFine};
+ if(!nudge.target||nudge.rate===1)return;
+ try{if(nudge.target==='youtube'){if(ytPlayer&&ytPlayer.getPlaybackRate?.()!==1)ytPlayer.setPlaybackRate(1);}else if(nudge.target.isConnected)nudge.target.playbackRate=1;}catch(ignore){}
 }
 /* Watch Party membership survives a refresh: the room is kept per browser tab and rejoined on load. While
    rejoining, this viewer sends nothing (its player just restarted) until it has taken the room's playback. */
@@ -3995,66 +4004,162 @@ function partySendEmote(emoji){
  partyShowEmote(emoji);
  partyChannel.send({type:'broadcast',event:'party',payload:{type:'emote',emoji,hostId:partyUser.id,at:Date.now()}});
 }
-function partyLocalTime(snapshot=partyCurrentSnapshot()){
- return Math.max(0,Number(snapshot.time)||0);
+/* YouTube's iframe API answers getCurrentTime from a value it refreshes a few times a second, so a bare reading
+   can be up to ~0.25s old. Extrapolate from when it was refreshed while playing. */
+function partyYouTubeNow(){
+ if(!ytPlayer)return 0;
+ let time=0;try{time=Number(ytPlayer.getCurrentTime())||0;}catch(ignore){return 0;}
+ try{
+  const info=ytPlayer.playerInfo,updated=Number(info?.currentTimeLastUpdated_);
+  if(ytPlayer.getPlayerState()===1&&Number.isFinite(updated)&&Number(info.currentTime)===time){
+   const age=Date.now()/1000-updated;if(age>0&&age<1)time+=age*(Number(ytPlayer.getPlaybackRate?.())||1);
+  }
+ }catch(ignore){}
+ return time;
+}
+function partySameTitle(a,b){return !!(a&&b&&a.source===b.source&&((a.source==='plex'&&a.plexKey&&a.plexKey===b.plexKey)||(a.source==='youtube'&&a.videoId&&a.videoId===b.videoId)));}
+/* The host's playhead right now: its last report plus the time since it arrived plus one-way network delay. */
+function partyHostNow(position=partyRemotePosition){
+ if(!position)return 0;
+ let time=Number(position.time)||0;
+ if(position.state===1)time+=((performance.now()-(position._rx||performance.now()))/1000+partyLatency)*(Number(position.rate)||1);
+ return Math.max(0,time);
 }
 function partyFormatDrift(seconds){
- const amount=Math.abs(seconds),whole=Math.floor(amount),tenths=Math.floor((amount-whole)*10);
- return whole<10?whole+'.'+tenths+'s':whole+'s';
+ const amount=Math.abs(seconds);
+ return (amount<10?amount.toFixed(1):Math.round(amount))+'s '+(seconds>0?'ahead':'behind');
 }
-function partyUpdateSyncReadout(){
- const value=partyEl('partyDesyncValue'),detail=partyEl('partyDesyncDetail');
- if(!value||!detail)return;
- if(!partyChannel){partyResetCorrectionRate();value.textContent='Not in a party';detail.textContent='Join a Watch Party to compare playback.';return;}
- if(partyIsHost){partyResetCorrectionRate();value.textContent='Host';detail.textContent='The host sets the shared playback position.';return;}
- if(!partyRemotePosition){partyResetCorrectionRate();value.textContent=partyMembers().length>1?'Measuring…':'Waiting for another viewer';detail.textContent='Waiting for the host playback position.';return;}
- const remoteTime=partyTargetTime(partyRemotePosition),local=partyLocalTime(),drift=local-remoteTime,amount=Math.abs(drift);
- if(amount<0.35){value.textContent='In sync';detail.textContent='Playback is lined up with the host.';}
- else {value.textContent=amount.toFixed(1)+'s '+(drift>0?'ahead':'behind');detail.textContent='Correcting smoothly toward the host.';}
- if(!partyAutoSyncEnabled||partyRemotePosition.state!==1){partyResetCorrectionRate();return;}
- const localSnapshot=partyCurrentSnapshot();
- const sameTitle=localSnapshot.source===partyRemotePosition.source&&((localSnapshot.source==='plex'&&localSnapshot.plexKey===partyRemotePosition.plexKey)||(localSnapshot.source==='youtube'&&localSnapshot.videoId===partyRemotePosition.videoId));
- if(!sameTitle){partyResetCorrectionRate();return;}
- if(localSnapshot.source==='plex'){
-  const video=document.getElementById('plexVideoPlayer');
-  if(!video||video.paused){partyResetCorrectionRate();return;}
-  if(amount<=6){
-   if(amount<0.35){partyResetCorrectionRate();return;}
-   if(partyCorrectionVideo&&partyCorrectionVideo!==video)partyResetCorrectionRate();
-   partyCorrectionVideo=video;
-   /* Ease back into alignment by changing playback speed slightly instead of seeking. */
-   const correction=Math.max(-0.10,Math.min(0.10,-drift*0.025));
-   try{video.playbackRate=1+correction;}catch(ignore){}
-   return;
+function partySetReadout(text,title){
+ const value=partyEl('partyDesyncValue'),detail=partyEl('partyDesyncDetail');if(!value)return;
+ if(partyReadoutFlash&&performance.now()<partyReadoutFlash.until){text=partyReadoutFlash.text;title=partyReadoutFlash.title||title;}
+ if(value.textContent!==text)value.textContent=text;
+ if(title!=null){if(detail&&detail.textContent!==title)detail.textContent=title;if(value.title!==title)value.title=title;}
+}
+function partyFlashReadout(text,title,ms=2500){partyReadoutFlash={text,title,until:performance.now()+ms};partySetReadout(text,title);}
+function partyPlexVideo(){return document.getElementById('plexVideoPlayer');}
+function partySetRate(source,rate){
+ rate=Math.round(rate*100)/100;
+ if(source==='plex'){const video=partyPlexVideo();if(!video)return;if(partyNudge.target&&partyNudge.target!==video)partyResetCorrectionRate();if(Math.abs(video.playbackRate-rate)>0.001)video.playbackRate=rate;partyNudge.target=video;partyNudge.rate=rate;return;}
+ if(!ytPlayer)return;
+ try{if(Math.abs((Number(ytPlayer.getPlaybackRate())||1)-rate)>0.001)ytPlayer.setPlaybackRate(rate);}catch(ignore){}
+ partyNudge.target='youtube';partyNudge.rate=rate;
+}
+/* Seek this viewer to the host, aiming ahead by the learned buffering time when the host is playing. */
+function partyHardSync(position,reason){
+ const local=partyCurrentSnapshot();if(!partySameTitle(local,position))return false;
+ const playing=position.state===1,lead=playing?(partySeekLead[local.source]||0):0,target=partyHostNow(position)+lead;
+ partyResetCorrectionRate();partyOverCount=0;partyLastCorrectionSeek=performance.now();
+ partyHoldRemote(6000);
+ try{
+  if(local.source==='plex'){
+   const video=partyPlexVideo();if(!video)return false;
+   const settle=()=>{video.removeEventListener('seeked',settle);video.removeEventListener('playing',settle);partySettleRemote();};
+   video.addEventListener('seeked',settle);video.addEventListener('playing',settle);
+   video.currentTime=Math.max(0,target-(window.bryckyPlexPtsShift?.()||0));
+   if(playing&&video.paused)video.play().catch(()=>{});else if(!playing&&!video.paused)video.pause();
+  }else{
+   ytPlayer.seekTo(target,true);
+   if(playing&&ytPlayer.getPlayerState()!==1)ytPlayer.playVideo();else if(!playing&&ytPlayer.getPlayerState()===1)ytPlayer.pauseVideo();
   }
+ }catch(ignore){partySettleRemote();return false;}
+ /* Check how the seek landed once playback has resumed, and adjust the lead for next time. */
+ partyPendingLeadCheck=playing?{source:local.source,at:performance.now(),reason}:null;
+ return true;
+}
+function partyLocalPlaying(source){
+ if(source==='plex'){const video=partyPlexVideo();return !!(video&&!video.paused&&!video.ended&&video.readyState>=3&&!video.seeking);}
+ try{return ytPlayer.getPlayerState()===1;}catch(ignore){return false;}
+}
+/* Runs every 500ms while in a party: measure, show, correct. Cheap: one player read and a text compare. */
+function partySyncTick(){
+ if(!partyChannel||!partyUser){partyResetCorrectionRate();partySetReadout('Not in a party','Join a Watch Party to compare playback.');return;}
+ const local=partyCurrentSnapshot(),others=partyMembers().length>1;
+ const hasTitle=local.source==='plex'?!!local.plexKey:!!local.videoId;
+ /* Report our position: the host every second (the timing reference), guests every 2s (for the host's readout). */
+ const now=performance.now();
+ if(others&&hasTitle&&!partyRejoining&&now-partyLastPositionSent>=(partyIsHost?950:1950)){
+  partyLastPositionSent=now;
+  partyChannel.send({type:'broadcast',event:'party',payload:{...local,type:'position',actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
+ }
+ if(partyIsHost&&others&&now-partyLastPingAt>15000)partyLastPingAt=now;
+ else if(!partyIsHost&&others&&partyHostId&&now-partyLastPingAt>15000){partyLastPingAt=now;partyPingSent={id:Math.random().toString(36).slice(2),at:now};partyChannel.send({type:'broadcast',event:'party',payload:{type:'ping',id:partyPingSent.id,from:partyUser.id,to:partyHostId}});}
+ if(partyIsHost){partyResetCorrectionRate();partyHostReadout(local,others);return;}
+ const position=partyRemotePosition;
+ if(!others){partyResetCorrectionRate();partySetReadout('Waiting for another viewer','Nobody else is in the room yet.');return;}
+ if(!position||now-position._rx>6000){partyResetCorrectionRate();partySetReadout('Measuring…','Waiting for the host\u2019s playback position.');return;}
+ if(!partySameTitle(local,position)){partyResetCorrectionRate();partySetReadout('Loading host\u2019s video…','You are not on the host\u2019s video yet.');return;}
+ const drift=(Number(local.time)||0)-partyHostNow(position),amount=Math.abs(drift),hostPlaying=position.state===1,localPlaying=partyLocalPlaying(local.source);
+ const busy=partyApplyingRemote||partyRejoining;
+ /* Learn the seek lead from where the last correction seek landed. */
+ if(partyPendingLeadCheck&&localPlaying&&hostPlaying&&!busy&&now-partyPendingLeadCheck.at>1200){
+  const src=partyPendingLeadCheck.source;partyPendingLeadCheck=null;
+  if(amount<4)partySeekLead[src]=Math.max(0,Math.min(4,partySeekLead[src]-drift*0.8));
+ }
+ if(!hostPlaying){
   partyResetCorrectionRate();
-  if(Date.now()-partyLastAutoSyncAt>12000){partyLastAutoSyncAt=Date.now();partyApplyPlayback({...partyRemotePosition,type:'snapshot'});}
+  if(position.state!==2){partySetReadout('Host is loading…','The host\u2019s player is buffering.');return;}
+  if(local.state===1)partySetReadout('Host is paused','The host is paused. Sync Now to match.');
+  else partySetReadout(amount<PARTY_IN_SYNC?'In sync · paused':partyFormatDrift(drift)+' · paused','Both paused.');
   return;
  }
- partyResetCorrectionRate();
- /* YouTube exposes coarse playback-rate steps, so avoid speed jumps. Only seek for a clearly
-    noticeable offset and keep a longer cooldown to prevent repeated buffering/seek cycles. */
- if(amount>4.5&&Date.now()-partyLastAutoSyncAt>12000){partyLastAutoSyncAt=Date.now();partyApplyPlayback({...partyRemotePosition,type:'snapshot'});}
+ if(!localPlaying){partyResetCorrectionRate();partySetReadout(local.state===2?'Paused · host playing':'Buffering…',local.state===2?'The host is playing. Press Sync Now to catch up.':'Your player is loading.');return;}
+ const label=amount<PARTY_IN_SYNC?'In sync':partyFormatDrift(drift);
+ if(!partyAutoSyncEnabled||busy){partyResetCorrectionRate();partySetReadout(label,partyAutoSyncEnabled?'Applying the last sync…':'Auto-sync is off. Press Sync Now to line up with the host.');return;}
+ /* Large drift: seek, but only after it has held for two readings, and not again until the last seek has settled. */
+ if(amount>PARTY_SEEK_DRIFT){
+  partyOverCount++;
+  if((partyOverCount>=2||amount>5)&&now-partyLastCorrectionSeek>4000){partyHardSync(position,'auto');partySetReadout(label,'Jumping to the host\u2019s position.');return;}
+  partySetReadout(label,'Catching up with the host.');
+ }else partyOverCount=0;
+ /* Small drift: speed up or slow down a few percent until within 0.08s (hysteresis avoids flapping). */
+ if(!partyNudge.active&&amount>PARTY_NUDGE_START)partyNudge.active=true;
+ if(partyNudge.active&&amount<PARTY_NUDGE_STOP){partyResetCorrectionRate();partySetReadout(label,'Lined up with the host.');return;}
+ if(!partyNudge.active){partySetReadout(label,'Lined up with the host.');return;}
+ const base=Number(position.rate)||1,direction=drift>0?-1:1;
+ if(local.source==='plex'){
+  partySetRate('plex',base*(1+direction*Math.min(0.12,0.04+amount*0.08)));
+ }else{
+  /* YouTube may only allow its preset speeds. Try a fine step once; if it doesn't stick, use 0.75x/1.25x for
+     drift over 0.7s and let anything smaller ride (it is already under the threshold people notice). */
+  const fine=base*(1+direction*(amount>0.6?0.10:0.05));
+  if(!partyNudge.coarse){
+   partySetRate('youtube',fine);
+   if(partyNudge.triedFine){let actual=1;try{actual=Number(ytPlayer.getPlaybackRate())||1;}catch(ignore){}if(Math.abs(actual-fine)>0.01)partyNudge.coarse=true;}
+   partyNudge.triedFine=true;
+  }else if(amount>0.7)partySetRate('youtube',base*(direction>0?1.25:0.75));
+  else partyResetCorrectionRate();
+ }
+ partySetReadout(label,(drift>0?'Slowing down slightly':'Speeding up slightly')+' to line up with the host.');
+}
+/* Host view: the furthest-out guest, from their 2s reports, compared with the host's own playhead. */
+function partyHostReadout(local,others){
+ if(!others){partySetReadout('Host · alone','You are the host. Invite friends to start syncing.');return;}
+ const now=performance.now(),members=partyMembers();let worst=null;
+ members.forEach(member=>{
+  if(member.user_id===partyUser.id)return;
+  const position=partyGuestPositions[member.user_id];if(!position||now-position._rx>8000||!partySameTitle(local,position))return;
+  const drift=partyHostNow(position)-(Number(local.time)||0);
+  if(!worst||Math.abs(drift)>Math.abs(worst.drift))worst={drift,name:member.name};
+ });
+ if(!worst){partySetReadout('Host','Waiting for guests to report their position.');return;}
+ if(Math.abs(worst.drift)<PARTY_IN_SYNC)partySetReadout('Host · all in sync','Everyone is within '+PARTY_IN_SYNC+'s of you.');
+ else partySetReadout('Host · '+worst.name+' '+partyFormatDrift(worst.drift),'Guests correct themselves automatically. Sync Now snaps everyone to you.');
 }
 function partyStartPositionMonitor(){
  if(partyPositionTimer)clearInterval(partyPositionTimer);
- partyRemotePosition=null;partyLastAutoSyncAt=0;
- partyPositionTimer=setInterval(()=>{
-  if(!partyChannel||!partyUser||partyRejoining||partyApplyingRemote)return;
-  const snapshot=partyCurrentSnapshot();
-  if((snapshot.source==='plex'&&!snapshot.plexKey)||(snapshot.source==='youtube'&&!snapshot.videoId))return;
-  partyChannel.send({type:'broadcast',event:'party',payload:{...snapshot,type:'position',actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
-  partyUpdateSyncReadout();
- },1500);
+ partyRemotePosition=null;partyGuestPositions={};partyOverCount=0;partyLastPositionSent=0;partyLastPingAt=0;
+ partyPositionTimer=setInterval(partySyncTick,500);
 }
+function partyUpdateSyncReadout(){partySyncTick();}
 function partyCurrentSnapshot(){
  const plex=window.bryckyPlexState,plexVideo=document.getElementById('plexVideoPlayer');
- if(plex?.key&&plexVideo)return {type:'snapshot',source:'plex',plexKey:plex.key,serverId:plex.serverId||'',title:plex.title||'Plex video',time:Number(window.bryckyPlexMediaTime?window.bryckyPlexMediaTime(plexVideo):plexVideo.currentTime)||0,state:plexVideo.paused?2:1};
+ if(plex?.key&&plexVideo)return {type:'snapshot',source:'plex',plexKey:plex.key,serverId:plex.serverId||'',title:plex.title||'Plex video',time:Number(window.bryckyPlexMediaTime?window.bryckyPlexMediaTime(plexVideo):plexVideo.currentTime)||0,state:plexVideo.paused?2:1,rate:partyNudge.target===plexVideo?1:(Number(plexVideo.playbackRate)||1)};
  let videoId=pendingVideoId;
  if(ytPlayer&&typeof ytPlayer.getVideoData==='function'){try{videoId=ytPlayer.getVideoData()?.video_id||videoId;}catch(ignore){}}
  let time=0,state=0;
- if(ytPlayer){try{time=ytPlayer.getCurrentTime()||0;state=ytPlayer.getPlayerState();}catch(ignore){}}
- return {type:'snapshot',source:'youtube',videoId:videoId||'',time,state};
+ let rate=1;
+ if(ytPlayer){try{time=partyYouTubeNow();state=ytPlayer.getPlayerState();rate=partyNudge.target==='youtube'?1:(Number(ytPlayer.getPlaybackRate?.())||1);}catch(ignore){}}
+ return {type:'snapshot',source:'youtube',videoId:videoId||'',time,state,rate};
 }
 /* Where the sender's playhead is now: a playing snapshot keeps moving while we load or buffer. Uses the local
    receive time, so clock differences between computers don't matter. */
@@ -4076,8 +4181,17 @@ function partyWaitForPlexVideo(key,timeoutMs){
   check();
  });
 }
+/* How far off before a received command seeks us. A play/pause from another viewer carries their playhead,
+   which can be a second or two behind while they load: only a big gap is worth a rebuffering seek then.
+   Small differences are left to the smooth correction in partySyncTick. */
+function partySeekThreshold(payload){
+ if(payload.force)return 0.2;
+ if(payload.type==='control')return payload.control==='seek'?1.0:2.5;
+ return 1.0;
+}
 function partyApplyPlayback(payload){
  if(!partyChannel||!payload)return;partyLastSnapshot=payload;
+ const threshold=partySeekThreshold(payload);
  if(payload.source==='plex'){
   if(!payload.plexKey)return;
   const localServer=window.bryckyPlexState?.serverId||'';
@@ -4092,7 +4206,7 @@ function partyApplyPlayback(payload){
    try{
     const target=partyTargetTime(payload),shift=window.bryckyPlexPtsShift?.()||0,now=(Number(video.currentTime)||0)+shift;
     let acted=false;
-    if(Math.abs(now-target)>1.4){video.currentTime=Math.max(0,target-shift);acted=true;}
+    if(Math.abs(now-target)>threshold){const lead=payload.state===1?partySeekLead.plex:0;partyResetCorrectionRate();video.currentTime=Math.max(0,target+lead-shift);acted=true;if(lead){partyPendingLeadCheck={source:'plex',at:performance.now()};partyLastCorrectionSeek=performance.now();}}
     if(payload.state===1&&video.paused){video.play().catch(()=>{settle();partyFeedback('The party is playing. Press play to catch up.');});acted=true;}
     else if(payload.state===2&&!video.paused){video.pause();acted=true;}
     if(!acted)settle();
@@ -4118,8 +4232,8 @@ function partyApplyPlayback(payload){
   return;
  }
  partyPendingYtSync=null;
- try{const current=ytPlayer.getCurrentTime()||0,target=partyTargetTime(payload),state=ytPlayer.getPlayerState();
-  if(Math.abs(current-target)>1.4){partyHoldRemote(4000);ytPlayer.seekTo(target,true);}
+ try{const current=partyYouTubeNow(),target=partyTargetTime(payload),state=ytPlayer.getPlayerState();
+  if(Math.abs(current-target)>threshold){const lead=payload.state===1?partySeekLead.youtube:0;partyResetCorrectionRate();partyHoldRemote(4000);ytPlayer.seekTo(target+lead,true);if(lead){partyPendingLeadCheck={source:'youtube',at:performance.now()};partyLastCorrectionSeek=performance.now();}}
   if(payload.state===1&&state!==1){partyHoldRemote(4000);ytPlayer.playVideo();}
   else if(payload.state===2&&state!==2){partyHoldRemote(4000);ytPlayer.pauseVideo();}}catch(ignore){}
  partyFinishRejoin();
@@ -4131,9 +4245,9 @@ function partySyncResponder(requesterId){
  if(partyHostId&&partyHostId!==requesterId&&ids.includes(partyHostId))return partyHostId;
  return ids.sort()[0]||'';
 }
-function partyRequestSync(){
+function partyRequestSync(force=false){
  if(!partyChannel||!partyUser)return;
- partyChannel.send({type:'broadcast',event:'party',payload:{type:'sync-request',hostId:partyHostId,from:partyUser.id,rejoin:partyRejoining,at:Date.now()}});
+ partyChannel.send({type:'broadcast',event:'party',payload:{type:'sync-request',hostId:partyHostId,from:partyUser.id,rejoin:partyRejoining,force:!!force,at:Date.now()}});
 }
 function partyHandleMessage(payload){
  if(!payload)return;
@@ -4146,7 +4260,7 @@ function partyHandleMessage(payload){
   if(payload.from===partyUser.id||partySyncResponder(payload.from)!==partyUser.id)return;
   const snapshot=partyCurrentSnapshot();
   if(snapshot.source!=='plex'&&!snapshot.videoId)return;
-  partyChannel.send({type:'broadcast',event:'party',payload:{...snapshot,type:'snapshot',to:payload.from,actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
+  partyChannel.send({type:'broadcast',event:'party',payload:{...snapshot,type:'snapshot',to:payload.from,force:!!payload.force,actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
   return;
  }
  if(payload.type==='kick'&&payload.hostId===partyHostId&&payload.targetUserId===partyUser?.id){partyFeedback('The host removed you from this Watch Party.');partyLeave(false);return;}
@@ -4156,18 +4270,18 @@ function partyHandleMessage(payload){
  }
  if(payload.type==='position'&&payload.actorId&&payload.actorId!==partyUser?.id){
   /* The host is the single timing authority. Guests never chase one another's playheads. */
-  if(!partyIsHost&&partyHostId&&payload.actorId===partyHostId){
-   const local=partyCurrentSnapshot();
-   if(payload.source===local.source&&((payload.source==='plex'&&payload.plexKey===local.plexKey)||(payload.source==='youtube'&&payload.videoId===local.videoId))){
-    partyRemotePosition={...payload,_rx:performance.now()};
-    partyUpdateSyncReadout();
-   }
-  }
+  if(!partyIsHost&&partyHostId&&payload.actorId===partyHostId)partyRemotePosition=payload;
+  else if(partyIsHost)partyGuestPositions[payload.actorId]=payload;
+  return;
+ }
+ if(payload.type==='ping'){if(partyChannel&&payload.from)partyChannel.send({type:'broadcast',event:'party',payload:{type:'pong',id:payload.id,to:payload.from}});return;}
+ if(payload.type==='pong'){
+  if(partyPingSent&&payload.id===partyPingSent.id){const oneWay=(performance.now()-partyPingSent.at)/2000;partyPingSent=null;if(oneWay>0&&oneWay<1)partyLatency=Math.min(0.5,Math.max(0.02,partyLatency*0.5+oneWay*0.5));}
   return;
  }
  if(payload.type==='control'&&payload.actorId&&payload.actorId!==partyUser?.id){partyApplyPlayback(payload);return;}
  if(payload.type==='emote'&&typeof payload.emoji==='string'&&['🎉','❤️','😂','🔥','🏎️'].includes(payload.emoji)){partyShowEmote(payload.emoji);return;}
- if(['snapshot','tick','play','pause'].includes(payload.type))partyApplyPlayback(payload);
+ if(['snapshot','tick','play','pause'].includes(payload.type)){partyApplyPlayback(payload);if(payload.force&&!partyIsHost)partyFlashReadout('Synced','Lined up with the host.');}
 }
 let ytLastState=null,ytBufferStartTime=0;
 function onYouTubeStateChange(event){
@@ -4279,7 +4393,7 @@ async function partyJoin(){
 async function partyLeave(resetFeedback=true){
  if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
  if(partyPositionTimer){clearInterval(partyPositionTimer);partyPositionTimer=null;}
- partyRemotePosition=null;partyResetCorrectionRate();partyUpdateSyncReadout();
+ partyRemotePosition=null;partyGuestPositions={};partyPendingLeadCheck=null;partyResetCorrectionRate();
  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;
  partyClearSession();
  /* removeChannel, not unsubscribe: supabase-js reuses a still-registered channel for the same topic, so
@@ -4291,6 +4405,7 @@ async function partyLeave(resetFeedback=true){
  partyEl('partyAvatars').innerHTML='';
  partyEl('partyEmoteToggle').disabled=true;partyEl('partyEmotePicker').hidden=true;
  if(resetFeedback)partyFeedback('You left the party.');
+ partySyncTick();
 }
 const partyDialog=partyEl('partyBackdrop').querySelector('.party-dialog');
 partyDialog.insertBefore(partyEl('partyActions'),partyEl('partySocial'));
@@ -4309,13 +4424,24 @@ partyEl('partyCodeInput').addEventListener('input',event=>{event.target.value=ev
 partyEl('partyCopyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(partyRoomCode);partyFeedback('Room code copied. Send it to your friends.');}catch(ignore){partyFeedback('Room code: '+partyRoomCode);}});
 partyEl('partyLeaveButton').addEventListener('click',()=>partyLeave());
 partyEl('partySyncNow').addEventListener('click',()=>{
- if(!partyChannel){partyFeedback('Join a Watch Party before syncing.');return;}
- partyFeedback('Requesting the latest playback position…');
- partyRequestSync();
+ if(!partyChannel){partyFlashReadout('Join a party first','Join a Watch Party before syncing.');return;}
+ if(partyMembers().length<2){partyFlashReadout('Nobody to sync with','Nobody else is in the room yet.');return;}
+ /* Host: snap every guest to the host right now. */
+ if(partyIsHost){const snapshot=partyCurrentSnapshot();partySend({...snapshot,force:true});partyFlashReadout('Synced everyone','Every guest was moved to your position.');return;}
+ /* Guest: with a fresh host position, seek now; otherwise ask the host for one and apply it on arrival. */
+ const position=partyRemotePosition,local=partyCurrentSnapshot();
+ if(position&&performance.now()-position._rx<3000&&partySameTitle(local,position)){
+  const drift=(Number(local.time)||0)-partyHostNow(position);
+  if(Math.abs(drift)<0.15&&(position.state===1)===(local.state===1)){partyFlashReadout('Already in sync','You are within 0.15s of the host.');return;}
+  partyHardSync(position,'manual');partyFlashReadout('Synced','Jumped to the host’s position.');return;
+ }
+ partyFlashReadout('Syncing…','Asking the host for its position.',4000);
+ partyRequestSync(true);
 });
 partyEl('partyAutoSync').addEventListener('change',event=>{
  partyAutoSyncEnabled=!!event.target.checked;
- partyEl('partyDesyncDetail').textContent=partyAutoSyncEnabled?'Auto-sync is on. Drift over 2.5 seconds will be corrected.':'Auto-sync is off. Use Sync Now whenever you want.';
+ if(!partyAutoSyncEnabled)partyResetCorrectionRate();
+ partySyncTick();
 });
 partyUpdateSyncReadout();
 partyEl('partyCreateButton').disabled=true;partyEl('partyJoinButton').disabled=true;
@@ -5023,7 +5149,7 @@ applyPreferences();
  let plexPtsShift=0;
  function plexMediaTime(video){return (Number.isFinite(video?.currentTime)?video.currentTime:0)+plexPtsShift;}
  /* Watch parties exchange media time, not player time: each viewer's hls.js clock can be offset differently. */
- window.bryckyPlexMediaTime=plexMediaTime;window.bryckyPlexPtsShift=()=>plexPtsShift;
+ window.bryckyPlexMediaTime=video=>plexMediaTime(video)+(plexCueBase||0);window.bryckyPlexPtsShift=()=>plexPtsShift+(plexCueBase||0);
  let plexSubtitleRun=0,plexCueBase=0,plexCueExternal=false,plexCues=[],plexCueKey='',plexCueFrame=0,plexSubtitleStatus='Off',plexNativeCueTrack=null,plexNativeCueVideo=null,plexNativeCueMapKey='';
  function plexSelectedSubtitleTrack(){return plexSelectedSubtitleId===null?null:(plexPartStreams().find(track=>track.id===plexSelectedSubtitleId)||null);}
  function plexSubtitleMode(){
@@ -5727,7 +5853,11 @@ applyPreferences();
    video.addEventListener('ended',()=>{reportPlexTimeline('stopped');stopPlexTimeline();queueNextPlexEpisode(full);});
    video.addEventListener('play',wirePlexAudio);
    video.addEventListener('seeked',()=>reportPlexTimeline(video.paused?'paused':'playing'));
-   ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(partyChannel&&!partyApplyingRemote)partySendControl(eventName==='seeked'?'seek':eventName);}));
+   ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(!partyChannel||partyApplyingRemote)return;
+    /* hls.js seeks on its own (start position, skipping gaps). Only a seek a person just made goes to the party,
+       otherwise a guest's player still starting up would drag the host back. */
+    if(eventName==='seeked'&&performance.now()-partyUserIntentAt>4000)return;
+    partySendControl(eventName==='seeked'?'seek':eventName);}));
    video.addEventListener('error',()=>{const mediaError=video.error,reason=mediaError?({1:'aborted',2:'network error',3:'decode error',4:'unsupported media source'}[mediaError.code]||'unknown media error'):'unknown media error';setStatus('Plex playback failed: '+reason+'. Retry Play to create a fresh stream.',true);},{once:true});
    saveView({playing:{...slimPlexItem(full),time:startAt,wasPlaying:autoplay}});
    let lastViewSave=0;
