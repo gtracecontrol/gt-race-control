@@ -5283,9 +5283,12 @@ applyPreferences();
   gtTail.hidden=isYoutube||isPlex;
   youtube.hidden=!isYoutube;
   plex.hidden=!isPlex;
-  const home=document.getElementById('broadcastHome');
-  if(isPlex){const connectionBar=plex.querySelector('.plex-connect')||plex.querySelector('.plex-browser .plex-connect');plex.insertBefore(broadcast,plex.querySelector('.plex-browser'));if(connectionBar)plex.insertBefore(connectionBar,broadcast);broadcast.hidden=false;}
-  else if(home?.parentNode){home.parentNode.insertBefore(broadcast,home.nextSibling);broadcast.hidden=false;}
+  /* Keep the broadcast/player subtree mounted in one permanent DOM location.
+     Moving an element that contains the YouTube iframe between parents can cause
+     the browser to recreate the iframe, which reloads the video and may leave the
+     old audio session running. The Plex and YouTube tabs change visibility/layout
+     only; the player node itself is never reparented. */
+  broadcast.hidden=false;
   headerStatus.hidden=isYoutube||isPlex;
   broadcast.classList.toggle('youtube-mode',isYoutube);
   const sourceChip=broadcast.querySelector('.broadcast-heading>.chip');if(sourceChip)sourceChip.textContent=isPlex?'PLEX':'YOUTUBE';
