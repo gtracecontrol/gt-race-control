@@ -4383,6 +4383,7 @@ function partyApplyPlayback(payload){
   return;
  }
  partyPendingYtSync=null;
+ if(recovery)partyHoldRemote(4000);
  try{const current=partyYouTubeNow(),target=partyTargetTime(payload),state=ytPlayer.getPlayerState();
   if(Math.abs(current-target)>threshold){const lead=payload.state===1?partySeekLead.youtube:0;partyResetCorrectionRate();partyHoldRemote(4000);ytPlayer.seekTo(target+lead,true);if(lead){partyPendingLeadCheck={source:'youtube',at:performance.now()};partyLastCorrectionSeek=performance.now();}}
   if(payload.state===1&&state!==1){partyHoldRemote(4000);ytPlayer.playVideo();}
