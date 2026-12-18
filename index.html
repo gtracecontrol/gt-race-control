@@ -505,7 +505,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 /* Until something is picked, the player collapses to its top bar; it grows in when a video starts. */
 body.player-empty .broadcast-screen,body.player-collapsed .broadcast-screen,body.player-away .broadcast-screen{display:none!important}
 body.player-empty #playerCollapseToggle,body.player-away #playerCollapseToggle{display:none}
-body:not(.plex-mode) #plexNowPlayingDetails,body.player-away #plexNowPlayingDetails{display:none!important}
+body:not(.plex-mode) #plexNowPlayingDetails,body.player-away #plexNowPlayingDetails,body.player-collapsed #plexNowPlayingDetails{display:none!important}
 #playerCollapseToggle{white-space:nowrap;align-self:center;background:#17191f;border:1px solid #454b56;color:#dce1e8;padding:6px 9px;font-size:8px;line-height:1.2;font-weight:850;letter-spacing:.06em;cursor:pointer}
 #playerCollapseToggle:hover{border-color:var(--gt-red);color:#fff;background:#211416}
 .broadcast-screen.player-revealing{overflow:hidden;animation:brycky-player-reveal .38s cubic-bezier(.2,.7,.2,1) both}
