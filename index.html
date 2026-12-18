@@ -1794,6 +1794,23 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 .plex-detail-hero-episode .plex-episode-state{font-size:11px;padding:8px 11px}
 @media(max-width:700px){.plex-detail-hero-episode{grid-template-columns:minmax(0,1fr);gap:14px;padding:12px}.plex-detail-episode-still{max-height:240px}.plex-detail-hero-episode .plex-detail-info h2{font-size:24px}.plex-detail-hero-episode .plex-detail-summary{font-size:12px}.plex-detail-back-show{min-height:38px;padding:9px 12px!important}}
 
+
+/* Custom Plex playback bar lives inside the video surface and replaces browser controls */
+#videoPlayerHost>#plexVideoPlayer::-webkit-media-controls{display:none!important}
+#videoPlayerHost>#plexVideoPlayer::-webkit-media-controls-enclosure{display:none!important}
+.plex-scrub-preview{position:absolute!important;left:0;right:0;bottom:0;z-index:35;display:block!important;width:100%;padding:26px 58px 12px 14px!important;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.72) 35%,rgba(0,0,0,.94) 100%)!important;border:0!important;box-sizing:border-box;opacity:1;transition:opacity .18s ease}
+.plex-scrub-controls{display:flex;align-items:center;gap:10px;min-height:34px}
+.plex-scrub-controls button{flex:0 0 32px;width:32px;height:32px;border:0;border-radius:4px;background:#ffffff14;color:#fff;font-size:15px;cursor:pointer}
+.plex-scrub-controls button:hover{background:#ffffff30}
+.plex-scrub-controls .plex-scrub-current,.plex-scrub-controls .plex-scrub-duration{flex:0 0 auto;color:#fff;font-size:11px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.plex-scrub-controls .plex-scrub-range{flex:1 1 auto;min-width:60px;width:100%;height:5px;margin:0;accent-color:#e43138;cursor:pointer}
+.plex-scrub-volume{flex:0 1 76px;width:76px;height:4px;accent-color:#fff;cursor:pointer}
+.plex-scrub-preview-image-wrap{bottom:64px!important;z-index:40!important}
+.video-fullscreen-trigger{width:42px!important;height:38px!important;right:10px!important;bottom:10px!important;font-size:25px!important;z-index:45!important}
+#video:fullscreen .video-fullscreen-trigger,#video:-webkit-full-screen .video-fullscreen-trigger{width:42px!important;height:38px!important;right:10px!important;bottom:10px!important}
+#video:fullscreen .plex-scrub-preview,#video:-webkit-full-screen .plex-scrub-preview{position:absolute!important;bottom:0!important;left:0!important;right:0!important}
+@media(max-width:600px){.plex-scrub-preview{padding:22px 52px 8px 8px!important}.plex-scrub-controls{gap:6px}.plex-scrub-controls button{flex-basis:28px;width:28px;height:28px}.plex-scrub-controls .plex-scrub-current,.plex-scrub-controls .plex-scrub-duration{font-size:9px}.plex-scrub-volume{width:48px;flex-basis:48px}.video-fullscreen-trigger{width:38px!important;height:36px!important;right:7px!important;bottom:8px!important}}
+
 </style></head>
 <body>
 <header>
@@ -3738,11 +3755,17 @@ applyPreferences();
    if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(ignore){}}
    ytPlayer=null;playerReady=false;pendingVideoId='';
    stopPlexPlayback();
-   host.innerHTML='<video id="plexVideoPlayer" controls controlsList="nofullscreen" playsinline preload="metadata"></video>';
+   host.innerHTML='<video id="plexVideoPlayer" playsinline preload="metadata"></video>';
    const video=$('plexVideoPlayer');
-   const scrub=document.createElement('div');scrub.className='plex-scrub-preview';scrub.innerHTML='<div class="plex-scrub-preview-image-wrap" hidden><img alt="Seek preview"><span class="plex-scrub-preview-time">0:00</span></div><input class="plex-scrub-range" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub video timeline"><div class="plex-scrub-times"><span class="plex-scrub-current">0:00</span><span class="plex-scrub-duration">--:--</span></div>';
-   const videoSurface=$('video');videoSurface.insertAdjacentElement('afterend',scrub);
-   const scrubRange=scrub.querySelector('.plex-scrub-range'),previewWrap=scrub.querySelector('.plex-scrub-preview-image-wrap'),previewImage=scrub.querySelector('img'),previewTime=scrub.querySelector('.plex-scrub-preview-time');
+   const scrub=document.createElement('div');scrub.className='plex-scrub-preview';scrub.innerHTML='<div class="plex-scrub-preview-image-wrap" hidden><img alt="Seek preview"><span class="plex-scrub-preview-time">0:00</span></div><div class="plex-scrub-controls"><button type="button" class="plex-scrub-play" aria-label="Play" title="Play">▶</button><span class="plex-scrub-current">0:00</span><input class="plex-scrub-range" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub video timeline"><span class="plex-scrub-duration">--:--</span><button type="button" class="plex-scrub-mute" aria-label="Mute" title="Mute">🔊</button><input class="plex-scrub-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume"></div>';
+   const videoSurface=$('video');videoSurface.appendChild(scrub);
+   const scrubRange=scrub.querySelector('.plex-scrub-range'),previewWrap=scrub.querySelector('.plex-scrub-preview-image-wrap'),previewImage=scrub.querySelector('img'),previewTime=scrub.querySelector('.plex-scrub-preview-time'),playButton=scrub.querySelector('.plex-scrub-play'),muteButton=scrub.querySelector('.plex-scrub-mute'),volumeRange=scrub.querySelector('.plex-scrub-volume');
+   playButton.addEventListener('click',()=>{if(video.paused)video.play().catch(()=>{});else video.pause();});
+   const syncTransport=()=>{playButton.textContent=video.paused?'▶':'Ⅱ';playButton.setAttribute('aria-label',video.paused?'Play':'Pause');playButton.title=video.paused?'Play':'Pause';muteButton.textContent=(video.muted||video.volume===0)?'🔇':'🔊';muteButton.setAttribute('aria-label',(video.muted||video.volume===0)?'Unmute':'Mute');volumeRange.value=String(video.muted?0:video.volume);};
+   video.addEventListener('play',syncTransport);video.addEventListener('pause',syncTransport);video.addEventListener('volumechange',syncTransport);
+   muteButton.addEventListener('click',()=>{video.muted=!video.muted;syncTransport();});
+   volumeRange.addEventListener('input',()=>{video.volume=Number(volumeRange.value);video.muted=video.volume===0;});
+   syncTransport();
    let bifPartId=null,bifAvailable=false,previewRequest=0,lastPreviewSecond=-1;
    const partForPreview=full.Media?.[0]?.Part?.[0];bifPartId=partForPreview?.id||null;bifAvailable=!!(bifPartId&&String(partForPreview?.indexes||'').split(',').includes('sd'));
    const formatTime=seconds=>{seconds=Math.max(0,Math.floor(Number(seconds)||0));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
@@ -3752,7 +3775,7 @@ applyPreferences();
     imageUrl.searchParams.set('width','240');previewImage.onload=()=>{if(request===previewRequest){previewWrap.hidden=false;previewTime.textContent=formatTime(second);}};previewImage.onerror=()=>{if(request===previewRequest)previewWrap.hidden=true;};previewImage.src=imageUrl.toString();
    };
    const syncScrub=()=>{if(!Number.isFinite(video.duration)||!video.duration)return;scrubRange.value=String(Math.round(video.currentTime/video.duration*1000));scrub.querySelector('.plex-scrub-current').textContent=formatTime(video.currentTime);scrub.querySelector('.plex-scrub-duration').textContent=formatTime(video.duration);};
-   video.addEventListener('loadedmetadata',syncScrub);video.addEventListener('timeupdate',syncScrub);
+   video.addEventListener('loadedmetadata',syncScrub);video.addEventListener('timeupdate',syncScrub);video.addEventListener('durationchange',syncScrub);
    scrubRange.addEventListener('pointermove',event=>{if(Number.isFinite(video.duration)&&video.duration){const rect=scrubRange.getBoundingClientRect(),ratio=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));scrub.style.setProperty('--preview-x',(ratio*100)+'%');showSeekPreview(Number(scrubRange.value)/1000*video.duration);}});
    scrubRange.addEventListener('input',()=>{if(Number.isFinite(video.duration)&&video.duration){const target=Number(scrubRange.value)/1000*video.duration;scrub.querySelector('.plex-scrub-current').textContent=formatTime(target);showSeekPreview(target);}});
    scrubRange.addEventListener('change',()=>{if(Number.isFinite(video.duration)&&video.duration)video.currentTime=Number(scrubRange.value)/1000*video.duration;previewWrap.hidden=true;});
