@@ -489,7 +489,10 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 .youtube-tab-note{margin-top:10px;color:#9299a4;font-size:10px;line-height:1.55}
 #broadcastLayout.youtube-mode{grid-template-columns:minmax(0,1fr)}
 /* Until something is picked, the player collapses to its top bar; it grows in when a video starts. */
-body.player-empty .broadcast-screen{display:none!important}
+body.player-empty .broadcast-screen,body.player-collapsed .broadcast-screen{display:none!important}
+body.player-empty #playerCollapseToggle{display:none}
+#playerCollapseToggle{white-space:nowrap;align-self:center;background:#17191f;border:1px solid #454b56;color:#dce1e8;padding:6px 9px;font-size:8px;line-height:1.2;font-weight:850;letter-spacing:.06em;cursor:pointer}
+#playerCollapseToggle:hover{border-color:var(--gt-red);color:#fff;background:#211416}
 .broadcast-screen.player-revealing{overflow:hidden;animation:brycky-player-reveal .38s cubic-bezier(.2,.7,.2,1) both}
 @keyframes brycky-player-reveal{from{max-height:0;opacity:0}to{max-height:100vh;opacity:1}}
 @media(prefers-reduced-motion:reduce){.broadcast-screen.player-revealing{animation:none}}
@@ -2255,7 +2258,7 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
    <span class="xp-earning-indicator" id="xpEarningIndicator" role="status" aria-live="polite" hidden><i></i> EARNING XP</span><span class="xp-party-bonus-indicator" id="xpPartyBonusIndicator" role="status" aria-live="polite" title="Extra XP earned while watching together" hidden><i></i> WATCH PARTY BONUS · 1.5X</span>
    <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
    <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div>
-   <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="playbackSettingsToggle" title="Playback settings" aria-label="Playback settings" aria-expanded="false">⚙</button><button type="button" id="fullscreenDashboard" title="Enter theater mode">THEATER</button></div>
+   <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="playbackSettingsToggle" title="Playback settings" aria-label="Playback settings" aria-expanded="false">⚙</button><button type="button" id="fullscreenDashboard" title="Enter theater mode">THEATER</button><button type="button" id="playerCollapseToggle" title="Collapse the player (pauses playback)" aria-expanded="true" aria-controls="video">COLLAPSE</button></div>
   </div></div>
   <div class="playback-settings-panel" id="playbackSettingsPanel" hidden>
     <div class="playback-settings-head"><strong>PLAYBACK SETTINGS</strong><button type="button" id="playbackSettingsClose" aria-label="Close playback settings">×</button></div>
@@ -2357,7 +2360,7 @@ function parseYouTubeVideoId(value){
 function loadYouTubeVideo(value,{broadcast=true}={}){
  const videoId=parseYouTubeVideoId(value);
  if(!videoId){setPlayerStatus('Enter a valid YouTube video link or video ID.');return false;}
- pendingVideoId=videoId;lastYouTubeVideoId=videoId;
+ pendingVideoId=videoId;lastYouTubeVideoId=videoId;window.bryckyExpandPlayer?.();
  const host=document.getElementById('videoPlayerHost');
  if(!host)return false;
  if(!ytPlayer){
@@ -2402,6 +2405,34 @@ const ytApi=document.createElement('script');ytApi.src='https://www.youtube.com/
  };
  screen.addEventListener('animationend',event=>{if(event.target===screen)screen.classList.remove('player-revealing');});
  new MutationObserver(sync).observe(host,{childList:true});sync();
+ /* Collapse: pause and shrink to the bar; Expand brings the player back where it was, still paused. Kept per browser tab, so a refresh stays collapsed. */
+ const button=document.getElementById('playerCollapseToggle');if(!button)return;
+ const key='brycky-player-collapsed';
+ const setCollapsed=(collapsed,{animate=true}={})=>{
+  const was=document.body.classList.contains('player-collapsed');
+  document.body.classList.toggle('player-collapsed',collapsed);
+  button.textContent=collapsed?'EXPAND':'COLLAPSE';button.title=collapsed?'Expand the player':'Collapse the player (pauses playback)';button.setAttribute('aria-expanded',String(!collapsed));
+  try{if(collapsed)sessionStorage.setItem(key,'1');else sessionStorage.removeItem(key);}catch(ignore){}
+  if(was&&!collapsed&&animate&&!empty){screen.classList.remove('player-revealing');void screen.offsetWidth;screen.classList.add('player-revealing');}
+ };
+ const pauseAll=()=>{
+  /* Pausing to collapse only syncs to a watch party when the host does it. */
+  if(partyChannel&&!partyIsHost)partyMuteControlUntil=Date.now()+1500;
+  const video=document.getElementById('plexVideoPlayer');if(video&&!video.paused)video.pause();
+  try{if(ytPlayer&&playerReady&&ytPlayer.getPlayerState?.()===1)ytPlayer.pauseVideo();}catch(ignore){}
+ };
+ button.addEventListener('click',async()=>{
+  const collapse=!document.body.classList.contains('player-collapsed');
+  if(collapse){
+   pauseAll();
+   const fs=document.fullscreenElement||document.webkitFullscreenElement;
+   if(fs&&(fs===document.getElementById('video')||screen.contains(fs))){try{await (document.exitFullscreen?.()||document.webkitExitFullscreen?.());}catch(ignore){}}
+  }
+  setCollapsed(collapse);
+ });
+ window.bryckyExpandPlayer=()=>{if(document.body.classList.contains('player-collapsed'))setCollapsed(false);};
+ let restore=false;try{restore=sessionStorage.getItem(key)==='1';}catch(ignore){}
+ if(restore)setCollapsed(true,{animate:false});
 })();
 document.getElementById('loadGtWorldLive').addEventListener('click',async()=>{
  document.querySelector('.mode-button[data-mode="live"]')?.click();
@@ -3399,8 +3430,9 @@ function partySend(payload){
  if(!partyChannel||!partyIsHost)return;
  partyChannel.send({type:'broadcast',event:'party',payload:{...payload,hostId:partyUser.id,at:Date.now()}});
 }
+let partyMuteControlUntil=0;
 function partySendControl(type){
- if(!partyChannel||!partyUser||partyApplyingRemote)return;
+ if(!partyChannel||!partyUser||partyApplyingRemote||Date.now()<partyMuteControlUntil)return;
  const snapshot=partyCurrentSnapshot();
  partyChannel.send({type:'broadcast',event:'party',payload:{...snapshot,type:'control',control:type,actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
 }
@@ -3671,7 +3703,7 @@ applyPreferences();
   if(viewRestored)return;viewRestored=true;
   if(!plexTabActive())return;
   const {playing,detail,scrollY}=viewState;
-  if(playing?.ratingKey||playing?.key)await playPlexItem(playing,{broadcast:false,autoplay:!!playing.wasPlaying,startAt:Number(playing.time)||0});
+  if(playing?.ratingKey||playing?.key)await playPlexItem(playing,{broadcast:false,autoplay:!!playing.wasPlaying,startAt:Number(playing.time)||0,keepCollapsed:true});
   if(wentHome)return;
   if(detail?.ratingKey||detail?.key)await showPlexDetail(detail);
   if(scrollY>0&&!wentHome)requestAnimationFrame(()=>window.scrollTo(0,scrollY));
@@ -4356,7 +4388,8 @@ applyPreferences();
   screen.insertAdjacentElement('afterend',panel);
   plexHideDuplicateShow();
  }
- async function playPlexItem(item,{broadcast=true,autoplay=true,startAt=0}={}){
+ async function playPlexItem(item,{broadcast=true,autoplay=true,startAt=0,keepCollapsed=false}={}){
+  if(!keepCollapsed)window.bryckyExpandPlayer?.();
   if(!connection){setStatus('Connect to Plex before starting playback.',true);return;}
   try{
    setStatus('Preparing '+(item.title||'your video')+'…');
