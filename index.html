@@ -4097,24 +4097,24 @@ applyPreferences();
  }
  /* One compact Disney-style episode card, shared by the show page and the now-playing list. */
  function plexEpisodeCard(ep,currentKey=''){
-  const row=document.createElement('div');row.className='plex-episode-row plex-episode-expandable'+(currentKey&&String(ep.ratingKey||'')===currentKey?' is-current':'');row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Show details for '+(ep.title||'episode'));row.setAttribute('aria-expanded','false');
-  const thumbWrap=document.createElement('span');thumbWrap.className='plex-episode-thumb-wrap';
-  const image=plexDetailImage(ep,true);thumbWrap.appendChild(image);if(image.hidden)thumbWrap.classList.add('is-missing');
-  const thumbPlay=document.createElement('button');thumbPlay.type='button';thumbPlay.className='plex-episode-thumb-play';thumbPlay.setAttribute('aria-label','Play '+(ep.title||'episode'));thumbPlay.textContent='▶';thumbPlay.addEventListener('click',event=>{event.stopPropagation();playPlexItem(ep);});thumbWrap.appendChild(thumbPlay);
+  const row=document.createElement('div');row.className='plex-episode-row plex-episode-expandable'+(currentKey&&String(ep.ratingKey||'')===currentKey?' is-current':'');
+  const thumbWrap=document.createElement('button');thumbWrap.type='button';thumbWrap.className='plex-episode-thumb-wrap';thumbWrap.setAttribute('aria-label','Play '+(ep.title||'episode'));thumbWrap.title='Play episode';
+  const image=plexDetailImage(ep,true);image.alt='';thumbWrap.appendChild(image);if(image.hidden)thumbWrap.classList.add('is-missing');
+  const thumbPlay=document.createElement('span');thumbPlay.className='plex-episode-thumb-play';thumbPlay.setAttribute('aria-hidden','true');thumbPlay.textContent='▶';thumbWrap.appendChild(thumbPlay);
   const state=plexWatchedState(ep),badge=document.createElement('span');badge.className='plex-episode-state '+state.className;badge.textContent=state.label;thumbWrap.appendChild(badge);
   const duration=Number(ep.duration)||0,offset=Number(ep.viewOffset)||0;
   if(duration>0&&offset>0&&!(Number(ep.viewCount)>0)){const bar=document.createElement('span');bar.className='plex-episode-progress';const fill=document.createElement('i');fill.style.width=Math.min(100,Math.round(offset/duration*100))+'%';bar.appendChild(fill);thumbWrap.appendChild(bar);}
+  thumbWrap.addEventListener('click',event=>{event.stopPropagation();playPlexItem(ep);});
   row.appendChild(thumbWrap);
   const copy=document.createElement('span');copy.className='plex-episode-copy';
-  const title=document.createElement('strong');title.textContent=String(ep.index||0)+'. '+(ep.title||'Untitled episode');copy.appendChild(title);
+  const title=document.createElement('button');title.type='button';title.className='plex-episode-title-toggle';title.textContent=String(ep.index||0)+'. '+(ep.title||'Untitled episode');title.setAttribute('aria-expanded','false');title.setAttribute('aria-label','Show details for '+(ep.title||'episode'));copy.appendChild(title);
   const summary=document.createElement('small');summary.className='plex-episode-summary';summary.textContent=ep.summary||'No description available.';
   const durationLabel=document.createElement('em');durationLabel.className='plex-episode-length';durationLabel.textContent=duration>0?'('+Math.round(duration/60000)+'m)':'';
   row.appendChild(copy);
   const details=document.createElement('div');details.className='plex-episode-expanded';details.hidden=true;
   const detailText=document.createElement('p');detailText.textContent=summary.textContent+(durationLabel.textContent?'  '+durationLabel.textContent:'');details.appendChild(detailText);
   row.appendChild(details);
-  const toggle=()=>{const expanded=row.getAttribute('aria-expanded')!=='true';row.setAttribute('aria-expanded',String(expanded));details.hidden=!expanded;};
-  row.addEventListener('click',toggle);row.addEventListener('keydown',event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggle();}});
+  title.addEventListener('click',event=>{event.stopPropagation();const expanded=title.getAttribute('aria-expanded')!=='true';title.setAttribute('aria-expanded',String(expanded));details.hidden=!expanded;});
   return row;
  }
  /* Ratings and cast come straight from the Plex metadata already fetched: no extra requests. */
