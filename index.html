@@ -5223,6 +5223,39 @@ applyPreferences();
   screen.insertAdjacentElement('afterend',panel);
   plexHideDuplicateShow();
  }
+ async function preparePlexSubtitlesBeforePlayback(requestId){
+  const track=plexSelectedSubtitleTrack(),video=$('plexVideoPlayer');
+  if(!track||plexSubtitleMode()==='none'||plexSubtitleMode()==='burn')return;
+  const cacheKey=plexCueCacheKey(track),cached=readPlexCueCache(cacheKey);
+  if(cached?.cues?.length)return;
+  plexSubtitleStatus='Preparing subtitles…';
+  const status=$('plexSubtitleStatus');if(status)status.textContent='Preparing subtitles…';
+  const url=plexUrl(connection.server,track.key||('/library/streams/'+encodeURIComponent(track.id)),connection.token);
+  url.searchParams.set('encoding','utf-8');url.searchParams.set('format','srt');
+  let lastError=null;
+  for(let attempt=0;attempt<2;attempt++){
+   if(requestId!==plexPlaybackRequest||$('plexVideoPlayer')!==video)return;
+   try{
+    const {response,body}=await fetchTextWithTimeout(url,{headers:{Accept:'text/plain, text/vtt, application/x-subrip, */*'}},attempt?7000:9000);
+    const vtt=response.ok?plexSubtitleToVtt(body):'',cues=vtt?parsePlexVtt(vtt):[];
+    if(cues.length){
+     writePlexCueCache(cacheKey,{cues,source:'file'});
+     plexSubtitleStatus=plexTrackLabel(track,'Subtitles')+' · '+cues.length+' lines';
+     return;
+    }
+    lastError=new Error('HTTP '+response.status+(body?' · '+body.slice(0,70).replace(/\s+/g,' '):' · no subtitle cues'));
+    if(response.status&&response.status<500&&response.status!==429)break;
+   }catch(error){lastError=error;}
+  }
+  if(requestId!==plexPlaybackRequest||$('plexVideoPlayer')!==video)return;
+  /* A failed file preflight does not mean subtitles are unavailable.
+     Let playback start with the selected text track unchanged; the existing sidecar
+     loader can then try the live Plex subtitle stream once the video session exists.
+     Do not force burn-in here because that can trigger a lower-quality video transcode. */
+  plexSubtitleStatus='Loading subtitles…';
+  if(status)status.textContent='Loading subtitles…';
+  console.info('Plex subtitle file preflight did not return cues; trying the live subtitle stream after playback starts:',lastError);
+ }
  async function playPlexItem(item,{broadcast=true,autoplay=true,startAt=0,keepCollapsed=false}={}){
   /* A refresh can restore the last episode while the user is already choosing another one. Plex metadata requests are asynchronous, so an older restore must never replace a newer manual selection. */
   const playbackRequest=++plexPlaybackRequest;
@@ -5366,7 +5399,8 @@ applyPreferences();
    let lastViewSave=0;
    video.addEventListener('timeupdate',()=>{const now=Date.now();if(now-lastViewSave<5000||!Number.isFinite(video.currentTime)||video.currentTime<=0)return;lastViewSave=now;saveView({playing:{...viewState.playing,time:plexMediaTime(video),wasPlaying:!video.paused}});});
    ['pause','play'].forEach(name=>video.addEventListener(name,()=>{if(Number.isFinite(video.currentTime)&&video.currentTime>0)saveView({playing:{...viewState.playing,time:plexMediaTime(video),wasPlaying:!video.paused&&!video.ended}});}));
-   /* Start the video right away; subtitles load in the background (loadPlexSidecarSubtitle) and never hold playback. */
+   await preparePlexSubtitlesBeforePlayback(playbackRequest);
+   if(playbackRequest!==plexPlaybackRequest)return;
    startPlexStream(startAt,autoplay);
    renderPlexNowPlayingDetails(full).catch(error=>console.warn('Could not render Plex now-playing details:',error));
    if(broadcast&&partyChannel&&partyIsHost&&shareKey)partySend({type:'video',source:'plex',plexKey:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:window.bryckyPlexState.title,time:startAt,state:autoplay?1:0});
