@@ -4738,25 +4738,22 @@ partyEl('partySyncNow').addEventListener('click',async()=>{
  try{
  if(!partyChannel){partyFlashReadout('Join a party first','Join a Watch Party before syncing.');return;}
  if(partyMembers().length<2){partyFlashReadout('Nobody to sync with','Nobody else is in the room yet.');return;}
- /* Host: snap every guest to the host right now. */
- if(partyIsHost){
-  const snapshot=partyCurrentSnapshot();
-  if(!snapshot.videoId&&!snapshot.plexKey){
-   partyFlashReadout('Restoring player…','Asking the other viewer for the current video.');
-   partyRequestSync(true);
-   return;
+ /* Sync Now follows the same latest-adjustment authority as automatic sync. */
+  if(partySyncAuthorityId===partyUser.id){
+   const snapshot=partyCurrentSnapshot();
+   if(!(snapshot.videoId||snapshot.plexKey)){partyFlashReadout('Restoring player…','Asking another viewer for the current video.');partyRequestSync(true);return;}
+   partyRemotePosition={...snapshot,actorId:partyUser.id,_rx:performance.now()};
+   partyBroadcast({...snapshot,type:'snapshot',force:true,actorId:partyUser.id,hostId:partyHostId,at:Date.now()});
+   partyFlashReadout('Synced everyone','Everyone was moved to the current sync lead position.');return;
   }
-  partySend({...snapshot,force:true});partyFlashReadout('Synced everyone','Every guest was moved to your position.');return;
- }
- /* Guest: with a fresh host position, seek now; otherwise ask the host for one and apply it on arrival. */
- const position=partyRemotePosition,local=partyCurrentSnapshot();
- if(position&&performance.now()-position._rx<3000&&partySameTitle(local,position)){
-  const drift=(Number(local.time)||0)-partyHostNow(position);
-  if(Math.abs(drift)<0.15&&(position.state===1)===(local.state===1)){partyFlashReadout('Already in sync','You are within 0.15s of the host.');return;}
-  partyHardSync(position,'manual');partyFlashReadout('Synced','Jumped to the host’s position.');return;
- }
- partyFlashReadout('Syncing…','Asking the host for its position.',4000);
- partyRequestSync(true);
+  const position=partyRemotePosition,local=partyCurrentSnapshot();
+  if(position&&performance.now()-position._rx<2500&&partySameTitle(local,position)){
+   const drift=(Number(local.time)||0)-partyHostNow(position);
+   if(Math.abs(drift)<PARTY_IN_SYNC&&(position.state===1)===(local.state===1)){partyFlashReadout('Already in sync','You are already aligned with the current sync lead.');return;}
+   partyHardSync(position,'manual');partyFlashReadout('Synced','Jumped to the current sync lead position.');return;
+  }
+  partyFlashReadout('Syncing…','Requesting a fresh position from the current sync lead.',4000);
+  partyRequestSync(true);
  }finally{await partyMenuResync();}
 });
 partyEl('partyAutoSync').addEventListener('change',async event=>{
