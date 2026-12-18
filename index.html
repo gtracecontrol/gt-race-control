@@ -3222,15 +3222,16 @@ applyPreferences();
   if(stream.codec)parts.push(String(stream.codec).toUpperCase());
   return parts.join(' · ');
  }
+ function streamIsSelected(stream){return stream?.selected===true||String(stream?.selected)==='1'||String(stream?.selected).toLowerCase()==='true';}
  function populatePlexPlaybackSettings(item){
   const controls=$('plexPlaybackControls'),audio=$('plexAudioSelect'),subtitles=$('plexSubtitleSelect');
   const tracks=plexStreams(item);
   audio.replaceChildren();subtitles.replaceChildren();
-  const defaultAudio=tracks.audio.find(stream=>String(stream.selected)==='1')||tracks.audio[0];
+  const defaultAudio=tracks.audio.find(streamIsSelected)||tracks.audio[0];
   tracks.audio.forEach((stream,index)=>{const option=document.createElement('option');option.value=String(stream.id);option.textContent=streamLabel(stream,index,'AUDIO');option.selected=!!defaultAudio&&String(defaultAudio.id)===String(stream.id);audio.appendChild(option);});
   const off=document.createElement('option');off.value='0';off.textContent='Off';off.selected=true;subtitles.appendChild(off);
-  tracks.subtitles.forEach((stream,index)=>{const option=document.createElement('option');option.value=String(stream.id);option.textContent=streamLabel(stream,index,'SUBTITLE');option.selected=String(stream.selected)==='1';subtitles.appendChild(option);});
-  if(tracks.subtitles.some(stream=>String(stream.selected)==='1'))subtitles.value=String(tracks.subtitles.find(stream=>String(stream.selected)==='1').id);
+  tracks.subtitles.forEach((stream,index)=>{const option=document.createElement('option');option.value=String(stream.id);option.textContent=streamLabel(stream,index,'SUBTITLE');option.selected=streamIsSelected(stream);subtitles.appendChild(option);});
+  if(tracks.subtitles.some(streamIsSelected))subtitles.value=String(tracks.subtitles.find(streamIsSelected).id);
   audio.disabled=tracks.audio.length===0;subtitles.disabled=tracks.subtitles.length===0;
   controls.classList.add('is-active');
   $('plexPlaybackSettingsStatus').textContent='Changes restart at the current position.';
