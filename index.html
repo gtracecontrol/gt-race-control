@@ -1606,7 +1606,10 @@ body.plex-mode .broadcast-screen .video{aspect-ratio:16/9;min-height:0}
 .plex-library-toolbar{padding:7px 10px;gap:7px}.plex-media-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:7px 0}.plex-media-card{max-width:none}.plex-media-copy{padding:5px 6px;gap:2px}.plex-media-copy strong{font-size:10px;line-height:1.22}.plex-media-copy small{font-size:8px}
 @media(max-width:1200px){.plex-media-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:900px){.plex-media-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:680px){.plex-media-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plex-content{padding:0 8px!important}}@media(max-width:440px){.plex-media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Plex home, fixed library viewport, vivid connected state, and Watch Party layout */
-.plex-library-area[hidden],.plex-home-area[hidden]{display:none!important}body.plex-mode .broadcast-party-header #partyOpenButton{display:inline-flex}
+.plex-library-area[hidden],.plex-home-area[hidden]{display:none!important}
+.plex-content.plex-detail-mode .plex-browser> :not(.plex-browser-head):not(#plexDetailView){display:none!important}
+.plex-content.plex-detail-mode #plexDetailView{display:block!important}
+body.plex-mode .broadcast-party-header #partyOpenButton{display:inline-flex}
 #plexConnectionState[style*="0, 255"]{color:#00ff65!important;border-color:#00ff55!important;background:rgba(0,255,65,.22)!important;box-shadow:0 0 14px rgba(0,255,65,.3),inset 0 0 9px rgba(0,255,65,.12)}
 .plex-status[style*="rgb(0, 255, 101)"]{color:#00ff65!important;border-top-color:rgba(0,255,70,.7)!important;text-shadow:0 0 8px rgba(0,255,70,.24)}
 .plex-home-area{margin:8px 0 16px;padding:12px 14px;background:linear-gradient(150deg,#171a20,#101216);border:1px solid #343943;border-top:2px solid var(--gt-red)}
@@ -1812,7 +1815,8 @@ body.plex-mode #broadcastLayout .broadcast-screen .video{
  <section id="plexContent" class="plex-content" hidden aria-label="Plex">
   <div class="plex-browser">
    <div class="plex-browser-head">
-    <div><div class="plex-kicker">YOUR PRIVATE MEDIA LIBRARY</div><h1 class="plex-title">Plex Library</h1><p class="plex-copy">Your Plex Home, Continue Watching, and recently added media, all inside the Brycky player.</p></div>
+    <div><div class="plex-kicker">YOUR PRIVATE MEDIA LIBRARY</div>
+   <div id="plexDetailView" class="plex-detail-view" hidden></div><h1 class="plex-title">Plex Library</h1><p class="plex-copy">Your Plex Home, Continue Watching, and recently added media, all inside the Brycky player.</p></div>
     <a class="plex-launch" href="https://app.plex.tv/desktop" target="_blank" rel="noopener noreferrer">OPEN PLEX WEB ↗</a>
    </div>
    <form class="plex-global-search" id="plexGlobalSearchForm" role="search" aria-label="Search all Plex libraries"><span aria-hidden="true">⌕</span><input id="plexGlobalSearchInput" type="search" placeholder="Search your entire Plex library..." aria-label="Search all movies, shows, and episodes" autocomplete="off"><button type="submit" id="plexGlobalSearchButton">SEARCH LIBRARY</button></form>
@@ -1822,7 +1826,7 @@ body.plex-mode #broadcastLayout .broadcast-screen .video{
     <div class="head"><strong>SERVER CONNECTION</strong><div class="plex-connection-actions"><span class="plex-status" id="plexStatus" role="status">Sign in to Plex to load your libraries.</span><span class="chip" id="plexConnectionState">NOT CONNECTED</span><button type="button" id="plexSignInButton">SIGN IN WITH PLEX</button><button type="button" id="plexSignOutButton" hidden>SIGN OUT</button></div></div>
     <form id="plexConnectForm" class="plex-connect-form" aria-hidden="true"></form>
    </section>
-   <section class="plex-home-area" id="plexHomeArea" hidden aria-label="Plex Home"><div class="plex-home-heading"><strong>HOME</strong><span>CONTINUE WATCHING AND RECENTLY ADDED</span></div><div id="plexHomeRows" class="plex-home-rows"></div><div id="plexDetailView" class="plex-detail-view" hidden></div></section>
+   <section class="plex-home-area" id="plexHomeArea" hidden aria-label="Plex Home"><div class="plex-home-heading"><strong>HOME</strong><span>CONTINUE WATCHING AND RECENTLY ADDED</span></div><div id="plexHomeRows" class="plex-home-rows"></div></section>
    <section class="plex-library-area" id="plexLibraryArea" hidden>
     <nav class="plex-library-tabs" id="plexLibraryTabs" aria-label="Plex libraries"></nav>
     <div class="plex-library-toolbar"><div class="plex-library-toolbar-title"><button type="button" id="plexBrowseBack" hidden>← BACK</button><strong id="plexLibraryTitle">YOUR LIBRARY</strong></div><input id="plexLibrarySearch" type="search" placeholder="Search this library..." aria-label="Search Plex library"><span id="plexLibraryCount"></span></div>
@@ -3250,7 +3254,7 @@ applyPreferences();
   return {MediaContainer:{...attrs,Directory:nodes,Metadata:nodes}};
  }
  function container(data){return data?.MediaContainer||data?.mediaContainer||data||{};}
- function rows(data){const c=container(data);return c.Directory||c.Metadata||c.directory||c.metadata||[];}
+ function rows(data){const c=container(data);return [c.Metadata,c.Directory,c.metadata,c.directory].find(value=>Array.isArray(value)&&value.length)||[];}
  function saveConnection(token,hint,accountName){try{localStorage.setItem(storageKey,JSON.stringify({token,hint,accountName:accountName||''}));}catch(error){setStatus('Could not save connection in this browser: '+error.message,true);}}
  async function discoverServers(token){
   const url=new URL('https://plex.tv/api/v2/resources');url.searchParams.set('includeHttps','1');url.searchParams.set('includeRelay','1');url.searchParams.set('X-Plex-Token',token);
@@ -3440,31 +3444,61 @@ applyPreferences();
   hero.appendChild(info);return hero;
  }
  let plexGlobalResultsWasHidden=true;
+ let plexDetailOrigin='home';
  async function showPlexDetail(item){
   const detail=$('plexDetailView'),homeRows=$('plexHomeRows'),globalResults=$('plexGlobalResults');
+  const plexContent=$('plexContent'),homeArea=$('plexHomeArea');
+  if(!plexContent.classList.contains('plex-detail-mode'))plexDetailOrigin=globalResults.hidden?'home':'search';
   plexGlobalResultsWasHidden=globalResults.hidden;
-  $('plexHomeArea').hidden=false;
   setStatus('Loading '+(item.title||'title')+' details…');
   const key=itemKey(item);let full=item;
   if(key){try{const response=await plexRequest(key+'?includeGuids=1');full=rows(response)[0]||item;}catch(error){console.warn('Could not load full Plex metadata:',error);}}
-  homeRows.hidden=true;globalResults.hidden=true;detail.hidden=false;detail.replaceChildren();
+  homeRows.hidden=true;globalResults.hidden=true;homeArea.hidden=false;
+  detail.hidden=false;detail.replaceChildren();
+  if(detail.parentElement!==plexContent.querySelector('.plex-browser'))plexContent.querySelector('.plex-browser').insertBefore(detail,plexContent.querySelector('.plex-browser').children[1]||null);
+  plexContent.classList.add('plex-detail-mode');
   const toolbar=document.createElement('div');toolbar.className='plex-detail-toolbar';
-  const back=document.createElement('button');back.type='button';back.className='plex-detail-back';back.textContent='← BACK TO HOME';back.addEventListener('click',()=>{detail.hidden=true;homeRows.hidden=false;globalResults.hidden=plexGlobalResultsWasHidden;});toolbar.appendChild(back);
+  const back=document.createElement('button');back.type='button';back.className='plex-detail-back';back.textContent='← BACK TO '+(plexDetailOrigin==='search'?'SEARCH':'HOME');
+  back.addEventListener('click',()=>{
+   detail.hidden=true;plexContent.classList.remove('plex-detail-mode');
+   homeArea.hidden=plexDetailOrigin==='search';
+   homeRows.hidden=false;globalResults.hidden=plexDetailOrigin==='home'?true:false;
+   if(plexDetailOrigin==='search')globalResults.hidden=false;
+   homeArea.hidden=plexDetailOrigin==='search';
+   homeRows.hidden=false;
+   homeArea.querySelector('.plex-home-heading').hidden=false;
+   if(detail.parentElement!==homeArea)homeArea.appendChild(detail);
+  });
+  toolbar.appendChild(back);
   const label=document.createElement('span');label.className='plex-detail-kicker';label.textContent='PLEX LIBRARY';toolbar.appendChild(label);detail.appendChild(toolbar);
   const type=String(full.type||item.type||'').toLowerCase();
   detail.appendChild(plexDetailHero(full,type==='episode'?'episode':'show'));
   if(type==='show'){
    const list=document.createElement('div');list.className='plex-season-list';detail.appendChild(list);
    let episodes=[];
-   try{const response=await plexRequest(key.replace(/\/$/,'')+'/allLeaves?includeGuids=1',connection.server,connection.token,30000);episodes=rows(response).filter(entry=>String(entry.type).toLowerCase()==='episode');}catch(error){console.warn('Plex allLeaves request failed:',error);}
-   if(!episodes.length){
-    try{const seasonResponse=await plexRequest(key.replace(/\/$/,'')+'/children');const seasons=rows(seasonResponse).filter(entry=>String(entry.type).toLowerCase()==='season');
-     for(const season of seasons){const seasonKey=itemKey(season);if(!seasonKey)continue;try{const epResponse=await plexRequest(seasonKey.replace(/\/$/,'')+'/children');episodes.push(...rows(epResponse).filter(entry=>String(entry.type).toLowerCase()==='episode'));}catch(error){console.warn('Could not load '+season.title,error);}}
-    }catch(error){console.warn('Could not load show seasons:',error);}
+   const showKey=key||itemKey(full);
+   const requests=[
+    showKey.replace(/\\/$/,'')+'/allLeaves?includeGuids=1',
+    showKey.replace(/\\/$/,'')+'/children?includeGuids=1'
+   ];
+   for(const path of requests){
+    try{
+     const response=await plexRequest(path,connection.server,connection.token,30000);
+     const found=rows(response);
+     episodes.push(...found.filter(entry=>String(entry.type||'').toLowerCase()==='episode'));
+     if(!episodes.length){
+      const seasons=found.filter(entry=>String(entry.type||'').toLowerCase()==='season');
+      for(const season of seasons){
+       const seasonKey=itemKey(season);if(!seasonKey)continue;
+       try{const epResponse=await plexRequest(seasonKey.replace(/\\/$/,'')+'/children?includeGuids=1',connection.server,connection.token,30000);episodes.push(...rows(epResponse).filter(entry=>String(entry.type||'').toLowerCase()==='episode'));}catch(error){console.warn('Could not load '+season.title,error);}
+      }
+     }
+     if(episodes.length)break;
+    }catch(error){console.warn('Plex episode request failed:',path,error);}
    }
    episodes.sort((a,b)=>(Number(a.parentIndex)||0)-(Number(b.parentIndex)||0)||(Number(a.index)||0)-(Number(b.index)||0));
    const grouped=new Map();episodes.forEach(ep=>{const season=Number(ep.parentIndex)||0;if(!grouped.has(season))grouped.set(season,[]);grouped.get(season).push(ep);});
-   if(!episodes.length){const empty=document.createElement('div');empty.className='plex-detail-empty';empty.textContent='Plex did not return any episodes for this show.';list.appendChild(empty);}
+   if(!episodes.length){const empty=document.createElement('div');empty.className='plex-detail-empty';empty.textContent='Plex did not return any episodes for this show. Check the Plex server connection and library permissions.';list.appendChild(empty);}
    grouped.forEach((seasonEpisodes,seasonNumber)=>{
     const section=document.createElement('section');section.className='plex-season-block';const heading=document.createElement('div');heading.className='plex-season-heading';const name=document.createElement('strong');name.textContent=seasonNumber===0?'SPECIALS':'SEASON '+seasonNumber;heading.appendChild(name);const count=document.createElement('small');count.textContent=seasonEpisodes.length+' EPISODES';heading.appendChild(count);section.appendChild(heading);
     const rowsHost=document.createElement('div');rowsHost.className='plex-episode-list';
@@ -3477,7 +3511,8 @@ applyPreferences();
     section.appendChild(rowsHost);list.appendChild(section);
    });
   }
-  setStatus('',false,true);detail.scrollIntoView({behavior:'smooth',block:'start'});
+  setStatus('',false,true);
+  window.scrollTo({top:Math.max(0,plexContent.getBoundingClientRect().top+window.scrollY-12),behavior:'smooth'});
  }
  async function loadChildren(item){
   const key=itemKey(item);if(!key)throw new Error('This Plex item does not have a library key.');
