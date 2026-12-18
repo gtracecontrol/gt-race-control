@@ -3532,7 +3532,14 @@ function partyMaybeRejoin(){
  if(saved.userId!==partyUser.id){partyClearSession();return;}
  partyStartRoom(saved.code,!!saved.isHost,{rejoin:true});
 }
-window.addEventListener('pagehide',()=>{if(partyChannel){partySaveSession();partyRequestRecovery();}});
+let partyRefreshAnnounced=false;
+function partyAnnounceRefresh(){
+ if(!partyChannel||!partyUser||partyRefreshAnnounced)return;
+ partyRefreshAnnounced=true;partySaveSession();
+ partyBroadcast({type:'refreshing',from:partyUser.id,hostId:partyHostId,at:Date.now()});
+}
+window.addEventListener('beforeunload',partyAnnounceRefresh);
+window.addEventListener('pagehide',partyAnnounceRefresh);
 const partyKickedUserIds=new Set();
 const partyEl=id=>document.getElementById(id);
 function partyFeedback(message){partyEl('partyFeedback').textContent=message;}
@@ -4444,10 +4451,29 @@ function partyRequestRecovery(){
  if(!partyChannel||!partyUser)return;
  partyBroadcast({type:'recovery-request',hostId:partyHostId,from:partyUser.id,at:Date.now()});
 }
+let partyLastRefreshPauseAt=0;
+function partyPauseForRefresh(departedId){
+ if(!partyChannel||!partyUser||!departedId||departedId===partyUser.id)return;
+ if(partySyncResponder(departedId)!==partyUser.id)return;
+ const now=performance.now();if(now-partyLastRefreshPauseAt<1800)return;partyLastRefreshPauseAt=now;
+ const current=partyCurrentSnapshot(),hasTitle=current.source==='plex'?!!current.plexKey:!!current.videoId;
+ if(!hasTitle)return;
+ const paused={...current,type:'control',control:'pause',state:2,rate:1,force:true,actorId:partyUser.id,hostId:partyHostId,at:Date.now()};
+ partySyncAuthorityId=partyUser.id;partyRemotePosition={...paused,_rx:now};partyGuestPositions={};partyPauseIntentUntil=0;
+ partyMuteControlUntil=Date.now()+1200;
+ if(current.source==='plex'){const video=document.getElementById('plexVideoPlayer');if(video&&!video.paused)video.pause();}
+ else{try{if(ytPlayer&&playerReady&&ytPlayer.getPlayerState?.()!==2)ytPlayer.pauseVideo();}catch(ignore){}}
+ partyBroadcast(paused);
+ partyFeedback('A viewer refreshed. Playback paused for everyone.');
+ partyDebugLog('refresh-pause-barrier',{departed:String(departedId).slice(-6),authority:String(partyUser.id).slice(-6),source:current.source,time:current.time});
+}
 function partyHandleMessage(payload){
  if(!payload)return;
  payload._rx=performance.now();
  if(payload.to&&payload.to!==partyUser?.id)return;
+ if(payload.type==='refreshing'){
+  partyPauseForRefresh(payload.from);return;
+ }
  if(payload.type==='recovery-request'){
   if(!partyUser||!payload.from||payload.from===partyUser.id||partySyncResponder(payload.from)!==partyUser.id)return;
   const current=partyCurrentSnapshot();
@@ -4616,6 +4642,13 @@ async function partyStartRoom(code,isHost,{rejoin=false}={}){
  partyEl('partyHostNote').textContent=isHost?'Everyone in the party can play, pause, and seek. Only the host changes the selected video.':'Everyone can control play, pause, and seeking. Only the host changes the selected video.';
  partyFeedback(rejoin?'Reconnecting to your Watch Party...':isHost?'Creating your room...':'Joining room...');
  const roomChannel=partyChannel=partyClient.channel('gtwc-watch-party-'+code,{config:{presence:{key:partyUser.id},broadcast:{self:false}}});
+ partyChannel.on('presence',{event:'leave'},({key,leftPresences})=>{
+  if(partyChannel!==roomChannel)return;
+  const departedId=leftPresences?.find(item=>item?.user_id)?.user_id||key;
+  partyDebugLog('presence-leave',{departed:String(departedId||'').slice(-6),remaining:partyMembers().length});
+  partyPauseForRefresh(departedId);
+  partyRenderMembers();
+ });
  partyChannel.on('presence',{event:'sync'},()=>{
   if(partyChannel!==roomChannel)return;
   const diagnostic=partyDebugPresence(roomChannel);
