@@ -2281,6 +2281,24 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
 .header-account .party-account-username{flex:0 1 auto;width:max-content;max-width:none;min-width:0;gap:0;}
 .header-account .party-account-username strong{flex:0 1 auto;min-width:0;}
 .header-account .xp-account-badge{margin-left:0;}
+
+
+/* Give the enlarged equipped companion enough room so the profile card never overlaps the tab bar. */
+header{
+  height:auto!important;
+  min-height:90px!important;
+  padding-top:8px!important;
+  padding-bottom:8px!important;
+  overflow:visible!important;
+}
+header .header-account{
+  min-height:74px;
+  align-items:center;
+}
+@media(max-width:700px){
+  header{min-height:82px!important;padding-top:6px!important;padding-bottom:6px!important}
+}
+
 </style>
 </head>
 <body class="player-empty">
