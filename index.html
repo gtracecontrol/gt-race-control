@@ -1991,6 +1991,17 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 .plex-detail-hero-episode .plex-series-title-link{font-size:16px!important}
 .plex-detail-hero-episode .plex-detail-info h2{font-size:clamp(28px,3.4vw,46px)!important}
 @media(max-width:700px){.plex-now-playing-summary,.plex-detail-hero-episode .plex-detail-summary{font-size:15px!important}.plex-current-episode strong{font-size:18px!important}.plex-current-episode p,.plex-now-playing-details .plex-episode-copy small{font-size:13px!important}.plex-now-playing-details .plex-episode-copy strong{font-size:16px!important}.plex-now-playing-details .plex-episode-row{grid-template-columns:88px minmax(0,1fr)!important}}
+/* Bigger episode rows: larger thumbnails and text, scaling with the viewport. */
+.plex-episode-row,.plex-now-playing-details .plex-episode-row{grid-template-columns:clamp(200px,22vw,380px) minmax(0,1fr) auto!important;gap:clamp(14px,1.6vw,26px)!important;padding:16px 18px!important;align-items:center}
+.plex-episode-thumb-wrap{aspect-ratio:16/9;align-self:center!important}
+.plex-episode-copy strong,.plex-now-playing-details .plex-episode-copy strong{font-size:clamp(20px,1.7vw,28px)!important}
+.plex-episode-copy small,.plex-now-playing-details .plex-episode-copy small{font-size:clamp(16px,1.2vw,20px)!important;line-height:1.55!important}
+.plex-episode-expanded p{font-size:clamp(16px,1.2vw,20px)!important;line-height:1.65!important}
+.plex-episode-expanded{padding-top:14px!important}
+.plex-episode-state{font-size:clamp(13px,.95vw,16px)!important;padding:9px 14px!important}
+.plex-season-heading strong{font-size:18px!important}.plex-season-heading small{font-size:14px!important}
+.plex-now-playing-details .plex-season-tab{font-size:14px!important;padding:12px 18px!important}
+@media(max-width:700px){.plex-episode-row,.plex-now-playing-details .plex-episode-row{grid-template-columns:130px minmax(0,1fr)!important;padding:12px!important}.plex-episode-state{grid-column:2;justify-self:start}.plex-episode-copy strong,.plex-now-playing-details .plex-episode-copy strong{font-size:18px!important}.plex-episode-copy small,.plex-now-playing-details .plex-episode-copy small,.plex-episode-expanded p{font-size:15px!important}}
 
 /* Playback controls use clean standalone icons without button boxes. */
 #video .plex-scrub-controls button,
