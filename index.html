@@ -4572,6 +4572,18 @@ applyPreferences();
  /* Text subtitles are delivered as a separate track and drawn by the browser, so Plex does not have to burn them into the video (a burn forces a full video re-encode). Image subtitles (PGS/VobSub) cannot be sent that way and still burn. If the text track cannot be fetched, the stream restarts once with burned-in subtitles, which is the old behaviour. */
  const plexTextSubtitleCodecs=['srt','subrip','ass','ssa','mov_text','webvtt','vtt','text'];
  const plexSubtitleBurnIds=new Set();
+ function plexEmbeddedSidecarFailures(){try{return Number(localStorage.getItem('brycky-plex-embedded-sidecar-failures'))||0;}catch(ignore){return 0;}}
+ function notePlexEmbeddedSidecar(ok){try{if(ok)localStorage.removeItem('brycky-plex-embedded-sidecar-failures');else localStorage.setItem('brycky-plex-embedded-sidecar-failures',String(plexEmbeddedSidecarFailures()+1));}catch(ignore){}}
+ /* Parsed cues for the last loaded track, kept for the tab's life so restarts and refreshes reuse them instead of asking Plex again. */
+ const plexCueCache=new Map();
+ function plexCueCacheKey(track){return String(selectedPlexItem?.ratingKey||itemKey(selectedPlexItem)||'')+':'+String(track?.id||'');}
+ function readPlexCueCache(key){
+  if(plexCueCache.has(key))return plexCueCache.get(key);
+  try{const saved=JSON.parse(sessionStorage.getItem('brycky-plex-cues')||'null');if(saved?.key===key&&Array.isArray(saved.cues)&&saved.cues.length){plexCueCache.set(key,saved);return saved;}}catch(ignore){}
+  return null;
+ }
+ function writePlexCueCache(key,entry){plexCueCache.set(key,entry);try{sessionStorage.setItem('brycky-plex-cues',JSON.stringify({key,...entry}));}catch(ignore){}}
+ let plexStreamStartedAt=0;
  let plexLastStreamOffset=0,plexTranscodeSession='',plexStreamFailed=false;
  let plexSubtitleRun=0,plexCueBase=0,plexCueExternal=false,plexCues=[],plexCueKey='',plexCueFrame=0,plexSubtitleStatus='Off',plexNativeCueTrack=null,plexNativeCueVideo=null,plexNativeCueMapKey='';
  function plexSelectedSubtitleTrack(){return plexSelectedSubtitleId===null?null:(plexPartStreams().find(track=>track.id===plexSelectedSubtitleId)||null);}
@@ -4579,7 +4591,8 @@ applyPreferences();
   if(plexSelectedSubtitleId===null)return 'none';
   const track=plexSelectedSubtitleTrack();
   const codec=String(track?.codec||'').toLowerCase();
-  return track&&plexTextSubtitleCodecs.includes(codec)&&!plexSubtitleBurnIds.has(track.id)?'sidecar':'burn';
+  /* Embedded text tracks start burned in once text loading has failed twice in a row on this browser, so playback is never interrupted mid-episode to switch. */
+  return track&&plexTextSubtitleCodecs.includes(codec)&&!plexSubtitleBurnIds.has(track.id)&&(track.key||plexEmbeddedSidecarFailures()<2)?'sidecar':'burn';
  }
  function clearPlexSidecarSubtitle(){
   plexSubtitleRun++;
@@ -4626,43 +4639,58 @@ applyPreferences();
   const video=$('plexVideoPlayer');
   clearPlexSidecarSubtitle();
   if(!video||!connection||plexSubtitleMode()!=='sidecar')return;
-  const run=plexSubtitleRun,track=plexSelectedSubtitleTrack();
-  plexSubtitleStatus='Loading subtitles…';
-  try{
-   /* Try the cheapest source first: the subtitle file itself (external files, and embedded streams on servers that extract them), then the running transcode. Every attempt is recorded so a failure says exactly what Plex sent back. */
-   const attempts=[],tries=[];
-   const fileUrl=plexUrl(connection.server,track.key||('/library/streams/'+encodeURIComponent(track.id)),connection.token);fileUrl.searchParams.set('encoding','utf-8');fileUrl.searchParams.set('format','srt');
-   tries.push(['file',fileUrl,15000]);
-   /* Always keep Plex's live subtitle transcode as a fallback. A direct stream key can exist even when its file endpoint returns HTTP 501 or unreadable data. */
-   {const live=plexUrl(connection.server,'/video/:/transcode/universal/subtitles',connection.token);applyPlexStreamParams(live,plexLastStreamOffset);tries.push(['transcode',live,30000]);}
-   let vtt='',source='';
-   for(const [name,url,timeout] of tries){
-    if(run!==plexSubtitleRun)return;
-    try{
-     /* Keep the abort timer alive until the response body has been fully read.
-        fetchWithTimeout only bounded the headers, allowing a stalled Plex body to
-        leave the UI stuck on "Loading subtitles…" forever. */
-     const {response,body}=await fetchTextWithTimeout(url,{headers:{Accept:'text/plain, text/vtt, application/x-subrip, */*'}},timeout);
-     vtt=response.ok?plexSubtitleToVtt(body):'';
-     attempts.push(name+': HTTP '+response.status+' '+(response.headers.get('content-type')||'?').split(';')[0]+(response.ok&&!vtt?' "'+body.slice(0,60).replace(/\s+/g,' ')+'"':''));
-     if(vtt&&parsePlexVtt(vtt).length){source=name;break;}
-     vtt='';
-    }catch(error){attempts.push(name+': '+(error?.name==='AbortError'?'timed out':(error?.message||error)));}
-   }
-   console.info('Plex subtitle attempts:',attempts);
-   if(!vtt)throw new Error(attempts.join('; '));
-   if(run!==plexSubtitleRun)return;
-   /* Brycky parses and draws the cues itself (no <track> element), so browser text-track modes, native HLS and hls.js can't hide them, and color, size, position and offset all apply. */
-   const cues=parsePlexVtt(vtt);
-   if(!cues.length)throw new Error('subtitle file had no readable cues');
+  const run=plexSubtitleRun,track=plexSelectedSubtitleTrack(),cacheKey=plexCueCacheKey(track);
+  const show=(cues,source)=>{
    plexCues=cues;plexCueExternal=source==='file';plexSubtitleStatus=plexTrackLabel(track,'Subtitles')+' · '+cues.length+' lines';
    applyPlexCueStyle();renderPlexCues();watchPlexCues(video);
+  };
+  const cached=readPlexCueCache(cacheKey);
+  if(cached){show(cached.cues,cached.source);return;}
+  plexSubtitleStatus='Loading subtitles…';
+  const attempts=[],sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const stale=()=>run!==plexSubtitleRun||$('plexVideoPlayer')!==video;
+  const tryUrl=async(name,url,timeout)=>{
+   try{
+    const {response,body}=await fetchTextWithTimeout(url,{headers:{Accept:'text/plain, text/vtt, application/x-subrip, */*'}},timeout);
+    const vtt=response.ok?plexSubtitleToVtt(body):'',cues=vtt?parsePlexVtt(vtt):[];
+    attempts.push(name+': HTTP '+response.status+(response.ok&&!cues.length?' "'+body.slice(0,60).replace(/\s+/g,' ')+'"':''));
+    return {cues,retry:!response.ok&&response.status>=500&&response.status!==501};
+   }catch(error){attempts.push(name+': '+(error?.name==='AbortError'?'timed out':(error?.message||error)));return {cues:[],retry:true};}
+  };
+  try{
+   let cues=[],source='';
+   /* 1. The subtitle file itself: no transcode involved. External files always; embedded ones where the server extracts them. One retry on a 5xx or timeout. */
+   const fileUrl=plexUrl(connection.server,track.key||('/library/streams/'+encodeURIComponent(track.id)),connection.token);fileUrl.searchParams.set('encoding','utf-8');fileUrl.searchParams.set('format','srt');
+   for(let i=0;i<2&&!cues.length;i++){if(i)await sleep(2000);if(stale())return;const result=await tryUrl('file',fileUrl,12000);cues=result.cues;if(cues.length)source='file';else if(!result.retry)break;}
+   /* 2. The running transcode. Plex only answers once this stream's session exists; a request that arrives first can start a second job and stall the video.
+      So wait until the stream has a frame, then ask with backoff. */
+   if(!cues.length){
+    if(video.readyState<2)await new Promise(resolve=>{let timer=0;const done=()=>{video.removeEventListener('loadeddata',done);clearTimeout(timer);resolve();};timer=setTimeout(done,20000);video.addEventListener('loadeddata',done);});
+    for(const wait of [0,3000,8000]){
+     if(wait)await sleep(wait);if(stale())return;
+     const live=plexUrl(connection.server,'/video/:/transcode/universal/subtitles',connection.token);applyPlexStreamParams(live,plexLastStreamOffset);
+     cues=(await tryUrl('transcode',live,15000)).cues;if(cues.length){source='transcode';break;}
+    }
+   }
+   console.info('Plex subtitle attempts:',attempts);
+   if(stale())return;
+   if(!cues.length)throw new Error(attempts.join('; ')||'no attempts');
+   if(!track.key)notePlexEmbeddedSidecar(true);
+   /* Only whole-file cues are reusable; transcode cues follow that one stream's clock. */
+   if(source==='file')writePlexCueCache(cacheKey,{cues,source});
+   show(cues,source);
   }catch(error){
-   if(run!==plexSubtitleRun)return;
-   console.warn('Plex subtitle track unavailable; burning subtitles into the video instead:',error);
-   plexSubtitleStatus='Text track failed ('+(error?.message||error)+'), Plex is burning them in';
+   if(stale())return;
+   console.warn('Plex text subtitles unavailable:',error);
+   if(!track.key)notePlexEmbeddedSidecar(false);
    plexSubtitleBurnIds.add(track.id);
-   restartPlexWithTrackOptions({...plexTrackSnapshot(),subtitle:null});
+   /* Never yank a stream the viewer is already watching: switch to burned-in subtitles right away only during the first 20 seconds of this stream. */
+   if(Date.now()-plexStreamStartedAt<20000){
+    plexSubtitleStatus='Text subtitles failed ('+(error?.message||error)+'). Plex is burning them in.';
+    restartPlexWithTrackOptions({...plexTrackSnapshot(),subtitle:null});
+   }else{
+    plexSubtitleStatus='Text subtitles failed ('+(error?.message||error)+'). Pick the subtitle track again to have Plex burn them in.';
+   }
   }
  }
  /* Playback preferences, saved per browser under the same keys the settings panel reads. */
@@ -4837,7 +4865,7 @@ applyPreferences();
  }
  function startPlexStream(offset=0,autoplay=true){
   const video=$('plexVideoPlayer');if(!video||!connection||!selectedPlexItem)return;
-  plexPlaybackAutoplay=!!autoplay;plexStreamFailed=false;
+  plexPlaybackAutoplay=!!autoplay;plexStreamFailed=false;plexStreamStartedAt=Date.now();
   stopPlexPlayback();
   const streamRequest=++plexStreamRequest;
   const isCurrent=()=>streamRequest===plexStreamRequest&&video.isConnected&&$('plexVideoPlayer')===video;
