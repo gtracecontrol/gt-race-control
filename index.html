@@ -2313,6 +2313,17 @@ header .header-account{
   header{min-height:82px!important;padding-top:6px!important;padding-bottom:6px!important}
 }
 
+
+/* Keep the profile controls grouped toward the right edge of the account card. */
+header .header-account{
+  justify-content:flex-end!important;
+}
+header .header-account #partySignInButton{
+  margin-left:auto!important;
+}
+@media(max-width:760px){
+  header .header-account{justify-content:flex-end!important}
+}
 </style>
 </head>
 <body class="player-empty">
