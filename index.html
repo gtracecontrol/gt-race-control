@@ -1294,6 +1294,17 @@ body[data-theme="light"] .plex-copy,body[data-theme="light"] .plex-feature p,bod
 body[data-theme="light"] .plex-side-mark{background:radial-gradient(ellipse at center,#fff 0%,#e8ecf1 70%)}
 body[data-theme="light"] .plex-features{background:#f6f7f9}
 @media(max-width:720px){.plex-hero{grid-template-columns:1fr;gap:18px;padding:22px 17px}.plex-side-mark{min-height:115px}.plex-features{grid-template-columns:1fr}.plex-feature{border-right:0;border-bottom:1px solid #30343c;padding:13px 16px}.plex-feature:last-child{border-bottom:0}.plex-footnote{padding:12px 16px}}
+
+/* Keep all three app tabs visible on narrow screens without covering them with controls. */
+@media(max-width:700px){
+ .app-tabs{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:3px;padding:0 8px 6px}
+ .app-tabs-left{width:100%;flex:1 1 100%;min-width:0;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+ .app-tabs-left::-webkit-scrollbar{display:none}
+ .app-tab{flex:0 0 auto}
+ .app-tabs-actions{width:100%;flex:1 1 100%;margin:0;justify-content:flex-end}
+ .youtube-nav-loader{width:min(100%,280px);flex:1 1 180px}
+ .global-party-button{flex:0 0 auto}
+}
 </style></head>
 <body>
 <header>
