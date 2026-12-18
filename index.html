@@ -1593,6 +1593,15 @@ body.plex-mode #driverSidebar{display:none!important}
  .plex-media-copy{padding:7px}
 }
 
+/* Plex playback preferences */
+.plex-playback-controls{display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;background:#0c0e12;border-top:1px solid #292d35}
+body.plex-mode .plex-playback-controls.is-active{display:flex}
+.plex-playback-controls .plex-settings-title{font-size:9px;font-weight:900;letter-spacing:.13em;color:#e8c2bd;margin-right:2px}
+.plex-playback-controls label{display:flex;align-items:center;gap:6px;color:#9299a4;font-size:9px;letter-spacing:.08em}
+.plex-playback-controls select{min-width:110px;max-width:190px;padding:6px 25px 6px 8px;background:#171a20;color:#f4f5f7;border:1px solid #383d46;border-radius:3px;font:inherit;font-size:10px}
+.plex-playback-controls select:focus{outline:1px solid var(--gt-red);border-color:var(--gt-red)}
+.plex-playback-controls .plex-settings-status{font-size:9px;color:#7f8996;margin-left:auto}
+@media(max-width:600px){.plex-playback-controls{gap:7px;padding:8px;align-items:flex-start}.plex-playback-controls .plex-settings-title{width:100%}.plex-playback-controls label{flex:1 1 30%;display:grid;gap:4px}.plex-playback-controls select{width:100%;min-width:0;max-width:none}.plex-playback-controls .plex-settings-status{width:100%;margin:0}}
 /* Dense Plex library and larger cinema player */
 #headerStatus{display:none!important}
 .plex-content{max-width:1780px!important;margin:6px auto 20px!important}
@@ -1768,6 +1777,13 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
    <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="fullscreenDashboard" title="Enter dashboard fullscreen">FULLSCREEN</button></div>
   </div></div>
   <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
+  <div class="plex-playback-controls" id="plexPlaybackControls" aria-label="Plex playback settings">
+   <span class="plex-settings-title">PLAYBACK SETTINGS</span>
+   <label>QUALITY<select id="plexQualitySelect" aria-label="Streaming quality"><option value="auto">Auto</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select></label>
+   <label>AUDIO<select id="plexAudioSelect" aria-label="Audio track"><option value="">Default audio</option></select></label>
+   <label>SUBTITLES<select id="plexSubtitleSelect" aria-label="Subtitle track"><option value="0">Off</option></select></label>
+   <span class="plex-settings-status" id="plexPlaybackSettingsStatus" role="status">Changes restart the stream at the current position.</span>
+  </div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
 <aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
@@ -3191,6 +3207,93 @@ applyPreferences();
   }
   await playPlexItem(item);
  }
+ function plexStreams(item){
+  const media=Array.isArray(item?.Media)?item.Media[0]:null;
+  const part=Array.isArray(media?.Part)?media.Part[0]:null;
+  const streams=Array.isArray(part?.Stream)?part.Stream:[];
+  return {
+   audio:streams.filter(stream=>Number(stream.streamType)===2),
+   subtitles:streams.filter(stream=>Number(stream.streamType)===3)
+  };
+ }
+ function streamLabel(stream,index,kind){
+  const parts=[stream.displayTitle||stream.title||stream.language||kind+' '+(index+1)];
+  if(kind==='AUDIO'&&stream.channels)parts.push(stream.channels+' ch');
+  if(stream.codec)parts.push(String(stream.codec).toUpperCase());
+  return parts.join(' · ');
+ }
+ function populatePlexPlaybackSettings(item){
+  const controls=$('plexPlaybackControls'),audio=$('plexAudioSelect'),subtitles=$('plexSubtitleSelect');
+  const tracks=plexStreams(item);
+  audio.replaceChildren();subtitles.replaceChildren();
+  const defaultAudio=tracks.audio.find(stream=>String(stream.selected)==='1')||tracks.audio[0];
+  tracks.audio.forEach((stream,index)=>{const option=document.createElement('option');option.value=String(stream.id);option.textContent=streamLabel(stream,index,'AUDIO');option.selected=!!defaultAudio&&String(defaultAudio.id)===String(stream.id);audio.appendChild(option);});
+  const off=document.createElement('option');off.value='0';off.textContent='Off';off.selected=true;subtitles.appendChild(off);
+  tracks.subtitles.forEach((stream,index)=>{const option=document.createElement('option');option.value=String(stream.id);option.textContent=streamLabel(stream,index,'SUBTITLE');option.selected=String(stream.selected)==='1';subtitles.appendChild(option);});
+  if(tracks.subtitles.some(stream=>String(stream.selected)==='1'))subtitles.value=String(tracks.subtitles.find(stream=>String(stream.selected)==='1').id);
+  audio.disabled=tracks.audio.length===0;subtitles.disabled=tracks.subtitles.length===0;
+  controls.classList.add('is-active');
+  $('plexPlaybackSettingsStatus').textContent='Changes restart at the current position.';
+ }
+ function plexStreamUrl(item){
+  const key=itemKey(item);
+  const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
+  stream.searchParams.set('path',key);
+  stream.searchParams.set('mediaIndex','0');stream.searchParams.set('partIndex','0');
+  stream.searchParams.set('protocol','hls');stream.searchParams.set('fastSeek','1');
+  stream.searchParams.set('directPlay','0');stream.searchParams.set('directStream','1');
+  stream.searchParams.set('session',clientId());stream.searchParams.set('subtitleSize','100');
+  const quality=$('plexQualitySelect').value;
+  if(quality!=='auto'){
+   const height=Number(quality),width=Math.round(height*16/9);
+   const bitrate=height===1080?20000:height===720?8000:4000;
+   stream.searchParams.set('videoResolution',width+'x'+height);
+   stream.searchParams.set('maxVideoBitrate',String(bitrate));
+  }
+  const audioId=$('plexAudioSelect').value;
+  const subtitleId=$('plexSubtitleSelect').value;
+  if(audioId)stream.searchParams.set('audioStreamID',audioId);
+  if(subtitleId)stream.searchParams.set('subtitleStreamID',subtitleId);
+  return stream;
+ }
+ function startPlexStream({time=0,autoplay=true}={}){
+  const host=$('videoPlayerHost'),oldVideo=$('plexVideoPlayer');
+  const video=document.createElement('video');
+  video.id='plexVideoPlayer';video.controls=true;video.playsInline=true;video.preload='metadata';
+  video.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;object-fit:contain';
+  if(oldVideo)oldVideo.replaceWith(video);else host.innerHTML='',host.appendChild(video);
+  stopPlexPlayback();
+  const stream=plexStreamUrl(selectedPlexItem);
+  const restore=()=>{if(time>0&&Number.isFinite(video.duration))video.currentTime=Math.min(time,Math.max(0,video.duration-1));if(autoplay)video.play().catch(()=>setStatus('Video is ready. Press play to resume.'));};
+  video.addEventListener('loadedmetadata',restore,{once:true});
+  video.addEventListener('playing',()=>setStatus('Playing from your Plex server in Brycky.'),{once:true});
+  ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(partyChannel&&!partyApplyingRemote)partySendControl(eventName==='seeked'?'seek':eventName);}));
+  video.addEventListener('error',()=>setStatus('Plex could not play this stream in the browser. Try another title or open it in Plex Web.',true),{once:true});
+  if(video.canPlayType('application/vnd.apple.mpegurl')){
+   video.src=stream.toString();
+  }else if(window.Hls&&window.Hls.isSupported()){
+   plexHls=new Hls({enableWorker:true,lowLatencyMode:false,xhrSetup:(xhr,url)=>{
+    try{const target=new URL(url,connection.server);if(target.origin===new URL(connection.server).origin){target.searchParams.set('X-Plex-Token',connection.token);Object.entries(identity()).forEach(([name,value])=>target.searchParams.set(name,value));xhr.open('GET',target.toString(),true);}}
+    catch(ignore){}
+   }});
+   plexHls.on(Hls.Events.ERROR,(event,data)=>{if(data?.fatal)setStatus('Plex stream error: '+(data.details||data.type||'Unable to load media')+'.',true);});
+   plexHls.loadSource(stream.toString());plexHls.attachMedia(video);
+  }else{
+   const media=selectedPlexItem.Media?.[0],part=media?.Part?.[0];
+   if(!part?.key)throw new Error('This browser does not support HLS playback and Plex did not provide a direct media file.');
+   $('plexPlaybackSettingsStatus').textContent='Playback settings require HLS support in this browser.';
+   ['plexQualitySelect','plexAudioSelect','plexSubtitleSelect'].forEach(id=>$(id).disabled=true);
+   video.src=plexUrl(connection.server,part.key,connection.token).toString();
+  }
+  return video;
+ }
+ async function applyPlexPlaybackSettings(){
+  const video=$('plexVideoPlayer');if(!video||!selectedPlexItem)return;
+  const time=Number(video.currentTime)||0,wasPlaying=!video.paused&&!video.ended;
+  $('plexPlaybackSettingsStatus').textContent='Applying…';
+  try{startPlexStream({time,autoplay:wasPlaying});$('plexPlaybackSettingsStatus').textContent='Settings applied.';}
+  catch(error){$('plexPlaybackSettingsStatus').textContent='Could not apply settings: '+error.message;}
+ }
  async function playPlexItem(item,{broadcast=true,autoplay=true}={}){
   if(!connection){setStatus('Connect to Plex before starting playback.',true);return;}
   try{
@@ -3200,42 +3303,21 @@ applyPreferences();
    selectedPlexItem=full;
    const shareKey=itemKey(full)||key;
    window.bryckyPlexState={key:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video')};
-   const host=$('videoPlayerHost');
    if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(ignore){}}
    ytPlayer=null;playerReady=false;pendingVideoId='';
    stopPlexPlayback();
-   host.innerHTML='<video id="plexVideoPlayer" controls playsinline preload="metadata"></video>';
-   const video=$('plexVideoPlayer');
-   setVideoTitle(full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video'));
-   const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
-   stream.searchParams.set('path',key||itemKey(full));
-   stream.searchParams.set('mediaIndex','0');stream.searchParams.set('partIndex','0');
-   stream.searchParams.set('protocol','hls');stream.searchParams.set('fastSeek','1');
-   stream.searchParams.set('directPlay','0');stream.searchParams.set('directStream','1');
-   stream.searchParams.set('session',clientId());stream.searchParams.set('subtitleSize','100');
-   video.addEventListener('playing',()=>setStatus('Playing from your Plex server in Brycky.'),{once:true});
-   ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(partyChannel&&!partyApplyingRemote)partySendControl(eventName==='seeked'?'seek':eventName);}));
-   video.addEventListener('error',()=>setStatus('Plex could not play this stream in the browser. Try another title or open it in Plex Web.',true),{once:true});
-   if(video.canPlayType('application/vnd.apple.mpegurl')){
-    video.src=stream.toString();
-   }else if(window.Hls&&window.Hls.isSupported()){
-    plexHls=new Hls({enableWorker:true,lowLatencyMode:false,xhrSetup:(xhr,url)=>{
-     try{const target=new URL(url,connection.server);if(target.origin===new URL(connection.server).origin){target.searchParams.set('X-Plex-Token',connection.token);Object.entries(identity()).forEach(([name,value])=>target.searchParams.set(name,value));xhr.open('GET',target.toString(),true);}}
-     catch(ignore){}
-    }});
-    plexHls.on(Hls.Events.ERROR,(event,data)=>{if(data?.fatal)setStatus('Plex stream error: '+(data.details||data.type||'Unable to load media')+'.',true);});
-    plexHls.loadSource(stream.toString());plexHls.attachMedia(video);
-    plexHls.on(Hls.Events.MANIFEST_PARSED,()=>{if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));else video.pause();});
-   }else{
-    const media=full.Media?.[0],part=media?.Part?.[0];
-    if(!part?.key)throw new Error('This browser does not support HLS playback and Plex did not provide a direct media file.');
-    video.src=plexUrl(connection.server,part.key,connection.token).toString();
-   }
-   if(autoplay)video.play().catch(()=>setStatus('Video is ready. Press play to start.'));
+   setVideoTitle(window.bryckyPlexState.title);
+   $('plexQualitySelect').value='auto';
+   populatePlexPlaybackSettings(full);
+   startPlexStream({time:Number(full.viewOffset)||0,autoplay});
    if(broadcast&&partyChannel&&partyIsHost&&shareKey)partySend({type:'video',source:'plex',plexKey:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:window.bryckyPlexState.title,time:0,state:autoplay?1:0});
    $('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(error){setStatus('Could not start Plex playback: '+error.message,true);}
  }
+ $('plexQualitySelect').addEventListener('change',applyPlexPlaybackSettings);
+ $('plexAudioSelect').addEventListener('change',applyPlexPlaybackSettings);
+ $('plexSubtitleSelect').addEventListener('change',applyPlexPlaybackSettings);
+
  async function loadSection(section){
   activeSection=section;browseStack=[];allItems=[];visibleCount=16;$('plexLibrarySearch').value='';
   renderLibraries();$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;
