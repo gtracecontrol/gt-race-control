@@ -2004,6 +2004,21 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 .plex-library-area{height:min(78vh,860px)!important;min-height:540px!important}
 .plex-media-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important;gap:16px!important}
 .plex-media-copy .plex-series-title-link{font-size:15px!important}
+/* Home | Movies | TV Shows tabs live in the Home box heading; the library grid shows under them on the Movies and TV Shows tabs. */
+.plex-home-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+.plex-home-tabs button{background:none!important;border:0!important;border-radius:0;box-shadow:none!important;padding:4px 0 5px!important;margin:0;color:#7f8894;font-size:14px;font-weight:900;letter-spacing:.16em;cursor:pointer;border-bottom:2px solid transparent!important;transition:color .15s}
+.plex-home-tabs button+button::before{content:"|";display:inline-block;margin:0 14px;color:#4a515c;font-weight:400;letter-spacing:0}
+.plex-home-tabs button:hover{color:#d6dbe2}
+.plex-home-tabs button[aria-selected="true"]{color:#fff;text-shadow:0 0 10px rgba(255,255,255,.12)}
+.plex-home-tabs button[aria-selected="true"]{background-image:linear-gradient(var(--gt-red),var(--gt-red))!important;background-repeat:no-repeat!important;background-size:calc(100% - var(--tab-gap,0px)) 2px!important;background-position:right bottom!important}
+.plex-home-tabs button+button[aria-selected="true"]{--tab-gap:33px}
+.plex-home-tabs button:focus-visible{outline:2px solid var(--gt-red);outline-offset:3px}
+.plex-home-area:not([data-tab="home"]) #plexHomeRows{display:none!important}
+.plex-home-area[data-tab="home"] #plexLibraryArea{display:none!important}
+.plex-home-area .plex-library-area{margin:14px 0 6px;border:0;background:transparent}
+.plex-home-area .plex-library-tabs[hidden]{display:none!important}
+.plex-home-area .plex-library-scroll{padding:0 2px 10px}
+@media(max-width:600px){.plex-home-tabs button{font-size:12px;letter-spacing:.1em}.plex-home-tabs button+button::before{margin:0 8px}.plex-home-tabs button+button[aria-selected="true"]{--tab-gap:21px}.plex-home-heading{flex-wrap:wrap}}
 .plex-media-copy strong{font-size:13px!important}
 /* Larger now-playing and episode detail text */
 .plex-now-playing-heading h2{font-size:clamp(28px,3.4vw,44px)!important}
@@ -2550,7 +2565,7 @@ header .header-account #partySignInButton{
  <section id="plexContent" class="plex-content" hidden aria-label="Plex">
   <div class="plex-browser">
    <div class="plex-browser-head">
-    <div><div class="plex-kicker">YOUR PRIVATE MEDIA LIBRARY</div><h1 class="plex-title">Plex Library</h1><p class="plex-copy">Your Plex Home, Continue Watching, and recently added media, all inside the Brycky player.</p></div>
+    <div><div class="plex-kicker">YOUR PRIVATE MEDIA LIBRARY</div><h1 class="plex-title">Plex Library</h1><p class="plex-copy">Your Plex Home, Movies and TV Shows, all inside the Brycky player.</p></div>
     <a class="plex-launch" href="https://app.plex.tv/desktop" target="_blank" rel="noopener noreferrer">OPEN PLEX WEB ↗</a>
    </div>
    <div id="plexDetailView" class="plex-detail-view" hidden></div>
@@ -2561,11 +2576,12 @@ header .header-account #partySignInButton{
     <div class="head"><strong>SERVER CONNECTION</strong><div class="plex-connection-actions"><span class="plex-status" id="plexStatus" role="status">Sign in to Plex to load your libraries.</span><span class="chip" id="plexConnectionState">NOT CONNECTED</span><div class="plex-profile-picker" id="plexProfileWrap" hidden><span class="plex-profile-caption">PROFILE</span><button type="button" class="plex-profile-current" id="plexProfileCurrent" aria-haspopup="listbox" aria-expanded="false"><span class="plex-profile-avatar" id="plexProfileCurrentAvatar"><span>?</span></span><span class="plex-profile-current-name" id="plexProfileCurrentName">CURRENT PROFILE</span><span class="plex-profile-chevron">▾</span></button><div class="plex-profile-menu" id="plexProfileMenu" role="listbox" aria-label="Choose Plex profile" hidden></div></div><button type="button" id="plexSignInButton">SIGN IN WITH PLEX</button><button type="button" id="plexSignOutButton" hidden>SIGN OUT</button></div></div>
     <form id="plexConnectForm" class="plex-connect-form" aria-hidden="true"></form>
    </section>
-   <section class="plex-home-area" id="plexHomeArea" hidden aria-label="Plex Home"><div class="plex-home-heading"><strong>HOME</strong><span>CONTINUE WATCHING AND RECENTLY ADDED</span></div><div id="plexHomeRows" class="plex-home-rows"></div></section>
-   <section class="plex-library-area" id="plexLibraryArea" hidden>
-    <nav class="plex-library-tabs" id="plexLibraryTabs" aria-label="Plex libraries"></nav>
-    <div class="plex-library-toolbar"><div class="plex-library-toolbar-title"><button type="button" id="plexBrowseBack" hidden>← BACK</button><strong id="plexLibraryTitle">YOUR LIBRARY</strong></div><input id="plexLibrarySearch" type="search" placeholder="Search this library..." aria-label="Search Plex library"><span id="plexLibraryCount"></span></div>
-    <div class="plex-library-scroll" id="plexLibraryScroll"><div class="plex-media-grid" id="plexMediaGrid"></div><button type="button" class="plex-load-more" id="plexLoadMore" hidden>LOAD MORE TITLES</button></div>
+   <section class="plex-home-area" id="plexHomeArea" hidden aria-label="Plex Home" data-tab="home"><div class="plex-home-heading"><div class="plex-home-tabs" id="plexHomeTabs" role="tablist" aria-label="Plex views"><button type="button" role="tab" data-plex-tab="home" aria-selected="true">HOME</button><button type="button" role="tab" data-plex-tab="movies" aria-selected="false">MOVIES</button><button type="button" role="tab" data-plex-tab="shows" aria-selected="false">TV SHOWS</button></div><span id="plexHomeSubtitle">RECENTLY WATCHED AND RECENTLY ADDED</span></div><div id="plexHomeRows" class="plex-home-rows"></div>
+    <section class="plex-library-area" id="plexLibraryArea" hidden>
+     <nav class="plex-library-tabs" id="plexLibraryTabs" aria-label="Plex libraries"></nav>
+     <div class="plex-library-toolbar"><div class="plex-library-toolbar-title"><button type="button" id="plexBrowseBack" hidden>← BACK</button><strong id="plexLibraryTitle">YOUR LIBRARY</strong></div><input id="plexLibrarySearch" type="search" placeholder="Search this library..." aria-label="Search Plex library"><span id="plexLibraryCount"></span></div>
+     <div class="plex-library-scroll" id="plexLibraryScroll"><div class="plex-media-grid" id="plexMediaGrid"></div><button type="button" class="plex-load-more" id="plexLoadMore" hidden>LOAD MORE TITLES</button></div>
+    </section>
    </section>
    <div class="plex-empty-state" id="plexEmptyState"><div class="plex-empty-mark">P</div><strong>YOUR LIBRARY, INSIDE BRYCKY</strong><span>Connect your Plex server above to browse movies and shows.</span></div>
    <div class="plex-footnote">Choose a title to play it here. Use the Watch Party control in the player header to watch together. Each person streams through their own Plex account.</div>
@@ -4250,7 +4266,8 @@ applyPreferences();
  function hostOf(value){try{return new URL(value).hostname;}catch(ignore){return '';}}
  function renderLibraries(){
   const nav=$('plexLibraryTabs');nav.replaceChildren();
-  libraries.forEach(section=>{
+  const sections=plexTabSections();nav.hidden=sections.length<2;
+  sections.forEach(section=>{
    const button=document.createElement('button');button.type='button';button.textContent=section.title||section.title1||'Library';button.setAttribute('aria-pressed',String(String(section.key)===String(activeSection?.key)));
    button.addEventListener('click',()=>loadSection(section));nav.appendChild(button);
   });
@@ -4268,7 +4285,7 @@ applyPreferences();
   normalized.sort((a,b)=>priority(a)-priority(b));
   const combined=[...normalized,...extraRows.filter(row=>row.items?.length).map(row=>({title:row.title,Metadata:row.items}))];
   const seen=new Set();const useful=combined.filter(hub=>{const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();const items=plexHubItems(hub);const signature=label+'|'+items.map(item=>item.ratingKey||item.key).join(',');if(seen.has(signature))return false;seen.add(signature);return true;}).slice(0,10);
-  if(!useful.length){if(targetId==='plexHomeRows')$('plexHomeArea').hidden=true;return;}if(targetId==='plexHomeRows')$('plexHomeArea').hidden=false;
+  if(targetId==='plexHomeRows')$('plexHomeArea').hidden=!connection;if(!useful.length)return;
   useful.forEach(hub=>{const section=document.createElement('section');section.className='plex-home-row';const heading=document.createElement('div');heading.className='plex-home-row-heading';const title=document.createElement('strong');title.textContent=hub.title||hub.title1||hub.hubIdentifier||'YOUR MEDIA';heading.appendChild(title);const count=document.createElement('small');count.textContent=plexHubItems(hub).length+' TITLES';heading.appendChild(count);section.appendChild(heading);const rail=document.createElement('div');rail.className='plex-home-rail';
    plexHubItems(hub).slice(0,24).forEach(item=>{const card=document.createElement('div');card.className='plex-home-card'+(item.type==='episode'?' plex-home-episode':'');card.tabIndex=0;card.setAttribute('role','button');card.title=item.title||'Open title';
     // Keep Plex Home poster art consistent. Episode thumb is usually a 16:9 frame grab;
@@ -4276,28 +4293,39 @@ applyPreferences();
     const artPath=item.type==='episode'?(item.grandparentThumb||item.parentThumb||item.thumb||item.art):(item.thumb||item.parentThumb||item.grandparentThumb);
     const art=imageUrl(artPath,420,630);
     if(art){const img=document.createElement('img');img.src=art;img.alt='';img.loading='lazy';img.onerror=()=>{if(item.grandparentThumb&&img.src!==imageUrl(item.grandparentThumb))img.src=imageUrl(item.grandparentThumb);else img.remove();};card.appendChild(img);}else{const empty=document.createElement('span');empty.className='plex-home-placeholder';empty.textContent='P';card.appendChild(empty);}
-    const play=document.createElement('button');play.type='button';play.className='plex-home-card-play';play.title='Play now';play.setAttribute('aria-label','Play '+(item.title||'media'));play.addEventListener('click',event=>{event.stopPropagation();playPlexItem(item);});card.appendChild(play);const copy=document.createElement('span');copy.className='plex-home-card-copy';const name=document.createElement('button');name.type='button';name.className='plex-series-title-link';name.textContent=item.type==='episode'&&item.grandparentTitle?item.grandparentTitle:(item.title||'Untitled');name.title='View all seasons and episodes';name.addEventListener('click',event=>{event.stopPropagation();showPlexDetail(item.type==='episode'?{type:'show',title:item.grandparentTitle,ratingKey:item.grandparentRatingKey,key:item.grandparentKey,thumb:item.grandparentThumb,year:item.grandparentYear,librarySectionID:item.librarySectionID}:item);});copy.appendChild(name);if(item.type==='episode'){const episodeName=document.createElement('span');episodeName.className='plex-home-episode-title';const seasonNumber=Number(item.parentIndex)||0,episodeNumber=Number(item.index)||0;episodeName.textContent='S'+String(seasonNumber).padStart(2,'0')+'E'+String(episodeNumber).padStart(2,'0')+' · '+(item.title||'Episode');copy.appendChild(episodeName);}const meta=document.createElement('small');meta.textContent=[item.type==='episode'?item.parentTitle:'',item.year,item.type==='episode'?'NEXT EPISODE':item.type==='movie'?'MOVIE':item.type?.toUpperCase()].filter(Boolean).join(' · ');copy.appendChild(meta);card.appendChild(copy);
+    const play=document.createElement('button');play.type='button';play.className='plex-home-card-play';play.title='Play now';play.setAttribute('aria-label','Play '+(item.title||'media'));play.addEventListener('click',event=>{event.stopPropagation();if(item.type==='show')playPlexShowNext(item);else playPlexItem(item);});card.appendChild(play);const copy=document.createElement('span');copy.className='plex-home-card-copy';const name=document.createElement('button');name.type='button';name.className='plex-series-title-link';name.textContent=item.type==='episode'&&item.grandparentTitle?item.grandparentTitle:(item.title||'Untitled');name.title='View all seasons and episodes';name.addEventListener('click',event=>{event.stopPropagation();showPlexDetail(item.type==='episode'?{type:'show',title:item.grandparentTitle,ratingKey:item.grandparentRatingKey,key:item.grandparentKey,thumb:item.grandparentThumb,year:item.grandparentYear,librarySectionID:item.librarySectionID}:item);});copy.appendChild(name);if(item.type==='episode'){const episodeName=document.createElement('span');episodeName.className='plex-home-episode-title';const seasonNumber=Number(item.parentIndex)||0,episodeNumber=Number(item.index)||0;episodeName.textContent='S'+String(seasonNumber).padStart(2,'0')+'E'+String(episodeNumber).padStart(2,'0')+' · '+(item.title||'Episode');copy.appendChild(episodeName);}const meta=document.createElement('small');meta.textContent=[item.type==='episode'?item.parentTitle:'',item.year,item.type==='episode'?'NEXT EPISODE':item.type==='movie'?'MOVIE':item.type==='show'?'TV SHOW':item.type?.toUpperCase()].filter(Boolean).join(' · ');copy.appendChild(meta);card.appendChild(copy);
     const duration=Number(item.duration)||0,offset=Number(item.viewOffset)||0;if(duration>0&&offset>0){const track=document.createElement('i');track.className='plex-home-progress';const fill=document.createElement('b');fill.style.width=Math.min(100,offset/duration*100)+'%';track.appendChild(fill);card.appendChild(track);}card.addEventListener('click',()=>selectPlexItem(item));card.addEventListener('keydown',event=>{if(event.target===card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();selectPlexItem(item);}});rail.appendChild(card);});section.appendChild(rail);host.appendChild(section);});
+ }
+ /* Continue Watching is the shows this profile watched most recently, newest first, one card per show, whether or not an episode
+    was left part way. Plex's own hub only lists partly watched episodes, so it is replaced with each TV section's shows sorted by
+    lastViewedAt (per account, unlike the server-wide watch history). */
+ async function plexRecentlyWatchedShows(){
+  const sections=libraries.filter(section=>String(section.type||'').toLowerCase()==='show');
+  const lists=await Promise.all(sections.map(section=>plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?type=2&sort=lastViewedAt:desc&lastViewedAt>>=1&X-Plex-Container-Start=0&X-Plex-Container-Size=24',connection.server,connection.token,12000).then(rows).catch(error=>{console.warn('Could not load recently watched shows:',section.title,error);return null;})));
+  if(lists.length&&lists.every(list=>list===null))return null;
+  return lists.flat().filter(item=>item&&Number(item.lastViewedAt)>0).sort((a,b)=>Number(b.lastViewedAt)-Number(a.lastViewedAt)).slice(0,24);
  }
  async function loadPlexHome(){
   try{
-   const recentRequest=plexRequest('/library/recentlyViewed?includeGuids=1',connection.server,connection.token,12000);recentRequest.catch(()=>{});
+   const recentRequest=plexRecentlyWatchedShows();recentRequest.catch(()=>{});
    let data;try{data=await plexRequest('/hubs/home?count=50',connection.server,connection.token,15000);}catch(first){data=await plexRequest('/hubs?count=50',connection.server,connection.token,15000);}
-   const c=container(data);const hubs=Array.isArray(c.Hub)?c.Hub:Array.isArray(c.hub)?c.hub:[];
-   const extraRows=[];
-   try{
-    const recent=await recentRequest;
-    const recentShows=rows(recent).filter(item=>['show','episode'].includes(String(item.type||'').toLowerCase()));
-    if(recentShows.length){
-     const continueHub=hubs.find(hub=>{const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();return label.includes('continue watching')||label.includes('continue');});
-     if(continueHub){
-      const current=plexHubItems(continueHub),seen=new Set(current.map(item=>String(item.ratingKey||item.key||'')));
-      continueHub.Metadata=[...current,...recentShows.filter(item=>{const key=String(item.ratingKey||item.key||'');if(!key||seen.has(key))return false;seen.add(key);return true;})];
-     }else extraRows.push({title:'CONTINUE WATCHING',items:recentShows});
-    }
-   }catch(error){console.warn('Could not load recently watched TV shows:',error);}
-   renderPlexHome(hubs,extraRows);
-  }catch(error){console.warn('Plex Home hubs are unavailable:',error);$('plexHomeArea').hidden=true;}
+   const c=container(data);let hubs=Array.isArray(c.Hub)?c.Hub:Array.isArray(c.hub)?c.hub:[];
+   const isContinue=hub=>String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase().includes('continue');
+   let recentShows=null;try{recentShows=await recentRequest;}catch(ignore){}
+   /* null means every request failed: keep Plex's own row rather than show nothing. */
+   if(recentShows){hubs=hubs.filter(hub=>!isContinue(hub));if(recentShows.length)hubs.unshift({title:'Continue Watching',hubIdentifier:'brycky.continueWatching',Metadata:recentShows});}
+   renderPlexHome(hubs);
+  }catch(error){console.warn('Plex Home hubs are unavailable:',error);}
+ }
+ /* Play on a show card: Plex's On Deck episode for that show (the one in progress, or the next unwatched), resumed where it was left. */
+ async function playPlexShowNext(show){
+  try{
+   setStatus('Finding the next episode of '+(show.title||'this show')+'…');
+   const data=await plexRequest('/library/metadata/'+encodeURIComponent(show.ratingKey)+'?includeOnDeck=1',connection.server,connection.token,15000);
+   const meta=rows(data)[0]||{},deck=plexItemArray(meta.OnDeck?.Metadata||meta.onDeck?.metadata)[0];
+   if(deck){await playPlexItem(deck,{startAt:(Number(deck.viewOffset)||0)/1000});return;}
+   setStatus('',false,true);await showPlexDetail(show);
+  }catch(error){setStatus('Could not start '+(show.title||'this show')+': '+error.message,true);}
  }
  function openInPlex(item){
   const machine=serverIdentity?.machineIdentifier;
@@ -4305,7 +4333,28 @@ applyPreferences();
   if(machine&&key){const deepLink='https://app.plex.tv/desktop#!/server/'+encodeURIComponent(machine)+'/details?key='+encodeURIComponent(key.startsWith('/')?key:'/library/metadata/'+key);window.open(deepLink,'_blank','noopener');}
   else window.open('https://app.plex.tv/desktop','_blank','noopener');
  }
- let allItems=[],visibleCount=16,browseStack=[],selectedPlexItem=null,plexHls=null,plexPlaybackRequest=0,plexStreamRequest=0;
+ /* Home | Movies | TV Shows. Movies and TV Shows list the Plex sections of that type. Each section is fetched once per connection and
+    kept in memory, and cards are added a page at a time as the grid scrolls, so big libraries stay quick. */
+ const plexTabTypes={movies:'movie',shows:'show'},plexTabSubtitles={home:'RECENTLY WATCHED AND RECENTLY ADDED',movies:'EVERY MOVIE IN YOUR LIBRARY',shows:'EVERY SERIES IN YOUR LIBRARY'},plexPage=48;
+ let plexHomeTab=['home','movies','shows'].includes(viewState.homeTab)?viewState.homeTab:'home',plexSectionRequest=0,renderedCount=0;
+ const plexSectionCache=new Map();
+ function plexTabSections(tab=plexHomeTab){const type=plexTabTypes[tab];return type?libraries.filter(section=>String(section.type||'').toLowerCase()===type):[];}
+ function setPlexHomeTab(tab,{save=true}={}){
+  if(!plexTabSubtitles[tab])tab='home';plexHomeTab=tab;
+  const area=$('plexHomeArea');area.dataset.tab=tab;
+  $('plexHomeTabs').querySelectorAll('[data-plex-tab]').forEach(button=>button.setAttribute('aria-selected',String(button.dataset.plexTab===tab)));
+  $('plexHomeSubtitle').textContent=plexTabSubtitles[tab];
+  if(save)saveView({homeTab:tab});
+  if(tab==='home'||!connection)return;
+  $('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;
+  const sections=plexTabSections(tab);
+  if(!sections.length){plexSectionRequest++;activeSection=null;browseStack=[];allItems=[];renderLibraries();$('plexLibraryTitle').textContent='NO '+(tab==='movies'?'MOVIE':'TV')+' LIBRARIES';$('plexLibrarySearch').value='';renderItems();return;}
+  if(activeSection&&sections.includes(activeSection)){renderLibraries();return;}
+  loadSection(sections.find(section=>String(section.key)===String(viewState.section))||sections[0]);
+ }
+ document.getElementById('plexHomeTabs').addEventListener('click',event=>{const button=event.target instanceof Element&&event.target.closest('[data-plex-tab]');if(button)setPlexHomeTab(button.dataset.plexTab);});
+ document.getElementById('plexHomeTabs').addEventListener('keydown',event=>{if(event.key!=='ArrowRight'&&event.key!=='ArrowLeft')return;const buttons=[...event.currentTarget.querySelectorAll('[data-plex-tab]')],index=buttons.indexOf(document.activeElement);if(index<0)return;event.preventDefault();const next=buttons[(index+(event.key==='ArrowRight'?1:buttons.length-1))%buttons.length];next.focus();setPlexHomeTab(next.dataset.plexTab);});
+ let allItems=[],visibleCount=plexPage,browseStack=[],selectedPlexItem=null,plexHls=null,plexPlaybackRequest=0,plexStreamRequest=0;
  let plexSelectedAudioId=null,plexSelectedSubtitleId=null,plexPlaybackAutoplay=true;
  let plexTimelineTimer=null;
  let plexSelectedQuality=(()=>{try{return localStorage.getItem('brycky-playback-plex-quality')||'auto';}catch(ignore){return 'auto';}})();
@@ -4407,11 +4456,12 @@ applyPreferences();
   const q=String($('plexLibrarySearch').value||'').trim().toLowerCase();
   return q?allItems.filter(item=>[item.title,item.year,item.type,item.grandparentTitle,item.parentTitle].join(' ').toLowerCase().includes(q)):allItems;
  }
- function renderItems(){
-  const grid=$('plexMediaGrid');grid.replaceChildren();
-  const filtered=filteredItems(),visible=filtered.slice(0,visibleCount);
-  $('plexLibraryCount').textContent=filtered.length+' TITLES'+(filtered.length>visible.length?' · SHOWING '+visible.length:'');
+ function renderItems(append=false){
+  const grid=$('plexMediaGrid');if(!append){grid.replaceChildren();renderedCount=0;}
+  const filtered=filteredItems(),visible=filtered.slice(append?renderedCount:0,visibleCount);renderedCount=Math.min(visibleCount,filtered.length);
+  $('plexLibraryCount').textContent=filtered.length+' TITLES'+(filtered.length>renderedCount?' · SHOWING '+renderedCount:'');
   if(!filtered.length){const empty=document.createElement('div');empty.className='plex-empty-state';empty.textContent='No matching titles in this view.';grid.appendChild(empty);updateBrowseControls();return;}
+  const fragment=document.createDocumentFragment();
   visible.forEach(item=>{
    const button=document.createElement('div');button.className='plex-media-card';button.tabIndex=0;button.setAttribute('role','button');button.setAttribute('aria-label',(item.type==='show'||item.type==='season'?'Browse ':'Play ')+(item.title||'media'));
    const poster=imageUrl(item.thumb||item.parentThumb||item.grandparentThumb);
@@ -4423,8 +4473,9 @@ applyPreferences();
    const views=Number(item.viewCount)||0,offset=Number(item.viewOffset)||0,duration=Number(item.duration)||0;
    if(views>0||item.lastViewedAt){const state=document.createElement('span');state.className='plex-watch-state is-watched';state.textContent='✓ WATCHED';button.appendChild(state);}
    else if(offset>0){const state=document.createElement('span');state.className='plex-watch-state is-progress';state.textContent='IN PROGRESS';button.appendChild(state);}
-   button.addEventListener('click',()=>selectPlexItem(item));button.addEventListener('keydown',event=>{if(event.target===button&&(event.key==='Enter'||event.key===' ')){event.preventDefault();selectPlexItem(item);}});grid.appendChild(button);
+   button.addEventListener('click',()=>selectPlexItem(item));button.addEventListener('keydown',event=>{if(event.target===button&&(event.key==='Enter'||event.key===' ')){event.preventDefault();selectPlexItem(item);}});fragment.appendChild(button);
   });
+  grid.appendChild(fragment);
   updateBrowseControls();
  }
  function plexMetadataText(value){
@@ -4549,7 +4600,7 @@ applyPreferences();
    const series={type:'show',title:item.grandparentTitle||item.parentTitle||full.grandparentTitle||'TV SERIES',ratingKey:item.grandparentRatingKey||full.grandparentRatingKey,key:item.grandparentKey||full.grandparentKey,thumb:item.grandparentThumb||full.grandparentThumb,year:item.grandparentYear||full.grandparentYear,librarySectionID:item.librarySectionID||full.librarySectionID};
    back.classList.add('plex-detail-back-show');back.textContent='← BACK TO SHOW DETAILS';back.addEventListener('click',()=>showPlexDetail(series));
   }else{
-   back.textContent='← BACK TO '+(plexDetailOrigin==='search'?'SEARCH':'HOME');
+   back.textContent='← BACK TO '+(plexDetailOrigin==='search'?'SEARCH':plexHomeTab==='movies'?'MOVIES':plexHomeTab==='shows'?'TV SHOWS':'HOME');
    back.addEventListener('click',()=>{detail.hidden=true;plexContent.classList.remove('plex-detail-mode');const hasSearch=plexDetailOrigin==='search'&&!globalSearchInput.value.trim();homeArea.hidden=plexDetailOrigin==='search'&&!hasSearch;homeRows.hidden=false;globalResults.hidden=plexDetailOrigin==='home'||hasSearch;if(hasSearch){globalSearchInput.value='';setGlobalSearchStatus('');}if(detail.parentElement!==homeArea)homeArea.appendChild(detail);const heading=homeArea.querySelector('.plex-home-heading');if(heading)heading.hidden=false;});
   }
   toolbar.appendChild(back);
@@ -5354,11 +5405,18 @@ applyPreferences();
   }catch(error){setStatus('Could not start Plex playback: '+error.message,true);}
  }
  async function loadSection(section){
-  activeSection=section;saveView({section:String(section.key)});browseStack=[];allItems=[];visibleCount=16;$('plexLibrarySearch').value='';
+  activeSection=section;saveView({section:String(section.key)});browseStack=[];allItems=[];visibleCount=plexPage;$('plexLibrarySearch').value='';
   renderLibraries();$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;
-  $('plexLibraryTitle').textContent=(section.title||'LIBRARY').toUpperCase();$('plexLibraryCount').textContent='LOADING';$('plexMediaGrid').replaceChildren();setStatus('Loading '+section.title+'…');
-  try{const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc',connection.server,connection.token,30000);allItems=rows(data);renderItems();setStatus('',false,true);}
-  catch(error){setStatus('Could not load this library: '+error.message,true);}
+  $('plexLibraryTitle').textContent=(section.title||'LIBRARY').toUpperCase();
+  if(!plexSectionCache.has(String(section.key))){$('plexLibraryCount').textContent='LOADING';$('plexMediaGrid').replaceChildren();updateBrowseControls();setStatus('Loading '+section.title+'…');}
+  const request=++plexSectionRequest,cacheKey=String(section.key);
+  try{
+   let items=plexSectionCache.get(cacheKey);
+   if(!items){const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc',connection.server,connection.token,30000);items=rows(data);plexSectionCache.set(cacheKey,items);}
+   if(request!==plexSectionRequest)return;
+   allItems=items;renderItems();$('plexLibraryScroll').scrollTop=0;setStatus('',false,true);
+  }
+  catch(error){if(request===plexSectionRequest){plexSectionCache.delete(cacheKey);setStatus('Could not load this library: '+error.message,true);}}
  }
  const globalSearchForm=$('plexGlobalSearchForm'),globalSearchInput=$('plexGlobalSearchInput'),globalSearchStatus=$('plexGlobalSearchStatus'),globalResults=$('plexGlobalResults');
  function setGlobalSearchStatus(message,isError=false){globalSearchStatus.textContent=message;globalSearchStatus.hidden=!message;globalSearchStatus.style.color=isError?'#ff9a9a':'';}
@@ -5387,15 +5445,17 @@ applyPreferences();
   clearTimeout(plexGlobalSearchTimer);plexGlobalSearchSequence++;globalSearchInput.value='';globalResults.hidden=true;setGlobalSearchStatus('');
   $('plexGlobalSearchButton').disabled=false;$('plexGlobalSearchButton').textContent='SEARCH LIBRARY';
   detail.hidden=true;plexContent.classList.remove('plex-detail-mode');if(detail.parentElement!==homeArea)homeArea.appendChild(detail);
-  if(connection)homeArea.hidden=false;$('plexHomeRows').hidden=false;const heading=homeArea.querySelector('.plex-home-heading');if(heading)heading.hidden=false;
-  if(browseStack.length){const first=browseStack[0];browseStack=[];allItems=first.items;$('plexLibraryTitle').textContent=first.title;$('plexLibrarySearch').value='';visibleCount=16;renderItems();}
+  if(connection)homeArea.hidden=false;$('plexHomeRows').hidden=false;const heading=homeArea.querySelector('.plex-home-heading');if(heading)heading.hidden=false;setPlexHomeTab('home');
+  if(browseStack.length){const first=browseStack[0];browseStack=[];allItems=first.items;$('plexLibraryTitle').textContent=first.title;$('plexLibrarySearch').value='';visibleCount=plexPage;renderItems();}
   saveView({detail:null,scrollY:0});
   window.scrollTo({top:0,behavior:'smooth'});
  };
- $('plexLibrarySearch').addEventListener('input',()=>{visibleCount=16;renderItems();});
- $('plexLoadMore').addEventListener('click',()=>{visibleCount+=16;renderItems();});
+ $('plexLibrarySearch').addEventListener('input',()=>{visibleCount=plexPage;renderItems();});
+ $('plexLoadMore').addEventListener('click',()=>{visibleCount+=plexPage;renderItems(true);});
+ /* Infinite scroll: the next page loads as the end of the grid comes into view. */
+ if('IntersectionObserver' in window)new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)&&!$('plexLoadMore').hidden){visibleCount+=plexPage;renderItems(true);}},{root:$('plexLibraryScroll'),rootMargin:'600px 0px'}).observe($('plexLoadMore'));
  $('plexBrowseBack').addEventListener('click',()=>{
-  const previous=browseStack.pop();if(!previous)return;allItems=previous.items;$('plexLibraryTitle').textContent=previous.title;$('plexLibrarySearch').value='';visibleCount=16;renderItems();
+  const previous=browseStack.pop();if(!previous)return;allItems=previous.items;$('plexLibraryTitle').textContent=previous.title;$('plexLibrarySearch').value='';visibleCount=plexPage;renderItems();
  });
  
  async function fetchPlexHomeUsers(token){
@@ -5530,10 +5590,12 @@ applyPreferences();
   $('plexConnectionState').style.color='#00ff65';$('plexConnectionState').style.borderColor='rgba(0,255,85,.85)';$('plexConnectionState').style.background='rgba(0,255,70,.2)';$('plexConnectionState').style.borderLeftColor='#00ff55';$('plexConnectionState').style.boxShadow='0 0 12px rgba(0,255,70,.28),inset 0 0 10px rgba(0,255,70,.1)';
   $('plexSignInButton').hidden=true;$('plexSignOutButton').hidden=false;
   if(!libraries.length)throw new Error('Connected to Plex, but no accessible libraries were found for this account.');
-  $('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();
-  // Home rows, profiles and the first library are independent, so load them together.
-  const savedSection=!viewRestored&&libraries.find(section=>String(section.key)===String(viewState.section));
-  const loads=Promise.all([loadPlexHome(),loadSection(savedSection||libraries[0]),accountPromise.then(account=>{
+  plexSectionCache.clear();activeSection=null;browseStack=[];allItems=[];
+  $('plexHomeArea').hidden=false;$('plexEmptyState').hidden=true;
+  // Movies and TV Shows load only when their tab is open (or was open before a refresh).
+  setPlexHomeTab(plexHomeTab,{save:false});
+  // Home rows and profiles are independent, so load them together.
+  const loads=Promise.all([loadPlexHome(),accountPromise.then(account=>{
    const accountName=account?plexAccountName(account):(saved.serverFor===token&&saved.accountName)||'Plex account';
    const sameSignIn=saved.token===token,profile=pendingProfile||(sameSignIn&&saved.profileId?{id:saved.profileId,name:saved.profileName}:null);pendingProfile=null;
    saveConnection(token,hint,accountName,plexOwnerToken,{server:connection.server,serverToken:connection.token,serverFor:token,serverName,machineIdentifier:serverIdentity.machineIdentifier,profileId:profile?.id||'',profileName:profile?.name||'',profiles:saved.profiles||[]});
@@ -5580,7 +5642,7 @@ applyPreferences();
   signInRun++;try{localStorage.removeItem(storageKey);sessionStorage.removeItem(viewKey);}catch(ignore){}viewState={};
   stopPlexPlayback();const plexVideo=document.getElementById('plexVideoPlayer');if(plexVideo){plexVideo.pause();plexVideo.removeAttribute('src');plexVideo.load();plexVideo.remove();}
   selectedPlexItem=null;window.bryckyPlexState=null;
-  connection=null;plexOwnerToken='';libraries=[];activeSection=null;serverIdentity=null;allItems=[];browseStack=[];$('plexProfileWrap').hidden=true;
+  connection=null;plexOwnerToken='';libraries=[];activeSection=null;plexSectionCache.clear();plexSectionRequest++;serverIdentity=null;allItems=[];browseStack=[];$('plexProfileWrap').hidden=true;
   $('plexConnectionState').textContent='NOT CONNECTED';$('plexConnectionState').removeAttribute('style');
   $('plexSignInButton').hidden=false;$('plexSignInButton').disabled=false;$('plexSignOutButton').hidden=true;
   $('plexHomeArea').hidden=true;$('plexLibraryArea').hidden=true;$('plexLibraryTabs').replaceChildren();$('plexMediaGrid').replaceChildren();
