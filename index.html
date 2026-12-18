@@ -443,21 +443,20 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 @media(max-width:700px){.header-actions{gap:8px;align-items:flex-end;flex-direction:column}.status{font-size:8px}.party-header{gap:6px}.party-pill{padding:6px 8px;font-size:8px}.party-avatar{width:21px;height:21px}.party-dialog{padding:16px}}
 
 /* Compact playback sync controls integrated into the player's top border. */
-.broadcast-party-header .player-border-sync{display:flex;align-items:center;gap:9px;margin:0;padding:0;background:transparent;border:0;min-width:0}
+.broadcast-party-header .player-border-sync{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0;padding:0;background:transparent;border:0;min-width:0}
 .broadcast-party-header .player-border-sync[hidden]{display:none!important}
-.broadcast-party-header .player-border-sync .party-sync-readout{display:flex;align-items:center;gap:6px;white-space:nowrap}
-.broadcast-party-header .player-border-sync .party-sync-readout small{font-size:7px;letter-spacing:.09em;color:#9299a4}
+.broadcast-party-header .player-border-sync .party-sync-readout{display:flex;align-items:center;gap:0;flex:0 0 auto;white-space:nowrap}
+.broadcast-party-header .player-border-sync .party-sync-readout small,
+.broadcast-party-header .player-border-sync .party-sync-readout span{display:none!important}
 .broadcast-party-header .player-border-sync .party-sync-readout strong{font-size:10px;line-height:1.2}
-.broadcast-party-header .player-border-sync .party-sync-readout span{display:none}
-.broadcast-party-header .player-border-sync .party-sync-actions{gap:6px}
+.broadcast-party-header .player-border-sync .party-sync-actions{display:flex;align-items:center;flex:0 0 auto;gap:10px;margin:0}
 .broadcast-party-header .player-border-sync .party-sync-actions button{padding:5px 8px;font-size:8px;line-height:1.1}
-.broadcast-party-header .player-border-sync .party-sync-actions label{font-size:7px;gap:3px}
+.broadcast-party-header .player-border-sync .party-sync-actions label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:8px;white-space:nowrap}
+.broadcast-party-header .player-border-sync .party-sync-actions input{flex:0 0 auto;margin:0}
 @media(max-width:760px){
  .broadcast-party-header .player-border-sync{flex:1 1 100%;order:5;justify-content:flex-start;padding:5px 0 0;border-top:1px solid #302c2c}
- .broadcast-party-header .player-border-sync .party-sync-readout{flex:1;min-width:0}
- .broadcast-party-header .player-border-sync .party-sync-readout small{display:none}
+ .broadcast-party-header .player-border-sync .party-sync-readout{flex:0 0 auto;min-width:0}
  .broadcast-party-header .player-border-sync .party-sync-readout strong{font-size:9px}
- .broadcast-party-header .player-border-sync .party-sync-readout span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px;font-size:8px}
 }
 /* Watch Party controls live beside the YouTube broadcast label */
 .broadcast-heading{display:flex;align-items:center;gap:10px;min-height:48px}
@@ -2484,7 +2483,7 @@ header .header-account #partySignInButton{
    <div class="party-room-status" id="partyRoomStatus">Waiting for friends to join...</div>
    <div class="party-members" id="partyMembers"></div>
    <div class="party-sync-tools player-border-sync" hidden>
-    <div class="party-sync-readout"><small>PLAYBACK DIFFERENCE</small><strong id="partyDesyncValue">Waiting for another viewer</strong><span id="partyDesyncDetail">Position comparison updates automatically.</span></div>
+    <div class="party-sync-readout"><strong id="partyDesyncValue">Waiting for another viewer</strong><span id="partyDesyncDetail" aria-hidden="true">Position comparison updates automatically.</span></div>
     <div class="party-sync-actions"><button type="button" id="partySyncNow">SYNC NOW</button><label><input type="checkbox" id="partyAutoSync" checked> AUTO-SYNC</label></div>
    </div>
    <div class="party-host-note" id="partyHostNote"></div>
