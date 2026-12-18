@@ -3397,6 +3397,7 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  observeFullscreenUi('xpPartyBonusIndicator',{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});
  observeFullscreenUi('partyDesyncValue',{childList:true,characterData:true,subtree:true});
  observeFullscreenUi('partyDesyncDetail',{childList:true,characterData:true,subtree:true});
+ observeFullscreenUi('partyRoom',{attributes:true,attributeFilter:['hidden']});
  observeFullscreenUi('partyEmoteToggle',{attributes:true,attributeFilter:['disabled']});
  function sync(){
   // Both fullscreen event names can fire in some browsers. Coalesce them so
@@ -3430,9 +3431,10 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
   const source=document.getElementById('xpPartyBonusIndicator');
   bonus.hidden=!source||source.hidden;bonus.textContent='WATCH PARTY BONUS';
   const readout=document.getElementById('partyDesyncValue'),detail=document.getElementById('partyDesyncDetail');
-  syncStatusLabel.textContent=partyChannel?(readout?.textContent?.trim()||'SYNCING'):'NOT IN A PARTY';
+  const inParty=document.getElementById('partyRoom')?.hidden===false;
+  syncStatusLabel.textContent=inParty?(readout?.textContent?.trim()||'SYNCING'):'NOT IN A PARTY';
   syncStatusLabel.title=detail?.textContent||syncStatusLabel.textContent;
-  syncButton.disabled=!partyChannel||document.getElementById('partySyncNow')?.disabled===true;
+  syncButton.disabled=!inParty||document.getElementById('partySyncNow')?.disabled===true;
   partyButton.textContent=document.getElementById('partyPillText')?.textContent||'PARTY';
   reactButton.disabled=document.getElementById('partyEmoteToggle')?.disabled!==false;
  }
