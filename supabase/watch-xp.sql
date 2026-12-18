@@ -15,6 +15,14 @@ alter table public.gtwc_profiles
   add column if not exists is_admin boolean not null default false,
   add column if not exists equipped_cinnamoroll text;
 
+-- Ensure the mystery bonus is enabled by default, including on databases
+-- where this column existed before the default was introduced.
+alter table public.gtwc_profiles
+  alter column cinnamoroll_enabled set default true;
+update public.gtwc_profiles
+   set cinnamoroll_enabled=true
+ where cinnamoroll_enabled is false;
+
 create table if not exists public.gtwc_xp_activity (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
