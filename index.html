@@ -1800,8 +1800,8 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 #videoPlayerHost>#plexVideoPlayer::-webkit-media-controls-enclosure{display:none!important}
 .plex-scrub-preview{position:absolute!important;left:0;right:0;bottom:0;z-index:35;display:block!important;width:100%;padding:26px 58px 12px 14px!important;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.72) 35%,rgba(0,0,0,.94) 100%)!important;border:0!important;box-sizing:border-box;opacity:1;transition:opacity .18s ease}
 .plex-scrub-controls{display:flex;align-items:center;gap:10px;min-height:34px}
-.plex-scrub-controls button{flex:0 0 32px;width:32px;height:32px;border:0;border-radius:4px;background:#ffffff14;color:#fff;font-size:15px;cursor:pointer}
-.plex-scrub-controls button:hover{background:#ffffff30}
+.plex-scrub-controls button{flex:0 0 32px;width:32px;height:32px;padding:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff;font-size:15px;cursor:pointer}
+.plex-scrub-controls button:hover{background:transparent!important;opacity:.72}
 .plex-scrub-controls .plex-scrub-current,.plex-scrub-controls .plex-scrub-duration{flex:0 0 auto;color:#fff;font-size:11px;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
 .plex-scrub-controls .plex-scrub-range{flex:1 1 auto;min-width:60px;width:100%;height:5px;margin:0;accent-color:#e43138;cursor:pointer}
 .plex-scrub-volume{flex:0 1 76px;width:76px;height:4px;accent-color:#fff;cursor:pointer}
@@ -1970,6 +1970,20 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 .plex-detail-hero-episode .plex-series-title-link{font-size:16px!important}
 .plex-detail-hero-episode .plex-detail-info h2{font-size:clamp(28px,3.4vw,46px)!important}
 @media(max-width:700px){.plex-now-playing-summary,.plex-detail-hero-episode .plex-detail-summary{font-size:15px!important}.plex-current-episode strong{font-size:18px!important}.plex-current-episode p,.plex-now-playing-details .plex-episode-copy small{font-size:13px!important}.plex-now-playing-details .plex-episode-copy strong{font-size:16px!important}.plex-now-playing-details .plex-episode-row{grid-template-columns:88px minmax(0,1fr)!important}}
+
+/* Playback controls use clean standalone icons without button boxes. */
+#video .plex-scrub-controls button,
+#video .plex-scrub-controls button:hover,
+#video .plex-scrub-controls button:focus,
+#video .plex-scrub-controls button:active{
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ outline:none!important;
+}
+#video .plex-scrub-controls button:hover{opacity:.72}
+
 </style></head>
 <body>
 <header>
