@@ -3231,8 +3231,12 @@ applyPreferences();
  function plexHubItems(hub){return Array.isArray(hub?.Metadata)?hub.Metadata:Array.isArray(hub?.metadata)?hub.metadata:Array.isArray(hub?.Directory)?hub.Directory:[];}
  function renderPlexHome(hubs,extraRows=[]){
   const host=$('plexHomeRows');host.replaceChildren();
-  const normalized=(hubs||[]).filter(hub=>plexHubItems(hub).length);
-  const priority=hub=>{const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();return label.includes('continue')||label.includes('watching')?0:label.includes('on deck')?1:label.includes('recently')?2:3;};
+  const normalized=(hubs||[]).filter(hub=>{
+   if(!plexHubItems(hub).length)return false;
+   const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();
+   return !label.includes('on deck')&&!label.includes('up next');
+  });
+  const priority=hub=>{const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();return label.includes('continue')||label.includes('watching')?0:label.includes('recently')?2:3;};
   normalized.sort((a,b)=>priority(a)-priority(b));
   const combined=[...normalized,...extraRows.filter(row=>row.items?.length).map(row=>({title:row.title,Metadata:row.items}))];
   const seen=new Set();const useful=combined.filter(hub=>{const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();const items=plexHubItems(hub);const signature=label+'|'+items.map(item=>item.ratingKey||item.key).join(',');if(seen.has(signature))return false;seen.add(signature);return true;}).slice(0,10);
@@ -3252,9 +3256,17 @@ applyPreferences();
    let data;try{data=await plexRequest('/hubs/home?count=50',connection.server,connection.token,15000);}catch(first){data=await plexRequest('/hubs?count=50',connection.server,connection.token,15000);}
    const c=container(data);const hubs=Array.isArray(c.Hub)?c.Hub:Array.isArray(c.hub)?c.hub:[];
    const extraRows=[];
-   const requests=[['UP NEXT','/library/onDeck?includeGuids=1'],['RECENTLY WATCHED','/library/recentlyViewed?includeGuids=1']];
-   const results=await Promise.allSettled(requests.map(([,path])=>plexRequest(path,connection.server,connection.token,12000)));
-   results.forEach((result,index)=>{if(result.status==='fulfilled'){const items=rows(result.value);if(items.length)extraRows.push({title:requests[index][0],items});}});
+   try{
+    const recent=await plexRequest('/library/recentlyViewed?includeGuids=1',connection.server,connection.token,12000);
+    const recentShows=rows(recent).filter(item=>['show','episode'].includes(String(item.type||'').toLowerCase()));
+    if(recentShows.length){
+     const continueHub=hubs.find(hub=>{const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();return label.includes('continue watching')||label.includes('continue');});
+     if(continueHub){
+      const current=plexHubItems(continueHub),seen=new Set(current.map(item=>String(item.ratingKey||item.key||'')));
+      continueHub.Metadata=[...current,...recentShows.filter(item=>{const key=String(item.ratingKey||item.key||'');if(!key||seen.has(key))return false;seen.add(key);return true;})];
+     }else extraRows.push({title:'CONTINUE WATCHING',items:recentShows});
+    }
+   }catch(error){console.warn('Could not load recently watched TV shows:',error);}
    renderPlexHome(hubs,extraRows);
   }catch(error){console.warn('Plex Home hubs are unavailable:',error);$('plexHomeArea').hidden=true;}
  }
