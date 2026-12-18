@@ -2661,13 +2661,13 @@ function movePreserving(parent,node,ref=null){
  parent.insertBefore(node,ref);
 }
 const playerSlots={gt:{},youtube:{},plex:{}};
-let exclusivePauseUntil=0;
+const exclusivePausedMedia=new WeakSet();
 function pauseOtherPlayback(activeTab,activePlayer=null){
- exclusivePauseUntil=Date.now()+1200;
+
  Object.entries(playerSlots).forEach(([tab,slot])=>{
   if(tab===activeTab)return;
   try{if(slot.yt&&slot.yt!==activePlayer&&slot.yt.getPlayerState?.()===1)slot.yt.pauseVideo();}catch(ignore){}
-  try{playerParking(tab).querySelectorAll('video').forEach(video=>{if(video!==activePlayer&&!video.paused)video.pause();});}catch(ignore){}
+  try{playerParking(tab).querySelectorAll('video').forEach(video=>{if(video!==activePlayer&&!video.paused){exclusivePausedMedia.add(video);video.pause();}});}catch(ignore){}
  });
  document.querySelectorAll('#playerParking video').forEach(video=>{if(video!==activePlayer&&!video.paused)video.pause();});
 }
@@ -4484,7 +4484,7 @@ function onYouTubeStateChange(event){
  if(partyPendingYtSync&&(state===1||state===2||state===5)&&playerReady){const pending=partyPendingYtSync;partyPendingYtSync=null;partyApplyingRemote=false;partyApplyPlayback(pending);return;}
  if(partyApplyingRemote){if(state===1||state===2)partySettleRemote();return;}
  if(!partyChannel)return;
- if(state===2&&Date.now()<exclusivePauseUntil)return;
+ 
  if(state===1){
   /* Coming out of a stall is not a new play. Only re-broadcast when the playhead jumped (a seek),
      otherwise two viewers keep re-seeking each other after every hiccup. */
@@ -6095,7 +6095,7 @@ applyPreferences();
    video.addEventListener('ended',()=>{reportPlexTimeline('stopped');stopPlexTimeline();queueNextPlexEpisode(full);});
    video.addEventListener('play',wirePlexAudio);
    video.addEventListener('seeked',()=>reportPlexTimeline(video.paused?'paused':'playing'));
-   ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(!partyChannel||partyApplyingRemote||(eventName==='pause'&&Date.now()<exclusivePauseUntil))return;
+   ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(eventName==='pause'&&exclusivePausedMedia.has(video)){exclusivePausedMedia.delete(video);return;}if(!partyChannel||partyApplyingRemote)return;
     /* hls.js seeks on its own (start position, skipping gaps). Only a seek a person just made goes to the party,
        otherwise a guest's player still starting up would drag the host back. */
     if(eventName==='seeked'&&performance.now()-partyUserIntentAt>4000)return;
