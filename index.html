@@ -1741,7 +1741,7 @@ body.plex-mode #broadcastLayout .broadcast-screen .video{
 /* Plex expanded viewing layout and readable episode browsing */
 body.plex-mode .plex-content{width:100%!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(8px,1.1vw,18px)!important;padding-right:clamp(8px,1.1vw,18px)!important}
 body.plex-mode .broadcast-screen,body.plex-mode #video,body.plex-mode #videoPlayerHost{width:100%!important;max-width:none!important}
-body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!important;aspect-ratio:auto!important;max-height:78vh!important;min-height:320px!important;overflow:hidden!important}\nbody.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;object-fit:contain;background:#000}
+body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;object-fit:contain;background:#000}
 .plex-detail-view{width:100%;max-width:none!important;margin-top:16px}
 .plex-detail-hero{grid-template-columns:minmax(170px,260px) minmax(0,1fr);gap:24px;padding:20px}
 .plex-detail-info{gap:12px}
@@ -2117,6 +2117,21 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 .plex-detail-toolbar{justify-content:flex-start!important;gap:12px!important}
 .plex-detail-toolbar .plex-detail-kicker{margin-left:auto}
 .plex-detail-back{font-size:12px!important;padding:10px 16px!important}
+/* One player size for YouTube and Plex: same centered width, a true 16:9 box,
+   and capped so the header plus the whole picture fit on screen after Center Player. */
+@media(min-width:701px){
+ :root:not(:fullscreen) #broadcastLayout.youtube-mode,
+ :root:not(:fullscreen) body.plex-mode #broadcastLayout{
+  width:min(100%,calc(100vw - 64px),1920px,calc((100vh - 72px)*16/9))!important;
+  max-width:none!important;margin-left:auto!important;margin-right:auto!important;
+  padding-left:0!important;padding-right:0!important;transform:none!important;
+ }
+}
+/* Theater (page fullscreen): fit Plex the same way the YouTube tab does. */
+:fullscreen body.plex-mode #broadcastLayout .broadcast-screen .video{
+  width:min(100%,calc((100vh - 190px)*16/9))!important;
+  height:auto!important;aspect-ratio:16/9!important;max-height:calc(100vh - 190px)!important;margin:0 auto!important;
+}
 </style></head>
 <body class="player-empty">
 <header>
