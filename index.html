@@ -4470,6 +4470,10 @@ async function partyStartRoom(code,isHost,{rejoin=false}={}){
   if(error){partyFeedback('Could not join room: '+error.message);return;}
   roomChannel.__bryckyTracked=true;
   partySaveSession();
+  // Creating or joining a room immediately refreshes the Friends panel. This
+  // updates online indicators and enables INVITE buttons as soon as the room
+  // exists, instead of waiting for the next polling or presence event.
+  await partyRefreshSocial();
   partyRenderMembers();
   if(rejoin){
    partyFeedback('Reconnected. Syncing to the party...');
