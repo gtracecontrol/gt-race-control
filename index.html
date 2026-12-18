@@ -4873,7 +4873,16 @@ applyPreferences();
   try{
    setStatus('Preparing '+(item.title||'your video')+'…');
    const key=itemKey(item);let full=item;
-   if(key){const detail=await plexRequest(key);if(playbackRequest!==plexPlaybackRequest)return;full=rows(detail)[0]||item;}
+   /* Episode rows returned by a show's season children endpoint often already include
+      Media/Part stream metadata. Use that playable record directly instead of making a
+      second metadata request that can stall after a page refresh. Only resolve the key
+      when the selected record does not contain a playable media part. */
+   const hasPlayablePart=Array.isArray(item?.Media)&&item.Media.some(media=>Array.isArray(media?.Part)&&media.Part.some(part=>part?.key));
+   if(key&&!hasPlayablePart){
+    const detail=await plexRequest(key,connection.server,connection.token,20000);
+    if(playbackRequest!==plexPlaybackRequest)return;
+    full=rows(detail)[0]||item;
+   }
    if(playbackRequest!==plexPlaybackRequest)return;
    if(selectedPlexItem&&$('plexVideoPlayer')){reportPlexTimeline('stopped');stopPlexTimeline();}
    clearTimeout(plexAutoPlayTimer);plexSubtitleOffset=0;
