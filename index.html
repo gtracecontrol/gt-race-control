@@ -488,6 +488,11 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 .youtube-tab-loader button{white-space:nowrap}
 .youtube-tab-note{margin-top:10px;color:#9299a4;font-size:10px;line-height:1.55}
 #broadcastLayout.youtube-mode{grid-template-columns:minmax(0,1fr)}
+/* Until something is picked, the player collapses to its top bar; it grows in when a video starts. */
+body.player-empty .broadcast-screen{display:none!important}
+.broadcast-screen.player-revealing{overflow:hidden;animation:brycky-player-reveal .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes brycky-player-reveal{from{max-height:0;opacity:0}to{max-height:100vh;opacity:1}}
+@media(prefers-reduced-motion:reduce){.broadcast-screen.player-revealing{animation:none}}
 #broadcastLayout.youtube-mode .driver-sidebar{display:none}
 #gtRaceContent[hidden],#gtRaceTail[hidden]{display:none}
 @media(max-width:700px){.app-tabs{padding:0 8px;gap:6px}.app-tabs-left{gap:2px;flex:1}.app-tab{padding:13px 7px 11px;font-size:8px;letter-spacing:.04em;gap:4px}.youtube-nav-search{width:clamp(105px,28vw,180px);margin-left:3px}.global-party-button{padding:7px 8px;font-size:8px;letter-spacing:.02em}.youtube-tab-loader{flex-direction:column}.youtube-tab-loader input,.youtube-tab-loader button{width:100%}}
@@ -2104,7 +2109,7 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 .plex-detail-toolbar .plex-detail-kicker{margin-left:auto}
 .plex-detail-back{font-size:12px!important;padding:10px 16px!important}
 </style></head>
-<body>
+<body class="player-empty">
 <header>
  <div><div class="logo">BRYCKY <em>SECRET CLUB</em></div></div>
  <div class="header-actions">
@@ -2381,6 +2386,18 @@ function onYouTubeIframeAPIReady(){
 }
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
 const ytApi=document.createElement('script');ytApi.src='https://www.youtube.com/iframe_api';document.head.appendChild(ytApi);
+/* The player is empty until a YouTube iframe or a Plex video is mounted in the host. One observer on the host's children keeps this in sync for every way a video starts or stops. */
+(()=>{
+ const host=document.getElementById('videoPlayerHost'),screen=host?.closest('.broadcast-screen');if(!host||!screen)return;
+ let empty=null;
+ const sync=()=>{
+  const now=!host.querySelector('iframe,video');if(now===empty)return;
+  const wasEmpty=empty===true;empty=now;document.body.classList.toggle('player-empty',now);
+  if(!now&&wasEmpty){screen.classList.remove('player-revealing');void screen.offsetWidth;screen.classList.add('player-revealing');}
+ };
+ screen.addEventListener('animationend',event=>{if(event.target===screen)screen.classList.remove('player-revealing');});
+ new MutationObserver(sync).observe(host,{childList:true});sync();
+})();
 document.getElementById('loadGtWorldLive').addEventListener('click',async()=>{
  document.querySelector('.mode-button[data-mode="live"]')?.click();
  const button=document.getElementById('loadGtWorldLive');button.disabled=true;
