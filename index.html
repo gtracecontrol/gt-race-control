@@ -2344,6 +2344,25 @@ header .header-account #partySignInButton{
 @media(max-width:760px){
   header .header-account{justify-content:flex-end!important}
 }
+
+
+/* Keep a clear visual gap between the app tabs and the YouTube player. */
+#broadcastLayout.youtube-mode{
+  margin-block-start:24px!important;
+}
+@media(max-width:700px){
+  #broadcastLayout.youtube-mode{
+    margin-block-start:18px!important;
+  }
+}
+
+/* Tighten the space between the equipped Cinnamoroll and the XP level badge. */
+.header-account .xp-account-badge{
+  margin-left:-9px!important;
+}
+@media(max-width:480px){
+  .header-account .xp-account-badge{margin-left:-7px!important}
+}
 </style>
 </head>
 <body class="player-empty">
@@ -5465,23 +5484,3 @@ applyPreferences();
 })();
 </script>
 </body></html>
-
-
-/* Keep a clear visual gap between the app tabs and the YouTube player. */
-#broadcastLayout.youtube-mode{
-  margin-block-start:24px!important;
-}
-@media(max-width:700px){
-  #broadcastLayout.youtube-mode{
-    margin-block-start:18px!important;
-  }
-}
-
-
-/* Tighten the space between the equipped Cinnamoroll and the XP level badge. */
-.header-account .xp-account-badge{
-  margin-left:-9px!important;
-}
-@media(max-width:480px){
-  .header-account .xp-account-badge{margin-left:-7px!important}
-}
