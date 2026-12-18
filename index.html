@@ -1860,6 +1860,11 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 #video .video-fullscreen-trigger::after { display:none!important; content:none!important; }
 
 #video .video-fullscreen-trigger{display:inline-flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;right:10px!important;top:auto!important;bottom:10px!important;z-index:2147482500!important;width:42px!important;height:38px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;cursor:pointer!important}
+/* The fullscreen button and the settings panel ride with the Plex playback bar: they fade out together when the bar auto-hides. */
+#video .video-fullscreen-trigger{transition:opacity .22s ease,visibility .22s ease}
+#video:has(.plex-scrub-preview.plex-controls-hidden) .video-fullscreen-trigger{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#video>.playback-settings-panel{text-align:left!important;position:absolute!important;top:auto!important;left:auto!important;right:14px!important;bottom:68px!important;z-index:2147483002!important;width:min(300px,calc(100% - 28px))!important;max-height:calc(100% - 96px)!important;overflow:auto!important}
+.plex-scrub-controls .plex-scrub-settings[aria-expanded=true]{color:var(--gt-red,#e5332a)!important}
 #video .video-fullscreen-trigger span{display:block!important;font-size:24px!important;line-height:1!important}
 #video .video-fullscreen-trigger:disabled{opacity:.45!important;cursor:not-allowed!important}
 #video:fullscreen .video-fullscreen-trigger,#video:-webkit-full-screen .video-fullscreen-trigger{right:14px!important;top:auto!important;bottom:14px!important}
@@ -2300,7 +2305,7 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
     </div>
     <div id="noPlaybackSettings" class="playback-settings-note">Start a video to access its playback settings.</div>
    </div>
-  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer" aria-label="Video player"></div></div><div class="fullscreen-party-island" id="fullscreenPartyIsland" hidden><div class="fullscreen-island-drag" id="fullscreenIslandDrag" title="Drag to move"><span class="fullscreen-island-grip">⠿</span><div class="fullscreen-island-avatars" id="fullscreenIslandAvatars"></div></div><button type="button" id="fullscreenIslandParty" title="Open Watch Party">PARTY</button><button type="button" id="fullscreenIslandPlayback" title="Playback settings" aria-label="Playback settings" aria-expanded="false">⚙</button><button type="button" id="fullscreenIslandFullscreen" title="Exit video fullscreen" aria-label="Exit video fullscreen">⛶</button><span class="fullscreen-island-xp" id="fullscreenIslandXp" hidden>EARNING XP</span><span class="fullscreen-island-bonus" id="fullscreenIslandBonus" hidden></span><div class="fullscreen-island-react-wrap"><button type="button" id="fullscreenIslandReact">☺</button><div class="fullscreen-island-picker" id="fullscreenIslandPicker" hidden><button type="button" data-island-emote="🎉">🎉</button><button type="button" data-island-emote="❤️">❤️</button><button type="button" data-island-emote="😂">😂</button><button type="button" data-island-emote="🔥">🔥</button><button type="button" data-island-emote="🏎️">🏎️</button></div></div></div><button type="button" class="video-fullscreen-trigger" id="videoOnlyFullscreen" title="Enter video fullscreen" aria-label="Enter video fullscreen"><span aria-hidden="true">⛶</span></button></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
+  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer" aria-label="Video player"></div></div><div class="fullscreen-party-island" id="fullscreenPartyIsland" hidden><div class="fullscreen-island-drag" id="fullscreenIslandDrag" title="Drag to move"><span class="fullscreen-island-grip">⠿</span><div class="fullscreen-island-avatars" id="fullscreenIslandAvatars"></div></div><button type="button" id="fullscreenIslandParty" title="Open Watch Party">PARTY</button><span class="fullscreen-island-xp" id="fullscreenIslandXp" hidden>EARNING XP</span><span class="fullscreen-island-bonus" id="fullscreenIslandBonus" hidden></span><div class="fullscreen-island-react-wrap"><button type="button" id="fullscreenIslandReact">☺</button><div class="fullscreen-island-picker" id="fullscreenIslandPicker" hidden><button type="button" data-island-emote="🎉">🎉</button><button type="button" data-island-emote="❤️">❤️</button><button type="button" data-island-emote="😂">😂</button><button type="button" data-island-emote="🔥">🔥</button><button type="button" data-island-emote="🏎️">🏎️</button></div></div></div><button type="button" class="video-fullscreen-trigger" id="videoOnlyFullscreen" title="Enter video fullscreen" aria-label="Enter video fullscreen"><span aria-hidden="true">⛶</span></button></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
 <aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
@@ -3020,17 +3025,17 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  if(!videoSurface||!trigger||!island)return;
  const flyby=document.getElementById('cinnamorollFlyby');
  const flybyHome=flyby?.parentNode||null,flybyHomeNext=flyby?.nextSibling||null;
- const partyButton=document.getElementById('fullscreenIslandParty'),fullscreenIslandButton=document.getElementById('fullscreenIslandFullscreen'),reactButton=document.getElementById('fullscreenIslandReact'),picker=document.getElementById('fullscreenIslandPicker');
+ const partyButton=document.getElementById('fullscreenIslandParty'),reactButton=document.getElementById('fullscreenIslandReact'),picker=document.getElementById('fullscreenIslandPicker');
  const avatars=document.getElementById('fullscreenIslandAvatars'),xp=document.getElementById('fullscreenIslandXp'),bonus=document.getElementById('fullscreenIslandBonus');
- const playbackButton=document.getElementById('fullscreenIslandPlayback'),playbackToggle=document.getElementById('playbackSettingsToggle'),playbackPanel=document.getElementById('playbackSettingsPanel');
+ const playbackToggle=document.getElementById('playbackSettingsToggle'),playbackPanel=document.getElementById('playbackSettingsPanel');
  const playbackHome=playbackPanel?.parentNode||null,playbackHomeNext=playbackPanel?.nextSibling||null;
  async function toggleVideoFullscreen(){try{if(document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();else setPlayerStatus('Video-only fullscreen is not supported by this browser.');}catch(error){setPlayerStatus('Unable to enter video fullscreen. '+(error?.message||'Check browser fullscreen permissions.'));}}
- trigger.addEventListener('click',toggleVideoFullscreen);fullscreenIslandButton.addEventListener('click',toggleVideoFullscreen);
+ trigger.addEventListener('click',toggleVideoFullscreen);
  document.addEventListener('keydown',event=>{const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;if(!active||event.code!=='Space'||event.repeat)return;const target=event.target;if(target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName)))return;const video=document.getElementById('plexVideoPlayer');if(!video)return;event.preventDefault();if(video.paused)video.play().catch(()=>{});else video.pause();});
  function sync(){
   const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;
-  island.hidden=!active;trigger.hidden=false;fullscreenIslandButton.title=active?'Exit video fullscreen':'Enter video fullscreen';fullscreenIslandButton.setAttribute('aria-label',active?'Exit video fullscreen':'Enter video fullscreen');trigger.title=active?'Exit video fullscreen':'Enter video fullscreen';
-  if(playbackPanel&&playbackHome){if(active&&playbackPanel.parentNode!==island)island.appendChild(playbackPanel);else if(!active&&playbackPanel.parentNode===island){playbackPanel.hidden=true;playbackToggle?.setAttribute('aria-expanded','false');playbackButton?.setAttribute('aria-expanded','false');if(playbackHomeNext&&playbackHomeNext.parentNode===playbackHome)playbackHome.insertBefore(playbackPanel,playbackHomeNext);else playbackHome.appendChild(playbackPanel);}}
+  island.hidden=!active;trigger.hidden=false;trigger.setAttribute('aria-label',active?'Exit video fullscreen':'Enter video fullscreen');trigger.title=active?'Exit video fullscreen':'Enter video fullscreen';
+  if(playbackPanel&&playbackHome){if(active&&playbackPanel.parentNode!==videoSurface)videoSurface.appendChild(playbackPanel);else if(!active&&playbackPanel.parentNode===videoSurface){playbackPanel.hidden=true;playbackToggle?.setAttribute('aria-expanded','false');document.querySelector('.plex-scrub-settings')?.setAttribute('aria-expanded','false');if(playbackHomeNext&&playbackHomeNext.parentNode===playbackHome)playbackHome.insertBefore(playbackPanel,playbackHomeNext);else playbackHome.appendChild(playbackPanel);}}
   if(flyby){
    // Moving a node restarts its CSS animations, so capture progress and restore it after the move.
    const moveFlyby=move=>{const progress=new Map(flyby.getAnimations().map(a=>[a.animationName,a.currentTime]));move();if(!progress.size)return;flyby.getAnimations().forEach(a=>{const t=progress.get(a.animationName);if(t!=null)a.currentTime=t;});};
@@ -3053,7 +3058,6 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
   reactButton.disabled=document.getElementById('partyEmoteToggle')?.disabled!==false;
  }
  partyButton.addEventListener('click',()=>document.getElementById('partyOpenButton')?.click());
- playbackButton?.addEventListener('click',()=>{if(!playbackPanel||!playbackToggle)return;playbackToggle.click();playbackButton.setAttribute('aria-expanded',String(!playbackPanel.hidden));});
  reactButton.addEventListener('click',()=>{picker.hidden=!picker.hidden;});
  picker.querySelectorAll('[data-island-emote]').forEach(button=>button.addEventListener('click',()=>{const original=document.querySelector('#partyEmotePicker [data-emote="'+button.dataset.islandEmote+'"]');if(original&&!original.disabled)original.click();picker.hidden=true;}));
  const drag=document.getElementById('fullscreenIslandDrag');let dragging=false,startX=0,startY=0,left=0,top=0;
@@ -4484,13 +4488,14 @@ applyPreferences();
    host.innerHTML='<video id="plexVideoPlayer" playsinline preload="metadata"></video>';
    const video=$('plexVideoPlayer');
    video.addEventListener('click',event=>{const bounds=video.getBoundingClientRect();if(event.clientY>bounds.bottom-54)return;if(video.paused)video.play().catch(()=>{});else video.pause();});
-   const scrub=document.createElement('div');scrub.className='plex-scrub-preview';scrub.innerHTML='<div class="plex-scrub-preview-image-wrap" hidden><img alt="Seek preview"><span class="plex-scrub-preview-time">0:00</span></div><div class="plex-scrub-controls"><button type="button" class="plex-scrub-play" aria-label="Play" title="Play">▶</button><span class="plex-scrub-current">0:00</span><input class="plex-scrub-range" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub video timeline"><span class="plex-scrub-duration">--:--</span><button type="button" class="plex-scrub-mute" aria-label="Mute" title="Mute">🔊</button><input class="plex-scrub-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume"></div>';
+   const scrub=document.createElement('div');scrub.className='plex-scrub-preview';scrub.innerHTML='<div class="plex-scrub-preview-image-wrap" hidden><img alt="Seek preview"><span class="plex-scrub-preview-time">0:00</span></div><div class="plex-scrub-controls"><button type="button" class="plex-scrub-play" aria-label="Play" title="Play">▶</button><span class="plex-scrub-current">0:00</span><input class="plex-scrub-range" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub video timeline"><span class="plex-scrub-duration">--:--</span><button type="button" class="plex-scrub-mute" aria-label="Mute" title="Mute">🔊</button><input class="plex-scrub-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume"><button type="button" class="plex-scrub-settings" aria-label="Playback settings" title="Playback settings" aria-expanded="false" aria-controls="playbackSettingsPanel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>';
    const videoSurface=$('video');videoSurface.appendChild(scrub);
+   scrub.querySelector('.plex-scrub-settings').addEventListener('click',event=>{event.stopPropagation();document.getElementById('playbackSettingsToggle')?.click();});
    let controlsHideTimer=null;
    const showPlexControls=()=>{
     scrub.classList.remove('plex-controls-hidden');
     clearTimeout(controlsHideTimer);
-    if(!video.paused&&!video.ended)controlsHideTimer=setTimeout(()=>{if(!video.paused&&!video.ended&&!scrub.matches(':focus-within'))scrub.classList.add('plex-controls-hidden');},2800);
+    if(!video.paused&&!video.ended)controlsHideTimer=setTimeout(()=>{if(!video.paused&&!video.ended&&!scrub.matches(':focus-within')&&document.getElementById('playbackSettingsPanel')?.hidden!==false)scrub.classList.add('plex-controls-hidden');},2800);
    };
    const keepPlexControlsVisible=()=>{clearTimeout(controlsHideTimer);scrub.classList.remove('plex-controls-hidden');};
    videoSurface.addEventListener('pointermove',showPlexControls);
@@ -4796,8 +4801,8 @@ applyPreferences();
    store('youtube-captions',value);
   }catch(error){$('noPlaybackSettings').hidden=false;$('noPlaybackSettings').textContent='This video does not expose the selected caption option.';}
  }
- toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));document.getElementById('fullscreenIslandPlayback')?.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)refresh();});
- $('playbackSettingsClose').addEventListener('click',()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');document.getElementById('fullscreenIslandPlayback')?.setAttribute('aria-expanded','false');});
+ toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));document.querySelector('.plex-scrub-settings')?.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)refresh();});
+ $('playbackSettingsClose').addEventListener('click',()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');document.querySelector('.plex-scrub-settings')?.setAttribute('aria-expanded','false');});
  $('youtubeCaptionSetting').value=saved('youtube-captions','off');
  $('youtubeCaptionSetting').addEventListener('change',event=>setYoutubeCaptions(event.target.value));
  $('youtubeSpeedSetting').addEventListener('change',event=>{const rate=Number(event.target.value);if(ytPlayer&&Number.isFinite(rate)){ytPlayer.setPlaybackRate(rate);store('youtube-speed',rate);}});
@@ -4814,8 +4819,8 @@ applyPreferences();
   if(!changed){event.target.value=saved('plex-quality','auto');}
  });
  window.addEventListener('bryckytrackschange',()=>{if(!panel.hidden&&activePlex())fillTracks();});
- document.addEventListener('click',event=>{if(panel.hidden)return;const islandToggle=document.getElementById('fullscreenIslandPlayback');if(!panel.contains(event.target)&&!toggle.contains(event.target)&&!islandToggle?.contains(event.target)){panel.hidden=true;toggle.setAttribute('aria-expanded','false');islandToggle?.setAttribute('aria-expanded','false');}});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){panel.hidden=true;toggle.setAttribute('aria-expanded','false');document.getElementById('fullscreenIslandPlayback')?.setAttribute('aria-expanded','false');}});
+ document.addEventListener('click',event=>{if(panel.hidden)return;const islandToggle=document.querySelector('.plex-scrub-settings');if(!panel.contains(event.target)&&!toggle.contains(event.target)&&!event.target.closest?.('.plex-scrub-settings')){panel.hidden=true;toggle.setAttribute('aria-expanded','false');islandToggle?.setAttribute('aria-expanded','false');}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){panel.hidden=true;toggle.setAttribute('aria-expanded','false');document.querySelector('.plex-scrub-settings')?.setAttribute('aria-expanded','false');}});
  const playerHost=$('videoPlayerHost');
  playerHost?.addEventListener('loadedmetadata',()=>{const video=document.getElementById('plexVideoPlayer');if(video){const rate=Number(saved('plex-speed','1'));if(Number.isFinite(rate))video.playbackRate=rate;window.dispatchEvent(new Event('bryckytrackschange'));}});
  const ytReadyObserver=new MutationObserver(()=>{if(!panel.hidden)refresh();});
