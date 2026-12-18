@@ -4219,9 +4219,13 @@ function partyApplyPlayback(payload){
  /* Only an explicit Play action may change the other viewer's tab or load a different source.
     Selection announcements, pauses, seeks, snapshots, and reconnect sync stay in the background. */
  const explicitPlay=payload.type==='control'&&payload.control==='play'&&payload.state===1;
- if(!explicitPlay)return;
- if(payload.source==='plex')ensureAppTab('plex');
- else if(payload.videoId)ensureAppTab(payload.source==='gt'?'gt':'youtube');
+ const localSnapshot=partyCurrentSnapshot();
+ const alreadyOnThisTitle=partySameTitle(localSnapshot,payload);
+ if(!explicitPlay&&!alreadyOnThisTitle)return;
+ if(explicitPlay&&!alreadyOnThisTitle){
+  if(payload.source==='plex')ensureAppTab('plex');
+  else if(payload.videoId)ensureAppTab(payload.source==='gt'?'gt':'youtube');
+ }
  const threshold=partySeekThreshold(payload);
  if(payload.source==='plex'){
   if(!payload.plexKey)return;
