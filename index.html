@@ -4827,6 +4827,9 @@ applyPreferences();
   if(!keepCollapsed)window.bryckyExpandPlayer?.();
   claimPlayer('plex');
   if(!connection){setStatus('Connect to Plex before starting playback.',true);return;}
+  /* Persist the selected media before the metadata round-trip. A refresh during
+     "Preparing…" must still have enough information to rebuild a fresh stream. */
+  saveView({playing:{...slimPlexItem(item),time:startAt,wasPlaying:autoplay}});
   try{
    setStatus('Preparing '+(item.title||'your video')+'…');
    const key=itemKey(item);let full=item;
@@ -5299,7 +5302,11 @@ applyPreferences();
  const tabUrl=document.getElementById('youtubeTabUrl');
  document.getElementById('youtubeTabLoad').addEventListener('click',()=>loadYouTubeVideo(tabUrl.value));
  tabUrl.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loadYouTubeVideo(tabUrl.value);}});
+ /* Restore the last active section before falling back to the preferred tab.
+    Otherwise a refresh silently switches away from Plex, so its playback restore
+    guard never runs even though the selected episode is still in session storage. */
  let initial=favoriteTab;
+ try{const lastActive=sessionStorage.getItem('brycky-active-tab');if(validTabs.includes(lastActive))initial=lastActive;}catch(ignore){}
  activate(initial);
 })();
 
