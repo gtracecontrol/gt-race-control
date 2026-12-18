@@ -3945,10 +3945,20 @@ function partySendControl(type){
 function partyShowEmote(emoji){
  const layer=partyEl('partyEmoteLayer');
  if(!layer)return;
+ /* The fullscreen surface is a separate top-layer stacking context in browsers.
+    Explicitly keep the local reaction layer attached to that surface and above its video. */
+ const surface=partyEl('video');
+ if(surface&&layer.parentElement!==surface)surface.appendChild(layer);
+ layer.style.cssText='position:absolute;inset:0;display:block;overflow:hidden;pointer-events:none;z-index:2147482998';
  const item=document.createElement('span');
  item.className='party-flying-emote';
  item.textContent=emoji;
+ item.style.position='absolute';
  item.style.left=(12+Math.random()*76)+'%';
+ item.style.bottom='12%';
+ item.style.zIndex='2147482998';
+ item.style.animation='partyEmoteFloat 2.6s ease-out forwards';
+ item.style.willChange='transform,opacity';
  item.style.setProperty('--emote-drift',((Math.random()-.5)*100)+'px');
  layer.appendChild(item);
  item.addEventListener('animationend',()=>item.remove(),{once:true});
