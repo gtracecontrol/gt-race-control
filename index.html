@@ -4323,7 +4323,7 @@ function ytBufferSampling(start){
   if(sample&&Math.abs(sample.time-previousTime)>0.2)previousTime=sample.time;
  },1000);
 }
-function onYouTubeStateChange(event){
+function ytPlaybackDiagnostics(state){
  if(!ytPlayer||!playerReady)return;
  let fraction=0,quality='unknown',time=0;
  try{fraction=Number(ytPlayer.getVideoLoadedFraction?.())||0;quality=ytPlayer.getPlaybackQuality?.()||'unknown';time=Number(ytPlayer.getCurrentTime?.())||0;}catch(ignore){}
