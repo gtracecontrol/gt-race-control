@@ -2368,6 +2368,9 @@ header .header-account #partySignInButton{
 /* Slightly lower Plex subtitles without touching cue timestamps or synchronization. */
 #video .plex-cue-overlay[data-position=bottom]{bottom:6%}
 #video:has(.plex-scrub-preview:not(.plex-controls-hidden)) .plex-cue-overlay[data-position=bottom]{bottom:max(6%,84px)}
+
+.plex-episode-release-date{display:block;color:#e28b83!important;font-size:10px!important;font-weight:900;letter-spacing:.08em;line-height:1.3;text-transform:uppercase}
+@media(max-width:700px){.plex-episode-release-date{font-size:9px!important}}
 </style>
 </head>
 <body class="player-empty">
@@ -4454,6 +4457,14 @@ applyPreferences();
   row.appendChild(thumbWrap);
   const copy=document.createElement('span');copy.className='plex-episode-copy';
   const title=document.createElement('button');title.type='button';title.className='plex-episode-title-toggle';title.textContent=String(ep.index||0)+'. '+(ep.title||'Untitled episode');title.setAttribute('aria-expanded','false');title.setAttribute('aria-label','Show details for '+(ep.title||'episode'));copy.appendChild(title);
+  const releaseDate=String(ep.originallyAvailableAt||ep.releaseDate||'').trim();
+  if(releaseDate){
+   const dateMatch=releaseDate.match(/^(\d{4})-(\d{2})-(\d{2})/);
+   const dateLabel=document.createElement('small');dateLabel.className='plex-episode-release-date';
+   if(dateMatch){const date=new Date(Number(dateMatch[1]),Number(dateMatch[2])-1,Number(dateMatch[3]));dateLabel.textContent='RELEASED · '+new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}).format(date);}
+   else{const date=new Date(releaseDate);dateLabel.textContent='RELEASED · '+(Number.isNaN(date.getTime())?releaseDate:new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}).format(date));}
+   copy.appendChild(dateLabel);
+  }
   const summary=document.createElement('small');summary.className='plex-episode-summary';summary.textContent=ep.summary||'No description available.';
   const durationLabel=document.createElement('em');durationLabel.className='plex-episode-length';durationLabel.textContent=duration>0?'('+Math.round(duration/60000)+'m)':'';
   row.appendChild(copy);
