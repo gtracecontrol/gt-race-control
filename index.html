@@ -1994,6 +1994,22 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 @media(max-width:700px){.plex-now-playing-summary,.plex-detail-hero-episode .plex-detail-summary{font-size:15px!important}.plex-current-episode strong{font-size:18px!important}.plex-current-episode p,.plex-now-playing-details .plex-episode-copy small{font-size:13px!important}.plex-now-playing-details .plex-episode-copy strong{font-size:16px!important}.plex-now-playing-details .plex-episode-row{grid-template-columns:88px minmax(0,1fr)!important}}
 /* Watched/in-progress badges on poster cards are absolutely positioned: anchor them to the card, not the page. */
 .plex-media-card{position:relative}
+/* Ratings row and cast strip from Plex metadata */
+.plex-ratings-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:2px 0 14px}
+.plex-rating-chip{display:inline-flex;align-items:center;gap:7px;font-size:clamp(14px,1vw,17px);font-weight:800;color:#f2f4f7}
+.plex-rating-chip b{font-size:11px;font-weight:900;line-height:1;padding:3px 5px;border-radius:3px}
+.plex-rating-chip.is-imdb b{background:#f5c518;color:#111;letter-spacing:.02em}
+.plex-rating-chip.is-tmdb b{background:#01b4e4;color:#062a36;letter-spacing:.02em}
+.plex-rating-chip.is-rt-critic b,.plex-rating-chip.is-rt-audience b{padding:0;font-size:1.15em}
+.plex-rating-chip.is-content{padding:3px 9px;border-radius:4px;background:#0b0d11;border:1px solid #4a525e;font-size:13px;letter-spacing:.04em}
+.plex-cast{margin:18px 0 4px}
+.plex-cast h3{margin:0 0 12px;font-size:clamp(16px,1.3vw,20px);color:#f2f4f7}
+.plex-cast-list{display:flex;gap:clamp(14px,1.6vw,24px);overflow-x:auto;padding-bottom:10px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.plex-cast-card{flex:0 0 auto;width:clamp(84px,8vw,112px);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;scroll-snap-align:start}
+.plex-cast-photo{display:block;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#1b2029 radial-gradient(circle at 50% 38%,#3a4250 0 22%,transparent 23%)}
+.plex-cast-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.plex-cast-card strong{font-size:13px;color:#e6e9ee;line-height:1.25}
+.plex-cast-card small{font-size:12px;color:#8e98a6;line-height:1.25}
 /* Episode grid (Disney+ style): 16:9 thumbnail on top, title, two-line description, length. */
 .plex-episode-list,.plex-now-playing-details .plex-episode-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(clamp(210px,20vw,300px),1fr));gap:clamp(22px,2.4vw,34px) clamp(14px,1.6vw,24px);padding-top:18px}
 .plex-episode-row,.plex-now-playing-details .plex-episode-row{display:flex!important;flex-direction:column;gap:11px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-width:0;cursor:pointer}
@@ -3857,6 +3873,40 @@ applyPreferences();
   row.addEventListener('click',play);row.addEventListener('keydown',event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();play();}});
   return row;
  }
+ /* Ratings and cast come straight from the Plex metadata already fetched: no extra requests. */
+ function plexRatingsRow(meta){
+  const found=[];const seen=new Set();
+  const add=(image,value,kind)=>{const number=Number(value);if(!image||!Number.isFinite(number)||number<=0)return;const key=String(image);if(seen.has(key))return;seen.add(key);found.push({image:key,value:number,kind});};
+  (Array.isArray(meta?.Rating)?meta.Rating:[]).forEach(r=>add(r.image,r.value,r.type));
+  add(meta?.ratingImage,meta?.rating,'critic');add(meta?.audienceRatingImage,meta?.audienceRating,'audience');
+  const defs=[];
+  const toChip=r=>{const img=r.image.toLowerCase(),score=r.value;
+   if(img.startsWith('imdb'))return {order:0,cls:'is-imdb',icon:'IMDb',text:score.toFixed(1),title:'IMDb rating'};
+   if(img.startsWith('rottentomatoes')){const audience=/upright|spilled/.test(img)||r.kind==='audience';return {order:audience?2:1,cls:audience?'is-rt-audience':'is-rt-critic',icon:audience?'\uD83C\uDF7F':'\uD83C\uDF45',text:Math.round(score*10)+'%',title:audience?'Rotten Tomatoes audience score':'Rotten Tomatoes critics score'};}
+   if(img.startsWith('themoviedb'))return {order:3,cls:'is-tmdb',icon:'TMDB',text:Math.round(score*10)+'%',title:'TMDB user score'};
+   return null;};
+  found.forEach(r=>{const chip=toChip(r);if(chip)defs.push(chip);});
+  if(!defs.length&&!meta?.contentRating)return null;
+  defs.sort((a,b)=>a.order-b.order);
+  const row=document.createElement('div');row.className='plex-ratings-row';
+  if(meta?.contentRating){const badge=document.createElement('span');badge.className='plex-rating-chip is-content';badge.textContent=meta.contentRating;badge.title='Content rating';row.appendChild(badge);}
+  defs.forEach(d=>{const chip=document.createElement('span');chip.className='plex-rating-chip '+d.cls;chip.title=d.title;const icon=document.createElement('b');icon.textContent=d.icon;const text=document.createElement('span');text.textContent=d.text;chip.append(icon,text);row.appendChild(chip);});
+  return row;
+ }
+ function plexCastRow(meta){
+  const roles=(Array.isArray(meta?.Role)?meta.Role:[]).filter(r=>r&&r.tag).slice(0,14);
+  if(!roles.length)return null;
+  const wrap=document.createElement('section');wrap.className='plex-cast';
+  const heading=document.createElement('h3');heading.textContent='Cast & Crew';wrap.appendChild(heading);
+  const list=document.createElement('div');list.className='plex-cast-list';
+  roles.forEach(r=>{const card=document.createElement('div');card.className='plex-cast-card';
+   const photo=document.createElement('span');photo.className='plex-cast-photo';
+   if(r.thumb){const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.src=imageUrl(r.thumb,200,200);img.onerror=()=>img.remove();photo.appendChild(img);}
+   const name=document.createElement('strong');name.textContent=r.tag;
+   card.append(photo,name);if(r.role){const role=document.createElement('small');role.textContent=r.role;card.appendChild(role);}
+   list.appendChild(card);});
+  wrap.appendChild(list);return wrap;
+ }
  function plexDetailHero(item,type){
   const hero=document.createElement('div');hero.className='plex-detail-hero'+(type==='episode'?' plex-detail-hero-episode':'');
   if(type==='episode'){const still=document.createElement('img');still.className='plex-detail-episode-still';still.alt='';still.loading='lazy';const stillPath=item.thumb||item.parentThumb||item.grandparentThumb;if(stillPath)still.src=imageUrl(stillPath,960,540);else still.hidden=true;still.onerror=()=>{still.hidden=true;};hero.appendChild(still);}else hero.appendChild(plexDetailImage(item,false));
@@ -3869,9 +3919,11 @@ applyPreferences();
   if(item.year)parts.push(item.year);if(item.contentRating)parts.push(item.contentRating);if(item.duration)parts.push(Math.round(Number(item.duration)/60000)+' MIN');
   if(item.studio)parts.push(item.studio);
   if(type==='episode'&&item.grandparentTitle){const showLink=document.createElement('button');showLink.type='button';showLink.className='plex-series-title-link';showLink.textContent=item.grandparentTitle;showLink.title='View all seasons and episodes';showLink.addEventListener('click',()=>showPlexDetail({type:'show',title:item.grandparentTitle,ratingKey:item.grandparentRatingKey,key:item.grandparentKey,thumb:item.grandparentThumb,year:item.grandparentYear,librarySectionID:item.librarySectionID}));meta.appendChild(showLink);}if(parts.length){const details=document.createElement('span');details.textContent=parts.join(' · ');meta.appendChild(details);}info.appendChild(meta);
+  if(type==='show'){const ratings=plexRatingsRow(item);if(ratings)info.appendChild(ratings);}
   const summary=document.createElement('p');summary.className='plex-detail-summary';summary.textContent=item.summary||'No description is available for this title.';info.appendChild(summary);
   const genres=Array.isArray(item.Genre)?item.Genre:(Array.isArray(item.genres)?item.genres:[]);
   if(genres.length){const chips=document.createElement('div');chips.className='plex-detail-genres';genres.forEach(g=>{const chip=document.createElement('span');chip.textContent=g.tag||g;chips.appendChild(chip);});info.appendChild(chips);}
+  if(type==='show'){const cast=plexCastRow(item);if(cast)info.appendChild(cast);}
   if(type==='episode'){const actions=document.createElement('div');actions.className='plex-episode-detail-actions';const play=document.createElement('button');play.type='button';play.className='plex-detail-action';play.textContent='▶ PLAY EPISODE';play.addEventListener('click',()=>playPlexItem(item));actions.appendChild(play);const state=plexWatchedState(item);const label=document.createElement('span');label.className='plex-episode-state '+state.className;label.textContent=state.label;actions.appendChild(label);info.appendChild(actions);}
   hero.appendChild(info);return hero;
  }
@@ -4116,8 +4168,10 @@ applyPreferences();
   const meta=document.createElement('p');meta.className='plex-now-playing-meta';
   meta.textContent=[primary.year,primary.contentRating,primary.studio,primary.duration?Math.round(Number(primary.duration)/60000)+' min':''].filter(Boolean).join(' · ');
   panel.appendChild(meta);
+  const ratings=plexRatingsRow(primary);if(ratings)panel.appendChild(ratings);
   const summary=document.createElement('p');summary.className='plex-now-playing-summary';summary.textContent=primary.summary||item.summary||'No description is available for this title.';panel.appendChild(summary);
   const genres=Array.isArray(primary.Genre)?primary.Genre:[];if(genres.length){const chips=document.createElement('div');chips.className='plex-detail-genres';genres.forEach(g=>{const chip=document.createElement('span');chip.textContent=g.tag||g;chips.appendChild(chip);});panel.appendChild(chips);}
+  {const cast=plexCastRow(primary);if(cast)panel.appendChild(cast);}
   if(isEpisode){
    const current=document.createElement('div');current.className='plex-current-episode';
    const currentTitle=document.createElement('strong');currentTitle.textContent='CURRENT EPISODE  ·  '+String(item.parentIndex||1)+' × '+String(item.index||1)+'  ·  '+(item.title||'Untitled episode');current.appendChild(currentTitle);
