@@ -3277,7 +3277,7 @@ applyPreferences();
  }
  window.bryckyGetPlexTracks=function(){
   const streams=plexPartStreams();
-  const subtitles=streams.filter(track=>String(track.streamType)==='3').map((track,index)=>({index,id:track.id,label:plexTrackLabel(track,'Subtitle '+(index+1)),language:track.languageCode||track.language||''}));
+  const subtitles=streams.filter(track=>String(track.streamType)==='3').map((track,index)=>({index,id:track.id,label:plexTrackLabel(track,'Subtitle '+(index+1)),language:track.languageCode||track.language||'',selected:track.id===plexSelectedSubtitleId}));
   const audio=streams.filter(track=>String(track.streamType)==='2').map((track,index)=>({index,id:track.id,label:plexTrackLabel(track,'Audio '+(index+1)),language:track.languageCode||track.language||''}));
   return {subtitles,audio};
  };
@@ -3536,7 +3536,9 @@ applyPreferences();
   tracks.subtitles.forEach(track=>sub.add(new Option(track.label,track.index)));
   audio.replaceChildren(new Option('Default','-1'));
   tracks.audio.forEach(track=>audio.add(new Option(track.label,track.index)));
-  if([...sub.options].some(option=>option.value===subValue))sub.value=subValue;
+  const preferredSubtitle=tracks.subtitles.find(track=>track.selected);
+  if(preferredSubtitle)sub.value=String(preferredSubtitle.index);
+  else if([...sub.options].some(option=>option.value===subValue))sub.value=subValue;
   if([...audio.options].some(option=>option.value===audioValue))audio.value=audioValue;
   $('plexTrackNote').textContent=tracks.subtitles.length||tracks.audio.length?'Tracks loaded from Plex metadata. Changing a track restarts your stream at the current position.':'Plex metadata did not report alternate audio or subtitle streams for this item.';
  }
