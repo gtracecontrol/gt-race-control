@@ -4563,7 +4563,8 @@ partyEl('partyJoinButton').addEventListener('click',partyJoin);
 partyEl('partyCodeInput').addEventListener('input',event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
 partyEl('partyCopyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(partyRoomCode);partyFeedback('Room code copied. Send it to your friends.');}catch(ignore){partyFeedback('Room code: '+partyRoomCode);}finally{await partyMenuResync();}});
 partyEl('partyLeaveButton').addEventListener('click',()=>partyLeave());
-partyEl('partySyncNow').addEventListener('click',async()=>{\n try{
+partyEl('partySyncNow').addEventListener('click',async()=>{
+ try{
  if(!partyChannel){partyFlashReadout('Join a party first','Join a Watch Party before syncing.');return;}
  if(partyMembers().length<2){partyFlashReadout('Nobody to sync with','Nobody else is in the room yet.');return;}
  /* Host: snap every guest to the host right now. */
