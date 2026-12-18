@@ -2210,6 +2210,12 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
 .plex-episode-title-toggle{display:block;width:fit-content;max-width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;font-weight:inherit;line-height:inherit;cursor:pointer}
 .plex-episode-copy .plex-episode-title-toggle{font-size:clamp(15px,1.1vw,18px)!important;font-weight:800;line-height:1.3;color:#fff}
 .plex-episode-title-toggle:hover,.plex-episode-title-toggle:focus-visible{color:#ff777c;text-decoration:underline;text-underline-offset:3px}
+
+/* Equipped profile companion: double its previous 40px display size and keep it snug to the username. */
+.header-account .party-account-username{display:flex;align-items:center;gap:0;}
+.header-account .party-account-username strong{flex:0 1 auto;}
+.header-account .party-account-companion{width:80px;height:80px;flex:0 0 80px;margin-left:0;object-fit:contain;}
+@media(max-width:480px){.header-account .party-account-companion{width:80px;height:80px;flex-basis:80px;}}
 </style>
 </head>
 <body class="player-empty">
