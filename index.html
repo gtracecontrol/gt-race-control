@@ -3521,8 +3521,8 @@ function partyFinishRejoin(){
  if(!partyRejoining)return;
  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;
  /* Let the player settle from the applied state before our own events count as user actions again. */
- setTimeout(()=>{partyRejoining=false;},1500);
- partyFeedback('Back in the party and synced.');
+ setTimeout(()=>{partyRejoining=false;partyUpdateSyncReadout();},1500);
+ partyFeedback('Playback restored. Both players are paused. Press Play when ready.');
 }
 function partyMaybeRejoin(){
  if(partyRejoinAttempted||partyChannel||!partyUser)return;
@@ -4309,8 +4309,8 @@ function partyWaitForPlexVideo(key,timeoutMs){
    which can be a second or two behind while they load: only a big gap is worth a rebuffering seek then.
    Small differences are left to the smooth correction in partySyncTick. */
 function partySeekThreshold(payload){
- if(payload.force)return 0.2;
- if(payload.type==='control')return payload.control==='seek'?1.0:2.5;
+ if(payload.force||payload.type==='recovery')return 0.2;
+ if(payload.type==='control')return payload.control==='seek'?1.0:payload.control==='play'?0.2:2.5;
  return 1.0;
 }
 function partyApplyPlayback(payload){
@@ -4318,6 +4318,7 @@ function partyApplyPlayback(payload){
  /* Only an explicit Play action may change the other viewer's tab or load a different source.
     Selection announcements, pauses, seeks, snapshots, and reconnect sync stay in the background. */
  const explicitPlay=payload.type==='control'&&payload.control==='play'&&payload.state===1;
+ const recovery=payload.type==='recovery'&&payload.state===2;
  const localSnapshot=partyCurrentSnapshot();
  const alreadyOnThisTitle=partySameTitle(localSnapshot,payload);
  const targetTab=payload.source==='gt'?'gt':payload.source==='plex'?'plex':'youtube';
@@ -4325,8 +4326,8 @@ function partyApplyPlayback(payload){
  /* A refreshed host has no iframe title yet. Accept a directed room snapshot to restore it,
     but only into the tab that is already open. This does not trigger a tab switch. */
  const restoringHost=partyIsHost&&payload.type==='snapshot'&&!localHasTitle&&currentAppTab()===targetTab;
- const restoringRejoin=partyRejoining&&payload.type==='snapshot'&&currentAppTab()===targetTab;
- if(!explicitPlay&&!alreadyOnThisTitle&&!restoringHost&&!restoringRejoin)return;
+ const restoringRejoin=partyRejoining&&(payload.type==='snapshot'||recovery)&&currentAppTab()===targetTab;
+ if(!explicitPlay&&!recovery&&!alreadyOnThisTitle&&!restoringHost&&!restoringRejoin)return;
  if(explicitPlay&&!alreadyOnThisTitle){
   if(payload.source==='plex')ensureAppTab('plex');
   else if(payload.videoId)ensureAppTab(targetTab);
@@ -4395,10 +4396,32 @@ function partyRequestSync(force=false){
  if(!partyChannel||!partyUser)return;
  partyBroadcast({type:'sync-request',hostId:partyHostId,from:partyUser.id,rejoin:partyRejoining,force:!!force,at:Date.now()});
 }
+function partyRequestRecovery(){
+ if(!partyChannel||!partyUser)return;
+ partyBroadcast({type:'recovery-request',hostId:partyHostId,from:partyUser.id,at:Date.now()});
+}
 function partyHandleMessage(payload){
  if(!payload)return;
  payload._rx=performance.now();
  if(payload.to&&payload.to!==partyUser?.id)return;
+ if(payload.type==='recovery-request'){
+  if(partyRejoining||!partyUser||!payload.from||payload.from===partyUser.id||partySyncResponder(payload.from)!==partyUser.id)return;
+  const current=partyCurrentSnapshot();
+  const hasTitle=current.source==='plex'?!!current.plexKey:!!current.videoId;
+  if(!hasTitle||![1,2].includes(current.state))return;
+  /* A refresh is a room-wide pause barrier. The surviving viewer becomes the temporary
+     recovery authority, pauses locally, then sends the exact paused playhead to everyone. */
+  const recovery={...current,type:'recovery',state:2,rate:1,force:true,actorId:partyUser.id,hostId:partyHostId,at:Date.now()};
+  partyBroadcast(recovery);
+  partyApplyPlayback(recovery);
+  partyFeedback('A viewer refreshed. Pausing the room and restoring playback position...');
+  return;
+ }
+ if(payload.type==='recovery'){
+  partyLastSnapshot=payload;
+  partyApplyPlayback(payload);
+  return;
+ }
  if(payload.type==='sync-request'){
   if(partyRejoining||!partyUser)return;
   /* Older pages send no requester id: keep the old rule (host answers everyone). */
@@ -4581,9 +4604,9 @@ async function partyStartRoom(code,isHost,{rejoin=false}={}){
    partyFeedback('Reconnected. Syncing to the party...');
    /* Ask the room where playback is. Repeat a few times in case the others' presence hasn't arrived yet;
       if nobody else is here after 8s, there's nothing to sync to. */
-   partyRequestSync();
-   partyRejoinRetry=setInterval(()=>{if(partyRejoining&&partyChannel===roomChannel)partyRequestSync();},2000);
-   partyRejoinTimer=setTimeout(()=>{if(partyChannel!==roomChannel)return;clearInterval(partyRejoinRetry);partyRejoinRetry=null;partyRejoining=false;partyFeedback(partyMembers().length>1?'Reconnected to the party.':'Reconnected. Nobody else is in the room right now.');},8000);
+   partyRequestRecovery();
+   partyRejoinRetry=setInterval(()=>{if(partyRejoining&&partyChannel===roomChannel)partyRequestRecovery();},2000);
+   partyRejoinTimer=setTimeout(()=>{if(partyChannel!==roomChannel||!partyRejoining)return;partyFeedback(partyMembers().length>1?'Still waiting for the other player to restore playback. The room remains paused until sync completes.':'Reconnected. Waiting for another viewer before playback can be restored.');},12000);
   }else{
    partyFeedback(isHost?'Party created. Share the room code with up to 3 other people.':'Joined the party. Waiting for playback sync...');
    if(isHost){partySend(partyCurrentSnapshot());}
