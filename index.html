@@ -2169,6 +2169,27 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 .youtube-home-note{margin:9px 2px 0;color:#9299a4;font-size:10px;line-height:1.5}
 @media(max-width:700px){.youtube-home-content{padding:12px 8px!important}.youtube-home-frame-wrap{height:72vh;min-height:440px}.youtube-home-heading h1{font-size:18px}.youtube-home-open{padding:8px 9px;font-size:9px}}
 
+
+/* Keep the YouTube search toolbar pinned while browsing the video page.
+   The player panel must not clip the sticky header. */
+#broadcastLayout.youtube-mode .broadcast-panel{
+  overflow:visible!important;
+}
+#broadcastLayout.youtube-mode .broadcast-panel>.broadcast-heading{
+  position:sticky!important;
+  top:0!important;
+  z-index:40!important;
+  background:rgba(13,15,19,.97)!important;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 8px 18px rgba(0,0,0,.28);
+}
+@media(max-width:760px){
+  #broadcastLayout.youtube-mode .broadcast-panel>.broadcast-heading{
+    top:0!important;
+  }
+}
+
 </style>
 <style>
 /* Plex playback settings remain available from the bottom playback bar only. */
