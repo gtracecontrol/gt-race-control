@@ -4031,7 +4031,7 @@ function partyYouTubeNow(){
  }catch(ignore){}
  return time;
 }
-function partySameTitle(a,b){return !!(a&&b&&a.source===b.source&&((a.source==='plex'&&a.plexKey&&a.plexKey===b.plexKey)||(a.source==='youtube'&&a.videoId&&a.videoId===b.videoId)));}
+function partySameTitle(a,b){return !!(a&&b&&a.source===b.source&&((a.source==='plex'&&a.plexKey&&a.plexKey===b.plexKey)||((a.source==='gt'||a.source==='youtube')&&a.videoId&&a.videoId===b.videoId)));}
 /* The host's playhead right now: its last report plus the time since it arrived plus one-way network delay. */
 function partyHostNow(position=partyRemotePosition){
  if(!position)return 0;
@@ -4167,8 +4167,12 @@ function partyStartPositionMonitor(){
 }
 function partyUpdateSyncReadout(){partySyncTick();}
 function partyCurrentSnapshot(){
- const plex=window.bryckyPlexState,plexVideo=document.getElementById('plexVideoPlayer');
- if(plex?.key&&plexVideo)return {type:'snapshot',source:'plex',plexKey:plex.key,serverId:plex.serverId||'',title:plex.title||'Plex video',time:Number(window.bryckyPlexMediaTime?window.bryckyPlexMediaTime(plexVideo):plexVideo.currentTime)||0,state:plexVideo.paused?2:1,rate:partyNudge.target===plexVideo?1:(Number(plexVideo.playbackRate)||1)};
+ /* Read only the active tab's player. A previously loaded, hidden Plex element must never
+    override the GT or YouTube player after a source switch. */
+ if(currentAppTab()==='plex'){
+  const plex=window.bryckyPlexState,plexVideo=document.getElementById('plexVideoPlayer');
+  if(plex?.key&&plexVideo)return {type:'snapshot',source:'plex',plexKey:plex.key,serverId:plex.serverId||'',title:plex.title||'Plex video',time:Number(window.bryckyPlexMediaTime?window.bryckyPlexMediaTime(plexVideo):plexVideo.currentTime)||0,state:plexVideo.paused?2:1,rate:partyNudge.target===plexVideo?1:(Number(plexVideo.playbackRate)||1)};
+ }
  let videoId=pendingVideoId;
  if(ytPlayer&&typeof ytPlayer.getVideoData==='function'){try{videoId=ytPlayer.getVideoData()?.video_id||videoId;}catch(ignore){}}
  let time=0,state=0;
