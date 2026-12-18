@@ -5294,6 +5294,10 @@ applyPreferences();
      old audio session running. The Plex and YouTube tabs change visibility/layout
      only; the player node itself is never reparented. */
   broadcast.hidden=false;
+  /* Keep the Plex server connection controls at the top of the Plex section,
+     without moving or reparenting the persistent broadcast/player iframe. */
+  const plexConnectionBar=plex.querySelector('.plex-connect');
+  if(plexConnectionBar&&plexConnectionBar.parentElement!==plex)plex.insertBefore(plexConnectionBar,plex.firstChild);
   headerStatus.hidden=isYoutube||isPlex;
   broadcast.classList.toggle('youtube-mode',isYoutube);
   const sourceChip=broadcast.querySelector('.broadcast-heading>.chip');if(sourceChip)sourceChip.textContent=isPlex?'PLEX':'YOUTUBE';
