@@ -3948,6 +3948,22 @@ async function partySignIn(){
 async function partyOpen(){partyEl('partyBackdrop').hidden=false;partySyncSocialPolling();await partyMenuResync();}
 async function partyCloseDialog(){partyEl('partyBackdrop').hidden=true;partySyncSocialPolling();await partyMenuResync();}
 function partyCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];return code;}
+function partyDebugLog(event,details={}){
+ try{console.info('[Brycky Watch Party]',{event,room:partyRoomCode||'',role:partyIsHost?'host':'guest',...details});}catch(ignore){}
+}
+function partyDebugPresence(channel=partyChannel){
+ if(!channel)return {status:'no-channel',keys:[],members:[]};
+ let state={};try{state=channel.presenceState()||{};}catch(error){return {status:'presenceState-error',message:error.message,keys:[],members:[]};}
+ const keys=Object.keys(state);
+ const members=Object.entries(state).flatMap(([key,metas])=>(Array.isArray(metas)?metas:[]).map(meta=>({presenceKey:key,userId:meta?.user_id||null,name:meta?.name||'Guest',isHost:!!meta?.isHost})));
+ return {status:channel.state||'unknown',keys,members};
+}
+window.__bryckyPartyDebug=()=>({
+ room:partyRoomCode||null,role:partyIsHost?'host':'guest',hostId:partyHostId||null,
+ channel:partyChannel?partyChannel.state:'none',
+ presence:partyDebugPresence(),sharedRoster:partySharedRoster.map(member=>({userId:member.user_id,name:member.name,isHost:!!member.isHost})),
+ lastSnapshot:partyLastSnapshot?{type:partyLastSnapshot.type,source:partyLastSnapshot.source,state:partyLastSnapshot.state,control:partyLastSnapshot.control,videoId:partyLastSnapshot.videoId||null}:null
+});
 function partyMembers(){
  if(!partyChannel)return [];
  const state=partyChannel.presenceState();
@@ -3995,6 +4011,7 @@ let partyMuteControlUntil=0;
 function partySendControl(type){
  if(!partyChannel||!partyUser||partyApplyingRemote||partyRejoining||Date.now()<partyMuteControlUntil)return;
  const snapshot=partyCurrentSnapshot();
+ partyDebugLog('broadcast-tx-control',{control:type,source:snapshot.source,state:snapshot.state,videoId:snapshot.videoId||null});
  partyChannel.send({type:'broadcast',event:'party',payload:{...snapshot,type:'control',control:type,actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
 }
 
@@ -4461,13 +4478,19 @@ async function partyStartRoom(code,isHost,{rejoin=false}={}){
  const roomChannel=partyChannel=partyClient.channel('gtwc-watch-party-'+code,{config:{presence:{key:partyUser.id},broadcast:{self:false}}});
  partyChannel.on('presence',{event:'sync'},()=>{
   if(partyChannel!==roomChannel)return;
+  const diagnostic=partyDebugPresence(roomChannel);
+  partyDebugLog('presence-sync',diagnostic);
   partyRenderMembers();
   if(!partyIsHost&&partyHostId&&!partyRejoining)partyRequestSync();
   if(!partyIsHost&&!partyHostId&&!partyRejoining){partyFeedback('Waiting for the host to appear...');}
  });
- partyChannel.on('broadcast',{event:'party'},({payload})=>partyHandleMessage(payload));
+ partyChannel.on('broadcast',{event:'party'},({payload})=>{
+  partyDebugLog('broadcast-rx',{type:payload?.type||'unknown',control:payload?.control||null,actor:payload?.actorId?String(payload.actorId).slice(-6):null,from:payload?.from?String(payload.from).slice(-6):null,to:payload?.to?String(payload.to).slice(-6):null,source:payload?.source||null});
+  partyHandleMessage(payload);
+ });
  partyChannel.subscribe(async status=>{
   if(partyChannel!==roomChannel)return;
+  partyDebugLog('channel-status',{status,presence:partyDebugPresence(roomChannel)});
   if(status!=='SUBSCRIBED'){if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')partyFeedback(rejoin?'Reconnecting to the party...':'Could not connect to this room. Check the code and try again.');return;}
   if(roomChannel.__bryckyTracked){
    /* The socket dropped and came back: show up in the room again and, as a guest, catch up with the host. */
@@ -4481,7 +4504,8 @@ async function partyStartRoom(code,isHost,{rejoin=false}={}){
   if(isHost&&current.length>=PARTY_MAX_MEMBERS){partyFeedback('This room is full.');await partyLeave();return;}
   if(!isHost&&current.length>=PARTY_MAX_MEMBERS){partyFeedback('This room is full.');await partyLeave();return;}
   const {error}=await partyChannel.track({user_id:partyUser.id,name:partyProfile.username,avatar:partyAvatar(partyUser),isHost,companion:partyProfile?.equipped_cinnamoroll||null});
-  if(error){partyFeedback('Could not join room: '+error.message);return;}
+  if(error){partyDebugLog('presence-track-error',{message:error.message});partyFeedback('Could not join room: '+error.message);return;}
+  partyDebugLog('presence-track-success',{presence:partyDebugPresence(roomChannel)});
   roomChannel.__bryckyTracked=true;
   partySaveSession();
   // Creating or joining a room immediately refreshes the Friends panel. This
