@@ -3381,6 +3381,8 @@ applyPreferences();
  $('plexSignInButton').addEventListener('click',signInWithPlex);
  $('plexSignOutButton').addEventListener('click',()=>{
   signInRun++;try{localStorage.removeItem(storageKey);}catch(ignore){}
+  stopPlexPlayback();const plexVideo=document.getElementById('plexVideoPlayer');if(plexVideo){plexVideo.pause();plexVideo.removeAttribute('src');plexVideo.load();plexVideo.remove();}
+  selectedPlexItem=null;window.bryckyPlexState=null;
   connection=null;libraries=[];activeSection=null;serverIdentity=null;allItems=[];browseStack=[];
   $('plexConnectionState').textContent='NOT CONNECTED';$('plexConnectionState').removeAttribute('style');
   $('plexSignInButton').hidden=false;$('plexSignInButton').disabled=false;$('plexSignOutButton').hidden=true;
