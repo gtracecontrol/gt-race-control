@@ -3757,12 +3757,58 @@ applyPreferences();
   allItems=children;visibleCount=1000;$('plexLibrarySearch').value='';$('plexLibraryTitle').textContent=(item.title||'SHOW').toUpperCase()+' · EPISODES';renderItems();
   $('plexMediaGrid').scrollIntoView({behavior:'smooth',block:'start'});
  }
+ /* Text subtitles are delivered as a separate track and drawn by the browser, so Plex does not have to burn them into the video (a burn forces a full video re-encode). Image subtitles (PGS/VobSub) cannot be sent that way and still burn. If the text track cannot be fetched, the stream restarts once with burned-in subtitles, which is the old behaviour. */
+ const plexTextSubtitleCodecs=['srt','subrip','ass','ssa','mov_text','webvtt','vtt','text'];
+ const plexSubtitleBurnIds=new Set();
+ let plexSubtitleRun=0,plexSubtitleTrackEl=null,plexSubtitleBlobUrl='';
+ function plexSelectedSubtitleTrack(){return plexSelectedSubtitleId===null?null:(plexPartStreams().find(track=>track.id===plexSelectedSubtitleId)||null);}
+ function plexSubtitleMode(){
+  if(plexSelectedSubtitleId===null)return 'none';
+  const track=plexSelectedSubtitleTrack();
+  const codec=String(track?.codec||'').toLowerCase();
+  return track&&plexTextSubtitleCodecs.includes(codec)&&!plexSubtitleBurnIds.has(track.id)?'sidecar':'burn';
+ }
+ function clearPlexSidecarSubtitle(){
+  plexSubtitleRun++;
+  if(plexSubtitleTrackEl){try{plexSubtitleTrackEl.remove();}catch(ignore){}plexSubtitleTrackEl=null;}
+  if(plexSubtitleBlobUrl){try{URL.revokeObjectURL(plexSubtitleBlobUrl);}catch(ignore){}plexSubtitleBlobUrl='';}
+ }
+ function plexSrtToVtt(text){
+  return 'WEBVTT\n\n'+String(text||'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2').replace(/\{\\[^}]*\}/g,'');
+ }
+ async function loadPlexSidecarSubtitle(){
+  const video=$('plexVideoPlayer');
+  clearPlexSidecarSubtitle();
+  if(!video||!connection||plexSubtitleMode()!=='sidecar')return;
+  const run=plexSubtitleRun,track=plexSelectedSubtitleTrack();
+  try{
+   const url=plexUrl(connection.server,'/library/streams/'+encodeURIComponent(track.id),connection.token);
+   url.searchParams.set('encoding','utf-8');url.searchParams.set('format','srt');
+   const response=await fetchWithTimeout(url,{},15000);
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const text=await response.text();
+   if(!text.includes('-->'))throw new Error('empty subtitle file');
+   if(run!==plexSubtitleRun)return;
+   plexSubtitleBlobUrl=URL.createObjectURL(new Blob([plexSrtToVtt(text)],{type:'text/vtt'}));
+   const el=document.createElement('track');el.kind='subtitles';el.label=plexTrackLabel(track,'Subtitles');el.srclang=track.languageCode||'en';el.src=plexSubtitleBlobUrl;el.default=true;
+   video.appendChild(el);plexSubtitleTrackEl=el;
+   el.addEventListener('load',()=>{try{el.track.mode='showing';}catch(ignore){}});
+   try{el.track.mode='showing';}catch(ignore){}
+  }catch(error){
+   if(run!==plexSubtitleRun)return;
+   console.warn('Plex subtitle track unavailable; burning subtitles into the video instead:',error);
+   plexSubtitleBurnIds.add(track.id);
+   restartPlexWithTrackOptions();
+  }
+ }
  function stopPlexPlayback(){
+  clearPlexSidecarSubtitle();
   if(plexHls){try{plexHls.destroy();}catch(ignore){}plexHls=null;}
  }
  function startPlexStream(offset=0,autoplay=true){
   const video=$('plexVideoPlayer');if(!video||!connection||!selectedPlexItem)return;
   stopPlexPlayback();
+  loadPlexSidecarSubtitle();
   const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
   stream.searchParams.set('path',itemKey(selectedPlexItem));
   stream.searchParams.set('mediaIndex','0');stream.searchParams.set('partIndex','0');
@@ -3775,7 +3821,9 @@ applyPreferences();
   stream.searchParams.set('maxVideoBitrate',String(quality.bitrate));
   stream.searchParams.set('videoQuality',String(quality.quality));
   if(plexSelectedAudioId!==null)stream.searchParams.set('audioStreamID',String(plexSelectedAudioId));
-  if(plexSelectedSubtitleId!==null)stream.searchParams.set('subtitleStreamID',String(plexSelectedSubtitleId));
+  /* Ask for AAC audio so Plex can copy AAC sources and uses AAC (not MP3) when it has to convert. */
+  stream.searchParams.set('X-Plex-Client-Profile-Extra','append-transcode-target-codec(type=videoProfile&context=streaming&protocol=hls&audioCodec=aac)');
+  if(plexSelectedSubtitleId!==null){stream.searchParams.set('subtitleStreamID',String(plexSelectedSubtitleId));stream.searchParams.set('subtitles',plexSubtitleMode());}
   else stream.searchParams.set('subtitles','none');
   if(video.canPlayType('application/vnd.apple.mpegurl')){
    video.src=stream.toString();
