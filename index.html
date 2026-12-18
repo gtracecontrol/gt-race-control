@@ -5908,16 +5908,40 @@ applyPreferences();
  window.bryckyClearPlexChrome=()=>{clearPlexChrome();plexNowPlayingSequence++;document.getElementById('plexNowPlayingDetails')?.remove();};
  async function queueNextPlexEpisode(finished){
   clearTimeout(plexAutoPlayTimer);
-  if(plexPref('autoplay','1')!=='1'||String(finished?.type||'').toLowerCase()!=='episode'||!finished.grandparentRatingKey)return;
+  if(plexPref('autoplay','1')!=='1'||String(finished?.type||'').toLowerCase()!=='episode')return;
   if(partyChannel&&!partyIsHost)return;
+  const showKey=finished.grandparentRatingKey||finished.grandparentKey;
+  if(!showKey){setStatus('Autoplay could not identify this episode’s show.');return;}
   try{
-   const data=await plexRequest('/library/metadata/'+encodeURIComponent(finished.grandparentRatingKey)+'/allLeaves');
-   const episodes=rows(data).filter(ep=>String(ep.type||'').toLowerCase()==='episode').sort((a,b)=>(Number(a.parentIndex)||0)-(Number(b.parentIndex)||0)||(Number(a.index)||0)-(Number(b.index)||0));
-   const at=episodes.findIndex(ep=>String(ep.ratingKey)===String(finished.ratingKey)),next=at>=0?episodes[at+1]:null;
-   if(!next||selectedPlexItem!==finished)return;
+   /* Plex's allLeaves response is not consistently shaped across server versions.
+      Use the recursive metadata walker rather than rows(), which can stop at a
+      wrapper Directory and miss the nested episode records. */
+   const data=await plexRequest('/library/metadata/'+encodeURIComponent(showKey)+'/allLeaves');
+   let episodes=plexEntries(data).filter(ep=>String(ep.type||'').toLowerCase()==='episode');
+   /* Some Plex versions expose episodes under the show's children endpoint instead. */
+   if(!episodes.length){
+    const fallback=await plexRequest('/library/metadata/'+encodeURIComponent(showKey)+'/children?includeGuids=1&includeChildren=1');
+    episodes=plexEntries(fallback).filter(ep=>String(ep.type||'').toLowerCase()==='episode');
+   }
+   const order=ep=>(Number(ep.parentIndex)||0)*10000+(Number(ep.index)||0);
+   episodes.sort((a,b)=>order(a)-order(b));
+   const finishedKey=String(finished.ratingKey||finished.key||'');
+   let at=episodes.findIndex(ep=>String(ep.ratingKey||ep.key||'')===finishedKey);
+   if(at<0){
+    at=episodes.findIndex(ep=>order(ep)>order(finished));
+   }
+   const next=at>=0?episodes[at+1]:(episodes.find(ep=>order(ep)>order(finished))||null);
+   if(selectedPlexItem!==finished)return;
+   if(!next){setStatus('You’ve reached the end of this show.');return;}
    setStatus('Up next: '+(next.title||'the next episode')+' in 5 seconds.');
-   plexAutoPlayTimer=setTimeout(()=>{const video=$('plexVideoPlayer');if(selectedPlexItem===finished&&video?.ended)playPlexItem(next);},5000);
-  }catch(error){console.warn('Could not find the next Plex episode:',error);}
+   plexAutoPlayTimer=setTimeout(()=>{
+    const video=$('plexVideoPlayer');
+    if(selectedPlexItem===finished&&video?.ended&&plexPref('autoplay','1')==='1')playPlexItem(next);
+   },5000);
+  }catch(error){
+   console.warn('Could not find the next Plex episode:',error);
+   if(selectedPlexItem===finished)setStatus('Autoplay could not load the next episode. Check the Plex connection and try again.',true);
+  }
  }
  function stopPlexPlayback(){
   /* Fully detach the previous media pipeline before replacing it. Destroying Hls.js alone
