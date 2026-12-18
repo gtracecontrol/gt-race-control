@@ -1243,6 +1243,26 @@ html::-webkit-scrollbar-thumb{background:#626873!important;border:2px solid #101
 .broadcast-party-header{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
 .broadcast-party-header .xp-earning-indicator,.broadcast-party-header .xp-party-bonus-indicator{height:28px;min-height:28px;padding:5px 8px;font-size:8px;letter-spacing:.07em}
 @media(max-width:760px){.broadcast-party-header{gap:5px}.broadcast-party-header .xp-earning-indicator,.broadcast-party-header .xp-party-bonus-indicator{height:24px;min-height:24px;padding:4px 6px;font-size:7px}}
+
+/* Match the YouTube player toolbar height to the compact GT player toolbar. */
+#broadcastLayout.youtube-mode .broadcast-panel>.broadcast-heading{
+ min-height:48px!important;
+ height:48px!important;
+ padding:5px 14px!important;
+ grid-template-rows:48px!important;
+}
+#broadcastLayout.youtube-mode .broadcast-heading .player-search-tools .player-border-search{
+ height:34px!important;
+ min-height:34px!important;
+}
+@media(max-width:760px){
+ #broadcastLayout.youtube-mode .broadcast-panel>.broadcast-heading{
+  height:auto!important;
+  min-height:48px!important;
+  grid-template-rows:auto auto!important;
+  padding:8px 10px!important;
+ }
+}
 </style></head>
 <body>
 <header>
