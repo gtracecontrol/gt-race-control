@@ -4572,7 +4572,7 @@ applyPreferences();
  /* Text subtitles are delivered as a separate track and drawn by the browser, so Plex does not have to burn them into the video (a burn forces a full video re-encode). Image subtitles (PGS/VobSub) cannot be sent that way and still burn. If the text track cannot be fetched, the stream restarts once with burned-in subtitles, which is the old behaviour. */
  const plexTextSubtitleCodecs=['srt','subrip','ass','ssa','mov_text','webvtt','vtt','text'];
  const plexSubtitleBurnIds=new Set();
- let plexLastStreamOffset=0,plexTranscodeSession='';
+ let plexLastStreamOffset=0,plexTranscodeSession='',plexStreamFailed=false;
  let plexSubtitleRun=0,plexCueBase=0,plexCueExternal=false,plexCues=[],plexCueKey='',plexCueFrame=0,plexSubtitleStatus='Off',plexNativeCueTrack=null,plexNativeCueVideo=null,plexNativeCueMapKey='';
  function plexSelectedSubtitleTrack(){return plexSelectedSubtitleId===null?null:(plexPartStreams().find(track=>track.id===plexSelectedSubtitleId)||null);}
  function plexSubtitleMode(){
@@ -4837,15 +4837,19 @@ applyPreferences();
  }
  function startPlexStream(offset=0,autoplay=true){
   const video=$('plexVideoPlayer');if(!video||!connection||!selectedPlexItem)return;
-  plexPlaybackAutoplay=!!autoplay;
+  plexPlaybackAutoplay=!!autoplay;plexStreamFailed=false;
   stopPlexPlayback();
   const streamRequest=++plexStreamRequest;
   const isCurrent=()=>streamRequest===plexStreamRequest&&video.isConnected&&$('plexVideoPlayer')===video;
   const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
   /* Every stream receives a fresh session. stopPlexPlayback has already retired the previous one. */
   plexTranscodeSession=clientId()+'-'+Date.now().toString(36)+'-'+streamRequest;
-  plexLastStreamOffset=offset;applyPlexStreamParams(stream,offset);
+  /* Always ask Plex for the stream from the start and seek the player to the resume point, the same way scrubbing works.
+     Passing the resume point as Plex's own offset produced a stream that could not play after a refresh, and its timestamps restarted at 0. */
+  const seekTo=Math.max(0,Number(offset)||0);
+  plexLastStreamOffset=0;applyPlexStreamParams(stream,0);
   plexCueBase=0;
+  if(seekTo>0)video.addEventListener('loadedmetadata',()=>{if(isCurrent()&&Math.abs((video.currentTime||0)-seekTo)>1){try{video.currentTime=seekTo;}catch(ignore){}}},{once:true});
   video.addEventListener('playing',()=>{if(!isCurrent())return;plexCueBase=offset>5&&video.currentTime<offset-3?offset:0;plexCueKey='';renderPlexCues();},{once:true});
   const playWhenReady=()=>{
    if(!autoplay||!isCurrent())return;
@@ -4857,7 +4861,7 @@ applyPreferences();
      Plex's generated playlist natively. Native HLS is the fallback for Safari-like
      browsers where hls.js/MSE is unavailable. */
   if(window.Hls&&window.Hls.isSupported()){
-   const hls=new Hls({enableWorker:true,lowLatencyMode:false,xhrSetup:(xhr,url)=>{
+   const hls=new Hls({enableWorker:true,lowLatencyMode:false,startPosition:seekTo>0?seekTo:-1,xhrSetup:(xhr,url)=>{
     try{const target=new URL(url,connection.server);if(target.origin===new URL(connection.server).origin){target.searchParams.set('X-Plex-Token',connection.token);Object.entries(identity()).forEach(([name,value])=>target.searchParams.set(name,value));xhr.open('GET',target.toString(),true);}}
     catch(ignore){}
    }});
@@ -4867,6 +4871,7 @@ applyPreferences();
     if(!isCurrent()||plexHls!==hls||!data?.fatal)return;
     if(data.type===Hls.ErrorTypes.NETWORK_ERROR&&mediaRecoveries<2){mediaRecoveries++;hls.startLoad();return;}
     if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&mediaRecoveries<2){mediaRecoveries++;hls.recoverMediaError();return;}
+    plexStreamFailed=true;
     setStatus('Plex stream failed: '+(data.details||data.type||'Unable to load media')+'. Try Play again to create a fresh stream.',true);
    });
    hls.on(Hls.Events.MANIFEST_PARSED,()=>{
@@ -5013,7 +5018,7 @@ applyPreferences();
     /* A restored item can have no usable media source after refresh. Rebuild the
        Plex stream before retrying instead of calling play() on an empty element. */
     const resumeAt=Number.isFinite(video.currentTime)&&video.currentTime>0?video.currentTime:startAt;
-    if(video.error||(!plexHls&&!video.currentSrc&&video.readyState===0)){
+    if(video.error||plexStreamFailed||(!plexHls&&!video.currentSrc&&video.readyState===0)){
      startPlexStream(resumeAt,true);
      return;
     }
