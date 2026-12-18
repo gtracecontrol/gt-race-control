@@ -1820,6 +1820,7 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
     <div id="plexPlaybackSettings" hidden>
      <label for="plexSubtitleSetting">Subtitles</label><select id="plexSubtitleSetting"><option value="-1">Off</option></select>
      <label for="plexAudioSetting">Audio track</label><select id="plexAudioSetting"><option value="-1">Default</option></select>
+     <label for="plexQualitySetting">Video quality</label><select id="plexQualitySetting"><option value="-1">Auto</option></select>
      <label for="plexSpeedSetting">Playback speed</label><select id="plexSpeedSetting"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">Normal</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
      <p class="playback-settings-note" id="plexTrackNote">Available tracks depend on the media and browser.</p>
     </div>
@@ -3252,6 +3253,9 @@ applyPreferences();
   const video=$('plexVideoPlayer');if(plexHls){plexHls.audioTrack=Number(index);return true;}
   if(video?.audioTracks){Array.from(video.audioTracks).forEach((track,i)=>{track.enabled=Number(index)===i;});return true;}return false;
  };
+ window.bryckyGetPlexQualityLevels=function(){return plexHls?.levels?.map((level,index)=>({index,height:level.height||0,bitrate:level.bitrate||0}))||[];};
+ window.bryckySetPlexQualityLevel=function(index){if(!plexHls)return false;plexHls.currentLevel=Number(index);return true;};
+
 
  function itemKey(item){return item?.key||((item?.ratingKey)?'/library/metadata/'+item.ratingKey:'');}
  window.bryckyLoadPlexItem=async function(sharedKey){if(!connection)throw new Error('Sign in to Plex on this account first.');const data=await plexRequest(sharedKey);const item=rows(data)[0];if(!item)throw new Error('Plex could not find that library item.');await playPlexItem(item,{broadcast:false,autoplay:false});};
@@ -3450,7 +3454,10 @@ applyPreferences();
  function activePlex(){return !!document.getElementById('plexVideoPlayer');}
  function fillTracks(){
   const tracks=window.bryckyGetPlexTracks?.()||{subtitles:[],audio:[]};
-  const sub=$('plexSubtitleSetting'),audio=$('plexAudioSetting');
+  const sub=$('plexSubtitleSetting'),audio=$('plexAudioSetting'),quality=$('plexQualitySetting');
+  const qualityValue=quality.value;quality.replaceChildren(new Option('Auto','-1'));
+  (window.bryckyGetPlexQualityLevels?.()||[]).forEach(level=>{const label=(level.height?level.height+'p':'Level '+(level.index+1))+(level.bitrate?' · '+Math.round(level.bitrate/1000)+' kbps':'');quality.add(new Option(label,level.index));});
+  if([...quality.options].some(option=>option.value===qualityValue))quality.value=qualityValue;
   const subValue=sub.value,audioValue=audio.value;
   sub.replaceChildren(new Option('Off','-1'));
   tracks.subtitles.forEach(track=>sub.add(new Option(track.label,track.index)));
@@ -3491,6 +3498,7 @@ applyPreferences();
  $('plexSpeedSetting').addEventListener('change',event=>{const video=document.getElementById('plexVideoPlayer'),rate=Number(event.target.value);if(video&&Number.isFinite(rate))video.playbackRate=rate;store('plex-speed',rate);});
  $('plexSubtitleSetting').addEventListener('change',event=>window.bryckySetPlexSubtitleTrack?.(Number(event.target.value)));
  $('plexAudioSetting').addEventListener('change',event=>window.bryckySetPlexAudioTrack?.(Number(event.target.value)));
+ $('plexQualitySetting').addEventListener('change',event=>window.bryckySetPlexQualityLevel?.(Number(event.target.value)));
  window.addEventListener('bryckytrackschange',()=>{if(!panel.hidden&&activePlex())fillTracks();});
  document.addEventListener('click',event=>{if(panel.hidden)return;if(!panel.contains(event.target)&&!toggle.contains(event.target)){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
