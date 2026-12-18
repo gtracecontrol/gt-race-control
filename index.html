@@ -4597,35 +4597,31 @@ applyPreferences();
   return line;
  }
  function renderPlexCues(){
-  const video=$('plexVideoPlayer');if(!video||!plexCues.length)return;
-  /* Let the browser's native text-track renderer draw glyphs. This is the same rendering path
-     used by HTML video captions, rather than repainting subtitle text into a DOM overlay. */
-  const mapKey=[plexCueBase,plexSubtitleOffset,plexPref('subtitle-position','bottom')].join('|');
-  if(plexNativeCueVideo===video&&plexNativeCueTrack&&plexNativeCueMapKey===mapKey)return;
-  try{
-   if(plexNativeCueTrack){plexNativeCueTrack.mode='disabled';for(const cue of [...(plexNativeCueTrack.cues||[])])plexNativeCueTrack.removeCue(cue);}
-   const nativeTrack=video.addTextTrack('captions','Brycky Subtitles','en');nativeTrack.mode='showing';
-   const top=plexPref('subtitle-position','bottom')==='top';
-   plexCues.forEach(item=>{
-    const start=Math.max(0,item.start-(plexCueExternal?plexCueBase:0)+plexSubtitleOffset);
-    const end=Math.max(start+.05,item.end-(plexCueExternal?plexCueBase:0)+plexSubtitleOffset);
-    if(end<=0)return;
-    const cue=new VTTCue(start,end,item.text);
-    cue.position=50;cue.positionAlign='center';cue.size=90;cue.align='center';
-    cue.line=top?2:-3;cue.lineAlign='start';
-    nativeTrack.addCue(cue);
-   });
-   plexNativeCueTrack=nativeTrack;plexNativeCueVideo=video;plexNativeCueMapKey=mapKey;
-   applyPlexCueStyle();
-  }catch(error){
-   console.warn('Native Plex subtitle rendering is unavailable; using the browser overlay fallback:',error);
-   plexNativeCueTrack=null;plexNativeCueVideo=null;plexNativeCueMapKey='';
-   const el=plexCueOverlay();el.dataset.position=plexPref('subtitle-position','bottom')==='top'?'top':'bottom';
-   el.style.color=plexCueColors[plexPref('subtitle-color','white')]||plexCueColors.white;
-   el.style.fontSize=Math.max(12,Math.round((video.clientHeight||360)*(plexCueSizes[plexPref('subtitle-size','normal')]||plexCueSizes.normal)))+'px';
-   el.replaceChildren(...plexCues.filter(c=>video.currentTime+(plexCueExternal?plexCueBase:0)-plexSubtitleOffset>=c.start&&video.currentTime+(plexCueExternal?plexCueBase:0)-plexSubtitleOffset<c.end).map(c=>plexCueLine(c.text)));
-   el.hidden=!el.childNodes.length;
+  const video=$('plexVideoPlayer');if(!video)return;
+  /* Render SRT/WebVTT as crisp HTML text over the video instead of the browser's
+     native caption plane, which can look soft when the video is scaled. */
+  if(plexNativeCueTrack){try{plexNativeCueTrack.mode='disabled';for(const cue of [...(plexNativeCueTrack.cues||[])])plexNativeCueTrack.removeCue(cue);}catch(ignore){}}
+  plexNativeCueTrack=null;plexNativeCueVideo=null;plexNativeCueMapKey='';
+  const overlay=plexCueOverlay();
+  const position=plexPref('subtitle-position','bottom')==='top'?'top':'bottom';
+  const color=plexCueColors[plexPref('subtitle-color','white')]||plexCueColors.white;
+  const size=Math.max(12,Math.round((video.clientHeight||360)*(plexCueSizes[plexPref('subtitle-size','normal')]||plexCueSizes.normal)));
+  overlay.dataset.position=position;
+  overlay.style.color=color;
+  overlay.style.fontSize=size+'px';
+  overlay.style.fontFamily='Arial, Helvetica, sans-serif';
+  overlay.style.fontWeight='600';
+  overlay.style.lineHeight='1.28';
+  overlay.style.webkitTextStroke='0.45px rgba(0,0,0,.9)';
+  overlay.style.textShadow='0 1px 1px #000, 1px 0 1px #000, -1px 0 1px #000, 0 -1px 1px #000, 0 2px 4px rgba(0,0,0,.95)';
+  const time=video.currentTime+(plexCueExternal?plexCueBase:0)-plexSubtitleOffset;
+  const active=plexCues.filter(c=>time>=c.start&&time<c.end);
+  const key=[position,color,size,active.map(c=>c.start+'|'+c.end+'|'+c.text).join('\n')].join('|');
+  if(plexCueKey!==key){
+   overlay.replaceChildren(...active.map(c=>plexCueLine(c.text)));
+   plexCueKey=key;
   }
+  overlay.hidden=!active.length;
  }
  /* One rAF loop while playing (cheap: a binary search and a string compare per frame), plus seek and pause updates. */
  function watchPlexCues(video){
