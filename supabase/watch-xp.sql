@@ -12,7 +12,8 @@ alter table public.gtwc_profiles
   add column if not exists cinnamoroll_collection_found jsonb not null default '{}'::jsonb,
   add column if not exists cinnamoroll_collection_month date not null default date_trunc('month',now())::date,
   add column if not exists cinnamoroll_collection_reset_version integer not null default 0,
-  add column if not exists is_admin boolean not null default false;
+  add column if not exists is_admin boolean not null default false,
+  add column if not exists equipped_cinnamoroll text;
 
 create table if not exists public.gtwc_xp_activity (
   id bigint generated always as identity primary key,
@@ -45,11 +46,11 @@ $;
 
 drop function if exists public.gtwc_get_my_profile();
 create function public.gtwc_get_my_profile()
-returns table(username text,display_name text,avatar_url text,watch_xp bigint,watch_minutes bigint,cinnamoroll_enabled boolean,last_cinnamoroll_bonus_at timestamptz,is_admin boolean,cinnamoroll_collection jsonb,cinnamoroll_collection_found jsonb,last_test_flyby_at timestamptz)
+returns table(username text,display_name text,avatar_url text,watch_xp bigint,watch_minutes bigint,cinnamoroll_enabled boolean,last_cinnamoroll_bonus_at timestamptz,is_admin boolean,cinnamoroll_collection jsonb,cinnamoroll_collection_found jsonb,last_test_flyby_at timestamptz,equipped_cinnamoroll text)
 language plpgsql security definer set search_path=public as $$
 begin
   return query
-  select p.username,p.display_name,p.avatar_url,p.watch_xp,p.watch_minutes,p.cinnamoroll_enabled,p.last_cinnamoroll_bonus_at,p.is_admin,p.cinnamoroll_collection,p.cinnamoroll_collection_found,p.last_test_flyby_at
+  select p.username,p.display_name,p.avatar_url,p.watch_xp,p.watch_minutes,p.cinnamoroll_enabled,p.last_cinnamoroll_bonus_at,p.is_admin,p.cinnamoroll_collection,p.cinnamoroll_collection_found,p.last_test_flyby_at,p.equipped_cinnamoroll
   from public.gtwc_profiles p where p.user_id=auth.uid();
 end;
 $$;
@@ -117,6 +118,24 @@ begin
     'last_test_flyby_at',current_profile.last_test_flyby_at);
 end;
 $$;
+
+create or replace function public.gtwc_set_equipped_cinnamoroll(p_collectible_id text)
+returns text language plpgsql security definer set search_path=public as $equip$
+declare selected_id text;
+begin
+  if auth.uid() is null then raise exception 'Sign in first.'; end if;
+  if p_collectible_id is not null and p_collectible_id not in ('classic','cupcake','carousel','swing','witch','teacup','flower','icecream','strawberry') then
+    raise exception 'Unknown Cinnamoroll collectible.';
+  end if;
+  update public.gtwc_profiles
+     set equipped_cinnamoroll=p_collectible_id
+   where user_id=auth.uid()
+     and (p_collectible_id is null or coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id))
+  returning equipped_cinnamoroll into selected_id;
+  if not found then raise exception 'You can only equip a Cinnamoroll you have found.'; end if;
+  return selected_id;
+end;
+$equip$;
 
 create or replace function public.gtwc_get_xp_log()
 returns table(created_at timestamptz,xp_delta bigint,reason text,source_title text)
@@ -197,6 +216,7 @@ $$;
 revoke all on function public.gtwc_get_my_profile() from public;
 revoke all on function public.gtwc_award_watch_minute(text,numeric) from public;
 revoke all on function public.gtwc_maintain_monthly_cinnamoroll_collection() from public;
+revoke all on function public.gtwc_set_equipped_cinnamoroll(text) from public;
 revoke all on function public.gtwc_get_xp_log() from public;
 revoke all on function public.gtwc_set_cinnamoroll_enabled(boolean) from public;
 revoke all on function public.gtwc_claim_cinnamoroll_bonus(text) from public;
@@ -204,6 +224,7 @@ revoke all on function public.gtwc_reset_my_progress() from public;
 grant execute on function public.gtwc_get_my_profile() to authenticated;
 grant execute on function public.gtwc_award_watch_minute(text,numeric) to authenticated;
 grant execute on function public.gtwc_maintain_monthly_cinnamoroll_collection() to authenticated;
+grant execute on function public.gtwc_set_equipped_cinnamoroll(text) to authenticated;
 grant execute on function public.gtwc_get_xp_log() to authenticated;
 grant execute on function public.gtwc_set_cinnamoroll_enabled(boolean) to authenticated;
 grant execute on function public.gtwc_claim_cinnamoroll_bonus(text) to authenticated;
