@@ -2574,7 +2574,7 @@ header .header-account #partySignInButton{
     </div>
     <div id="noPlaybackSettings" class="playback-settings-note">Start a video to access its playback settings.</div>
    </div>
-  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer" aria-label="Video player"></div><div id="bryckyPlayerLoader" hidden role="status" aria-live="polite"><span class="brycky-spinner" aria-hidden="true"></span><span>LOADING VIDEO</span></div></div><div class="fullscreen-party-island" id="fullscreenPartyIsland" hidden><div class="fullscreen-island-drag" id="fullscreenIslandDrag" title="Drag to move"><span class="fullscreen-island-grip">⠿</span><div class="fullscreen-island-avatars" id="fullscreenIslandAvatars"></div></div><button type="button" id="fullscreenIslandParty" title="Open Watch Party">PARTY</button><span class="fullscreen-island-xp" id="fullscreenIslandXp" hidden>XP</span><span class="fullscreen-island-bonus" id="fullscreenIslandBonus" hidden>WATCH PARTY BONUS</span><span class="fullscreen-island-sync-status" id="fullscreenIslandSyncStatus" role="status" aria-live="polite">NOT IN A PARTY</span><button type="button" id="fullscreenIslandSync" title="Sync with the current sync lead">SYNC</button><div class="fullscreen-island-react-wrap"><button type="button" id="fullscreenIslandReact">☺</button><div class="fullscreen-island-picker" id="fullscreenIslandPicker" hidden><button type="button" data-island-emote="🎉">🎉</button><button type="button" data-island-emote="❤️">❤️</button><button type="button" data-island-emote="😂">😂</button><button type="button" data-island-emote="🔥">🔥</button><button type="button" data-island-emote="🏎️">🏎️</button></div></div></div><button type="button" class="video-fullscreen-trigger" id="videoOnlyFullscreen" title="Enter video fullscreen" aria-label="Enter video fullscreen"><span aria-hidden="true">⛶</span></button></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
+  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer" aria-label="Video player"></div><div id="bryckyPlayerLoader" hidden role="status" aria-live="polite"><span class="brycky-spinner" aria-hidden="true"></span><span>LOADING VIDEO</span></div></div><div class="fullscreen-party-island" id="fullscreenPartyIsland" hidden><div class="fullscreen-island-drag" id="fullscreenIslandDrag" title="Drag to move"><span class="fullscreen-island-grip">⠿</span><div class="fullscreen-island-avatars" id="fullscreenIslandAvatars"></div></div><button type="button" id="fullscreenIslandParty" title="Open Watch Party">PARTY</button><span class="fullscreen-island-xp" id="fullscreenIslandXp" hidden>XP</span><span class="fullscreen-island-bonus" id="fullscreenIslandBonus" hidden>1.5X</span><span class="fullscreen-island-sync-status" id="fullscreenIslandSyncStatus" role="status" aria-live="polite">NOT IN A PARTY</span><button type="button" id="fullscreenIslandSync" title="Sync with the current sync lead">SYNC</button><div class="fullscreen-island-react-wrap"><button type="button" id="fullscreenIslandReact">☺</button><div class="fullscreen-island-picker" id="fullscreenIslandPicker" hidden><button type="button" data-island-emote="🎉">🎉</button><button type="button" data-island-emote="❤️">❤️</button><button type="button" data-island-emote="😂">😂</button><button type="button" data-island-emote="🔥">🔥</button><button type="button" data-island-emote="🏎️">🏎️</button></div></div></div><button type="button" class="video-fullscreen-trigger" id="videoOnlyFullscreen" title="Enter video fullscreen" aria-label="Enter video fullscreen"><span aria-hidden="true">⛶</span></button></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
 <aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
@@ -3472,7 +3472,8 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
   if(xp.textContent!=='XP')xp.textContent='XP';
   const source=document.getElementById('xpPartyBonusIndicator'),bonusHidden=!source||source.hidden;
   if(bonus.hidden!==bonusHidden)bonus.hidden=bonusHidden;
-  if(bonus.textContent!=='WATCH PARTY BONUS')bonus.textContent='WATCH PARTY BONUS';
+  const bonusRate=source?.dataset?.label||source?.textContent?.match(/[0-9]+(?:\.[0-9]+)?X/i)?.[0]||'1.5X';
+  if(bonus.textContent!==bonusRate)bonus.textContent=bonusRate;
   const readout=document.getElementById('partyDesyncValue'),detail=document.getElementById('partyDesyncDetail');
   const inParty=document.getElementById('partyRoom')?.hidden===false;
   const status=inParty?(readout?.textContent?.trim()||'SYNCING'):'NOT IN A PARTY';
@@ -4272,7 +4273,7 @@ function partySyncTick(){
   partySeekSample={key:sampleKey,time:Number(local.time)||0,state:local.state,rate:Number(local.rate)||1,at:now};
  }else if(local.state!==3)partySeekSample=null;
  /* The current sync authority reports frequently. Other viewers report often enough for a truthful room-wide status. */
- if(others&&hasTitle&&!partyRejoining&&now-partyLastPositionSent>=(isAuthority?950:1950)){
+ if(others&&hasTitle&&!partyRejoining&&now-partyLastPositionSent>=(isAuthority?600:1100)){
   partyLastPositionSent=now;
   partyBroadcast({...local,type:'position',actorId:partyUser.id,hostId:partyHostId,at:Date.now()});
  }
@@ -4326,7 +4327,7 @@ function partySyncTick(){
  /* Large drift: seek, but only after it has held for two readings, and not again until the last seek has settled. */
  if(amount>PARTY_SEEK_DRIFT){
   partyOverCount++;
-  if((partyOverCount>=2||amount>5)&&now-partyLastCorrectionSeek>4000){partyHardSync(position,'auto');partySetReadout(label,'Jumping to the host\u2019s position.');return;}
+  if((partyOverCount>=2||amount>5)&&now-partyLastCorrectionSeek>2500){partyHardSync(position,'auto');partySetReadout(label,'Jumping to the host\u2019s position.');return;}
   partySetReadout(label,'Catching up with the host.');
  }else partyOverCount=0;
  /* Small drift: speed up or slow down a few percent until within 0.08s (hysteresis avoids flapping). */
