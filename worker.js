@@ -21,6 +21,62 @@ function parseDuration(value) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/youtube-home") {
+      if (request.method !== "GET") return json({ error: "Use GET to load YouTube discovery." }, 405);
+      if (!env.YOUTUBE_API_KEY) return json({ error: "YouTube discovery is not configured. Add the YOUTUBE_API_KEY secret to the brycky Cloudflare Worker." }, 503);
+      const category = (url.searchParams.get("category") || "").trim();
+      if (category && !/^\\d{1,3}$/.test(category)) return json({ error: "Invalid YouTube category." }, 400);
+      try {
+        const params = new URLSearchParams({
+          part: "snippet",
+          chart: "mostPopular",
+          regionCode: "US",
+          maxResults: "24",
+          key: env.YOUTUBE_API_KEY,
+        });
+        if (category) params.set("videoCategoryId", category);
+        const response = await fetch("https://www.googleapis.com/youtube/v3/videos?" + params);
+        const data = await response.json();
+        if (!response.ok) {
+          const reason = data?.error?.errors?.[0]?.reason;
+          if (reason === "quotaExceeded" || reason === "dailyLimitExceeded") return json({ error: "YouTube discovery has reached its daily API quota. Try again tomorrow." }, 429);
+          return json({ error: "YouTube could not load popular videos. Check the API key and YouTube Data API v3 settings." }, 502);
+        }
+        const items = data.items || [];
+        const ids = items.map(item => item.id).filter(Boolean);
+        let detailsById = new Map();
+        if (ids.length) {
+          const detailsParams = new URLSearchParams({ part: "contentDetails,statistics,status", id: ids.join(","), key: env.YOUTUBE_API_KEY });
+          const detailsResponse = await fetch("https://www.googleapis.com/youtube/v3/videos?" + detailsParams);
+          const detailsData = detailsResponse.ok ? await detailsResponse.json() : { items: [] };
+          detailsById = new Map((detailsData.items || []).map(item => [item.id, item]));
+        }
+        const videos = items.filter(item => {
+          const status = detailsById.get(item.id)?.status;
+          return !status || status.embeddable !== false;
+        }).map(item => {
+          const snippet = item.snippet || {};
+          const details = detailsById.get(item.id) || {};
+          const thumbs = snippet.thumbnails || {};
+          return {
+            id: item.id,
+            title: snippet.title || "Untitled video",
+            channelTitle: snippet.channelTitle || "",
+            channelId: snippet.channelId || null,
+            publishedAt: snippet.publishedAt || null,
+            thumbnail: thumbs.maxres?.url || thumbs.high?.url || thumbs.medium?.url || thumbs.default?.url || "",
+            duration: parseDuration(details.contentDetails?.duration),
+            viewCount: details.statistics?.viewCount != null ? Number(details.statistics.viewCount) : null,
+          };
+        });
+        return new Response(JSON.stringify({ videos, category: category || "all", updatedAt: new Date().toISOString() }), {
+          headers: { ...JSON_HEADERS, "cache-control": "public, max-age=600, s-maxage=600" },
+        });
+      } catch (error) {
+        return json({ error: "Unable to reach YouTube right now. Please try again." }, 502);
+      }
+    }
+
     if (url.pathname === "/api/youtube-live") {
       if (request.method !== "GET") return json({ error: "Use GET to find the live broadcast." }, 405);
       if (!env.YOUTUBE_API_KEY) return json({ error: "YouTube API is not configured. Add the YOUTUBE_API_KEY secret to the brycky Cloudflare Worker." }, 503);
