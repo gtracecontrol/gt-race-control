@@ -1820,7 +1820,7 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
     <div id="plexPlaybackSettings" hidden>
      <label for="plexSubtitleSetting">Subtitles</label><select id="plexSubtitleSetting"><option value="-1">Off</option></select>
      <label for="plexAudioSetting">Audio track</label><select id="plexAudioSetting"><option value="-1">Default</option></select>
-     <label for="plexQualitySetting">Video quality</label><select id="plexQualitySetting"><option value="-1">Auto</option></select>
+     <label for="plexQualitySetting">Video quality</label><select id="plexQualitySetting"><option value="auto">Auto (Original)</option><option value="4k">4K / 2160p</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option><option value="320">320p</option></select>
      <label for="plexSpeedSetting">Playback speed</label><select id="plexSpeedSetting"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">Normal</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
      <p class="playback-settings-note" id="plexTrackNote">Available tracks depend on the media and browser.</p>
     </div>
@@ -3240,6 +3240,15 @@ applyPreferences();
  }
  let allItems=[],visibleCount=16,browseStack=[],selectedPlexItem=null,plexHls=null;
  let plexSelectedAudioId=null,plexSelectedSubtitleId=null,plexPlaybackAutoplay=true;
+ let plexSelectedQuality=(()=>{try{return localStorage.getItem('brycky-playback-plex-quality')||'auto';}catch(ignore){return 'auto';}})();
+ const plexQualityPresets={
+  auto:{resolution:'1920x1080',bitrate:20000,quality:100},
+  '4k':{resolution:'3840x2160',bitrate:40000,quality:100},
+  '1080':{resolution:'1920x1080',bitrate:20000,quality:100},
+  '720':{resolution:'1280x720',bitrate:8000,quality:90},
+  '480':{resolution:'720x480',bitrate:4000,quality:85},
+  '320':{resolution:'480x320',bitrate:2000,quality:80}
+ };
  function plexPartStreams(){
   const part=selectedPlexItem?.Media?.[0]?.Part?.[0];
   return Array.isArray(part?.Stream)?part.Stream:[];
@@ -3272,8 +3281,13 @@ applyPreferences();
   plexSelectedAudioId=Number(index)<0?null:(tracks[Number(index)]?.id??null);
   return restartPlexWithTrackOptions();
  };
- window.bryckyGetPlexQualityLevels=function(){return plexHls?.levels?.map((level,index)=>({index,height:level.height||0,bitrate:level.bitrate||0}))||[];};
- window.bryckySetPlexQualityLevel=function(index){if(!plexHls)return false;plexHls.currentLevel=Number(index);return true;};
+ window.bryckyGetPlexQualityLevels=function(){return Object.keys(plexQualityPresets).map(value=>({value,label:value==='auto'?'Auto (Original)':value==='4k'?'4K / 2160p':value+'p'}));};
+ window.bryckySetPlexQualityLevel=function(value){
+  if(!plexQualityPresets[String(value)])return false;
+  plexSelectedQuality=String(value);
+  try{localStorage.setItem('brycky-playback-plex-quality',plexSelectedQuality);}catch(ignore){}
+  return restartPlexWithTrackOptions();
+ };
 
 
  function itemKey(item){return item?.key||((item?.ratingKey)?'/library/metadata/'+item.ratingKey:'');}
@@ -3324,6 +3338,10 @@ applyPreferences();
   stream.searchParams.set('directPlay','0');stream.searchParams.set('directStream','1');
   stream.searchParams.set('session',clientId());stream.searchParams.set('subtitleSize','100');
   stream.searchParams.set('offset',String(Math.max(0,Math.round(offset*1000))));
+  const quality=plexQualityPresets[plexSelectedQuality]||plexQualityPresets.auto;
+  stream.searchParams.set('videoResolution',quality.resolution);
+  stream.searchParams.set('maxVideoBitrate',String(quality.bitrate));
+  stream.searchParams.set('videoQuality',String(quality.quality));
   if(plexSelectedAudioId!==null)stream.searchParams.set('audioStreamID',String(plexSelectedAudioId));
   if(plexSelectedSubtitleId!==null)stream.searchParams.set('subtitleStreamID',String(plexSelectedSubtitleId));
   else stream.searchParams.set('subtitles','none');
@@ -3487,9 +3505,7 @@ applyPreferences();
  function fillTracks(){
   const tracks=window.bryckyGetPlexTracks?.()||{subtitles:[],audio:[]};
   const sub=$('plexSubtitleSetting'),audio=$('plexAudioSetting'),quality=$('plexQualitySetting');
-  const qualityValue=quality.value;quality.replaceChildren(new Option('Auto','-1'));
-  (window.bryckyGetPlexQualityLevels?.()||[]).forEach(level=>{const label=(level.height?level.height+'p':'Level '+(level.index+1))+(level.bitrate?' · '+Math.round(level.bitrate/1000)+' kbps':'');quality.add(new Option(label,level.index));});
-  if([...quality.options].some(option=>option.value===qualityValue))quality.value=qualityValue;
+  quality.value=plexSelectedQuality||'auto';
   const subValue=sub.value,audioValue=audio.value;
   sub.replaceChildren(new Option('Off','-1'));
   tracks.subtitles.forEach(track=>sub.add(new Option(track.label,track.index)));
@@ -3531,7 +3547,11 @@ applyPreferences();
  $('plexSpeedSetting').addEventListener('change',event=>{const video=document.getElementById('plexVideoPlayer'),rate=Number(event.target.value);if(video&&Number.isFinite(rate))video.playbackRate=rate;store('plex-speed',rate);});
  $('plexSubtitleSetting').addEventListener('change',event=>window.bryckySetPlexSubtitleTrack?.(Number(event.target.value)));
  $('plexAudioSetting').addEventListener('change',event=>window.bryckySetPlexAudioTrack?.(Number(event.target.value)));
- $('plexQualitySetting').addEventListener('change',event=>window.bryckySetPlexQualityLevel?.(Number(event.target.value)));
+ $('plexQualitySetting').value=plexSelectedQuality||'auto';
+ $('plexQualitySetting').addEventListener('change',event=>{
+  const changed=window.bryckySetPlexQualityLevel?.(event.target.value);
+  if(!changed){event.target.value=plexSelectedQuality||'auto';}
+ });
  window.addEventListener('bryckytrackschange',()=>{if(!panel.hidden&&activePlex())fillTracks();});
  document.addEventListener('click',event=>{if(panel.hidden)return;if(!panel.contains(event.target)&&!toggle.contains(event.target)){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
