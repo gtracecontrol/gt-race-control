@@ -3539,7 +3539,7 @@ async function awardWatchXpMinute(){
  if(xpAwardBusy||!partyClient||!partyUser||Date.now()-xpLastAwardAttempt<5000)return;
  xpAwardBusy=true;xpLastAwardAttempt=Date.now();
  try{const plexVideo=document.getElementById('plexVideoPlayer');const activeTab=document.querySelector('.app-tab.selected')?.dataset.tab||'gt';let videoTitle=plexVideo?(window.bryckyPlexState?.title||'Plex video'):(activeTab==='gt'?'GT Race Control':'YouTube');try{if(!plexVideo)videoTitle=ytPlayer?.getVideoData?.()?.title||videoTitle;}catch(ignore){}
-  const roomMembers=partyChannel?partyMembers().length:0;
+  const roomMembers=partyChannel?partyMembers().filter(member=>member.user_id!==partyUser.id).length:0;
   const multiplier=roomMembers>0?1.5+(0.5*roomMembers):1;
   const {data,error}=await partyClient.rpc('gtwc_award_watch_minute',{p_video_title:videoTitle,p_multiplier:multiplier});if(error)throw error;
   if(data?.awarded){xpWatchAccumulatorMs=Math.max(0,xpWatchAccumulatorMs-60000);partyProfile={...(partyProfile||{}),watch_xp:data.watch_xp,watch_minutes:data.watch_minutes};renderWatchXp();loadXpLog();}
@@ -3555,7 +3555,7 @@ function watchXpTick(){
 
  if(indicator)indicator.hidden=!earning;
  const partyIndicator=partyEl('xpPartyBonusIndicator');
- const activeMembers=partyChannel?partyMembers().length:0;
+ const activeMembers=partyChannel&&partyUser?partyMembers().filter(member=>member.user_id!==partyUser.id).length:0;
  const multiplier=activeMembers>0?1.5+(0.5*activeMembers):1;
  if(partyIndicator){partyIndicator.hidden=!(earning&&activeMembers>0);const label=multiplier.toFixed(1)+'X';if(partyIndicator.dataset.label!==label){partyIndicator.dataset.label=label;partyIndicator.innerHTML='<i></i> WATCH PARTY BONUS · '+label;partyIndicator.title='You are earning '+multiplier.toFixed(1)+'x XP because '+activeMembers+' '+(activeMembers===1?'person is':'people are')+' in this Watch Party.';}}
  if(!earning)return;
