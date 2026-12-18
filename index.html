@@ -3508,7 +3508,7 @@ function partyBroadcast(payload){
  const channel=partyChannel,type=payload?.type||'unknown';
  try{
   Promise.resolve(channel.send({type:'broadcast',event:'party',payload})).then(result=>{
-   const status=result?.status||'unknown';
+   const status=typeof result==='string'?result:(result?.status||'unknown');
    if(status!=='ok'||type==='control')partyDebugLog('broadcast-send-result',{type,status,error:result?.error?.message||result?.message||null,channelState:channel.state});
   }).catch(error=>partyDebugLog('broadcast-send-error',{type,message:error?.message||String(error),channelState:channel.state}));
   return true;
@@ -4410,7 +4410,7 @@ function partyHandleMessage(payload){
  payload._rx=performance.now();
  if(payload.to&&payload.to!==partyUser?.id)return;
  if(payload.type==='recovery-request'){
-  if(partyRejoining||!partyUser||!payload.from||payload.from===partyUser.id||partySyncResponder(payload.from)!==partyUser.id)return;
+  if(!partyUser||!payload.from||payload.from===partyUser.id||partySyncResponder(payload.from)!==partyUser.id)return;
   const current=partyCurrentSnapshot();
   const hasTitle=current.source==='plex'?!!current.plexKey:!!current.videoId;
   if(!hasTitle||![1,2].includes(current.state))return;
