@@ -2325,8 +2325,9 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
 /* Equipped profile companion: compact 60px sizing keeps it visible without crowding the account header. */
 .header-account .party-account-username{display:flex;align-items:center;gap:0;min-width:0;}
 .header-account .party-account-username strong{flex:0 1 auto;min-width:0;}
-.header-account .party-account-companion{display:block;width:60px;height:60px;flex:0 0 60px;margin:0;object-fit:contain;visibility:visible;}
-.header-account .party-account-companion[hidden]{display:none!important;}
+.header-account .party-account-companion{display:block!important;width:60px;height:60px;flex:0 0 60px;min-width:60px;margin:0;object-fit:contain;visibility:visible;}
+/* The 60px sticker lane remains allocated even when its image is hidden. */
+.header-account .party-account-companion[hidden]{display:block!important;visibility:hidden!important;}
 @media(max-width:480px){.header-account .party-account-companion{width:60px;height:60px;flex-basis:60px;}}
 /* Keep the equipped sticker directly beside the XP badge instead of letting the username lane stretch. */
 
@@ -2373,11 +2374,8 @@ header .header-account{
 /* Compact the card further only while a Cinnamoroll is equipped.
    With no companion selected, retain the existing card width so the avatar
    stays at its current horizontal position. */
-header .header-account:has(.party-account-companion:not([hidden])){
-  width:min(320px,40vw)!important;
-  max-width:320px!important;
-  flex-basis:320px!important;
-}
+/* Keep the account card width stable whether or not a sticker is equipped. */
+header .header-account{width:min(360px,44vw)!important;max-width:360px!important;flex-basis:min(360px,44vw)!important;}
 header .header-account #partySignInButton{
   margin-left:0!important;
 }
@@ -2397,12 +2395,7 @@ header .header-account #partySignInButton{
 }
 
 /* Tighten the space between the equipped Cinnamoroll and the XP level badge. */
-.header-account .xp-account-badge{
-  margin-left:-9px!important;
-}
-@media(max-width:480px){
-  .header-account .xp-account-badge{margin-left:-7px!important}
-}
+.header-account .xp-account-badge{margin-left:0!important;}
 
 /* Slightly lower Plex subtitles without touching cue timestamps or synchronization. */
 #video .plex-cue-overlay[data-position=bottom]{bottom:6%}
@@ -3754,9 +3747,15 @@ async function partyRefreshSocialNow(){
  const profileChanged=JSON.stringify(partyProfile)!==JSON.stringify(nextProfile);
  partyProfile=nextProfile;
  partyEl('partyAccountName').textContent=nextProfile?.username?'@'+nextProfile.username:'Choose username';
- if(renderKey===partySocialRenderKey)return;
+ if(renderKey===partySocialRenderKey){
+  // Account initialization can hide the image while the profile data remains unchanged.
+  // Always re-apply the persisted equipped sticker after a profile refresh or sign-in.
+  renderEquippedCinnamoroll();
+  return;
+ }
  partySocialRenderKey=renderKey;
- if(profileChanged){renderWatchXp();renderCinnamorollCollection();renderEquippedCinnamoroll();}
+ if(profileChanged){renderWatchXp();renderCinnamorollCollection();}
+ renderEquippedCinnamoroll();
  const needsUsername=!partyProfile?.username;
   partyEl('partyUsernameSetup').hidden=false;
   partyEl('partyUsernameHeading').textContent=needsUsername?'CHOOSE YOUR USERNAME':'YOUR USERNAME';
