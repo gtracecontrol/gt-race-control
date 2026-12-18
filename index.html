@@ -3164,16 +3164,18 @@ let partyClient=null,partyUser=null,partyChannel=null,partyRoomCode='',partyIsHo
 const partyKickedUserIds=new Set();
 const partyEl=id=>document.getElementById(id);
 function partyFeedback(message){partyEl('partyFeedback').textContent=message;}
-function partyName(user){const m=user?.user_metadata||{};return m.full_name||m.name||user?.email?.split('@')[0]||'Guest';}
+function partyName(user){return user?(partyProfile?.username?'@'+partyProfile.username:'Racer'):'Guest';}
 function partyAvatar(user){const m=user?.user_metadata||{};return m.avatar_url||m.picture||'';}
 function partyInitials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?';}
 function partySetAccount(user){
+ const previousUserId=partyUser?.id||'';
  partyUser=user||null;
+ if(previousUserId!==(partyUser?.id||'')){partyProfile=null;partySocialRenderKey='';}
  const favoriteTab=user?.user_metadata?.brycky_favorite_tab;
  if(favoriteTab&&['gt','youtube','plex'].includes(favoriteTab)){try{localStorage.setItem('brycky-favorite-tab',favoriteTab);}catch(ignore){}window.bryckySetFavoriteTab?.(favoriteTab,false);window.bryckyActivateTab?.(favoriteTab);}
  const saved=user?.user_metadata?.brycky_preferences;if(saved&&typeof saved==='object'){userPreferences={...defaultPreferences,...saved};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(userPreferences));}catch(ignore){}}applyPreferences(userPreferences);
  partyEl('partyEmoteToggle').disabled=!partyChannel;
- partyEl('partyAccountName').textContent=user?partyName(user):'Not signed in';
+ partyEl('partyAccountName').textContent=user?'Loading username…':'Not signed in';
  const companionImage=partyEl('partyAccountCompanion');if(companionImage)companionImage.hidden=true;
  if(partyEl('partySocial')){if(user)partyStartSocial();else partyStopSocial();}
  partyEl('partyAccountAvatar').innerHTML='';
@@ -3411,6 +3413,7 @@ async function partyRefreshSocial(){
  const renderKey=JSON.stringify({username:nextProfile?.username||'',equipped:nextProfile?.equipped_cinnamoroll||null,friends:nextFriends,requests:nextRequests,invites:nextInvites,online:partyOnlineUsers});
  const profileChanged=JSON.stringify(partyProfile)!==JSON.stringify(nextProfile);
  partyProfile=nextProfile;
+ partyEl('partyAccountName').textContent=nextProfile?.username?'@'+nextProfile.username:'Choose username';
  if(renderKey===partySocialRenderKey)return;
  partySocialRenderKey=renderKey;
  if(profileChanged){renderWatchXp();renderCinnamorollCollection();renderEquippedCinnamoroll();}
@@ -3735,7 +3738,7 @@ function readPreferences(){try{return normalizePreferences(JSON.parse(localStora
 let userPreferences=readPreferences(),settingsSavedSnapshot=readPreferences();
 function settingsPreferencesChanged(){return JSON.stringify(normalizePreferences(userPreferences))!==JSON.stringify(normalizePreferences(settingsSavedSnapshot));}
 function applyPreferences(p=userPreferences){userPreferences=normalizePreferences(p);document.body.dataset.theme=userPreferences.theme;document.body.dataset.gradient=userPreferences.gradient;const so=document.getElementById('libraryOrder');if(so)so.value=userPreferences.sort==='date-asc'?'asc':userPreferences.sort==='date-desc'?'desc':userPreferences.sort;const th=document.getElementById('settingsTheme');if(th)th.value=userPreferences.theme;const ss=document.getElementById('settingsSort');if(ss)ss.value=userPreferences.sort;document.querySelectorAll('[data-gradient-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.gradientChoice===userPreferences.gradient)));if(typeof renderVideoLibrary==='function')renderVideoLibrary();}
-function openSettings(){if(!partyUser){partySignIn();return;}settingsSavedSnapshot=readPreferences();partyEl('settingsAccountLabel').textContent='Signed in as '+(partyProfile?.username?'@'+partyProfile.username:partyName(partyUser));partyEl('settingsUsername').value=partyProfile?.username||'';partyEl('settingsFeedback').textContent='';partyEl('settingsCinnamorollEnabled').checked=partyProfile?.cinnamoroll_enabled!==false;partyEl('xpAdminReset').hidden=false;renderWatchXp();applyPreferences();partyEl('settingsBackdrop').hidden=false;loadXpLog();}
+function openSettings(){if(!partyUser){partySignIn();return;}settingsSavedSnapshot=readPreferences();partyEl('settingsAccountLabel').textContent='Signed in as '+(partyProfile?.username?'@'+partyProfile.username:'your Google account');partyEl('settingsUsername').value=partyProfile?.username||'';partyEl('settingsFeedback').textContent='';partyEl('settingsCinnamorollEnabled').checked=partyProfile?.cinnamoroll_enabled!==false;partyEl('xpAdminReset').hidden=false;renderWatchXp();applyPreferences();partyEl('settingsBackdrop').hidden=false;loadXpLog();}
 function closeSettings(){if(settingsPreferencesChanged()){const leave=confirm('You have unsaved preference changes. Leave without saving?');if(!leave)return;userPreferences={...settingsSavedSnapshot};applyPreferences(userPreferences);}partyEl('settingsBackdrop').hidden=true;}
 partyEl('partyAccount').addEventListener('click',e=>{if(!e.target.closest('button'))openSettings();});
 partyEl('partyAccount').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSettings();}});
