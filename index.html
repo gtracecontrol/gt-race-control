@@ -5248,12 +5248,13 @@ applyPreferences();
    }catch(error){lastError=error;}
   }
   if(requestId!==plexPlaybackRequest||$('plexVideoPlayer')!==video)return;
-  /* Do not start silent playback and hope the sidecar catches up. Switch to Plex burn-in
-     before creating the stream, so text subtitles are present from the first frame too. */
-  plexSubtitleBurnIds.add(track.id);
-  plexCues=[];plexSubtitleStatus='Using Plex-rendered subtitles';
-  if(status)status.textContent='Using Plex-rendered subtitles';
-  console.info('Plex sidecar preflight failed; using burn-in before playback:',lastError);
+  /* A failed file preflight does not mean subtitles are unavailable.
+     Let playback start with the selected text track unchanged; the existing sidecar
+     loader can then try the live Plex subtitle stream once the video session exists.
+     Do not force burn-in here because that can trigger a lower-quality video transcode. */
+  plexSubtitleStatus='Loading subtitles…';
+  if(status)status.textContent='Loading subtitles…';
+  console.info('Plex subtitle file preflight did not return cues; trying the live subtitle stream after playback starts:',lastError);
  }
  async function playPlexItem(item,{broadcast=true,autoplay=true,startAt=0,keepCollapsed=false}={}){
   /* A refresh can restore the last episode while the user is already choosing another one. Plex metadata requests are asynchronous, so an older restore must never replace a newer manual selection. */
