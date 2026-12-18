@@ -3505,7 +3505,7 @@ applyPreferences();
  function fillTracks(){
   const tracks=window.bryckyGetPlexTracks?.()||{subtitles:[],audio:[]};
   const sub=$('plexSubtitleSetting'),audio=$('plexAudioSetting'),quality=$('plexQualitySetting');
-  quality.value=plexSelectedQuality||'auto';
+  quality.value=saved('plex-quality','auto');
   const subValue=sub.value,audioValue=audio.value;
   sub.replaceChildren(new Option('Off','-1'));
   tracks.subtitles.forEach(track=>sub.add(new Option(track.label,track.index)));
@@ -3547,10 +3547,10 @@ applyPreferences();
  $('plexSpeedSetting').addEventListener('change',event=>{const video=document.getElementById('plexVideoPlayer'),rate=Number(event.target.value);if(video&&Number.isFinite(rate))video.playbackRate=rate;store('plex-speed',rate);});
  $('plexSubtitleSetting').addEventListener('change',event=>window.bryckySetPlexSubtitleTrack?.(Number(event.target.value)));
  $('plexAudioSetting').addEventListener('change',event=>window.bryckySetPlexAudioTrack?.(Number(event.target.value)));
- $('plexQualitySetting').value=plexSelectedQuality||'auto';
+ $('plexQualitySetting').value=saved('plex-quality','auto');
  $('plexQualitySetting').addEventListener('change',event=>{
   const changed=window.bryckySetPlexQualityLevel?.(event.target.value);
-  if(!changed){event.target.value=plexSelectedQuality||'auto';}
+  if(!changed){event.target.value=saved('plex-quality','auto');}
  });
  window.addEventListener('bryckytrackschange',()=>{if(!panel.hidden&&activePlex())fillTracks();});
  document.addEventListener('click',event=>{if(panel.hidden)return;if(!panel.contains(event.target)&&!toggle.contains(event.target)){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
