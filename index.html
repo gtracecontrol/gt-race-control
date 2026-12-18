@@ -4180,7 +4180,7 @@ function partySyncTick(){
    const elapsed=Math.max(0,(now-previous.at)/1000)*(Number(previous.rate)||1);
    const expected=previous.time+(previous.state===1?elapsed:0);
    const jump=Math.abs((Number(local.time)||0)-expected);
-   if(jump>1.2&&now-partyLastSeekBroadcast>650){
+   if(jump>0.35&&now-partyLastSeekBroadcast>300){
     partyLastSeekBroadcast=now;
     partySendControl('seek');
    }
@@ -4314,7 +4314,7 @@ function partyWaitForPlexVideo(key,timeoutMs){
    Small differences are left to the smooth correction in partySyncTick. */
 function partySeekThreshold(payload){
  if(payload.force||payload.type==='recovery')return 0.2;
- if(payload.type==='control')return payload.control==='seek'?1.0:payload.control==='play'?0.2:2.5;
+ if(payload.type==='control')return payload.control==='seek'?0.15:payload.control==='play'?0.2:2.5;
  return 1.0;
 }
 function partyApplyPlayback(payload){
