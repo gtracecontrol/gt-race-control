@@ -4458,7 +4458,7 @@ async function partyStartRoom(code,isHost,{rejoin=false}={}){
  const syncTools=partyEl('partyRoom').querySelector('.player-border-sync');if(syncTools){partyEl('broadcastPanel').querySelector('.broadcast-party-header').appendChild(syncTools);syncTools.hidden=false;}
  partyEl('partyHostNote').textContent=isHost?'Everyone in the party can play, pause, and seek. Only the host changes the selected video.':'Everyone can control play, pause, and seeking. Only the host changes the selected video.';
  partyFeedback(rejoin?'Reconnecting to your Watch Party...':isHost?'Creating your room...':'Joining room...');
- const roomChannel=partyChannel=partyClient.channel('gtwc-watch-party-'+code,{config:{private:true,presence:{key:partyUser.id},broadcast:{self:false}}});
+ const roomChannel=partyChannel=partyClient.channel('gtwc-watch-party-'+code,{config:{presence:{key:partyUser.id},broadcast:{self:false}}});
  partyChannel.on('presence',{event:'sync'},()=>{
   if(partyChannel!==roomChannel)return;
   partyRenderMembers();
