@@ -2330,6 +2330,14 @@ header .header-account{
 header .header-account{
   justify-content:flex-end!important;
 }
+/* Compact the card further only while a Cinnamoroll is equipped.
+   With no companion selected, retain the existing card width so the avatar
+   stays at its current horizontal position. */
+header .header-account:has(.party-account-companion:not([hidden])){
+  width:min(320px,40vw)!important;
+  max-width:320px!important;
+  flex-basis:320px!important;
+}
 header .header-account #partySignInButton{
   margin-left:0!important;
 }
