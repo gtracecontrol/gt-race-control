@@ -3500,7 +3500,7 @@ function partyBroadcast(payload){
  try{
   Promise.resolve(channel.send({type:'broadcast',event:'party',payload})).then(result=>{
    const status=result?.status||'unknown';
-   if(status!=='ok')partyDebugLog('broadcast-send-result',{type,status,error:result?.error?.message||result?.message||null,channelState:channel.state});
+   if(status!=='ok'||type==='control')partyDebugLog('broadcast-send-result',{type,status,error:result?.error?.message||result?.message||null,channelState:channel.state});
   }).catch(error=>partyDebugLog('broadcast-send-error',{type,message:error?.message||String(error),channelState:channel.state}));
   return true;
  }catch(error){partyDebugLog('broadcast-send-error',{type,message:error?.message||String(error),channelState:channel.state});return false;}
