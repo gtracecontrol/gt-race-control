@@ -3442,7 +3442,10 @@ loadArchiveVideos();
 const PARTY_MAX_MEMBERS=4;
 const PARTY_CONFIG=window.GTWC_PARTY_CONFIG||{};
 let partyClient=null,partyUser=null,partyChannel=null,partyRoomCode='',partyIsHost=false,partyHostId='',partyApplyingRemote=false,partySyncTimer=null,partyLastSnapshot=null;
-let partyPositionTimer=null,partyRemotePosition=null,partyLastAutoSyncAt=0,partyAutoSyncEnabled=true;
+let partyPositionTimer=null,partyRemotePosition=null,partyLastAutoSyncAt=0,partyAutoSyncEnabled=true,partyCorrectionVideo=null;
+function partyResetCorrectionRate(){
+ if(partyCorrectionVideo){try{partyCorrectionVideo.playbackRate=1;}catch(ignore){}partyCorrectionVideo=null;}
+}
 /* Watch Party membership survives a refresh: the room is kept per browser tab and rejoined on load. While
    rejoining, this viewer sends nothing (its player just restarted) until it has taken the room's playback. */
 const PARTY_SESSION_KEY='brycky-watch-party-v1',PARTY_SESSION_MAX_AGE=12*3600*1000;
@@ -4002,19 +4005,36 @@ function partyFormatDrift(seconds){
 function partyUpdateSyncReadout(){
  const value=partyEl('partyDesyncValue'),detail=partyEl('partyDesyncDetail');
  if(!value||!detail)return;
- if(!partyChannel){value.textContent='Not in a party';detail.textContent='Join a Watch Party to compare playback.';return;}
- if(!partyRemotePosition){value.textContent=partyMembers().length>1?'Measuring…':'Waiting for another viewer';detail.textContent='Drift appears when another viewer is connected and playing the same title.';return;}
- const remoteTime=partyTargetTime(partyRemotePosition),local=partyLocalTime(),drift=local-remoteTime;
- if(Math.abs(drift)<0.35){value.textContent='In sync';detail.textContent='Less than 0.4 seconds apart.';}
- else {value.textContent=Math.abs(drift).toFixed(1)+'s '+(drift>0?'ahead':'behind');detail.textContent='Compared with '+(partyRemotePosition.actorId===partyHostId?'the host':'another viewer')+'.';}
- if(partyAutoSyncEnabled&&Math.abs(drift)>2.5&&Date.now()-partyLastAutoSyncAt>6000){
-  const localSnapshot=partyCurrentSnapshot();
-  if(localSnapshot.source===partyRemotePosition.source&&((localSnapshot.source==='plex'&&localSnapshot.plexKey===partyRemotePosition.plexKey)||(localSnapshot.source==='youtube'&&localSnapshot.videoId===partyRemotePosition.videoId))){
-   partyLastAutoSyncAt=Date.now();
-   partyApplyPlayback({...partyRemotePosition,type:'snapshot'});
-   detail.textContent='Auto-sync correcting '+partyFormatDrift(drift)+' of drift.';
+ if(!partyChannel){partyResetCorrectionRate();value.textContent='Not in a party';detail.textContent='Join a Watch Party to compare playback.';return;}
+ if(partyIsHost){partyResetCorrectionRate();value.textContent='Host';detail.textContent='The host sets the shared playback position.';return;}
+ if(!partyRemotePosition){partyResetCorrectionRate();value.textContent=partyMembers().length>1?'Measuring…':'Waiting for another viewer';detail.textContent='Waiting for the host playback position.';return;}
+ const remoteTime=partyTargetTime(partyRemotePosition),local=partyLocalTime(),drift=local-remoteTime,amount=Math.abs(drift);
+ if(amount<0.35){value.textContent='In sync';detail.textContent='Playback is lined up with the host.';}
+ else {value.textContent=amount.toFixed(1)+'s '+(drift>0?'ahead':'behind');detail.textContent='Correcting smoothly toward the host.';}
+ if(!partyAutoSyncEnabled||partyRemotePosition.state!==1){partyResetCorrectionRate();return;}
+ const localSnapshot=partyCurrentSnapshot();
+ const sameTitle=localSnapshot.source===partyRemotePosition.source&&((localSnapshot.source==='plex'&&localSnapshot.plexKey===partyRemotePosition.plexKey)||(localSnapshot.source==='youtube'&&localSnapshot.videoId===partyRemotePosition.videoId));
+ if(!sameTitle){partyResetCorrectionRate();return;}
+ if(localSnapshot.source==='plex'){
+  const video=document.getElementById('plexVideoPlayer');
+  if(!video||video.paused){partyResetCorrectionRate();return;}
+  if(amount<=6){
+   if(amount<0.35){partyResetCorrectionRate();return;}
+   if(partyCorrectionVideo&&partyCorrectionVideo!==video)partyResetCorrectionRate();
+   partyCorrectionVideo=video;
+   /* Ease back into alignment by changing playback speed slightly instead of seeking. */
+   const correction=Math.max(-0.10,Math.min(0.10,-drift*0.025));
+   try{video.playbackRate=1+correction;}catch(ignore){}
+   return;
   }
+  partyResetCorrectionRate();
+  if(Date.now()-partyLastAutoSyncAt>12000){partyLastAutoSyncAt=Date.now();partyApplyPlayback({...partyRemotePosition,type:'snapshot'});}
+  return;
  }
+ partyResetCorrectionRate();
+ /* YouTube exposes coarse playback-rate steps, so avoid speed jumps. Only seek for a clearly
+    noticeable offset and keep a longer cooldown to prevent repeated buffering/seek cycles. */
+ if(amount>4.5&&Date.now()-partyLastAutoSyncAt>12000){partyLastAutoSyncAt=Date.now();partyApplyPlayback({...partyRemotePosition,type:'snapshot'});}
 }
 function partyStartPositionMonitor(){
  if(partyPositionTimer)clearInterval(partyPositionTimer);
@@ -4025,7 +4045,7 @@ function partyStartPositionMonitor(){
   if((snapshot.source==='plex'&&!snapshot.plexKey)||(snapshot.source==='youtube'&&!snapshot.videoId))return;
   partyChannel.send({type:'broadcast',event:'party',payload:{...snapshot,type:'position',actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
   partyUpdateSyncReadout();
- },2000);
+ },1500);
 }
 function partyCurrentSnapshot(){
  const plex=window.bryckyPlexState,plexVideo=document.getElementById('plexVideoPlayer');
@@ -4135,10 +4155,13 @@ function partyHandleMessage(payload){
   partyApplyPlayback(partyLastSnapshot);return;
  }
  if(payload.type==='position'&&payload.actorId&&payload.actorId!==partyUser?.id){
-  const local=partyCurrentSnapshot();
-  if(payload.source===local.source&&((payload.source==='plex'&&payload.plexKey===local.plexKey)||(payload.source==='youtube'&&payload.videoId===local.videoId))){
-   partyRemotePosition={...payload,_rx:performance.now()};
-   partyUpdateSyncReadout();
+  /* The host is the single timing authority. Guests never chase one another's playheads. */
+  if(!partyIsHost&&partyHostId&&payload.actorId===partyHostId){
+   const local=partyCurrentSnapshot();
+   if(payload.source===local.source&&((payload.source==='plex'&&payload.plexKey===local.plexKey)||(payload.source==='youtube'&&payload.videoId===local.videoId))){
+    partyRemotePosition={...payload,_rx:performance.now()};
+    partyUpdateSyncReadout();
+   }
   }
   return;
  }
@@ -4256,7 +4279,7 @@ async function partyJoin(){
 async function partyLeave(resetFeedback=true){
  if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
  if(partyPositionTimer){clearInterval(partyPositionTimer);partyPositionTimer=null;}
- partyRemotePosition=null;partyUpdateSyncReadout();
+ partyRemotePosition=null;partyResetCorrectionRate();partyUpdateSyncReadout();
  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;
  partyClearSession();
  /* removeChannel, not unsubscribe: supabase-js reuses a still-registered channel for the same topic, so
