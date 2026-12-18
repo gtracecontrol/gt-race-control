@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Brycky Secret Club</title>
+<link rel="preconnect" href="https://plex.tv" crossorigin>
+<script>/* Warm up TLS to the last Plex server that worked, so reconnecting on refresh skips the handshake wait. */
+try{const s=JSON.parse(localStorage.getItem('brycky-plex-connection-v2')||'null');if(s&&s.server&&/^https:\/\//i.test(s.server)){const l=document.createElement('link');l.rel='preconnect';l.href=new URL(s.server).origin;l.crossOrigin='anonymous';document.head.appendChild(l);}}catch(e){}</script>
 <style>
 :root{color-scheme:dark;--bg:#090a0d;--panel:#111318;--panel2:#191c23;--line:#30333b;--muted:#a3a6ad;--white:#f4f2ed;--red:#ff414d;--green:#b6f34a;--amber:#ffc247;--pro:#ff2d75;--proam:#ff7a00;--am:#c8ff00;--trophy:#00e5ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:13px/1.35 "Segoe UI",Arial,sans-serif}header{height:58px;padding:0 22px;background:#101115;border-bottom:1px solid #343238;display:flex;align-items:center;justify-content:space-between}.logo{font-size:17px;font-weight:900;letter-spacing:.12em}.logo em{font-style:normal;color:var(--red)}.tagline,.muted{color:var(--muted)}.tagline{font-size:11px;margin-top:2px}.status{font-size:11px;color:var(--amber);letter-spacing:.08em}main{max-width:1500px;margin:auto;padding:16px 20px}.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--red);font-weight:800;text-transform:uppercase}h1{font-size:24px;margin:2px 0}.sub{color:var(--muted)}.controls{display:flex;gap:6px;flex-wrap:wrap}input,button{font:inherit;border-radius:2px;border:0;border-bottom:2px solid #55505a;padding:8px 9px;background:#101115;color:var(--white)}input{width:min(340px,60vw)}button{cursor:pointer;background:#242229;padding:8px 11px;border-bottom:2px solid #ff414d}button:hover{background:#34303a;border-bottom-color:#ffc247}.layout{display:grid;grid-template-columns:minmax(570px,1.12fr) minmax(350px,.88fr);gap:12px}.panel{background:var(--panel);border:0;border-top:2px solid #6a6260;border-bottom:1px solid #51464a;position:relative;overflow:hidden}.panel:before{content:"";position:absolute;top:0;left:0;width:58px;height:3px;background:linear-gradient(90deg,var(--red) 0 55%,var(--amber) 55% 100%);z-index:2}.panel:after{content:"";position:absolute;right:0;top:0;width:42px;height:3px;background:repeating-linear-gradient(135deg,#777 0 3px,transparent 3px 6px);opacity:.65}.head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #39343a;gap:8px}.head strong{font-size:12px;letter-spacing:.1em}.chip{font-size:10px;font-weight:800;letter-spacing:.08em;background:#29252b;padding:5px 8px;border-radius:1px;border-left:2px solid var(--amber)}.filters{display:flex;gap:2px;flex-wrap:wrap}.filters button{font-size:10px;font-weight:800;padding:6px 8px;background:transparent;color:#c0bac2;border-bottom:2px solid transparent}.filters button.selected{background:#2b242b;color:#fff;border-bottom-color:var(--amber)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th{font-size:9px;letter-spacing:.07em;color:var(--muted);background:#17171c;text-align:right;padding:8px 8px}td{padding:7px 8px;text-align:right;border-top:1px solid #29272d;font-variant-numeric:tabular-nums}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}.position{font-size:16px;font-weight:900}.number{font-size:16px;font-weight:900}.driver{font-weight:700}.team{font-size:11px;color:var(--muted)}.class{display:inline-block;min-width:55px;text-align:center;padding:3px 5px;border-radius:2px;font-size:9px;font-weight:900}.pro{background:#3b1023;color:#ff70a5;border-left:3px solid var(--pro);box-shadow:inset 0 0 10px #ff2d751c}.proam{background:#3d2008;color:#ffad52;border-left:3px solid var(--proam);box-shadow:inset 0 0 10px #ff7a001c}.am{background:#26320a;color:#d9ff55;border-left:3px solid var(--am);box-shadow:inset 0 0 10px #c8ff001c}.trophy{background:#082f36;color:#62f0ff;border-left:3px solid var(--trophy);box-shadow:inset 0 0 10px #00e5ff1c}.classpos{font-weight:900;color:var(--green)}.classgap{font-weight:700;color:#e4dce5}.leaderstrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #39343a;background:#0d0e12}.leadercard{padding:9px 10px 8px;border-right:1px solid #39343a;position:relative;min-width:0}.leadercard:last-child{border-right:0}.leadercard:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:3px;background:var(--class-color)}.leadercard .label{font-size:9px;font-weight:900;letter-spacing:.12em;color:var(--class-color)}.leadercard strong{display:block;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leadercard small{display:block;color:var(--muted);font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.leadercard.procard{--class-color:var(--pro)}.leadercard.proamcard{--class-color:var(--proam)}.leadercard.amcard{--class-color:var(--am)}.leadercard.trophycard{--class-color:var(--trophy)}.stripe{height:4px;background:repeating-linear-gradient(135deg,#555 0 4px,#17171c 4px 8px);opacity:.65}.gap{color:#d7e0ea}.demo{padding:8px 12px;color:var(--amber);font-size:10px;border-top:1px solid #293442}.video{aspect-ratio:16/9;background:#05080d;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted)}.video iframe{width:100%;height:100%;border:0}.video b{color:var(--white)}.hint{padding:8px 12px;border-top:1px solid #293442;font-size:10px;color:var(--muted)}.guide{padding:10px 13px;color:#c7d2df}.guide p{margin:6px 0}.guide b{color:#fff}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:8px 10px 4px}.stat{background:transparent;border:0;border-right:1px solid #293442;padding:4px 9px;border-radius:0}.stat:last-child{border-right:0}.stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:.1em;text-transform:uppercase}.stat strong{font-size:19px}.callout{margin-top:12px;padding:10px 13px;background:#141216;border:0;border-left:4px solid var(--red);border-right:1px solid #51464a;border-radius:0;color:#d5cfd5;position:relative}.callout:before{content:"";display:block;height:3px;width:80px;background:repeating-linear-gradient(90deg,var(--amber) 0 10px,transparent 10px 15px);margin:-10px 0 9px -13px}.callout b{color:#fff}.foot{font-size:11px;color:#718095;margin:12px 2px}@media(max-width:980px){.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}@media(max-width:700px){.leaderstrip{grid-template-columns:repeat(2,minmax(0,1fr))}.leadercard:nth-child(2){border-right:0}.leadercard:nth-child(-n+2){border-bottom:1px solid #39343a}}@media(max-width:600px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}header{padding:0 14px}}
@@ -3622,7 +3625,8 @@ applyPreferences();
  function plexItemArray(value){if(Array.isArray(value))return value;if(value&&typeof value==='object')return [value];return [];}
  function plexEntries(data){const found=[],seen=new Set(),visited=new Set();const walk=value=>{if(!value||typeof value!=='object'||visited.has(value))return;visited.add(value);if(Array.isArray(value)){value.forEach(walk);return;}if(value.type||value.ratingKey||value.key&&value.title){const id=String(value.ratingKey||value.key||value.guid||value.title);if(!seen.has(id)){seen.add(id);found.push(value);}}['Metadata','Directory','metadata','directory','Child','children','child','Children'].forEach(key=>walk(value[key]));};walk(container(data));return found;}
  function rows(data){const c=container(data);const direct=[c.Metadata,c.Directory,c.metadata,c.directory,c.Child,c.children,c.child].map(plexItemArray).find(value=>value.length)||[];return direct.length?direct:plexEntries(data);}
- function saveConnection(token,hint,accountName,ownerToken=plexOwnerToken||token){try{localStorage.setItem(storageKey,JSON.stringify({token,hint,accountName:accountName||'',ownerToken}));}catch(error){setStatus('Could not save connection in this browser: '+error.message,true);}}
+ function readSaved(){try{return JSON.parse(localStorage.getItem(storageKey)||'null')||{};}catch(ignore){return {};}}
+ function saveConnection(token,hint,accountName,ownerToken=plexOwnerToken||token,server=null){try{localStorage.setItem(storageKey,JSON.stringify({token,hint,accountName:accountName||'',ownerToken,...(server||{})}));}catch(error){setStatus('Could not save connection in this browser: '+error.message,true);}}
  async function discoverServers(token){
   const url=new URL('https://plex.tv/api/v2/resources');url.searchParams.set('includeHttps','1');url.searchParams.set('includeRelay','1');url.searchParams.set('X-Plex-Token',token);
   Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));
@@ -3671,11 +3675,12 @@ applyPreferences();
  }
  async function loadPlexHome(){
   try{
+   const recentRequest=plexRequest('/library/recentlyViewed?includeGuids=1',connection.server,connection.token,12000);recentRequest.catch(()=>{});
    let data;try{data=await plexRequest('/hubs/home?count=50',connection.server,connection.token,15000);}catch(first){data=await plexRequest('/hubs?count=50',connection.server,connection.token,15000);}
    const c=container(data);const hubs=Array.isArray(c.Hub)?c.Hub:Array.isArray(c.hub)?c.hub:[];
    const extraRows=[];
    try{
-    const recent=await plexRequest('/library/recentlyViewed?includeGuids=1',connection.server,connection.token,12000);
+    const recent=await recentRequest;
     const recentShows=rows(recent).filter(item=>['show','episode'].includes(String(item.type||'').toLowerCase()));
     if(recentShows.length){
      const continueHub=hubs.find(hub=>{const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();return label.includes('continue watching')||label.includes('continue');});
@@ -4223,11 +4228,15 @@ applyPreferences();
   select.disabled=true;setStatus('Switching to '+option.text+'…');try{const url=new URL('https://plex.tv/api/home/users/'+encodeURIComponent(userId)+'/switch');if(pin)url.searchParams.set('pin',pin);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));const response=await fetchWithTimeout(url,{method:'POST',headers:{'X-Plex-Token':plexOwnerToken}},10000);const raw=await response.text();if(!response.ok)throw new Error('Plex could not switch profiles (HTTP '+response.status+').');let token='';try{const json=JSON.parse(raw);token=json.authToken||json.authenticationToken||'';}catch(ignore){const xml=new DOMParser().parseFromString(raw,'application/xml');const node=xml.querySelector('user,User')||xml.documentElement;token=node.getAttribute('authenticationToken')||node.getAttribute('authToken')||node.getAttribute('token')||'';}if(!token)throw new Error('Plex did not return a profile token. Check the PIN and try again.');const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');await connect(token,saved.hint||'',plexOwnerToken);setStatus('Using Plex profile '+option.text+'.',false,true);}catch(error){setStatus(error.message,true);select.value='';}finally{select.disabled=false;}
  }
  $('plexProfileSelect').addEventListener('change',event=>switchPlexProfile(event.target.value));
- async function connect(tokenValue,hintValue,ownerTokenValue=tokenValue){
-  const token=String(tokenValue||'').trim(),hint=normalizeServer(hintValue);plexOwnerToken=ownerTokenValue||token;
-  if(!token)throw new Error('Sign in with Plex, or paste your Plex token.');
-  if(hint&&!/^https?:\/\//i.test(hint))throw new Error('Enter a full server address starting with https://, or leave it blank.');
-  setStatus('Looking for your Plex server…');
+ // Resolves with the first candidate that answers, instead of waiting on candidates in rank order (a dead LAN address used to stall a working remote one for the full timeout).
+ function firstReachable(candidates,path,ms){
+  return new Promise((resolve,reject)=>{
+   let pending=candidates.length,lastError=null;
+   if(!pending){reject(new Error('no server address to try'));return;}
+   candidates.forEach(candidate=>plexRequest(path,candidate.uri,candidate.token,ms).then(data=>resolve({candidate,data}),error=>{lastError=error;if(--pending===0)reject(lastError);}));
+  });
+ }
+ async function discoverCandidates(token,hint){
   let devices=[],discoveryError=null;
   try{devices=await discoverServers(token);}catch(error){discoveryError=error;if(/rejected/.test(error.message))throw error;}
   const hintHost=hostOf(hint);
@@ -4243,26 +4252,49 @@ applyPreferences();
    if(discoveryError)throw discoveryError;
    throw new Error(devices.length?'Found your Plex server, but it has no secure address. In Plex, open Settings, Remote Access and make sure secure connections are allowed.':'No Plex server was found on this Plex account.');
   }
-  setStatus('Connecting to '+(device?.name||'your Plex server')+'…');
-  const probes=candidates.map(candidate=>plexRequest('/',candidate.uri,candidate.token,7000).then(data=>({candidate,data}),error=>({candidate,error})));
-  let winner=null,lastError=null;
-  for(const probe of probes){const result=await probe;if(result.data){winner=result;break;}lastError=result.error;}
-  if(!winner)throw new Error('Found '+(device?.name?'"'+device.name+'"':'your Plex server')+' but could not reach it from this browser ('+(lastError?.message||'no response')+'). Check that the server is on and Remote Access is enabled in Plex settings.');
+  return {device,candidates};
+ }
+ async function connect(tokenValue,hintValue,ownerTokenValue=tokenValue){
+  const token=String(tokenValue||'').trim(),hint=normalizeServer(hintValue);plexOwnerToken=ownerTokenValue||token;
+  if(!token)throw new Error('Sign in with Plex, or paste your Plex token.');
+  if(hint&&!/^https?:\/\//i.test(hint))throw new Error('Enter a full server address starting with https://, or leave it blank.');
+  const saved=readSaved();
+  const cached=saved.serverFor===token&&saved.server&&saved.serverToken&&(!hint||hostOf(hint)===hostOf(saved.server))?{uri:saved.server,token:saved.serverToken}:null;
+  setStatus(cached?'Reconnecting to '+(saved.serverName||'your Plex server')+'…':'Looking for your Plex server…');
+  // The account name only labels the UI, so look it up alongside the server instead of after it.
+  const accountPromise=fetchPlexAccount(token);
+  // Start discovery right away. On refresh it is only the fallback for when the saved address stops answering.
+  const discovery=discoverCandidates(token,hint);discovery.catch(()=>{});
+  // Race the saved address against everything plex.tv lists, and take whichever answers first.
+  let device=null;
+  const viaDiscovery=discovery.then(found=>{device=found.device;if(!cached)setStatus('Connecting to '+(device?.name||'your Plex server')+'…');const rest=found.candidates.filter(c=>!cached||c.uri!==cached.uri||c.token!==cached.token);return firstReachable(rest.length?rest:found.candidates,'/library/sections',7000);});
+  let winner;
+  try{winner=await Promise.any(cached?[firstReachable([cached],'/library/sections',5000),viaDiscovery]:[viaDiscovery]);}
+  catch(failure){
+   const errors=failure?.errors||[failure],last=errors[errors.length-1];
+   // plex.tv's own answer (token rejected, no server, no secure address) explains more than a failed probe.
+   const discoveryFailure=await discovery.then(()=>null,error=>error);if(discoveryFailure)throw discoveryFailure;
+   throw new Error('Found '+(device?.name?'"'+device.name+'"':'your Plex server')+' but could not reach it from this browser ('+(last?.message||'no response')+'). Check that the server is on and Remote Access is enabled in Plex settings.');
+  }
   connection={server:winner.candidate.uri,token:winner.candidate.token};
-  const plexAccount=await fetchPlexAccount(token);
-  const accountName=plexAccountName(plexAccount);
+  libraries=rows(winner.data).filter(item=>item.key);
+  const serverName=device?.name||saved.serverName||'your Plex server';
+  serverIdentity={machineIdentifier:device?.clientIdentifier||saved.machineIdentifier||null};
   $('plexConnectionState').textContent='CONNECTED';
   $('plexConnectionState').style.color='#00ff65';$('plexConnectionState').style.borderColor='rgba(0,255,85,.85)';$('plexConnectionState').style.background='rgba(0,255,70,.2)';$('plexConnectionState').style.borderLeftColor='#00ff55';$('plexConnectionState').style.boxShadow='0 0 12px rgba(0,255,70,.28),inset 0 0 10px rgba(0,255,70,.1)';
   $('plexSignInButton').hidden=true;$('plexSignOutButton').hidden=false;
-  const c=container(winner.data);
-  serverIdentity={machineIdentifier:c.machineIdentifier||c.machineidentifier||device?.clientIdentifier||null};
-  const sections=await plexRequest('/library/sections');
-  libraries=rows(sections).filter(item=>item.key);
   if(!libraries.length)throw new Error('Connected to Plex, but no accessible libraries were found for this account.');
-  saveConnection(token,hint,accountName,plexOwnerToken);$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Signed in to Plex as '+accountName+'. Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.',false,true);
-  await loadPlexHome();
-  await renderPlexProfiles(plexOwnerToken,accountName);
-  await loadSection(libraries[0]);
+  $('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();
+  // Home rows, profiles and the first library are independent, so load them together.
+  const loads=Promise.all([loadPlexHome(),loadSection(libraries[0]),accountPromise.then(account=>{
+   const accountName=account?plexAccountName(account):(saved.serverFor===token&&saved.accountName)||'Plex account';
+   saveConnection(token,hint,accountName,plexOwnerToken,{server:connection.server,serverToken:connection.token,serverFor:token,serverName,machineIdentifier:serverIdentity.machineIdentifier});
+   setStatus('Signed in to Plex as '+accountName+'. Connected to '+serverName+'.',false,true);
+   return renderPlexProfiles(plexOwnerToken,accountName);
+  })]);
+  // Fill in the server name and id from plex.tv for next time if the saved address answered first.
+  if(cached&&!device)discovery.then(found=>{if(found.device&&connection?.server===winner.candidate.uri){const current=readSaved();if(current.serverFor===token){current.serverName=found.device.name||current.serverName;current.machineIdentifier=found.device.clientIdentifier||current.machineIdentifier;serverIdentity={machineIdentifier:current.machineIdentifier};try{localStorage.setItem(storageKey,JSON.stringify(current));}catch(ignore){}}}}).catch(()=>{});
+  await loads;
  }
  async function signInWithPlex(){
   const run=++signInRun;
