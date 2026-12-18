@@ -3846,7 +3846,7 @@ applyPreferences();
   if(plexSelectedSubtitleId===null)return 'none';
   const track=plexSelectedSubtitleTrack();
   const codec=String(track?.codec||'').toLowerCase();
-  return track&&plexTextSubtitleCodecs.includes(codec)&&!plexSubtitleBurnIds.has(track.id)?'sidecar':'burn';
+  return track&&track.key&&plexTextSubtitleCodecs.includes(codec)&&!plexSubtitleBurnIds.has(track.id)?'sidecar':'burn';
  }
  function clearPlexSidecarSubtitle(){
   plexSubtitleRun++;
@@ -3881,23 +3881,13 @@ applyPreferences();
   if(!video||!connection||plexSubtitleMode()!=='sidecar')return;
   const run=plexSubtitleRun,track=plexSelectedSubtitleTrack();
   try{
-   /* Plex serves embedded subtitles through the running transcode session, the same way Plex Web gets them. The session is created by the stream request, so retry briefly. */
-   let vtt='',lastError=null;
-   for(let attempt=0;attempt<4&&!vtt;attempt++){
-    if(attempt)await new Promise(resolve=>setTimeout(resolve,1200));
-    if(run!==plexSubtitleRun)return;
-    try{
-     const url=plexUrl(connection.server,'/video/:/transcode/universal/subtitles',connection.token);
-     url.searchParams.set('path',itemKey(selectedPlexItem));url.searchParams.set('mediaIndex','0');url.searchParams.set('partIndex','0');
-     url.searchParams.set('protocol','hls');url.searchParams.set('fastSeek','1');url.searchParams.set('directPlay','0');url.searchParams.set('directStream','1');
-     url.searchParams.set('session',clientId());url.searchParams.set('subtitles','sidecar');url.searchParams.set('subtitleStreamID',String(track.id));url.searchParams.set('subtitleSize','65');
-     const response=await fetchWithTimeout(url,{},15000);
-     if(!response.ok)throw new Error('HTTP '+response.status);
-     vtt=plexSubtitleToVtt(await response.text());
-     if(!vtt)throw new Error('no subtitle cues returned');
-    }catch(error){lastError=error;vtt='';}
-   }
-   if(!vtt)throw lastError||new Error('subtitle unavailable');
+   /* Only external subtitle files reach this point; Plex serves those directly. Embedded subtitles cannot be fetched over HLS, so they stay burned in. */
+   const url=plexUrl(connection.server,'/library/streams/'+encodeURIComponent(track.id),connection.token);
+   url.searchParams.set('encoding','utf-8');url.searchParams.set('format','srt');
+   const response=await fetchWithTimeout(url,{},15000);
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const vtt=plexSubtitleToVtt(await response.text());
+   if(!vtt)throw new Error('no subtitle cues returned');
    if(run!==plexSubtitleRun)return;
    plexSubtitleBlobUrl=URL.createObjectURL(new Blob([vtt],{type:'text/vtt'}));
    const el=document.createElement('track');el.kind='subtitles';el.label=plexTrackLabel(track,'Subtitles');el.srclang=track.languageCode||'en';el.src=plexSubtitleBlobUrl;el.default=true;
@@ -3998,7 +3988,9 @@ applyPreferences();
    const initialStreams=plexPartStreams();
    plexSelectedAudioId=initialStreams.find(track=>String(track.streamType)==='2'&&track.selected)?.id??null;
    const availableSubtitles=initialStreams.filter(track=>String(track.streamType)==='3');
-   const defaultSubtitle=availableSubtitles.find(track=>track.selected||track.default)||availableSubtitles.find(track=>/^en(?:-|$)/i.test(track.languageCode||track.language||''))||availableSubtitles[0];
+   /* Subtitles start on only when they are external files (cheap). Embedded ones are burned into the video, so they are opt-in from the player settings. */
+   const externalSubtitles=availableSubtitles.filter(track=>track.key);
+   const defaultSubtitle=externalSubtitles.find(track=>track.selected||track.default)||externalSubtitles.find(track=>/^en(?:-|$)/i.test(track.languageCode||track.language||''))||null;
    plexSelectedSubtitleId=defaultSubtitle?.id??null;
    const shareKey=itemKey(full)||key;
    window.bryckyPlexState={key:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video')};
