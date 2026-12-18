@@ -3896,13 +3896,14 @@ applyPreferences();
  /* Text subtitles are delivered as a separate track and drawn by the browser, so Plex does not have to burn them into the video (a burn forces a full video re-encode). Image subtitles (PGS/VobSub) cannot be sent that way and still burn. If the text track cannot be fetched, the stream restarts once with burned-in subtitles, which is the old behaviour. */
  const plexTextSubtitleCodecs=['srt','subrip','ass','ssa','mov_text','webvtt','vtt','text'];
  const plexSubtitleBurnIds=new Set();
+ let plexLastStreamOffset=0;
  let plexSubtitleRun=0,plexSubtitleTrackEl=null,plexSubtitleBlobUrl='';
  function plexSelectedSubtitleTrack(){return plexSelectedSubtitleId===null?null:(plexPartStreams().find(track=>track.id===plexSelectedSubtitleId)||null);}
  function plexSubtitleMode(){
   if(plexSelectedSubtitleId===null)return 'none';
   const track=plexSelectedSubtitleTrack();
   const codec=String(track?.codec||'').toLowerCase();
-  return track&&track.key&&plexTextSubtitleCodecs.includes(codec)&&!plexSubtitleBurnIds.has(track.id)?'sidecar':'burn';
+  return track&&plexTextSubtitleCodecs.includes(codec)&&!plexSubtitleBurnIds.has(track.id)?'sidecar':'burn';
  }
  function clearPlexSidecarSubtitle(){
   plexSubtitleRun++;
@@ -3937,10 +3938,16 @@ applyPreferences();
   if(!video||!connection||plexSubtitleMode()!=='sidecar')return;
   const run=plexSubtitleRun,track=plexSelectedSubtitleTrack();
   try{
-   /* Only external subtitle files reach this point; Plex serves those directly. Embedded subtitles cannot be fetched over HLS, so they stay burned in. */
-   const url=plexUrl(connection.server,'/library/streams/'+encodeURIComponent(track.id),connection.token);
-   url.searchParams.set('encoding','utf-8');url.searchParams.set('format','srt');
-   const response=await fetchWithTimeout(url,{},15000);
+   let url,timeout=15000;
+   if(track.key){
+    url=plexUrl(connection.server,'/library/streams/'+encodeURIComponent(track.id),connection.token);
+    url.searchParams.set('encoding','utf-8');url.searchParams.set('format','srt');
+   }else{
+    /* Embedded subtitle: Plex hands it over through the running transcode, matched by identical parameters (as Plex Web does). */
+    url=plexUrl(connection.server,'/video/:/transcode/universal/subtitles',connection.token);
+    applyPlexStreamParams(url,plexLastStreamOffset);timeout=30000;
+   }
+   const response=await fetchWithTimeout(url,{},timeout);
    if(!response.ok)throw new Error('HTTP '+response.status);
    const vtt=plexSubtitleToVtt(await response.text());
    if(!vtt)throw new Error('no subtitle cues returned');
@@ -3961,10 +3968,8 @@ applyPreferences();
   clearPlexSidecarSubtitle();
   if(plexHls){try{plexHls.destroy();}catch(ignore){}plexHls=null;}
  }
- function startPlexStream(offset=0,autoplay=true){
-  const video=$('plexVideoPlayer');if(!video||!connection||!selectedPlexItem)return;
-  stopPlexPlayback();
-  const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
+ /* Every Plex transcode request for one stream must carry identical parameters, or Plex treats it as a different job. */
+ function applyPlexStreamParams(stream,offset){
   stream.searchParams.set('path',itemKey(selectedPlexItem));
   stream.searchParams.set('mediaIndex','0');stream.searchParams.set('partIndex','0');
   stream.searchParams.set('protocol','hls');stream.searchParams.set('fastSeek','1');
@@ -3980,6 +3985,12 @@ applyPreferences();
   stream.searchParams.set('X-Plex-Client-Profile-Extra','append-transcode-target-codec(type=videoProfile&context=streaming&protocol=hls&audioCodec=aac)');
   if(plexSelectedSubtitleId!==null){stream.searchParams.set('subtitleStreamID',String(plexSelectedSubtitleId));stream.searchParams.set('subtitles',plexSubtitleMode());}
   else stream.searchParams.set('subtitles','none');
+ }
+ function startPlexStream(offset=0,autoplay=true){
+  const video=$('plexVideoPlayer');if(!video||!connection||!selectedPlexItem)return;
+  stopPlexPlayback();
+  const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
+  plexLastStreamOffset=offset;applyPlexStreamParams(stream,offset);
   if(video.canPlayType('application/vnd.apple.mpegurl')){
    video.src=stream.toString();
    if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));
