@@ -2066,8 +2066,6 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 @media(hover:none){.plex-home-card-play{opacity:1!important;visibility:visible!important}}
 .plex-detail-toolbar{justify-content:flex-start!important;gap:12px!important}
 .plex-detail-toolbar .plex-detail-kicker{margin-left:auto}
-.plex-detail-home{font-size:12px!important;padding:10px 16px!important;background:linear-gradient(180deg,#e23a40,#a71f27)!important;border:1px solid #ff686d!important;color:#fff!important;font-weight:900;letter-spacing:.1em}
-.plex-detail-home:hover{filter:brightness(1.12)}
 .plex-detail-back{font-size:12px!important;padding:10px 16px!important}
 </style></head>
 <body>
@@ -3847,7 +3845,6 @@ applyPreferences();
    back.addEventListener('click',()=>{detail.hidden=true;plexContent.classList.remove('plex-detail-mode');const hasSearch=plexDetailOrigin==='search'&&!globalSearchInput.value.trim();homeArea.hidden=plexDetailOrigin==='search'&&!hasSearch;homeRows.hidden=false;globalResults.hidden=plexDetailOrigin==='home'||hasSearch;if(hasSearch){globalSearchInput.value='';setGlobalSearchStatus('');}if(detail.parentElement!==homeArea)homeArea.appendChild(detail);const heading=homeArea.querySelector('.plex-home-heading');if(heading)heading.hidden=false;});
   }
   toolbar.appendChild(back);
-  if(type!=='episode'){const homeBtn=document.createElement('button');homeBtn.type='button';homeBtn.className='plex-detail-back plex-detail-home';homeBtn.textContent='⌂ HOME';homeBtn.title='Back to Plex Home';homeBtn.addEventListener('click',()=>{detail.hidden=true;plexContent.classList.remove('plex-detail-mode');plexGlobalSearchSequence++;globalSearchInput.value='';globalResults.hidden=true;setGlobalSearchStatus('');homeArea.hidden=false;homeRows.hidden=false;if(detail.parentElement!==homeArea)homeArea.appendChild(detail);const heading=homeArea.querySelector('.plex-home-heading');if(heading)heading.hidden=false;plexContent.scrollIntoView({behavior:'smooth',block:'start'});});toolbar.appendChild(homeBtn);}
   const label=document.createElement('span');label.className='plex-detail-kicker';label.textContent=type==='episode'?'EPISODE DETAILS':'PLEX LIBRARY';toolbar.appendChild(label);detail.appendChild(toolbar);
   detail.appendChild(plexDetailHero(full,isShow?'show':'episode'));
   if(isShow){
