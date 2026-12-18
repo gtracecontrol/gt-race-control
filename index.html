@@ -3795,7 +3795,7 @@ async function partyRefreshSocialNow(){
   const online=!!partyOnlineUsers[friend.user_id];const row=document.createElement('div');row.className='party-social-row';row.appendChild(partySocialAvatar(friend.username,friend.avatar_url));
   const label=document.createElement('div');label.className='party-social-name';const status=document.createElement('small');status.innerHTML='<span class="'+(online?'party-online-dot':'party-offline-dot')+'"></span>'+(online?'ONLINE':'OFFLINE');label.textContent=friend.username?'@'+friend.username:'Friend';label.appendChild(status);row.appendChild(label);
   const invite=document.createElement('button');invite.type='button';invite.textContent='INVITE';invite.disabled=!online||!partyChannel;invite.title=!partyChannel?'Create a party first':!online?'Friend is offline':'Invite to your party';
-  invite.addEventListener('click',async()=>{if(!partyChannel||!partyRoomCode){partySocialMessage('Create a Watch Party first, then invite your friend.');return;}invite.disabled=true;const {error}=await partyClient.rpc('gtwc_send_party_invite',{friend_id:friend.user_id,room_code:partyRoomCode});partySocialMessage(error?'Invite failed: '+error.message:'Party invitation sent to '+('@'+friend.username||'your friend')+'.');invite.disabled=!partyChannel;});
+  invite.addEventListener('click',async()=>{if(!partyChannel||!partyRoomCode){partySocialMessage('Create a Watch Party first, then invite your friend.');return;}invite.disabled=true;const {error}=await partyClient.rpc('gtwc_send_party_invite',{friend_id:friend.user_id,room_code:partyRoomCode});partySocialMessage(error?'Invite failed: '+error.message:'Party invitation sent to '+('@'+friend.username||'your friend')+'.');invite.disabled=!partyChannel;await partyMenuResync();});
   row.appendChild(invite);list.appendChild(row);
  });
 }
@@ -4518,22 +4518,34 @@ async function partyJoin(){
  if(!partyUser){partyFeedback('Sign in using the account button in the top-right corner first.');return;}
  await partyStartRoom(code,false);
 }
-async function partyLeave(resetFeedback=true){
- if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
- if(partyPositionTimer){clearInterval(partyPositionTimer);partyPositionTimer=null;}
- partyRemotePosition=null;partyGuestPositions={};partyPendingLeadCheck=null;partyResetCorrectionRate();
- clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;
- partyClearSession();
- /* removeChannel, not unsubscribe: supabase-js reuses a still-registered channel for the same topic, so
-    rejoining the same room later would get the dead one back. */
- if(partyChannel){const channel=partyChannel;partyChannel=null;try{await channel.untrack();}catch(ignore){}try{await partyClient.removeChannel(channel);}catch(ignore){}}
- partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;partySharedRoster=[];
- partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;
- const syncTools=partyEl('partyRoom').querySelector('.player-border-sync');if(syncTools){syncTools.hidden=true;partyEl('partyRoom').insertBefore(syncTools,partyEl('partyHostNote'));}partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');
- partyEl('partyAvatars').innerHTML='';
- partyEl('partyEmoteToggle').disabled=true;partyEl('partyEmotePicker').hidden=true;
- if(resetFeedback)partyFeedback('You left the party.');
- partySyncTick();
+let partyLeavingPromise=null;
+function partyLeave(resetFeedback=true){
+ if(partyLeavingPromise)return partyLeavingPromise;
+ partyLeavingPromise=(async()=>{
+  if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
+  if(partyPositionTimer){clearInterval(partyPositionTimer);partyPositionTimer=null;}
+  partyRemotePosition=null;partyGuestPositions={};partyPendingLeadCheck=null;partyResetCorrectionRate();
+  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;
+  partyClearSession();
+  /* removeChannel, not unsubscribe: supabase-js reuses a still-registered channel for the same topic, so
+     rejoining the same room later would get the dead one back. */
+  if(partyChannel){const channel=partyChannel;partyChannel=null;try{await channel.untrack();}catch(ignore){}try{await partyClient.removeChannel(channel);}catch(ignore){}}
+  partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;partySharedRoster=[];
+  partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;
+  const syncTools=partyEl('partyRoom').querySelector('.player-border-sync');if(syncTools){syncTools.hidden=true;partyEl('partyRoom').insertBefore(syncTools,partyEl('partyHostNote'));}partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');
+  partyEl('partyAvatars').innerHTML='';
+  partyEl('partyEmoteToggle').disabled=true;partyEl('partyEmotePicker').hidden=true;
+  if(resetFeedback)partyFeedback('You left the party.');
+  partySyncTick();
+  await partyMenuResync();
+ })().finally(()=>{partyLeavingPromise=null;});
+ return partyLeavingPromise;
+}
+async function partyMenuResync(){
+ // Reconcile the local room roster and Friends data after a menu action.
+ if(partyChannel)partyRenderMembers();
+ await partyRefreshSocial();
+ if(partyChannel)partyRenderMembers();
 }
 const partyDialog=partyEl('partyBackdrop').querySelector('.party-dialog');
 partyDialog.insertBefore(partyEl('partyActions'),partyEl('partySocial'));
@@ -4541,15 +4553,15 @@ partyDialog.insertBefore(partyEl('partyRoom'),partyEl('partySocial'));
 partyDialog.insertBefore(partyEl('partyFeedback'),partyEl('partySocial'));
 partyEl('partyOpenButton').addEventListener('click',partyOpen);
  document.getElementById('globalPartyOpenButton').addEventListener('click',partyOpen);
-partyEl('partyEmoteToggle').addEventListener('click',()=>{if(!partyChannel)return;partyEl('partyEmotePicker').hidden=!partyEl('partyEmotePicker').hidden;});
-partyEl('partyEmotePicker').querySelectorAll('[data-emote]').forEach(button=>button.addEventListener('click',()=>{partySendEmote(button.dataset.emote);partyEl('partyEmotePicker').hidden=true;}));
+partyEl('partyEmoteToggle').addEventListener('click',async()=>{if(!partyChannel)return;partyEl('partyEmotePicker').hidden=!partyEl('partyEmotePicker').hidden;await partyMenuResync();});
+partyEl('partyEmotePicker').querySelectorAll('[data-emote]').forEach(button=>button.addEventListener('click',async()=>{partySendEmote(button.dataset.emote);partyEl('partyEmotePicker').hidden=true;await partyMenuResync();}));
 partyEl('partyCloseButton').addEventListener('click',partyCloseDialog);
 partyEl('partyBackdrop').addEventListener('click',event=>{if(event.target===partyEl('partyBackdrop'))partyCloseDialog();});
 partyEl('partySignInButton').addEventListener('click',partySignIn);
 partyEl('partyCreateButton').addEventListener('click',partyCreate);
 partyEl('partyJoinButton').addEventListener('click',partyJoin);
 partyEl('partyCodeInput').addEventListener('input',event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
-partyEl('partyCopyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(partyRoomCode);partyFeedback('Room code copied. Send it to your friends.');}catch(ignore){partyFeedback('Room code: '+partyRoomCode);}});
+partyEl('partyCopyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(partyRoomCode);partyFeedback('Room code copied. Send it to your friends.');}catch(ignore){partyFeedback('Room code: '+partyRoomCode);}finally{await partyMenuResync();}});
 partyEl('partyLeaveButton').addEventListener('click',()=>partyLeave());
 partyEl('partySyncNow').addEventListener('click',()=>{
  if(!partyChannel){partyFlashReadout('Join a party first','Join a Watch Party before syncing.');return;}
@@ -4574,10 +4586,11 @@ partyEl('partySyncNow').addEventListener('click',()=>{
  partyFlashReadout('Syncing…','Asking the host for its position.',4000);
  partyRequestSync(true);
 });
-partyEl('partyAutoSync').addEventListener('change',event=>{
+partyEl('partyAutoSync').addEventListener('change',async event=>{
  partyAutoSyncEnabled=!!event.target.checked;
  if(!partyAutoSyncEnabled)partyResetCorrectionRate();
  partySyncTick();
+ await partyMenuResync();
 });
 partyUpdateSyncReadout();
 partyEl('partyCreateButton').disabled=true;partyEl('partyJoinButton').disabled=true;
