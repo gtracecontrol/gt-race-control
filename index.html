@@ -2661,6 +2661,16 @@ function movePreserving(parent,node,ref=null){
  parent.insertBefore(node,ref);
 }
 const playerSlots={gt:{},youtube:{},plex:{}};
+const exclusivePausedMedia=new WeakSet();
+function pauseOtherPlayback(activeTab,activePlayer=null){
+
+ Object.entries(playerSlots).forEach(([tab,slot])=>{
+  if(tab===activeTab)return;
+  try{if(slot.yt&&slot.yt!==activePlayer&&slot.yt.getPlayerState?.()===1)slot.yt.pauseVideo();}catch(ignore){}
+  try{playerParking(tab).querySelectorAll('video').forEach(video=>{if(video!==activePlayer&&!video.paused){exclusivePausedMedia.add(video);video.pause();}});}catch(ignore){}
+ });
+ document.querySelectorAll('#playerParking video').forEach(video=>{if(video!==activePlayer&&!video.paused)video.pause();});
+}
 function playerParking(tab){
  let lot=document.getElementById('playerParking');
  if(!lot){lot=document.createElement('div');lot.id='playerParking';lot.hidden=true;lot.setAttribute('aria-hidden','true');document.body.appendChild(lot);}
@@ -4447,6 +4457,7 @@ function onYouTubeStateChange(event){
  if(event?.target&&ytPlayer&&event.target!==ytPlayer)return;
  xpLastTick=Date.now();
  const state=event.data,previous=ytLastState;ytLastState=state;
+ if(state===1)pauseOtherPlayback(currentAppTab(),event?.target||ytPlayer);
  /* Brycky's loader only bridges the gap until the iframe reports in. After that YouTube draws its own
     buffering spinner, and -1 also means an ad is playing or the video is waiting for a click, so
     covering the frame then made a playing video look stuck. */
@@ -4473,6 +4484,7 @@ function onYouTubeStateChange(event){
  if(partyPendingYtSync&&(state===1||state===2||state===5)&&playerReady){const pending=partyPendingYtSync;partyPendingYtSync=null;partyApplyingRemote=false;partyApplyPlayback(pending);return;}
  if(partyApplyingRemote){if(state===1||state===2)partySettleRemote();return;}
  if(!partyChannel)return;
+ 
  if(state===1){
   /* Coming out of a stall is not a new play. Only re-broadcast when the playhead jumped (a seek),
      otherwise two viewers keep re-seeking each other after every hiccup. */
@@ -6078,12 +6090,12 @@ applyPreferences();
    if(!bifAvailable)scrub.classList.add('plex-scrub-no-preview');
    const episodeNumber=String(full.type||'').toLowerCase()==='episode'?' · S'+String(full.parentIndex||0).padStart(2,'0')+'E'+String(full.index||0).padStart(2,'0'):'';setVideoTitle((full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video'))+episodeNumber);
    video.addEventListener('playing',()=>setStatus('Playing from your Plex server in the Secret Club.'),{once:true});
-   video.addEventListener('play',()=>{reportPlexTimeline('playing');stopPlexTimeline();plexTimelineTimer=setInterval(()=>{if(video&&!video.paused&&!video.ended)reportPlexTimeline('playing');},10000);});
+   video.addEventListener('play',()=>{pauseOtherPlayback('plex',video);reportPlexTimeline('playing');stopPlexTimeline();plexTimelineTimer=setInterval(()=>{if(video&&!video.paused&&!video.ended)reportPlexTimeline('playing');},10000);});
    video.addEventListener('pause',()=>{reportPlexTimeline(video.ended?'stopped':'paused');stopPlexTimeline();});
    video.addEventListener('ended',()=>{reportPlexTimeline('stopped');stopPlexTimeline();queueNextPlexEpisode(full);});
    video.addEventListener('play',wirePlexAudio);
    video.addEventListener('seeked',()=>reportPlexTimeline(video.paused?'paused':'playing'));
-   ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(!partyChannel||partyApplyingRemote)return;
+   ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(eventName==='pause'&&exclusivePausedMedia.has(video)){exclusivePausedMedia.delete(video);return;}if(!partyChannel||partyApplyingRemote)return;
     /* hls.js seeks on its own (start position, skipping gaps). Only a seek a person just made goes to the party,
        otherwise a guest's player still starting up would drag the host back. */
     if(eventName==='seeked'&&performance.now()-partyUserIntentAt>4000)return;
