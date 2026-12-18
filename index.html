@@ -3249,12 +3249,9 @@ applyPreferences();
    const height=Number(quality),width=Math.round(height*16/9);
    const bitrate=height===1080?20000:height===720?8000:4000;
    stream.searchParams.set('videoResolution',width+'x'+height);
+   stream.searchParams.set('videoQuality','100');
    stream.searchParams.set('maxVideoBitrate',String(bitrate));
   }
-  const audioId=$('plexAudioSelect').value;
-  const subtitleId=$('plexSubtitleSelect').value;
-  if(audioId)stream.searchParams.set('audioStreamID',audioId);
-  if(subtitleId)stream.searchParams.set('subtitleStreamID',subtitleId);
   return stream;
  }
  function startPlexStream({time=0,autoplay=true}={}){
@@ -3292,8 +3289,18 @@ applyPreferences();
   const video=$('plexVideoPlayer');if(!video||!selectedPlexItem)return;
   const time=Number(video.currentTime)||0,wasPlaying=!video.paused&&!video.ended;
   $('plexPlaybackSettingsStatus').textContent='Applying…';
-  try{startPlexStream({time,autoplay:wasPlaying});$('plexPlaybackSettingsStatus').textContent='Settings applied.';}
-  catch(error){$('plexPlaybackSettingsStatus').textContent='Could not apply settings: '+error.message;}
+  try{
+   const part=selectedPlexItem.Media?.[0]?.Part?.[0];
+   if(!part?.id)throw new Error('Plex did not provide a media part ID for track selection.');
+   const audioId=$('plexAudioSelect').value,subtitleId=$('plexSubtitleSelect').value||'0';
+   const selection=plexUrl(connection.server,'/library/parts/'+encodeURIComponent(part.id),connection.token);
+   if(audioId)selection.searchParams.set('audioStreamID',audioId);
+   selection.searchParams.set('subtitleStreamID',subtitleId);
+   const response=await fetchWithTimeout(selection,{method:'PUT'},10000);
+   if(!response.ok)throw new Error('Plex could not save the selected tracks (HTTP '+response.status+').');
+   startPlexStream({time,autoplay:wasPlaying});
+   $('plexPlaybackSettingsStatus').textContent='Settings applied.';
+  }catch(error){$('plexPlaybackSettingsStatus').textContent='Could not apply settings: '+error.message;}
  }
  async function playPlexItem(item,{broadcast=true,autoplay=true}={}){
   if(!connection){setStatus('Connect to Plex before starting playback.',true);return;}
