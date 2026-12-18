@@ -2167,7 +2167,7 @@ function showCinnamorollFlyby(){
   if(claimed)return;
   const clickX=event?.clientX??(flyby.getBoundingClientRect().left+flyby.offsetWidth/2),clickY=event?.clientY??(flyby.getBoundingClientRect().top+flyby.offsetHeight/2);
   flyby.classList.remove('flyby-click-bounce');void flyby.offsetWidth;flyby.classList.add('flyby-click-bounce');
-  claimed=true;flyby.disabled=true;if(!testMode)flyby.style.animationPlayState='paused';
+  claimed=true;flyby.disabled=true;flyby.style.animationPlayState='paused';
   const finish=()=>{clearTimeout(timer);hide();};
   try{
    const {data,error}=await partyClient.rpc('gtwc_claim_cinnamoroll_bonus',{p_collectible_id:collectible.id});
