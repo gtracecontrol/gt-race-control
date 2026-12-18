@@ -2277,6 +2277,20 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
 .header-account .party-account-companion[hidden]{display:none!important;}
 @media(max-width:480px){.header-account .party-account-companion{width:60px;height:60px;flex-basis:60px;}}
 /* Keep the equipped sticker directly beside the XP badge instead of letting the username lane stretch. */
+
+/* The generic party-account second-column rule applies flex:1 with higher specificity.
+   Override that exact header child so the equipped sticker sits immediately beside XP. */
+#partyAccount > .party-account-username{
+  flex:0 0 auto!important;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:none!important;
+  gap:0!important;
+}
+#partyAccount > .xp-account-badge{
+  flex:0 0 auto!important;
+  margin-left:0!important;
+}
 .header-account{gap:5px;}
 .header-account .party-account-username{flex:0 1 auto;width:max-content;max-width:none;min-width:0;gap:0;}
 .header-account .party-account-username strong{flex:0 1 auto;min-width:0;}
