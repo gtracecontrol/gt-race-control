@@ -466,9 +466,15 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 /* Brycky multi-purpose app navigation */
 .app-tabs{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 clamp(14px,2.4vw,34px);min-height:51px;background:#0b0c0f;border-bottom:1px solid #303138}
 .app-tabs-left{display:flex;align-items:center;gap:6px;min-width:0}
+.app-tab-wrap{display:flex;align-items:stretch;min-width:0}
 .app-tab{display:flex;align-items:center;gap:9px;padding:16px 17px 14px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#9299a4;font-size:10px;font-weight:900;letter-spacing:.13em;white-space:nowrap}
 .app-tab:hover{background:#17191e;border-color:#555}.app-tab.selected{color:#f4f5f7;border-bottom-color:var(--gt-red);background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--gt-red) 7%,transparent))}
 .app-tab-icon{display:block;flex:0 0 auto;opacity:.72;transition:opacity .15s}.app-tab:hover .app-tab-icon,.app-tab.selected .app-tab-icon{opacity:1}
+.app-tab-favorite{display:grid;place-items:center;align-self:stretch;width:27px;padding:0 5px 2px;margin:0 2px 0 -7px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#747b87;font-size:19px;line-height:1;cursor:pointer;transition:color .15s,background .15s}
+.app-tab-favorite:hover{color:#f5d477;background:#17191e}
+.app-tab-favorite.is-favorite{color:#f5c451;text-shadow:0 0 9px #f5c45155}
+.app-tab-favorite:focus-visible{outline:1px solid #f5c451;outline-offset:-3px}
+@media(max-width:700px){.app-tabs{gap:5px;padding-left:8px;padding-right:8px}.app-tabs-left{gap:1px}.app-tab{gap:5px;padding:13px 8px 11px;font-size:9px;letter-spacing:.08em}.app-tab-favorite{width:22px;margin-left:-5px;font-size:17px}}
 .youtube-nav-search{display:flex;align-items:center;width:clamp(170px,22vw,290px);height:31px;margin-left:7px;border:1px solid #3a414d;border-radius:4px;background:#11141a;overflow:hidden}
 .youtube-nav-search:focus-within{border-color:var(--gt-red);box-shadow:0 0 0 2px color-mix(in srgb,var(--gt-red) 13%,transparent)}
 .youtube-nav-search input{width:100%;min-width:0;height:100%;padding:0 10px;border:0!important;outline:0!important;background:transparent!important;color:#f4f5f7;font-size:11px}
@@ -2159,9 +2165,9 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
 </header>
 <nav class="app-tabs" role="tablist" aria-label="Club sections">
  <div class="app-tabs-left">
-  <button type="button" class="app-tab selected" id="tabGtRace" role="tab" aria-selected="true" aria-controls="gtRaceContent" data-tab="gt"><svg class="app-tab-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><rect width="20" height="20" rx="4" fill="#da291c"/><path d="M5.2 4v12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M6 4.5h9.5v7H6z" fill="#fff"/><path d="M6 4.5h2.4v2.33H6zM10.75 4.5h2.4v2.33h-2.4zM8.4 6.83h2.35v2.34H8.4zM13.15 6.83h2.35v2.34h-2.35zM6 9.17h2.4v2.33H6zM10.75 9.17h2.4v2.33h-2.4z" fill="#25282a"/></svg> GT RACE CONTROL</button>
-  <button type="button" class="app-tab" id="tabYoutube" role="tab" aria-selected="false" aria-controls="youtubeContent" data-tab="youtube"><svg class="app-tab-icon" viewBox="0 0 28 20" width="22" height="16" aria-hidden="true" focusable="false"><path d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z" fill="#f00"/><path d="M11.2 14.3 18.5 10l-7.3-4.3z" fill="#fff"/></svg> YOUTUBE</button>
-  <button type="button" class="app-tab" id="tabPlex" role="tab" aria-selected="false" aria-controls="plexContent" data-tab="plex"><svg class="app-tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M11.64 0H4.68l7.68 12-7.68 12h6.96L19.32 12z" fill="#ebaf00"/></svg> PLEX</button>
+    <div class="app-tab-wrap"><button type="button" class="app-tab selected" id="tabGtRace" role="tab" aria-selected="true" aria-controls="gtRaceContent" data-tab="gt"><svg class="app-tab-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><rect width="20" height="20" rx="4" fill="#da291c"/><path d="M5.2 4v12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M6 4.5h9.5v7H6z" fill="#fff"/><path d="M6 4.5h2.4v2.33H6zM10.75 4.5h2.4v2.33h-2.4zM8.4 6.83h2.35v2.34H8.4zM13.15 6.83h2.35v2.34h-2.35zM6 9.17h2.4v2.33H6zM10.75 9.17h2.4v2.33h-2.4z" fill="#25282a"/></svg> GT RACE CONTROL</button><button type="button" class="app-tab-favorite" data-favorite-tab="gt" aria-label="Set gt as your default tab" aria-pressed="false" title="Set as default tab">☆</button></div>
+    <div class="app-tab-wrap"><button type="button" class="app-tab" id="tabYoutube" role="tab" aria-selected="false" aria-controls="youtubeContent" data-tab="youtube"><svg class="app-tab-icon" viewBox="0 0 28 20" width="22" height="16" aria-hidden="true" focusable="false"><path d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z" fill="#f00"/><path d="M11.2 14.3 18.5 10l-7.3-4.3z" fill="#fff"/></svg> YOUTUBE</button><button type="button" class="app-tab-favorite" data-favorite-tab="youtube" aria-label="Set youtube as your default tab" aria-pressed="false" title="Set as default tab">☆</button></div>
+    <div class="app-tab-wrap"><button type="button" class="app-tab" id="tabPlex" role="tab" aria-selected="false" aria-controls="plexContent" data-tab="plex"><svg class="app-tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M11.64 0H4.68l7.68 12-7.68 12h6.96L19.32 12z" fill="#ebaf00"/></svg> PLEX</button><button type="button" class="app-tab-favorite" data-favorite-tab="plex" aria-label="Set plex as your default tab" aria-pressed="false" title="Set as default tab">☆</button></div>
 
  </div>
  <div class="app-tabs-actions">
@@ -3101,6 +3107,8 @@ function partyAvatar(user){const m=user?.user_metadata||{};return m.avatar_url||
 function partyInitials(name){return String(name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'?';}
 function partySetAccount(user){
  partyUser=user||null;
+ const favoriteTab=user?.user_metadata?.brycky_favorite_tab;
+ if(favoriteTab&&['gt','youtube','plex'].includes(favoriteTab)){try{localStorage.setItem('brycky-favorite-tab',favoriteTab);}catch(ignore){}window.bryckySetFavoriteTab?.(favoriteTab,false);window.bryckyActivateTab?.(favoriteTab);}
  const saved=user?.user_metadata?.brycky_preferences;if(saved&&typeof saved==='object'){userPreferences={...defaultPreferences,...saved};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(userPreferences));}catch(ignore){}}applyPreferences(userPreferences);
  partyEl('partyEmoteToggle').disabled=!partyChannel;
  partyEl('partyAccountName').textContent=user?partyName(user):'Not signed in';
@@ -4880,6 +4888,22 @@ applyPreferences();
    and YouTube iframe survive navigation between sections. */
 (function initAppTabs(){
  const tabs=[...document.querySelectorAll('.app-tab')];
+ const favoriteButtons=[...document.querySelectorAll('.app-tab-favorite')];
+ const validTabs=['gt','youtube','plex'];
+ let favoriteTab='gt';
+ try{const savedFavorite=localStorage.getItem('brycky-favorite-tab');if(validTabs.includes(savedFavorite))favoriteTab=savedFavorite;}catch(ignore){}
+ function paintFavorite(){favoriteButtons.forEach(button=>{const active=button.dataset.favoriteTab===favoriteTab;button.classList.toggle('is-favorite',active);button.textContent=active?'★':'☆';button.setAttribute('aria-pressed',String(active));button.setAttribute('aria-label',active?'Current default tab: '+button.dataset.favoriteTab:'Set '+button.dataset.favoriteTab+' as your default tab');button.title=active?'Default tab':'Set as default tab';});}
+ window.bryckySetFavoriteTab=function(tab,sync=true){
+  if(!validTabs.includes(tab))return;
+  favoriteTab=tab;try{localStorage.setItem('brycky-favorite-tab',tab);}catch(ignore){}
+  paintFavorite();
+  if(sync&&partyClient&&partyUser){
+   partyClient.auth.updateUser({data:{...(partyUser.user_metadata||{}),brycky_favorite_tab:tab}}).then(({data,error})=>{
+    if(error){console.warn('Could not sync favorite tab to account:',error.message);return;}
+    if(data?.user)partyUser=data.user;
+   }).catch(error=>console.warn('Could not sync favorite tab to account:',error));
+  }
+ };
  const gtTop=document.getElementById('gtRaceContent');
  const gtTail=document.getElementById('gtRaceTail');
  const youtube=document.getElementById('youtubeContent');
@@ -4914,12 +4938,13 @@ applyPreferences();
   try{sessionStorage.setItem('brycky-active-tab',tab);}catch(ignore){}
  }
  window.bryckyActivateTab=activate;
+ favoriteButtons.forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();window.bryckySetFavoriteTab(button.dataset.favoriteTab,true);}));
+ paintFavorite();
  tabs.forEach(button=>button.addEventListener('click',()=>activate(button.dataset.tab)));
  const tabUrl=document.getElementById('youtubeTabUrl');
  document.getElementById('youtubeTabLoad').addEventListener('click',()=>loadYouTubeVideo(tabUrl.value));
  tabUrl.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loadYouTubeVideo(tabUrl.value);}});
- let initial='gt';
- try{const saved=sessionStorage.getItem('brycky-active-tab');if(saved==='youtube'||saved==='plex')initial=saved;}catch(ignore){}
+ let initial=favoriteTab;
  activate(initial);
 })();
 
