@@ -4945,7 +4945,6 @@ applyPreferences();
  document.getElementById('youtubeTabLoad').addEventListener('click',()=>loadYouTubeVideo(tabUrl.value));
  tabUrl.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();loadYouTubeVideo(tabUrl.value);}});
  let initial=favoriteTab;
- if(!localStorage.getItem('brycky-favorite-tab')){try{const saved=sessionStorage.getItem('brycky-active-tab');if(validTabs.includes(saved))initial=saved;}catch(ignore){}}
  activate(initial);
 })();
 
