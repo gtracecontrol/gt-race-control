@@ -1533,6 +1533,12 @@ body[data-theme="light"] .plex-features{background:#f6f7f9}
 .plex-browser-head .plex-copy{margin:0;max-width:700px;font-size:12px}
 .plex-browser-head .plex-launch{margin:0;white-space:nowrap}
 .plex-connect{padding-bottom:0}
+.plex-connect>.head{display:flex;align-items:center;gap:14px;min-width:0}
+.plex-connect>.head>strong{flex:0 0 auto;white-space:nowrap}
+.plex-connection-actions{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:minmax(150px,1fr) auto auto auto;align-items:center;gap:8px}
+.plex-connection-actions .plex-status{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plex-connection-actions .chip,.plex-connection-actions button{white-space:nowrap}
+@media(max-width:700px){.plex-connect>.head{align-items:flex-start;flex-direction:column;gap:9px}.plex-connection-actions{width:100%;grid-template-columns:minmax(0,1fr) auto;gap:7px}.plex-connection-actions .plex-status{grid-column:1/-1}.plex-connection-actions #plexSignInButton,.plex-connection-actions #plexSignOutButton{grid-column:2}}
 .plex-connect-form{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
 .plex-connect-form label{display:grid;gap:5px;color:#aeb5bf;font-size:9px;font-weight:850;letter-spacing:.12em}
 .plex-connect-form input{width:100%;min-width:0;background:#0b0d11;border:1px solid #343943;border-radius:3px;padding:10px 11px;color:#f4f5f7;font-size:12px;letter-spacing:normal}
@@ -3477,9 +3483,10 @@ applyPreferences();
    const list=document.createElement('div');list.className='plex-season-list';detail.appendChild(list);
    let episodes=[];
    const showKey=key||itemKey(full);
+   const cleanPlexKey=value=>value.endsWith('/')?value.slice(0,-1):value;
    const requests=[
-    showKey.replace(/\\/$/,'')+'/allLeaves?includeGuids=1',
-    showKey.replace(/\\/$/,'')+'/children?includeGuids=1'
+    cleanPlexKey(showKey)+'/allLeaves?includeGuids=1',
+    cleanPlexKey(showKey)+'/children?includeGuids=1'
    ];
    for(const path of requests){
     try{
@@ -3490,7 +3497,7 @@ applyPreferences();
       const seasons=found.filter(entry=>String(entry.type||'').toLowerCase()==='season');
       for(const season of seasons){
        const seasonKey=itemKey(season);if(!seasonKey)continue;
-       try{const epResponse=await plexRequest(seasonKey.replace(/\\/$/,'')+'/children?includeGuids=1',connection.server,connection.token,30000);episodes.push(...rows(epResponse).filter(entry=>String(entry.type||'').toLowerCase()==='episode'));}catch(error){console.warn('Could not load '+season.title,error);}
+       try{const epResponse=await plexRequest(cleanPlexKey(seasonKey)+'/children?includeGuids=1',connection.server,connection.token,30000);episodes.push(...rows(epResponse).filter(entry=>String(entry.type||'').toLowerCase()==='episode'));}catch(error){console.warn('Could not load '+season.title,error);}
       }
      }
      if(episodes.length)break;
@@ -3818,7 +3825,7 @@ applyPreferences();
   youtube.hidden=!isYoutube;
   plex.hidden=!isPlex;
   const home=document.getElementById('broadcastHome');
-  if(isPlex){plex.insertBefore(broadcast,plex.querySelector('.plex-browser'));broadcast.hidden=false;}
+  if(isPlex){const connectionBar=plex.querySelector('.plex-connect')||plex.querySelector('.plex-browser .plex-connect');plex.insertBefore(broadcast,plex.querySelector('.plex-browser'));if(connectionBar)plex.insertBefore(connectionBar,broadcast);broadcast.hidden=false;}
   else if(home?.parentNode){home.parentNode.insertBefore(broadcast,home.nextSibling);broadcast.hidden=false;}
   headerStatus.hidden=isYoutube||isPlex;
   broadcast.classList.toggle('youtube-mode',isYoutube);
