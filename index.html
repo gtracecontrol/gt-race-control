@@ -4530,9 +4530,15 @@ applyPreferences();
    const partForPreview=full.Media?.[0]?.Part?.[0];bifPartId=partForPreview?.id||null;bifAvailable=!!(bifPartId&&String(partForPreview?.indexes||'').split(',').includes('sd'));
    const formatTime=seconds=>{seconds=Math.max(0,Math.floor(Number(seconds)||0));return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
    const showSeekPreview=seconds=>{
-    if(!bifAvailable||!bifPartId)return;const second=Math.max(0,Math.floor(seconds));if(second===lastPreviewSecond)return;lastPreviewSecond=second;const request=++previewRequest;
-    const imageUrl=plexUrl(connection.server,'/library/parts/'+encodeURIComponent(bifPartId)+'/indexes/sd/'+Math.round(second*1000),connection.token);
-    imageUrl.searchParams.set('width','240');previewImage.onload=()=>{if(request===previewRequest&&!chromeSignal.aborted){previewWrap.hidden=false;previewTime.textContent=formatTime(second);}};previewImage.onerror=()=>{if(request===previewRequest)previewWrap.hidden=true;};previewImage.src=imageUrl.toString();
+    if(!bifAvailable||!bifPartId)return;
+    /* Plex BIF indexes use the original media timeline. A transcoded stream may restart its
+       browser clock at zero even when playback was resumed partway through the title. */
+    const displaySecond=Math.max(0,Math.floor(seconds));
+    const indexSecond=Math.max(0,Math.floor(seconds+(plexCueBase||0)));
+    if(indexSecond===lastPreviewSecond)return;
+    lastPreviewSecond=indexSecond;const request=++previewRequest;
+    const imageUrl=plexUrl(connection.server,'/library/parts/'+encodeURIComponent(bifPartId)+'/indexes/sd/'+Math.round(indexSecond*1000),connection.token);
+    imageUrl.searchParams.set('width','240');previewImage.onload=()=>{if(request===previewRequest&&!chromeSignal.aborted){previewWrap.hidden=false;previewTime.textContent=formatTime(displaySecond);}};previewImage.onerror=()=>{if(request===previewRequest)previewWrap.hidden=true;};previewImage.src=imageUrl.toString();
    };
    let isScrubbing=false;
    const scrubTarget=()=>Number(scrubRange.value)/1000*video.duration;
