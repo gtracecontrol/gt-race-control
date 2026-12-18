@@ -3492,9 +3492,18 @@ function partyScheduleRoomReconnect(channel,status){
  },delay);
 }
 function partyBroadcast(payload){
- if(!partyChannel||partyChannel.state!=='joined'){
-  partyDebugLog('broadcast-skipped-channel-not-joined',{type:payload?.type||'unknown',channelState:partyChannel?.state||'none'});
-  return false;
+  if(!partyChannel||partyChannel.state!=='joined'){
+   partyDebugLog('broadcast-skipped-channel-not-joined',{type:payload?.type||'unknown',channelState:partyChannel?.state||'none'});
+   return false;
+  }
+  const channel=partyChannel,type=payload?.type||'unknown';
+  try{
+   Promise.resolve(channel.send({type:'broadcast',event:'party',payload})).then(result=>{
+    const status=result?.status||'unknown';
+    if(status!=='ok')partyDebugLog('broadcast-send-result',{type,status,error:result?.error?.message||result?.message||null,channelState:channel.state});
+   }).catch(error=>partyDebugLog('broadcast-send-error',{type,message:error?.message||String(error),channelState:channel.state}));
+   return true;
+  }catch(error){partyDebugLog('broadcast-send-error',{type,message:error?.message||String(error),channelState:channel.state});return false;}
  }
  try{partyChannel.send({type:'broadcast',event:'party',payload});return true;}
  catch(error){partyDebugLog('broadcast-send-error',{type:payload?.type||'unknown',message:error?.message||String(error)});return false;}
@@ -4001,7 +4010,7 @@ function partyMembers(){
  const local=Object.values(state).flat().map(meta=>({user_id:meta.user_id,name:meta.name||'Guest',avatar:meta.avatar||'',companion:CINNAMOROLL_COLLECTION.find(item=>item.id===meta.companion)?.id||null,isHost:!!meta.isHost}));
  // Guest-side presence can briefly be incomplete. Prefer the host's broadcast roster once received.
  if(!partyIsHost&&partySharedRoster.length)return partySharedRoster;
- return local;
+ return partyIsHost?local.filter(member=>!partyKickedUserIds.has(member.user_id)):local;
 }
 function partyRenderMembers(){
  const members=partyMembers();
@@ -4545,8 +4554,10 @@ async function partyStartRoom(code,isHost,{rejoin=false}={}){
   // Creating or joining a room immediately refreshes the Friends panel. This
   // updates online indicators and enables INVITE buttons as soon as the room
   // exists, instead of waiting for the next polling or presence event.
-  await partyRefreshSocial();
   partyRenderMembers();
+  /* Social/profile refresh is independent of room membership. Do not hold up playback sync or
+     the joined state while four Friends RPCs complete. */
+  partyRefreshSocial();
   if(rejoin){
    partyFeedback('Reconnected. Syncing to the party...');
    /* Ask the room where playback is. Repeat a few times in case the others' presence hasn't arrived yet;
@@ -4580,24 +4591,28 @@ let partyLeavingPromise=null;
 function partyLeave(resetFeedback=true,internalReconnect=false){
  if(!internalReconnect){partyReconnectGeneration++;partyLeaveRequested=true;}
  if(partyLeavingPromise)return partyLeavingPromise;
- partyLeavingPromise=(async()=>{
-  if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
-  if(partyPositionTimer){clearInterval(partyPositionTimer);partyPositionTimer=null;}
-  partyRemotePosition=null;partyGuestPositions={};partyPendingLeadCheck=null;partyResetCorrectionRate();
-  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;clearTimeout(partyRoomReconnectTimer);partyRoomReconnectTimer=null;
-  partyClearSession();
-  /* removeChannel, not unsubscribe: supabase-js reuses a still-registered channel for the same topic, so
-     rejoining the same room later would get the dead one back. */
-  if(partyChannel){const channel=partyChannel;partyChannel=null;try{await channel.untrack();}catch(ignore){}try{await partyClient.removeChannel(channel);}catch(ignore){}}
-  partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;partySharedRoster=[];
-  partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;
-  const syncTools=partyEl('partyRoom').querySelector('.player-border-sync');if(syncTools){syncTools.hidden=true;partyEl('partyRoom').insertBefore(syncTools,partyEl('partyHostNote'));}partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');
-  partyEl('partyAvatars').innerHTML='';
-  partyEl('partyEmoteToggle').disabled=true;partyEl('partyEmotePicker').hidden=true;
-  if(resetFeedback)partyFeedback('You left the party.');
-  partySyncTick();
-  await partyMenuResync();
- })().finally(()=>{partyLeavingPromise=null;});
+ /* Detach locally first. The UI and playback controls must stop treating this tab as a member
+    immediately; Supabase cleanup and Friends refresh are best-effort background work. */
+ const channel=partyChannel;
+ partyChannel=null;
+ if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
+ if(partyPositionTimer){clearInterval(partyPositionTimer);partyPositionTimer=null;}
+ partyRemotePosition=null;partyGuestPositions={};partyPendingLeadCheck=null;partyResetCorrectionRate();
+ clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;clearTimeout(partyRoomReconnectTimer);partyRoomReconnectTimer=null;
+ partyClearSession();
+ partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;partySharedRoster=[];partyPlexApplyRun++;
+ partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;
+ const syncTools=partyEl('partyRoom').querySelector('.player-border-sync');if(syncTools){syncTools.hidden=true;partyEl('partyRoom').insertBefore(syncTools,partyEl('partyHostNote'));}partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');
+ partyEl('partyAvatars').innerHTML='';partyEl('partyMembers').innerHTML='';partyEl('partyCount').textContent='0/'+PARTY_MAX_MEMBERS;
+ partyEl('partyEmoteToggle').disabled=true;partyEl('partyEmotePicker').hidden=true;
+ if(resetFeedback)partyFeedback('You left the party.');
+ partySyncTick();
+ if(channel){
+  try{Promise.resolve(channel.untrack()).catch(error=>partyDebugLog('leave-untrack-error',{message:error?.message||String(error)}));}catch(error){partyDebugLog('leave-untrack-error',{message:error?.message||String(error)});}
+  try{Promise.resolve(partyClient.removeChannel(channel)).then(status=>partyDebugLog('leave-channel-removed',{status})).catch(error=>partyDebugLog('leave-remove-error',{message:error?.message||String(error)}));}catch(error){partyDebugLog('leave-remove-error',{message:error?.message||String(error)});}
+ }
+ partyMenuResync();
+ partyLeavingPromise=Promise.resolve().finally(()=>{partyLeavingPromise=null;});
  return partyLeavingPromise;
 }
 async function partyMenuResync(){
