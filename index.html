@@ -1723,7 +1723,7 @@ body.plex-mode .broadcast-screen .video{aspect-ratio:16/9;min-height:0}
  <section id="plexContent" class="plex-content" hidden aria-label="Plex">
   <div class="plex-browser">
    <div class="plex-browser-head">
-    <div><div class="plex-kicker">YOUR PRIVATE MEDIA LIBRARY</div><h1 class="plex-title">Plex Library</h1><p class="plex-copy">Browse your library here and play movies or episodes in the Brycky player. Plex keeps account permissions and native Watch Together.</p></div>
+    <div><div class="plex-kicker">YOUR PRIVATE MEDIA LIBRARY</div><h1 class="plex-title">Plex Library</h1><p class="plex-copy">Your Plex Home, Continue Watching, and recently added media, all inside the Brycky player.</p></div>
     <a class="plex-launch" href="https://app.plex.tv/desktop" target="_blank" rel="noopener noreferrer">OPEN PLEX WEB ↗</a>
    </div>
    <section class="plex-connect panel" aria-label="Connect Plex server">
@@ -1740,7 +1740,7 @@ body.plex-mode .broadcast-screen .video{aspect-ratio:16/9;min-height:0}
     <div class="plex-library-scroll" id="plexLibraryScroll"><div class="plex-media-grid" id="plexMediaGrid"></div><button type="button" class="plex-load-more" id="plexLoadMore" hidden>LOAD MORE TITLES</button></div>
    </section>
    <div class="plex-empty-state" id="plexEmptyState"><div class="plex-empty-mark">P</div><strong>YOUR LIBRARY, INSIDE BRYCKY</strong><span>Connect your Plex server above to browse movies and shows.</span></div>
-   <div class="plex-footnote">Choose a title to open it in Plex Web. Start Watch Together from Plex itself so your separate Plex accounts, shared-library permissions, and synced playback stay native to Plex.</div>
+   <div class="plex-footnote">Choose a title to play it here. Use the Watch Party control in the player header to watch together. Each person streams through their own Plex account.</div>
   </div>
  </section>
   <div id="broadcastHome"></div><div class="broadcast-layout" id="broadcastLayout">
@@ -2756,6 +2756,7 @@ function partyMembers(){
 }
 function partyRenderMembers(){
  const members=partyMembers();
+ if(partyIsHost&&partyChannel){members.filter(member=>partyKickedUserIds.has(member.user_id)).forEach(member=>partySend({type:'kick',targetUserId:member.user_id,targetName:member.name}));}
  const host=members.find(member=>member.isHost);
  if(host)partyHostId=host.user_id;
  if(members.length){partyEl('partyPillText').textContent='IN PARTY';partyEl('partyOpenButton').classList.add('active');document.getElementById('globalPartyPillText').textContent='IN PARTY';document.getElementById('globalPartyOpenButton').classList.add('active');}
