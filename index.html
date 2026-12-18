@@ -4607,6 +4607,7 @@ applyPreferences();
  }
  function clearPlexSidecarSubtitle(){
   plexSubtitleRun++;
+  if(plexSubtitleAbort){try{plexSubtitleAbort.abort();}catch(ignore){}plexSubtitleAbort=null;}
   plexCues=[];plexCueKey='';plexNativeCueMapKey='';cancelAnimationFrame(plexCueFrame);plexCueFrame=0;
   if(plexNativeCueTrack){try{plexNativeCueTrack.mode='disabled';for(const cue of [...(plexNativeCueTrack.cues||[])])plexNativeCueTrack.removeCue(cue);}catch(ignore){}}
   plexNativeCueTrack=null;plexNativeCueVideo=null;
@@ -4646,6 +4647,54 @@ applyPreferences();
   if(!text.includes('-->'))return '';
   return 'WEBVTT\n\n'+text.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2').replace(/\{\\[^}]*\}/g,'').replace(/<\/?(?:font|i|b|u)[^>]*>/gi,'');
  }
+ /* Plex hands embedded subtitles over through the running transcode as a stream: cues arrive as the transcoder moves through the episode,
+    and the response only ends when the whole episode has been transcoded. Read it incrementally and show cues as they arrive. */
+ let plexSubtitleAbort=null;
+ function plexAssTimeSeconds(value){const m=/^(\d+):(\d{2}):(\d{2})[.,](\d{1,3})$/.exec(String(value).trim());return m?Number(m[1])*3600+Number(m[2])*60+Number(m[3])+Number(m[4].padEnd(3,'0'))/1000:NaN;}
+ function plexAssText(text){return String(text).replace(/\{\\i1\}/g,'<i>').replace(/\{\\i0\}/g,'</i>').replace(/\{\\b1\}/g,'<b>').replace(/\{\\b0\}/g,'</b>').replace(/\{[^}]*\}/g,'').replace(/\\N/gi,'\n').replace(/\\h/g,' ').trim();}
+ function createPlexCueStreamParser(onCues){
+  let buffer='',mode='',format=null;const seen=new Set();
+  const emit=list=>{const fresh=list.filter(cue=>{const key=cue.start+'|'+cue.text;if(seen.has(key))return false;seen.add(key);return true;});if(fresh.length)onCues(fresh);};
+  const assLine=line=>{
+   if(/^Format:/i.test(line)&&!format){format=line.slice(7).split(',').map(name=>name.trim().toLowerCase());return null;}
+   if(!/^Dialogue:/i.test(line))return null;
+   const fields=format||['layer','start','end','style','name','marginl','marginr','marginv','effect','text'];
+   const parts=line.slice(9).split(','),textAt=fields.indexOf('text');
+   const value=name=>parts[fields.indexOf(name)];
+   const start=plexAssTimeSeconds(value('start')),end=plexAssTimeSeconds(value('end')),text=plexAssText(parts.slice(textAt).join(','));
+   return Number.isFinite(start)&&Number.isFinite(end)&&end>start&&text?{start,end,text}:null;
+  };
+  const feed=(chunk,final=false)=>{
+   buffer+=chunk.replace(/\r\n?/g,'\n');
+   if(!mode){const head=buffer.replace(/^\uFEFF/,'').trimStart();if(head.length<12&&!final)return;mode=/^\[Script Info\]|^Dialogue:/m.test(head)?'ass':'text';}
+   if(mode==='ass'){
+    const lines=buffer.split('\n');buffer=final?'':lines.pop();
+    emit(lines.map(assLine).filter(Boolean));
+   }else{
+    const blocks=buffer.split(/\n{2,}/);buffer=final?'':blocks.pop();
+    const body=blocks.join('\n\n');
+    if(body.includes('-->'))emit(parsePlexVtt(plexSubtitleToVtt(body)||body));
+   }
+  };
+  return {feed,count:()=>seen.size};
+ }
+ async function streamPlexTranscodeSubtitles(url,{signal,onCues,firstByteMs=15000}){
+  const controller=new AbortController(),abort=()=>controller.abort();signal?.addEventListener('abort',abort,{once:true});
+  let timer=setTimeout(abort,firstByteMs);
+  try{
+   const response=await fetch(url,{headers:{Accept:'text/plain, text/vtt, application/x-subrip, */*'},signal:controller.signal,cache:'no-store'});
+   if(!response.ok||!response.body)throw new Error('HTTP '+response.status);
+   const reader=response.body.getReader(),decoder=new TextDecoder(),parser=createPlexCueStreamParser(onCues);
+   while(true){
+    const {done,value}=await reader.read();
+    if(done){parser.feed(decoder.decode(),true);break;}
+    /* Bytes are arriving: drop the first-byte timer; Plex can pause between chunks while it transcodes. */
+    clearTimeout(timer);timer=0;
+    parser.feed(decoder.decode(value,{stream:true}));
+   }
+   return parser.count();
+  }finally{clearTimeout(timer);signal?.removeEventListener('abort',abort);}
+ }
  async function loadPlexSidecarSubtitle(){
   const video=$('plexVideoPlayer');
   clearPlexSidecarSubtitle();
@@ -4674,14 +4723,36 @@ applyPreferences();
    const fileUrl=plexUrl(connection.server,track.key||('/library/streams/'+encodeURIComponent(track.id)),connection.token);fileUrl.searchParams.set('encoding','utf-8');fileUrl.searchParams.set('format','srt');
    for(let i=0;i<2&&!cues.length;i++){if(i)await sleep(2000);if(stale())return;const result=await tryUrl('file',fileUrl,12000);cues=result.cues;if(cues.length)source='file';else if(!result.retry)break;}
    /* 2. The running transcode. Plex only answers once this stream's session exists; a request that arrives first can start a second job and stall the video.
-      So wait until the stream has a frame, then ask with backoff. */
+      So wait until the stream has a frame. Then read Plex's response as a stream: cues appear as the transcoder reaches them. */
    if(!cues.length){
     if(video.readyState<2)await new Promise(resolve=>{let timer=0;const done=()=>{video.removeEventListener('loadeddata',done);clearTimeout(timer);resolve();};timer=setTimeout(done,20000);video.addEventListener('loadeddata',done);});
-    for(const wait of [0,3000,8000]){
+    const abort=new AbortController();plexSubtitleAbort=abort;
+    let shown=false,streaming=true;const seenAll=new Set();
+    const onCues=incoming=>{
+     if(stale())return;
+     const fresh=incoming.filter(cue=>{const key=cue.start+'|'+cue.text;if(seenAll.has(key))return false;seenAll.add(key);return true;});if(!fresh.length)return;
+     plexCues=plexCues.concat(fresh);if(fresh.some((cue,i)=>i&&cue.start<fresh[i-1].start)||(plexCues.length>fresh.length&&fresh[0].start<plexCues[plexCues.length-fresh.length-1].start))plexCues.sort((a,b)=>a.start-b.start);
+     plexCueExternal=false;plexCueKey='';
+     plexSubtitleStatus=plexTrackLabel(track,'Subtitles')+' · '+plexCues.length+' lines'+(streaming?' (more arriving as Plex transcodes)':'');
+     if(!shown){shown=true;applyPlexCueStyle();watchPlexCues(video);}
+     renderPlexCues();
+    };
+    /* Retry with backoff when Plex sends nothing; reconnect if the stream ends early while the episode is still far from its end. */
+    for(const wait of [0,3000,8000,15000]){
      if(wait)await sleep(wait);if(stale())return;
      const live=plexUrl(connection.server,'/video/:/transcode/universal/subtitles',connection.token);applyPlexStreamParams(live,plexLastStreamOffset);
-     cues=(await tryUrl('transcode',live,15000)).cues;if(cues.length){source='transcode';break;}
+     try{
+      streaming=true;
+      const count=await streamPlexTranscodeSubtitles(live,{signal:abort.signal,onCues});
+      attempts.push('transcode stream: '+count+' lines');
+      streaming=false;
+      if(stale())return;
+      const lastEnd=plexCues.length?plexCues[plexCues.length-1].end:0,duration=Number(video.duration)||0;
+      if(plexCues.length&&!(duration>0&&lastEnd<duration-120)){plexSubtitleStatus=plexTrackLabel(track,'Subtitles')+' · '+plexCues.length+' lines';break;}
+     }catch(error){streaming=false;if(stale())return;attempts.push('transcode stream: '+(error?.name==='AbortError'?'no data in 15 s':(error?.message||error)));}
     }
+    if(stale())return;
+    if(plexCues.length){console.info('Plex subtitle attempts:',attempts);if(!track.key)notePlexEmbeddedSidecar(true);return;}
    }
    console.info('Plex subtitle attempts:',attempts);
    if(stale())return;
