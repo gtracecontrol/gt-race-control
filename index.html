@@ -3522,7 +3522,7 @@ function partyFinishRejoin(){
  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;
  /* Let the player settle from the applied state before our own events count as user actions again. */
  setTimeout(()=>{partyRejoining=false;partyUpdateSyncReadout();},1500);
- partyFeedback('Playback restored. Both players are paused. Press Play when ready.');
+ partyFeedback('Playback restored. Verifying both players are aligned before playback resumes.');
 }
 function partyMaybeRejoin(){
  if(partyRejoinAttempted||partyChannel||!partyUser)return;
@@ -4257,10 +4257,14 @@ function partyHostReadout(local,others){
   if(member.user_id===partyUser.id)return;
   const position=partyGuestPositions[member.user_id];if(!position||now-position._rx>8000||!partySameTitle(local,position))return;
   const drift=partyHostNow(position)-(Number(local.time)||0);
-  if(!worst||Math.abs(drift)>Math.abs(worst.drift))worst={drift,name:member.name};
+  if(!worst||Math.abs(drift)>Math.abs(worst.drift))worst={drift,name:member.name,state:position.state};
  });
  if(!worst){partySetReadout('Host','Waiting for guests to report their position.');return;}
- if(Math.abs(worst.drift)<PARTY_IN_SYNC)partySetReadout('Host · all in sync','Everyone is within '+PARTY_IN_SYNC+'s of you.');
+ const samePlaybackState=(local.state===1)===(worst.state===1);
+ if(Math.abs(worst.drift)<PARTY_IN_SYNC&&samePlaybackState){
+  const paused=local.state!==1;
+  partySetReadout(paused?'Host · all in sync · paused':'Host · all in sync',paused?'Both players are paused at the same position. Press Play when ready.':'Everyone is within '+PARTY_IN_SYNC+'s of you.');
+ }else if(!samePlaybackState)partySetReadout('Host · syncing','Matching play/pause state with '+worst.name+'.');
  else partySetReadout('Host · '+worst.name+' '+partyFormatDrift(worst.drift),'Guests correct themselves automatically. Sync Now snaps everyone to you.');
 }
 let partySeekSample=null,partyLastSeekBroadcast=0;
