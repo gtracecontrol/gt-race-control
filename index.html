@@ -3449,6 +3449,8 @@ loadArchiveVideos();
 const PARTY_MAX_MEMBERS=4;
 const PARTY_CONFIG=window.GTWC_PARTY_CONFIG||{};
 let partyClient=null,partyUser=null,partyChannel=null,partyRoomCode='',partyIsHost=false,partyHostId='',partyApplyingRemote=false,partySyncTimer=null,partyLastSnapshot=null;
+// The host publishes one authoritative roster so every viewer uses the same member count and XP multiplier.
+let partySharedRoster=[];
 let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,partyUserIntentAt=0,partyFullscreenGraceUntil=0;
 ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{partyUserIntentAt=performance.now();},{capture:true,passive:true}));
 /* Sync engine state. Drift is always measured against the host. Small drift is closed by nudging the playback
@@ -3949,11 +3951,17 @@ function partyCode(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';
 function partyMembers(){
  if(!partyChannel)return [];
  const state=partyChannel.presenceState();
- return Object.values(state).flat().map(meta=>({user_id:meta.user_id,name:meta.name||'Guest',avatar:meta.avatar||'',companion:CINNAMOROLL_COLLECTION.find(item=>item.id===meta.companion)?.id||null,isHost:!!meta.isHost}));
+ const local=Object.values(state).flat().map(meta=>({user_id:meta.user_id,name:meta.name||'Guest',avatar:meta.avatar||'',companion:CINNAMOROLL_COLLECTION.find(item=>item.id===meta.companion)?.id||null,isHost:!!meta.isHost}));
+ // Guest-side presence can briefly be incomplete. Prefer the host's broadcast roster once received.
+ if(!partyIsHost&&partySharedRoster.length)return partySharedRoster;
+ return local;
 }
 function partyRenderMembers(){
  const members=partyMembers();
- if(partyIsHost&&partyChannel){members.filter(member=>partyKickedUserIds.has(member.user_id)).forEach(member=>partySend({type:'kick',targetUserId:member.user_id,targetName:member.name}));}
+ if(partyIsHost&&partyChannel){
+  members.filter(member=>partyKickedUserIds.has(member.user_id)).forEach(member=>partySend({type:'kick',targetUserId:member.user_id,targetName:member.name}));
+  partyChannel.send({type:'broadcast',event:'party',payload:{type:'roster',members:members.map(({user_id,name,avatar,companion,isHost})=>({user_id,name,avatar,companion,isHost})),hostId:partyUser.id,at:Date.now()}});
+ }
  const host=members.find(member=>member.isHost);
  if(host)partyHostId=host.user_id;
  if(members.length){partyEl('partyPillText').textContent='IN PARTY';partyEl('partyOpenButton').classList.add('active');document.getElementById('globalPartyPillText').textContent='IN PARTY';document.getElementById('globalPartyOpenButton').classList.add('active');}
@@ -4327,6 +4335,12 @@ function partyHandleMessage(payload){
   partyChannel.send({type:'broadcast',event:'party',payload:{...snapshot,type:'snapshot',to:payload.from,force:!!payload.force,actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
   return;
  }
+ if(payload.type==='roster'&&!partyIsHost&&Array.isArray(payload.members)&&payload.hostId&&payload.members.some(member=>member.user_id===payload.hostId&&member.isHost)){
+  partyHostId=payload.hostId;
+  partySharedRoster=payload.members.filter(member=>member&&typeof member.user_id==='string').slice(0,PARTY_MAX_MEMBERS);
+  partyRenderMembers();
+  return;
+ }
  if(payload.type==='kick'&&payload.hostId===partyHostId&&payload.targetUserId===partyUser?.id){partyFeedback('The host removed you from this Watch Party.');partyLeave(false);return;}
  if(payload.type==='video'&&payload.hostId===partyHostId&&!partyIsHost){
   /* Remember the host's selection, but do not load it or move tabs until an actual Play control arrives. */
@@ -4437,7 +4451,7 @@ async function partyStartRoom(code,isHost,{rejoin=false}={}){
  if(partyChannel)await partyLeave(false);
  if(isHost&&!rejoin)partyKickedUserIds.clear();
  partyRejoining=rejoin;
- partyRoomCode=code;partyIsHost=isHost;partyHostId=isHost?partyUser.id:'';
+ partyRoomCode=code;partyIsHost=isHost;partyHostId=isHost?partyUser.id:'';partySharedRoster=[];
  partyEl('partyEmoteToggle').disabled=false;partyEl('partyEmotePicker').hidden=true;
  partyEl('partyRoomCode').textContent=code;
  partyEl('partyRoom').hidden=false;partyEl('partyActions').hidden=true;
@@ -4513,7 +4527,7 @@ async function partyLeave(resetFeedback=true){
  /* removeChannel, not unsubscribe: supabase-js reuses a still-registered channel for the same topic, so
     rejoining the same room later would get the dead one back. */
  if(partyChannel){const channel=partyChannel;partyChannel=null;try{await channel.untrack();}catch(ignore){}try{await partyClient.removeChannel(channel);}catch(ignore){}}
- partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;
+ partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;partySharedRoster=[];
  partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;
  const syncTools=partyEl('partyRoom').querySelector('.player-border-sync');if(syncTools){syncTools.hidden=true;partyEl('partyRoom').insertBefore(syncTools,partyEl('partyHostNote'));}partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');
  partyEl('partyAvatars').innerHTML='';
