@@ -21,6 +21,34 @@ function parseDuration(value) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/youtube-live") {
+      if (request.method !== "GET") return json({ error: "Use GET to find the live broadcast." }, 405);
+      if (!env.YOUTUBE_API_KEY) return json({ error: "YouTube API is not configured. Add the YOUTUBE_API_KEY secret to the brycky Cloudflare Worker." }, 503);
+      try {
+        const params = new URLSearchParams({
+          part: "snippet",
+          channelId: "UC-yHapH6mW1ceZ_5PDUf1_g",
+          eventType: "live",
+          type: "video",
+          order: "date",
+          maxResults: "1",
+          key: env.YOUTUBE_API_KEY,
+        });
+        const response = await fetch("https://www.googleapis.com/youtube/v3/search?" + params);
+        const data = await response.json();
+        if (!response.ok) return json({ error: "YouTube could not check GTWorld's live broadcasts. Check the YouTube Data API key and quota." }, 502);
+        const live = (data.items || []).find(item => item.id?.videoId);
+        if (!live) return json({ videoId: null, title: null });
+        return new Response(JSON.stringify({
+          videoId: live.id.videoId,
+          title: live.snippet?.title || "GTWorld live broadcast",
+          channelTitle: live.snippet?.channelTitle || "GTWorld",
+        }), { headers: { ...JSON_HEADERS, "cache-control": "no-store" } });
+      } catch (error) {
+        return json({ error: "Unable to reach YouTube to find the GTWorld live broadcast." }, 502);
+      }
+    }
+
     if (url.pathname !== "/api/youtube-search") {
       return env.ASSETS.fetch(request);
     }
