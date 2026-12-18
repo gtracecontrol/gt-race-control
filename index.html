@@ -1708,7 +1708,7 @@ video::cue{font-size:55%!important;line-height:1.12!important}#plexVideoPlayer::
 .playback-settings-panel label.playback-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
 .playback-settings-panel input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:#e5332a;cursor:pointer}
 .playback-settings-panel input[type=number]{box-sizing:border-box;width:100%;padding:7px 9px;border:1px solid #3b424e;border-radius:4px;background:#1a1f28;color:#f5f6f8;font:inherit;font-size:12px}
-.plex-cue-overlay{position:absolute;left:5%;right:5%;bottom:9%;z-index:30;pointer-events:none;text-align:center;line-height:1.25;font-weight:600;white-space:pre-line;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 5px #000;transition:bottom .2s ease}
+.plex-cue-overlay{position:absolute;left:5%;right:5%;bottom:9%;z-index:30;pointer-events:none;text-align:center;line-height:1.25;font-weight:400;white-space:pre-line;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 5px #000;transition:bottom .2s ease}
 .plex-cue-overlay[data-position=top]{top:7%;bottom:auto}
 .plex-cue-overlay[hidden]{display:none}
 #video:has(.plex-scrub-preview:not(.plex-controls-hidden)) .plex-cue-overlay[data-position=bottom]{bottom:max(9%,84px)}
@@ -4800,7 +4800,8 @@ applyPreferences();
  /* Playback preferences, saved per browser under the same keys the settings panel reads. */
  function plexPref(key,fallback){try{return localStorage.getItem('brycky-playback-plex-'+key)??fallback;}catch(ignore){return fallback;}}
  function setPlexPref(key,value){try{localStorage.setItem('brycky-playback-plex-'+key,String(value));}catch(ignore){}}
- const plexCueSizes={tiny:.036,small:.045,normal:.055,large:.068,huge:.085};
+ /* Fractions of the video height, matched to Plex Web: Tiny is about 2.1% (23px on a 1080p player). */
+ const plexCueSizes={tiny:.021,small:.027,normal:.034,large:.043,huge:.055};
  const plexBurnSizes={tiny:50,small:65,normal:85,large:110,huge:140};
  const plexCueColors={white:'#ffffff',yellow:'#ffe14d',cyan:'#5ff3ff',green:'#7dff7a'};
  let plexSubtitleOffset=0,plexCueResize=null;
@@ -4812,7 +4813,7 @@ applyPreferences();
  function applyPlexCueStyle(){
   const video=$('plexVideoPlayer');if(!video)return;
   const color=plexCueColors[plexPref('subtitle-color','white')]||plexCueColors.white;
-  const size=Math.max(12,Math.round((video.clientHeight||360)*(plexCueSizes[plexPref('subtitle-size','normal')]||plexCueSizes.normal)));
+  const size=Math.max(11,Math.round((video.clientHeight||360)*(plexCueSizes[plexPref('subtitle-size','normal')]||plexCueSizes.normal)));
   let style=document.getElementById('bryckyPlexNativeCueStyle');
   if(!style){style=document.createElement('style');style.id='bryckyPlexNativeCueStyle';document.head.appendChild(style);}
   style.textContent='#plexVideoPlayer::cue{color:'+color+';font-size:'+size+'px;text-shadow:0 1px 3px #000,0 0 5px #000;background-color:rgba(0,0,0,.12)}';
@@ -4849,14 +4850,14 @@ applyPreferences();
   const overlay=plexCueOverlay();
   const position=plexPref('subtitle-position','bottom')==='top'?'top':'bottom';
   const color=plexCueColors[plexPref('subtitle-color','white')]||plexCueColors.white;
-  const size=Math.max(12,Math.round((video.clientHeight||360)*(plexCueSizes[plexPref('subtitle-size','normal')]||plexCueSizes.normal)));
+  const size=Math.max(11,Math.round((video.clientHeight||360)*(plexCueSizes[plexPref('subtitle-size','normal')]||plexCueSizes.normal)));
   overlay.dataset.position=position;
   overlay.style.color=color;
   overlay.style.fontSize=size+'px';
   overlay.style.fontFamily='Arial, Helvetica, sans-serif';
-  overlay.style.fontWeight='600';
+  overlay.style.fontWeight='400';
   overlay.style.lineHeight='1.28';
-  overlay.style.webkitTextStroke='0.45px rgba(0,0,0,.9)';
+  overlay.style.webkitTextStroke='0';
   overlay.style.textShadow='0 1px 1px #000, 1px 0 1px #000, -1px 0 1px #000, 0 -1px 1px #000, 0 2px 4px rgba(0,0,0,.95)';
   const time=video.currentTime+(plexCueExternal?plexCueBase:0)-plexSubtitleOffset;
   const active=plexCues.filter(c=>time>=c.start&&time<c.end);
