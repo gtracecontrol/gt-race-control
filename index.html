@@ -2742,7 +2742,7 @@ function loadYouTubeVideo(value,{broadcast=true}={}){
  setPlayerStatus('Loading YouTube video...');
  /* Only a race video loaded on the GT tab drives the GT event and driver directory. */
  if(currentAppTab()==='gt')setActiveEntryListForVideo(videoId).then(()=>identifyEventFromVideo(videoId));
- if(broadcast&&partyChannel&&partyIsHost)partySend({type:'video',videoId,hostId:partyUser.id});
+ if(broadcast&&partyChannel&&partyIsHost)partySend({type:'video',source:currentAppTab()==='gt'?'gt':'youtube',videoId,hostId:partyUser.id});
  document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});
  return true;
 }
@@ -4174,7 +4174,7 @@ function partyCurrentSnapshot(){
  let time=0,state=0;
  let rate=1;
  if(ytPlayer){try{time=partyYouTubeNow();state=ytPlayer.getPlayerState();rate=partyNudge.target==='youtube'?1:(Number(ytPlayer.getPlaybackRate?.())||1);}catch(ignore){}}
- return {type:'snapshot',source:'youtube',videoId:videoId||'',time,state,rate};
+ return {type:'snapshot',source:currentAppTab()==='gt'?'gt':'youtube',videoId:videoId||'',time,state,rate};
 }
 /* Where the sender's playhead is now: a playing snapshot keeps moving while we load or buffer. Uses the local
    receive time, so clock differences between computers don't matter. */
@@ -4206,6 +4206,10 @@ function partySeekThreshold(payload){
 }
 function partyApplyPlayback(payload){
  if(!partyChannel||!payload)return;partyLastSnapshot=payload;
+ /* Apply source routing to snapshots too, not just new-video announcements. This covers guests
+    rejoining a room or switching tabs while the host is already watching another source. */
+ if(payload.source==='plex')ensureAppTab('plex');
+ else if(payload.videoId)ensureAppTab(payload.source==='gt'?'gt':'youtube');
  const threshold=partySeekThreshold(payload);
  if(payload.source==='plex'){
   if(!payload.plexKey)return;
@@ -4240,6 +4244,9 @@ function partyApplyPlayback(payload){
   return;
  }
  if(!payload.videoId)return;
+ /* The same YouTube iframe API powers GT replays and the YouTube tab, but they are separate sources.
+    Switch the guest to the sender's section before loading so the video is restored into the correct tab slot. */
+ ensureAppTab(payload.source==='gt'?'gt':'youtube');
  if(payload.videoId!==pendingVideoId||!ytPlayer||!playerReady){
   /* Load first, then line up time and play/pause once the player reports in (onYouTubeStateChange). */
   partyPendingYtSync=payload;partyHoldRemote(10000);
@@ -4281,6 +4288,8 @@ function partyHandleMessage(payload){
  if(payload.type==='kick'&&payload.hostId===partyHostId&&payload.targetUserId===partyUser?.id){partyFeedback('The host removed you from this Watch Party.');partyLeave(false);return;}
  if(payload.type==='video'&&payload.hostId===partyHostId&&!partyIsHost){
   partyLastSnapshot=payload.source==='plex'?{...payload}:{...payload,state:0,time:0};
+  if(payload.source==='plex')ensureAppTab('plex');
+  else ensureAppTab(payload.source==='gt'?'gt':'youtube');
   partyApplyPlayback(partyLastSnapshot);return;
  }
  if(payload.type==='position'&&payload.actorId&&payload.actorId!==partyUser?.id){
@@ -6325,7 +6334,7 @@ applyPreferences();
   }
   headerStatus.hidden=isYoutube||isPlex;
   broadcast.classList.toggle('youtube-mode',isYoutube);
-  const sourceChip=broadcast.querySelector('.broadcast-heading>.chip');if(sourceChip)sourceChip.textContent=isPlex?'PLEX':'YOUTUBE';
+  const sourceChip=broadcast.querySelector('.broadcast-heading>.chip');if(sourceChip)sourceChip.textContent=isPlex?'PLEX':isYoutube?'YOUTUBE':'GT';
   swapPlayerSlot(previousTab,tab);
   document.body.classList.toggle('plex-mode',isPlex);
   document.title=isYoutube?'YouTube | Brycky Secret Club':isPlex?'Plex | Brycky Secret Club':'GT Race Control | Brycky Secret Club';
