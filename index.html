@@ -1625,6 +1625,39 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
 /* Plex Home always uses portrait poster artwork, never episode frame grabs. */
 .plex-home-card.plex-home-episode img{aspect-ratio:2/2.85!important;object-fit:cover!important}
 .plex-home-card.plex-home-episode{flex-basis:112px!important}
+
+/* Plex sign-in state and account actions */
+.plex-connection-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.plex-connection-actions button{padding:7px 10px;font-size:9px;font-weight:900;letter-spacing:.08em}
+.plex-connection-actions button[hidden]{display:none!important}
+.plex-connect-form[aria-hidden="true"]{display:none!important}
+/* Video-only fullscreen: the player surface fills the display, with a movable party island above it. */
+#video{position:relative}
+.video-fullscreen-trigger{position:absolute;right:8px;bottom:8px;z-index:25;padding:6px 9px;border:1px solid #606775;background:#10141cdd;color:#fff;font-size:9px;font-weight:900;letter-spacing:.07em;opacity:.72}
+.video-fullscreen-trigger:hover{opacity:1;border-color:var(--gt-red)}
+#video:fullscreen,#video:-webkit-full-screen{width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;background:#000;display:flex;align-items:center;justify-content:center}
+#video:fullscreen #videoPlayerHost,#video:-webkit-full-screen #videoPlayerHost{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#video:fullscreen #videoPlayerHost>*,#video:-webkit-full-screen #videoPlayerHost>*{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}
+#video:fullscreen video,#video:-webkit-full-screen video{width:100%!important;height:100%!important;object-fit:contain;background:#000}
+#video:fullscreen iframe,#video:-webkit-full-screen iframe{width:100%!important;height:100%!important;border:0}
+#video:fullscreen .video-fullscreen-trigger,#video:-webkit-full-screen .video-fullscreen-trigger{display:none}
+.fullscreen-party-island{position:absolute;z-index:40;top:18px;right:18px;display:flex;align-items:center;gap:8px;max-width:min(94vw,520px);padding:8px 10px;border:1px solid #565d6a;border-radius:16px;background:rgba(12,15,21,.88);backdrop-filter:blur(16px);box-shadow:0 8px 34px #0009;color:#f5f6f8;font-size:10px;user-select:none}
+.fullscreen-party-island[hidden]{display:none!important}
+#video:fullscreen .fullscreen-party-island,#video:-webkit-full-screen .fullscreen-party-island{display:flex}
+.fullscreen-island-drag{display:flex;align-items:center;gap:6px;cursor:grab;touch-action:none}
+.fullscreen-island-drag:active{cursor:grabbing}
+.fullscreen-island-grip{font-size:17px;color:#9da5b3}
+.fullscreen-island-avatars{display:flex;align-items:center;padding-left:3px}
+.fullscreen-island-avatars .party-avatar{width:27px;height:27px;margin-left:-4px;border:2px solid #11151c}
+.fullscreen-party-island button{border:1px solid #4b515e;border-radius:9px;background:#202631;color:#fff;padding:7px 9px;font-size:9px;font-weight:900;white-space:nowrap}
+.fullscreen-party-island button:hover{border-color:var(--gt-red)}
+.fullscreen-island-xp{color:#8cf0a2;font-weight:900;font-size:9px;white-space:nowrap}
+.fullscreen-island-bonus{color:#f3cf83;font-weight:900;font-size:9px;white-space:nowrap}
+.fullscreen-island-react-wrap{position:relative}
+.fullscreen-island-picker{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;gap:4px;padding:6px;border:1px solid #4b515e;border-radius:10px;background:#10141c}
+.fullscreen-island-picker[hidden]{display:none!important}
+.fullscreen-island-picker button{padding:5px 6px;font-size:17px}
+@media(max-width:600px){.fullscreen-party-island{top:8px;right:8px;gap:5px;padding:6px 7px}.fullscreen-island-avatars .party-avatar{width:23px;height:23px}.fullscreen-party-island button{padding:6px 7px}.fullscreen-island-xp,.fullscreen-island-bonus{font-size:8px}}
 </style></head>
 <body>
 <header>
@@ -1742,11 +1775,9 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
     <a class="plex-launch" href="https://app.plex.tv/desktop" target="_blank" rel="noopener noreferrer">OPEN PLEX WEB ↗</a>
    </div>
    <section class="plex-connect panel" aria-label="Connect Plex server">
-    <div class="head"><strong>SERVER CONNECTION</strong><span class="chip" id="plexConnectionState">NOT CONNECTED</span></div>
-    <form id="plexConnectForm" class="plex-connect-form">
-     <button type="button" id="plexSignInButton">SIGN IN WITH PLEX</button>
-    </form>
-    <div class="plex-status" id="plexStatus" role="status">Connect your Plex Media Server to load your libraries.</div>
+    <div class="head"><strong>SERVER CONNECTION</strong><div class="plex-connection-actions"><span class="chip" id="plexConnectionState">NOT CONNECTED</span><button type="button" id="plexSignInButton">SIGN IN WITH PLEX</button><button type="button" id="plexSignOutButton" hidden>SIGN OUT</button></div></div>
+    <form id="plexConnectForm" class="plex-connect-form" aria-hidden="true"></form>
+    <div class="plex-status" id="plexStatus" role="status">Sign in to Plex to load your libraries.</div>
    </section>
    <section class="plex-home-area" id="plexHomeArea" hidden aria-label="Plex Home"><div class="plex-home-heading"><strong>HOME</strong><span>CONTINUE WATCHING AND RECENTLY ADDED</span></div><div id="plexHomeRows" class="plex-home-rows"></div></section>
    <section class="plex-library-area" id="plexLibraryArea" hidden>
@@ -1767,7 +1798,7 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
    <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div>
    <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="fullscreenDashboard" title="Enter dashboard fullscreen">FULLSCREEN</button></div>
   </div></div>
-  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
+  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div><div class="fullscreen-party-island" id="fullscreenPartyIsland" hidden><div class="fullscreen-island-drag" id="fullscreenIslandDrag" title="Drag to move"><span class="fullscreen-island-grip">⠿</span><div class="fullscreen-island-avatars" id="fullscreenIslandAvatars"></div></div><button type="button" id="fullscreenIslandParty" title="Open Watch Party">PARTY</button><span class="fullscreen-island-xp" id="fullscreenIslandXp" hidden>EARNING XP</span><span class="fullscreen-island-bonus" id="fullscreenIslandBonus" hidden></span><div class="fullscreen-island-react-wrap"><button type="button" id="fullscreenIslandReact">☺</button><div class="fullscreen-island-picker" id="fullscreenIslandPicker" hidden><button type="button" data-island-emote="🎉">🎉</button><button type="button" data-island-emote="❤️">❤️</button><button type="button" data-island-emote="😂">😂</button><button type="button" data-island-emote="🔥">🔥</button><button type="button" data-island-emote="🏎️">🏎️</button></div></div></div><button type="button" class="video-fullscreen-trigger" id="videoOnlyFullscreen" title="Fullscreen video only">⛶ VIDEO</button></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
 <aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
@@ -2428,6 +2459,38 @@ fullscreenButton.addEventListener('click',async()=>{
  }catch(error){setPlayerStatus('Unable to enter fullscreen. Check browser fullscreen permissions.');}
 });
 document.addEventListener('fullscreenchange',syncFullscreenButton);
+/* Video-only fullscreen and floating Watch Party island. */
+(function initVideoFullscreenIsland(){
+ const videoSurface=document.getElementById('video'),trigger=document.getElementById('videoOnlyFullscreen'),island=document.getElementById('fullscreenPartyIsland');
+ if(!videoSurface||!trigger||!island)return;
+ const partyButton=document.getElementById('fullscreenIslandParty'),reactButton=document.getElementById('fullscreenIslandReact'),picker=document.getElementById('fullscreenIslandPicker');
+ const avatars=document.getElementById('fullscreenIslandAvatars'),xp=document.getElementById('fullscreenIslandXp'),bonus=document.getElementById('fullscreenIslandBonus');
+ trigger.addEventListener('click',async()=>{try{if(document.fullscreenElement===videoSurface)await document.exitFullscreen();else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();}catch(error){setPlayerStatus('Video-only fullscreen is not supported by this browser.');}});
+ function sync(){
+  const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;
+  island.hidden=!active;trigger.hidden=active;
+  if(active){renderAvatars();syncStatus();}
+ }
+ document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
+ function renderAvatars(){const source=document.getElementById('partyAvatars');avatars.replaceChildren();if(source)source.querySelectorAll('.party-avatar').forEach(node=>avatars.appendChild(node.cloneNode(true)));}
+ function syncStatus(){
+  const earning=!document.getElementById('xpEarningIndicator')?.hidden;
+  xp.hidden=!earning;
+  const source=document.getElementById('xpPartyBonusIndicator');
+  bonus.hidden=!source||source.hidden;bonus.textContent=source?.textContent||'';
+  partyButton.textContent=document.getElementById('partyPillText')?.textContent||'PARTY';
+  reactButton.disabled=document.getElementById('partyEmoteToggle')?.disabled!==false;
+ }
+ partyButton.addEventListener('click',()=>document.getElementById('partyOpenButton')?.click());
+ reactButton.addEventListener('click',()=>{picker.hidden=!picker.hidden;});
+ picker.querySelectorAll('[data-island-emote]').forEach(button=>button.addEventListener('click',()=>{const original=document.querySelector('#partyEmotePicker [data-emote="'+button.dataset.islandEmote+'"]');if(original&&!original.disabled)original.click();picker.hidden=true;}));
+ const drag=document.getElementById('fullscreenIslandDrag');let dragging=false,startX=0,startY=0,left=0,top=0;
+ drag.addEventListener('pointerdown',event=>{if(event.target.closest('button'))return;dragging=true;const rect=island.getBoundingClientRect();startX=event.clientX;startY=event.clientY;left=rect.left;top=rect.top;island.style.right='auto';island.style.bottom='auto';drag.setPointerCapture(event.pointerId);event.preventDefault();});
+ drag.addEventListener('pointermove',event=>{if(!dragging)return;const x=Math.max(0,Math.min(innerWidth-island.offsetWidth,left+event.clientX-startX));const y=Math.max(0,Math.min(innerHeight-island.offsetHeight,top+event.clientY-startY));island.style.left=x+'px';island.style.top=y+'px';});
+ const stop=()=>{dragging=false;};drag.addEventListener('pointerup',stop);drag.addEventListener('pointercancel',stop);
+ window.setInterval(()=>{if(!island.hidden){renderAvatars();syncStatus();}},1000);
+})();
+
 const centerViewButton=document.getElementById('centerViewButton');
 centerViewButton.addEventListener('click',()=>{
  document.getElementById('broadcastLayout').scrollIntoView({behavior:'smooth',block:'start'});
@@ -3276,12 +3339,16 @@ applyPreferences();
   if(!winner)throw new Error('Found '+(device?.name?'"'+device.name+'"':'your Plex server')+' but could not reach it from this browser ('+(lastError?.message||'no response')+'). Check that the server is on and Remote Access is enabled in Plex settings.');
   connection={server:winner.candidate.uri,token:winner.candidate.token};
   const plexAccount=await fetchPlexAccount(token);
+  const accountName=plexAccountName(plexAccount);
+  $('plexConnectionState').textContent='CONNECTED · '+accountName;
+  $('plexConnectionState').style.color='#00ff65';$('plexConnectionState').style.borderColor='rgba(0,255,85,.85)';$('plexConnectionState').style.background='rgba(0,255,70,.2)';$('plexConnectionState').style.borderLeftColor='#00ff55';$('plexConnectionState').style.boxShadow='0 0 12px rgba(0,255,70,.28),inset 0 0 10px rgba(0,255,70,.1)';
+  $('plexSignInButton').hidden=true;$('plexSignOutButton').hidden=false;
   const c=container(winner.data);
   serverIdentity={machineIdentifier:c.machineIdentifier||c.machineidentifier||device?.clientIdentifier||null};
   const sections=await plexRequest('/library/sections');
   libraries=rows(sections).filter(item=>item.key);
   if(!libraries.length)throw new Error('Connected to Plex, but no accessible libraries were found for this account.');
-  saveConnection(token,hint,plexAccountName(plexAccount));$('plexConnectionState').textContent='CONNECTED · '+plexAccountName(plexAccount);$('plexConnectionState').style.color='#00ff65';$('plexConnectionState').style.borderColor='rgba(0,255,85,.85)';$('plexConnectionState').style.background='rgba(0,255,70,.2)';$('plexConnectionState').style.borderLeftColor='#00ff55';$('plexConnectionState').style.boxShadow='0 0 12px rgba(0,255,70,.28),inset 0 0 10px rgba(0,255,70,.1)';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Signed in to Plex as '+plexAccountName(plexAccount)+'. Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.',false,true);
+  saveConnection(token,hint,accountName);$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Signed in to Plex as '+accountName+'. Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.',false,true);
   await loadPlexHome();
   await loadSection(libraries[0]);
  }
@@ -3312,9 +3379,17 @@ applyPreferences();
  }
  form.addEventListener('submit',event=>event.preventDefault());
  $('plexSignInButton').addEventListener('click',signInWithPlex);
+ $('plexSignOutButton').addEventListener('click',()=>{
+  signInRun++;try{localStorage.removeItem(storageKey);}catch(ignore){}
+  connection=null;libraries=[];activeSection=null;serverIdentity=null;allItems=[];browseStack=[];
+  $('plexConnectionState').textContent='NOT CONNECTED';$('plexConnectionState').removeAttribute('style');
+  $('plexSignInButton').hidden=false;$('plexSignInButton').disabled=false;$('plexSignOutButton').hidden=true;
+  $('plexHomeArea').hidden=true;$('plexLibraryArea').hidden=true;$('plexLibraryTabs').replaceChildren();$('plexMediaGrid').replaceChildren();
+  setStatus('Signed out of Plex. Sign in again to access your libraries.');
+ });
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
-  if(saved?.token){$('plexConnectionState').textContent=saved.accountName?'RECONNECTING · '+saved.accountName:'RECONNECTING';connect(saved.token,saved.hint||'').catch(error=>{$('plexConnectionState').textContent='RECONNECT NEEDED';setStatus(error.message,true);});}
+  if(saved?.token){$('plexConnectionState').textContent=saved.accountName?'RECONNECTING · '+saved.accountName:'RECONNECTING';$('plexSignInButton').hidden=true;connect(saved.token,saved.hint||'').catch(error=>{$('plexConnectionState').textContent='RECONNECT NEEDED';$('plexSignInButton').hidden=false;$('plexSignOutButton').hidden=true;setStatus(error.message,true);});}
  }catch(ignore){}
 })();
 
