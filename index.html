@@ -4267,13 +4267,28 @@ applyPreferences();
   try{const json=JSON.parse(raw);const users=json.users||json.User||json.MediaContainer?.User||json.MediaContainer?.Users||[];return Array.isArray(users)?users:users?[users]:[];}catch(ignore){}
   const xml=new DOMParser().parseFromString(raw,'application/xml');return [...xml.querySelectorAll('User')].map(node=>{const user={};for(const attr of node.attributes)user[attr.name]=attr.value;return user;});
  }
- async function renderPlexProfiles(ownerToken,activeName){
-  const wrap=$('plexProfileWrap'),select=$('plexProfileSelect');select.replaceChildren(new Option('CURRENT PROFILE',''));
-  try{const users=await fetchPlexHomeUsers(ownerToken);users.forEach(user=>{const id=String(user.id||user.uuid||'');if(!id)return;const option=new Option(user.title||user.username||user.name||'Plex profile',id);option.dataset.protected=String(user.protected||user.hasPin||'0');select.add(option);});const active=[...select.options].find(option=>option.text.toLowerCase()===String(activeName||'').toLowerCase());if(active)select.value=active.value;wrap.hidden=select.options.length<3;}catch(error){wrap.hidden=true;console.warn('Plex Home profiles unavailable:',error);}
+ let pendingProfile=null,lastProfileValue='';
+ // Builds the profile menu and selects the active profile by id, then uuid, then name, so it shows the profile's name instead of CURRENT PROFILE.
+ function renderProfileOptions(profiles,active){
+  const wrap=$('plexProfileWrap'),select=$('plexProfileSelect');
+  const ids=[active?.id,active?.accountId].filter(Boolean).map(String),name=String(active?.name||'').toLowerCase();
+  const match=profiles.find(p=>ids.includes(String(p.id)))||(active?.uuid&&profiles.find(p=>p.uuid&&p.uuid===active.uuid))||(name&&profiles.find(p=>p.name.toLowerCase()===name))||null;
+  const options=match?[]:[new Option(active?.name||'CURRENT PROFILE','')];
+  profiles.forEach(p=>{const option=new Option(p.name,p.id);option.dataset.protected=p.protected;options.push(option);});
+  select.replaceChildren(...options);select.value=lastProfileValue=match?String(match.id):'';
+  wrap.hidden=profiles.length<2;
+ }
+ async function renderPlexProfiles(ownerToken,active){
+  try{
+   const users=await fetchPlexHomeUsers(ownerToken);
+   const profiles=users.map(user=>({id:String(user.id||user.uuid||''),uuid:String(user.uuid||''),name:user.title||user.username||user.name||'Plex profile',protected:String(user.protected||user.hasPin||'0')})).filter(p=>p.id);
+   renderProfileOptions(profiles,active);
+   const current=readSaved();if(current.token){current.profiles=profiles;try{localStorage.setItem(storageKey,JSON.stringify(current));}catch(ignore){}}
+  }catch(error){if(!readSaved().profiles?.length)$('plexProfileWrap').hidden=true;console.warn('Plex Home profiles unavailable:',error);}
  }
  async function switchPlexProfile(userId){
-  if(!userId||!plexOwnerToken)return;const select=$('plexProfileSelect'),option=select.selectedOptions[0],protectedProfile=['1','true'].includes(option?.dataset.protected);const pin=protectedProfile?window.prompt('Enter the PIN for '+option.text+'.'):'';if(protectedProfile&&pin===null){select.value='';return;}
-  select.disabled=true;setStatus('Switching to '+option.text+'…');try{const url=new URL('https://plex.tv/api/home/users/'+encodeURIComponent(userId)+'/switch');if(pin)url.searchParams.set('pin',pin);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));const response=await fetchWithTimeout(url,{method:'POST',headers:{'X-Plex-Token':plexOwnerToken}},10000);const raw=await response.text();if(!response.ok)throw new Error('Plex could not switch profiles (HTTP '+response.status+').');let token='';try{const json=JSON.parse(raw);token=json.authToken||json.authenticationToken||'';}catch(ignore){const xml=new DOMParser().parseFromString(raw,'application/xml');const node=xml.querySelector('user,User')||xml.documentElement;token=node.getAttribute('authenticationToken')||node.getAttribute('authToken')||node.getAttribute('token')||'';}if(!token)throw new Error('Plex did not return a profile token. Check the PIN and try again.');const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');await connect(token,saved.hint||'',plexOwnerToken);setStatus('Using Plex profile '+option.text+'.',false,true);}catch(error){setStatus(error.message,true);select.value='';}finally{select.disabled=false;}
+  if(!userId||!plexOwnerToken)return;const select=$('plexProfileSelect'),option=select.selectedOptions[0],protectedProfile=['1','true'].includes(option?.dataset.protected);const pin=protectedProfile?window.prompt('Enter the PIN for '+option.text+'.'):'';if(protectedProfile&&pin===null){select.value=lastProfileValue;return;}
+  select.disabled=true;setStatus('Switching to '+option.text+'…');try{const url=new URL('https://plex.tv/api/home/users/'+encodeURIComponent(userId)+'/switch');if(pin)url.searchParams.set('pin',pin);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));const response=await fetchWithTimeout(url,{method:'POST',headers:{'X-Plex-Token':plexOwnerToken}},10000);const raw=await response.text();if(!response.ok)throw new Error('Plex could not switch profiles (HTTP '+response.status+').');let token='';try{const json=JSON.parse(raw);token=json.authToken||json.authenticationToken||'';}catch(ignore){const xml=new DOMParser().parseFromString(raw,'application/xml');const node=xml.querySelector('user,User')||xml.documentElement;token=node.getAttribute('authenticationToken')||node.getAttribute('authToken')||node.getAttribute('token')||'';}if(!token)throw new Error('Plex did not return a profile token. Check the PIN and try again.');const saved=readSaved();pendingProfile={id:String(userId),name:option.text};await connect(token,saved.hint||'',plexOwnerToken);setStatus('Using Plex profile '+option.text+'.',false,true);}catch(error){pendingProfile=null;setStatus(error.message,true);select.value=lastProfileValue;}finally{select.disabled=false;}
  }
  $('plexProfileSelect').addEventListener('change',event=>switchPlexProfile(event.target.value));
  // Resolves with the first candidate that answers, instead of waiting on candidates in rank order (a dead LAN address used to stall a working remote one for the full timeout).
@@ -4308,6 +4323,7 @@ applyPreferences();
   if(hint&&!/^https?:\/\//i.test(hint))throw new Error('Enter a full server address starting with https://, or leave it blank.');
   const saved=readSaved();
   const cached=saved.serverFor===token&&saved.server&&saved.serverToken&&(!hint||hostOf(hint)===hostOf(saved.server))?{uri:saved.server,token:saved.serverToken}:null;
+  if(saved.token===token&&saved.profiles?.length)renderProfileOptions(saved.profiles,{id:saved.profileId,name:saved.profileName});
   setStatus(cached?'Reconnecting to '+(saved.serverName||'your Plex server')+'…':'Looking for your Plex server…');
   // The account name only labels the UI, so look it up alongside the server instead of after it.
   const accountPromise=fetchPlexAccount(token);
@@ -4336,9 +4352,10 @@ applyPreferences();
   // Home rows, profiles and the first library are independent, so load them together.
   const loads=Promise.all([loadPlexHome(),loadSection(libraries[0]),accountPromise.then(account=>{
    const accountName=account?plexAccountName(account):(saved.serverFor===token&&saved.accountName)||'Plex account';
-   saveConnection(token,hint,accountName,plexOwnerToken,{server:connection.server,serverToken:connection.token,serverFor:token,serverName,machineIdentifier:serverIdentity.machineIdentifier});
-   setStatus('Signed in to Plex as '+accountName+'. Connected to '+serverName+'.',false,true);
-   return renderPlexProfiles(plexOwnerToken,accountName);
+   const sameSignIn=saved.token===token,profile=pendingProfile||(sameSignIn&&saved.profileId?{id:saved.profileId,name:saved.profileName}:null);pendingProfile=null;
+   saveConnection(token,hint,accountName,plexOwnerToken,{server:connection.server,serverToken:connection.token,serverFor:token,serverName,machineIdentifier:serverIdentity.machineIdentifier,profileId:profile?.id||'',profileName:profile?.name||'',profiles:saved.profiles||[]});
+   setStatus('Signed in to Plex as '+(profile?.name||accountName)+'. Connected to '+serverName+'.',false,true);
+   return renderPlexProfiles(plexOwnerToken,{id:profile?.id,accountId:account?.id,uuid:account?.uuid,name:profile?.name||account?.title||accountName});
   })]);
   // Fill in the server name and id from plex.tv for next time if the saved address answered first.
   if(cached&&!device)discovery.then(found=>{if(found.device&&connection?.server===winner.candidate.uri){const current=readSaved();if(current.serverFor===token){current.serverName=found.device.name||current.serverName;current.machineIdentifier=found.device.clientIdentifier||current.machineIdentifier;serverIdentity={machineIdentifier:current.machineIdentifier};try{localStorage.setItem(storageKey,JSON.stringify(current));}catch(ignore){}}}}).catch(()=>{});
