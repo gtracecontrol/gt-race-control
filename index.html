@@ -4006,7 +4006,10 @@ applyPreferences();
    const availableSubtitles=initialStreams.filter(track=>String(track.streamType)==='3');
    /* Subtitles start on only when they are external files (cheap). Embedded ones are burned into the video, so they are opt-in from the player settings. */
    const externalSubtitles=availableSubtitles.filter(track=>track.key);
-   const defaultSubtitle=externalSubtitles.find(track=>track.selected||track.default)||externalSubtitles.find(track=>/^en(?:-|$)/i.test(track.languageCode||track.language||''))||null;
+   /* If Plex has to re-encode the video anyway (not H.264, above 1080p, or above the bitrate cap), burning subtitles in costs almost nothing, so use the normal default. */
+   const media=full.Media?.[0]||{},quality=plexQualityPresets[plexSelectedQuality]||plexQualityPresets.auto;
+   const videoPassesThrough=String(media.videoCodec||'').toLowerCase()==='h264'&&(Number(media.height)||0)<=(parseInt(String(quality.resolution).split('x')[1],10)||1080)&&(Number(media.bitrate)||0)<=quality.bitrate;
+   const defaultSubtitle=externalSubtitles.find(track=>track.selected||track.default)||externalSubtitles.find(track=>/^en(?:-|$)/i.test(track.languageCode||track.language||''))||(videoPassesThrough?null:(availableSubtitles.find(track=>track.selected||track.default)||availableSubtitles.find(track=>/^en(?:-|$)/i.test(track.languageCode||track.language||''))||null));
    plexSelectedSubtitleId=defaultSubtitle?.id??null;
    const shareKey=itemKey(full)||key;
    window.bryckyPlexState={key:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video')};
