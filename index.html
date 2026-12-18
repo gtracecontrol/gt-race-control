@@ -2364,6 +2364,10 @@ header .header-account #partySignInButton{
 @media(max-width:480px){
   .header-account .xp-account-badge{margin-left:-7px!important}
 }
+
+/* Slightly lower Plex subtitles without touching cue timestamps or synchronization. */
+#video .plex-cue-overlay[data-position=bottom]{bottom:6%}
+#video:has(.plex-scrub-preview:not(.plex-controls-hidden)) .plex-cue-overlay[data-position=bottom]{bottom:max(6%,84px)}
 </style>
 </head>
 <body class="player-empty">
