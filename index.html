@@ -1593,6 +1593,15 @@ body.plex-mode #driverSidebar{display:none!important}
  .plex-media-copy{padding:7px}
 }
 
+/* Dense Plex library and larger cinema player */
+#headerStatus{display:none!important}
+.plex-content{max-width:1780px!important;margin:6px auto 20px!important}
+body.plex-mode .broadcast-layout{margin:4px 0 10px;gap:0}
+body.plex-mode .broadcast-panel{width:100%}
+body.plex-mode .broadcast-screen .video{aspect-ratio:16/9;min-height:0}
+.plex-browser{gap:8px}.plex-browser-head{padding:4px 0;gap:10px}.plex-browser-head .plex-title{font-size:clamp(21px,2.5vw,29px);margin:2px 0}
+.plex-library-toolbar{padding:7px 10px;gap:7px}.plex-media-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:7px 0}.plex-media-card{max-width:none}.plex-media-copy{padding:5px 6px;gap:2px}.plex-media-copy strong{font-size:10px;line-height:1.22}.plex-media-copy small{font-size:8px}
+@media(max-width:1200px){.plex-media-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:900px){.plex-media-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:680px){.plex-media-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plex-content{padding:0 8px!important}}@media(max-width:440px){.plex-media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head>
 <body>
 <header>
@@ -1731,7 +1740,7 @@ body.plex-mode #driverSidebar{display:none!important}
    <button type="button" class="party-pill" id="partyOpenButton"><i></i><span id="partyPillText">WATCH PARTY</span></button>
    <span class="xp-earning-indicator" id="xpEarningIndicator" role="status" aria-live="polite" hidden><i></i> EARNING XP</span><span class="xp-party-bonus-indicator" id="xpPartyBonusIndicator" role="status" aria-live="polite" title="Extra XP earned while watching together" hidden><i></i> WATCH PARTY BONUS · 1.5X</span>
    <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
-   <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div><button type="button" class="plex-watch-together-button" id="plexWatchTogetherButton" hidden>WATCH TOGETHER IN PLEX ↗</button>
+   <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div><button type="button" class="plex-watch-together-button" id="plexWatchTogetherButton" hidden>SHARE TO WATCH PARTY</button>
    <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="fullscreenDashboard" title="Enter dashboard fullscreen">FULLSCREEN</button></div>
   </div></div>
   <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
@@ -2471,7 +2480,7 @@ function renderWatchXp(){
 async function awardWatchXpMinute(){
  if(xpAwardBusy||!partyClient||!partyUser||Date.now()-xpLastAwardAttempt<5000)return;
  xpAwardBusy=true;xpLastAwardAttempt=Date.now();
- try{let videoTitle='YouTube video';try{videoTitle=ytPlayer?.getVideoData?.()?.title||videoTitle;}catch(ignore){}
+ try{let videoTitle=window.bryckyPlexState?.title||'YouTube video';try{videoTitle=ytPlayer?.getVideoData?.()?.title||videoTitle;}catch(ignore){}
   const roomMembers=partyChannel?partyMembers().length:0;
   const multiplier=roomMembers>0?1.5+(0.5*roomMembers):1;
   const {data,error}=await partyClient.rpc('gtwc_award_watch_minute',{p_video_title:videoTitle,p_multiplier:multiplier});if(error)throw error;
@@ -2482,10 +2491,10 @@ async function awardWatchXpMinute(){
 function watchXpTick(){
  const now=Date.now(),delta=Math.min(1500,Math.max(0,now-xpLastTick));xpLastTick=now;
  const indicator=partyEl('xpEarningIndicator');
- let earning=false;
- if(partyUser&&partyClient&&playerReady&&ytPlayer&&pendingVideoId!=='gtworld-live'){
-  try{earning=ytPlayer.getPlayerState()===1;}catch(ignore){}
- }
+ let earning=false;const plexVideo=document.getElementById('plexVideoPlayer');
+ if(partyUser&&partyClient&&plexVideo)earning=!plexVideo.paused&&!plexVideo.ended;
+ else if(partyUser&&partyClient&&playerReady&&ytPlayer&&pendingVideoId!=='gtworld-live'){try{earning=ytPlayer.getPlayerState()===1;}catch(ignore){}}
+
  if(indicator)indicator.hidden=!earning;
  const partyIndicator=partyEl('xpPartyBonusIndicator');
  const activeMembers=partyChannel?partyMembers().length:0;
@@ -2787,28 +2796,28 @@ function partySendEmote(emoji){
  partyChannel.send({type:'broadcast',event:'party',payload:{type:'emote',emoji,hostId:partyUser.id,at:Date.now()}});
 }
 function partyCurrentSnapshot(){
+ const plex=window.bryckyPlexState,plexVideo=document.getElementById('plexVideoPlayer');
+ if(plex?.key&&plexVideo)return {type:'snapshot',source:'plex',plexKey:plex.key,serverId:plex.serverId||'',title:plex.title||'Plex video',time:Number(plexVideo.currentTime)||0,state:plexVideo.paused?2:1};
  let videoId=pendingVideoId;
  if(ytPlayer&&typeof ytPlayer.getVideoData==='function'){try{videoId=ytPlayer.getVideoData()?.video_id||videoId;}catch(ignore){}}
  let time=0,state=0;
  if(ytPlayer){try{time=ytPlayer.getCurrentTime()||0;state=ytPlayer.getPlayerState();}catch(ignore){}}
- return {type:'snapshot',videoId:videoId&&videoId!=='gtworld-live'?videoId:'',time,state};
+ return {type:'snapshot',source:'youtube',videoId:videoId&&videoId!=='gtworld-live'?videoId:'',time,state};
 }
 function partyApplyPlayback(payload){
- if(!partyChannel||!payload||!payload.videoId)return;
- partyLastSnapshot=payload;
- if(payload.videoId!=='gtworld-live'&&payload.videoId!==pendingVideoId){
-  pendingVideoId=payload.videoId;
-  loadYouTubeVideo(payload.videoId,{broadcast:false});
+ if(!partyChannel||!payload)return;partyLastSnapshot=payload;
+ if(payload.source==='plex'){
+  if(!payload.plexKey)return;
+  const localServer=window.bryckyPlexState?.serverId||'';
+  if(payload.serverId&&localServer&&payload.serverId!==localServer){partyFeedback('This Plex title is on a different server. Both accounts need access to the same Plex server.');return;}
+  const apply=()=>{const video=document.getElementById('plexVideoPlayer');if(!video)return;partyApplyingRemote=true;try{const target=Number(payload.time)||0;if(Math.abs((video.currentTime||0)-target)>1.4)video.currentTime=target;if(payload.state===1&&video.paused)video.play().catch(()=>{});else if(payload.state===2&&!video.paused)video.pause();}catch(ignore){}setTimeout(()=>{partyApplyingRemote=false;},700);};
+  if(window.bryckyPlexState?.key!==payload.plexKey||!document.getElementById('plexVideoPlayer')){if(typeof window.bryckyLoadPlexItem!=='function'){partyFeedback('Sign in to Plex before joining this shared title.');return;}partyApplyingRemote=true;window.bryckyLoadPlexItem(payload.plexKey).then(apply).catch(error=>{partyApplyingRemote=false;partyFeedback('Could not load the shared Plex title: '+error.message);});}else apply();
   return;
  }
- if(!ytPlayer)return;
- partyApplyingRemote=true;
- try{
-  const current=ytPlayer.getCurrentTime()||0,target=Number(payload.time)||0;
-  if(Math.abs(current-target)>1.4)ytPlayer.seekTo(target,true);
-  if(payload.state===1&&ytPlayer.getPlayerState()!==1)ytPlayer.playVideo();
-  else if(payload.state===2&&ytPlayer.getPlayerState()!==2)ytPlayer.pauseVideo();
- }catch(ignore){}
+ if(!payload.videoId)return;
+ if(payload.videoId!=='gtworld-live'&&payload.videoId!==pendingVideoId){pendingVideoId=payload.videoId;loadYouTubeVideo(payload.videoId,{broadcast:false});return;}
+ if(!ytPlayer)return;partyApplyingRemote=true;
+ try{const current=ytPlayer.getCurrentTime()||0,target=Number(payload.time)||0;if(Math.abs(current-target)>1.4)ytPlayer.seekTo(target,true);if(payload.state===1&&ytPlayer.getPlayerState()!==1)ytPlayer.playVideo();else if(payload.state===2&&ytPlayer.getPlayerState()!==2)ytPlayer.pauseVideo();}catch(ignore){}
  setTimeout(()=>{partyApplyingRemote=false;},500);
 }
 function partyHandleMessage(payload){
@@ -3033,7 +3042,7 @@ applyPreferences();
  }
  function container(data){return data?.MediaContainer||data?.mediaContainer||data||{};}
  function rows(data){const c=container(data);return c.Directory||c.Metadata||c.directory||c.metadata||[];}
- function saveConnection(token,hint){try{localStorage.setItem(storageKey,JSON.stringify({token,hint}));}catch(error){setStatus('Could not save connection in this browser: '+error.message,true);}}
+ function saveConnection(token,hint,accountName){try{localStorage.setItem(storageKey,JSON.stringify({token,hint,accountName:accountName||''}));}catch(error){setStatus('Could not save connection in this browser: '+error.message,true);}}
  async function discoverServers(token){
   const url=new URL('https://plex.tv/api/v2/resources');url.searchParams.set('includeHttps','1');url.searchParams.set('includeRelay','1');url.searchParams.set('X-Plex-Token',token);
   Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));
@@ -3063,8 +3072,9 @@ applyPreferences();
   if(machine&&key){const deepLink='https://app.plex.tv/desktop#!/server/'+encodeURIComponent(machine)+'/details?key='+encodeURIComponent(key.startsWith('/')?key:'/library/metadata/'+key);window.open(deepLink,'_blank','noopener');}
   else window.open('https://app.plex.tv/desktop','_blank','noopener');
  }
- let allItems=[],visibleCount=8,browseStack=[],selectedPlexItem=null,plexHls=null;
+ let allItems=[],visibleCount=16,browseStack=[],selectedPlexItem=null,plexHls=null;
  function itemKey(item){return item?.key||((item?.ratingKey)?'/library/metadata/'+item.ratingKey:'');}
+ window.bryckyLoadPlexItem=async function(sharedKey){if(!connection)throw new Error('Sign in to Plex on this account first.');const data=await plexRequest(sharedKey);const item=rows(data)[0];if(!item)throw new Error('Plex could not find that library item.');await playPlexItem(item,{broadcast:false,autoplay:false});};
  function updateBrowseControls(){
   $('plexBrowseBack').hidden=browseStack.length===0;
   $('plexLoadMore').hidden=visibleCount>=filteredItems().length;
@@ -3107,13 +3117,15 @@ applyPreferences();
   }
   await playPlexItem(item);
  }
- async function playPlexItem(item){
+ async function playPlexItem(item,{broadcast=true,autoplay=true}={}){
   if(!connection){setStatus('Connect to Plex before starting playback.',true);return;}
   try{
    setStatus('Preparing '+(item.title||'your video')+'…');
    const key=itemKey(item);let full=item;
    if(key){const detail=await plexRequest(key);full=rows(detail)[0]||item;}
    selectedPlexItem=full;
+   const shareKey=itemKey(full)||key;
+   window.bryckyPlexState={key:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video')};
    const host=$('videoPlayerHost');
    if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(ignore){}}
    ytPlayer=null;playerReady=false;pendingVideoId='';
@@ -3123,7 +3135,7 @@ applyPreferences();
    setVideoTitle(full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video'));
    $('plexWatchTogetherButton').hidden=false;
    $('plexWatchTogetherButton').disabled=false;
-   $('plexWatchTogetherButton').title='Open this title in Plex Web to start its native Watch Together session';
+   $('plexWatchTogetherButton').title='Share this title with everyone in your active Brycky Watch Party';
    const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
    stream.searchParams.set('path',key||itemKey(full));
    stream.searchParams.set('mediaIndex','0');stream.searchParams.set('partIndex','0');
@@ -3131,6 +3143,7 @@ applyPreferences();
    stream.searchParams.set('directPlay','0');stream.searchParams.set('directStream','1');
    stream.searchParams.set('session',clientId());stream.searchParams.set('subtitleSize','100');
    video.addEventListener('playing',()=>setStatus('Playing from your Plex server in Brycky.'),{once:true});
+   ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(partyChannel&&!partyApplyingRemote)partySendControl(eventName==='seeked'?'seek':eventName);}));
    video.addEventListener('error',()=>setStatus('Plex could not play this stream in the browser. Try another title or open it in Plex Web.',true),{once:true});
    if(video.canPlayType('application/vnd.apple.mpegurl')){
     video.src=stream.toString();
@@ -3147,7 +3160,8 @@ applyPreferences();
     if(!part?.key)throw new Error('This browser does not support HLS playback and Plex did not provide a direct media file.');
     video.src=plexUrl(connection.server,part.key,connection.token).toString();
    }
-   video.play().catch(()=>setStatus('Video is ready. Press play to start.'));
+   if(autoplay)video.play().catch(()=>setStatus('Video is ready. Press play to start.'));
+   if(broadcast&&partyChannel&&partyIsHost&&shareKey)partySend({type:'video',source:'plex',plexKey:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:window.bryckyPlexState.title,time:0,state:autoplay?1:0});
    $('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(error){setStatus('Could not start Plex playback: '+error.message,true);}
  }
@@ -3159,14 +3173,17 @@ applyPreferences();
   catch(error){setStatus('Could not load this library: '+error.message,true);}
  }
  $('plexLibrarySearch').addEventListener('input',()=>{visibleCount=8;renderItems();});
- $('plexLoadMore').addEventListener('click',()=>{visibleCount+=8;renderItems();});
+ $('plexLoadMore').addEventListener('click',()=>{visibleCount+=16;renderItems();});
  $('plexBrowseBack').addEventListener('click',()=>{
   const previous=browseStack.pop();if(!previous)return;allItems=previous.items;$('plexLibraryTitle').textContent=previous.title;$('plexLibrarySearch').value='';visibleCount=8;renderItems();
  });
  $('plexWatchTogetherButton').addEventListener('click',()=>{
   if(!selectedPlexItem){setStatus('Select a movie or episode first.',true);return;}
-  openInPlex(selectedPlexItem);
-  setStatus('Plex Web opened for this title. Start Watch Together there to use Plex native synchronized playback. That session plays in Plex Web, not the embedded Brycky player.');
+  if(!partyChannel||!partyUser){setStatus('Join a Brycky Watch Party first, then select this title to share it.',true);return;}
+  if(!partyIsHost){setStatus('Only the Watch Party host can choose the shared title. Ask the host to select this Plex item.',true);return;}
+  const key=itemKey(selectedPlexItem);if(!key){setStatus('This Plex item does not have a shareable library key.',true);return;}
+  partySend({type:'video',source:'plex',plexKey:key,serverId:serverIdentity?.machineIdentifier||'',title:selectedPlexItem.title||'Plex video',time:0,state:1});
+  setStatus('Plex title shared with your Brycky Watch Party.');
  });
  async function connect(tokenValue,hintValue){
   const token=String(tokenValue||'').trim(),hint=normalizeServer(hintValue);
@@ -3200,7 +3217,7 @@ applyPreferences();
   const sections=await plexRequest('/library/sections');
   libraries=rows(sections).filter(item=>item.key);
   if(!libraries.length)throw new Error('Connected to Plex, but no accessible libraries were found for this account.');
-  saveConnection(token,hint);$('plexConnectionState').textContent='CONNECTED · '+plexAccountName(plexAccount);$('plexConnectionState').style.color='#b7e99b';$('plexConnectionState').style.borderColor='rgba(145,207,104,.55)';$('plexConnectionState').style.background='rgba(75,125,48,.16)';$('plexConnectionState').style.borderLeftColor='#91cf68';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Signed in to Plex as '+plexAccountName(plexAccount)+'. Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.',false,true);
+  saveConnection(token,hint,plexAccountName(plexAccount));$('plexConnectionState').textContent='CONNECTED · '+plexAccountName(plexAccount);$('plexConnectionState').style.color='#b7e99b';$('plexConnectionState').style.borderColor='rgba(145,207,104,.55)';$('plexConnectionState').style.background='rgba(75,125,48,.16)';$('plexConnectionState').style.borderLeftColor='#91cf68';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Signed in to Plex as '+plexAccountName(plexAccount)+'. Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.',false,true);
   await loadSection(libraries[0]);
  }
  async function signInWithPlex(){
@@ -3232,7 +3249,7 @@ applyPreferences();
  $('plexSignInButton').addEventListener('click',signInWithPlex);
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
-  if(saved?.token){connect(saved.token,saved.hint||'').catch(error=>{$('plexConnectionState').textContent='RECONNECT NEEDED';setStatus(error.message,true);});}
+  if(saved?.token){$('plexConnectionState').textContent=saved.accountName?'RECONNECTING · '+saved.accountName:'RECONNECTING';connect(saved.token,saved.hint||'').catch(error=>{$('plexConnectionState').textContent='RECONNECT NEEDED';setStatus(error.message,true);});}
  }catch(ignore){}
 })();
 
