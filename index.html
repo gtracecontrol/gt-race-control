@@ -2671,9 +2671,8 @@ function playerParking(tab){
 function swapPlayerSlot(from,to){
  if(from===to||!playerSlots[from]||!playerSlots[to])return;
  const host=document.getElementById('videoPlayerHost'),surface=document.getElementById('video');if(!host||!surface)return;
- /* Only the visible tab's player plays. */
- window.bryckyPauseAllPlayers?.();
- if(from==='plex')window.bryckyPlexPark?.();
+ /* Tab navigation must not interrupt playback. Keep the outgoing player running
+    while it is parked so audio continues until the user explicitly pauses it. */
  const out=playerSlots[from],bay=playerParking(from);
  out.title=currentVideoTitle;out.last=lastYouTubeVideoId;out.ready=playerReady;out.yt=ytPlayer;
  if(ytPlayer)ytPlayer.__bryckyPending=pendingVideoId;
