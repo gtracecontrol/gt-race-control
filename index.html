@@ -2491,6 +2491,8 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
 (function initVideoFullscreenIsland(){
  const videoSurface=document.getElementById('video'),trigger=document.getElementById('videoOnlyFullscreen'),island=document.getElementById('fullscreenPartyIsland');
  if(!videoSurface||!trigger||!island)return;
+ const flyby=document.getElementById('cinnamorollFlyby');
+ const flybyHome=flyby?.parentNode||null,flybyHomeNext=flyby?.nextSibling||null;
  const partyButton=document.getElementById('fullscreenIslandParty'),fullscreenIslandButton=document.getElementById('fullscreenIslandFullscreen'),reactButton=document.getElementById('fullscreenIslandReact'),picker=document.getElementById('fullscreenIslandPicker');
  const avatars=document.getElementById('fullscreenIslandAvatars'),xp=document.getElementById('fullscreenIslandXp'),bonus=document.getElementById('fullscreenIslandBonus');
  async function toggleVideoFullscreen(){try{if(document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface)await document.exitFullscreen();else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();}catch(error){setPlayerStatus('Video-only fullscreen is not supported by this browser.');}}
@@ -2498,6 +2500,13 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  function sync(){
   const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;
   island.hidden=!active;trigger.hidden=active;fullscreenIslandButton.title=active?'Exit video fullscreen':'Enter video fullscreen';
+  if(flyby){
+   if(active&&flyby.parentNode!==videoSurface)videoSurface.appendChild(flyby);
+   else if(!active&&flyby.parentNode===videoSurface&&flybyHome){
+    if(flybyHomeNext&&flybyHomeNext.parentNode===flybyHome)flybyHome.insertBefore(flyby,flybyHomeNext);
+    else flybyHome.appendChild(flyby);
+   }
+  }
   if(active){renderAvatars();syncStatus();}
  }
  document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
