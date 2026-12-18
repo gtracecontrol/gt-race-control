@@ -2211,6 +2211,16 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 .youtube-home-card-text small{color:#929aa6;font-size:10px;line-height:1.4}
 .youtube-home-empty{grid-column:1/-1;padding:35px 12px;border:1px dashed #3b424e;border-radius:6px;color:#aeb5c0;text-align:center;font-size:12px}
 @media(max-width:700px){.youtube-home-toolbar{align-items:flex-start}.youtube-home-categories{gap:5px}.youtube-home-category{padding:7px 10px;font-size:9px}.youtube-home-feed{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px 10px}.youtube-home-card-copy{gap:7px}.youtube-home-channel-avatar{width:27px;height:27px;flex-basis:27px}.youtube-home-card-text strong{font-size:11px}.youtube-home-card-text small{font-size:9px}.youtube-home-refresh{padding:7px 9px;font-size:9px}}
+
+/* Keep YouTube search at the top of the homepage, above discovery and results. */
+.youtube-home-search-wrap{display:flex;justify-content:center;width:100%;margin:0 auto 18px;padding:0 4px}
+.youtube-home-search-wrap .youtube-home-search{display:flex;width:min(560px,92vw);height:46px;margin:0;border:1px solid #555b65;border-radius:999px;background:#202124;overflow:hidden}
+.youtube-home-search-wrap .youtube-home-search:focus-within{border-color:var(--gt-red);box-shadow:0 0 0 2px color-mix(in srgb,var(--gt-red) 16%,transparent)}
+.youtube-home-search-wrap .youtube-home-search input{width:100%;min-width:0;padding:0 20px;border:0!important;background:transparent!important;font-size:14px;box-shadow:none!important}
+.youtube-home-search-wrap .youtube-home-search button{display:grid;place-items:center;min-width:58px;padding:0;border:0;border-left:1px solid #555b65;border-radius:0 999px 999px 0;background:#303134;font-size:20px}
+.youtube-home-search-wrap .youtube-home-search button:hover{background:#3b3d41}
+@media(max-width:700px){.youtube-home-search-wrap{margin-bottom:14px}.youtube-home-search-wrap .youtube-home-search{width:100%;height:42px}.youtube-home-search-wrap .youtube-home-search input{padding-left:15px;font-size:13px}}
+
 </style>
 <style>
 /* Plex playback settings remain available from the bottom playback bar only. */
@@ -2371,6 +2381,7 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
  </div>
  </div>
  <section id="youtubeContent" class="youtube-tab-content youtube-home-content" hidden>
+   <div class="youtube-home-search-wrap"><form class="youtube-nav-search player-border-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos and channels" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form></div>
   <div class="youtube-home-heading">
    <div><div class="eyebrow">WATCH TOGETHER</div><h1>YouTube Home</h1></div>
    <a class="youtube-home-open" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">OPEN YOUTUBE ↗</a>
@@ -2418,7 +2429,7 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
  </section>
   <div id="broadcastHome"></div><div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
-  <div class="head broadcast-heading"><div class="player-search-tools"><form class="youtube-nav-search player-border-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos and channels" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form></div><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span><div class="party-header broadcast-party-header">
+  <div class="head broadcast-heading"><div class="player-search-tools"></div><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span><div class="party-header broadcast-party-header">
    <button type="button" class="party-pill" id="partyOpenButton"><i></i><span id="partyPillText">WATCH PARTY</span></button>
    <span class="xp-earning-indicator" id="xpEarningIndicator" role="status" aria-live="polite" hidden><i></i> EARNING XP</span><span class="xp-party-bonus-indicator" id="xpPartyBonusIndicator" role="status" aria-live="polite" title="Extra XP earned while watching together" hidden><i></i> WATCH PARTY BONUS · 1.5X</span>
    <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
