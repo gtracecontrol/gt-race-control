@@ -468,7 +468,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 .app-tabs-left{display:flex;align-items:center;gap:6px;min-width:0}
 .app-tab{display:flex;align-items:center;gap:9px;padding:16px 17px 14px;background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#9299a4;font-size:10px;font-weight:900;letter-spacing:.13em;white-space:nowrap}
 .app-tab:hover{background:#17191e;border-color:#555}.app-tab.selected{color:#f4f5f7;border-bottom-color:var(--gt-red);background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--gt-red) 7%,transparent))}
-.app-tab-icon{font-size:14px;line-height:1}
+.app-tab-icon{display:block;flex:0 0 auto;opacity:.72;transition:opacity .15s}.app-tab:hover .app-tab-icon,.app-tab.selected .app-tab-icon{opacity:1}
 .youtube-nav-search{display:flex;align-items:center;width:clamp(170px,22vw,290px);height:31px;margin-left:7px;border:1px solid #3a414d;border-radius:4px;background:#11141a;overflow:hidden}
 .youtube-nav-search:focus-within{border-color:var(--gt-red);box-shadow:0 0 0 2px color-mix(in srgb,var(--gt-red) 13%,transparent)}
 .youtube-nav-search input{width:100%;min-width:0;height:100%;padding:0 10px;border:0!important;outline:0!important;background:transparent!important;color:#f4f5f7;font-size:11px}
@@ -2129,9 +2129,9 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 </header>
 <nav class="app-tabs" role="tablist" aria-label="Club sections">
  <div class="app-tabs-left">
-  <button type="button" class="app-tab selected" id="tabGtRace" role="tab" aria-selected="true" aria-controls="gtRaceContent" data-tab="gt"><span class="app-tab-icon">🏁</span> GT RACE CONTROL</button>
-  <button type="button" class="app-tab" id="tabYoutube" role="tab" aria-selected="false" aria-controls="youtubeContent" data-tab="youtube"><span class="app-tab-icon">▶</span> YOUTUBE</button>
-  <button type="button" class="app-tab" id="tabPlex" role="tab" aria-selected="false" aria-controls="plexContent" data-tab="plex"><span class="app-tab-icon">▣</span> PLEX</button>
+  <button type="button" class="app-tab selected" id="tabGtRace" role="tab" aria-selected="true" aria-controls="gtRaceContent" data-tab="gt"><svg class="app-tab-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><rect width="20" height="20" rx="4" fill="#da291c"/><path d="M5.2 4v12.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M6 4.5h9.5v7H6z" fill="#fff"/><path d="M6 4.5h2.4v2.33H6zM10.75 4.5h2.4v2.33h-2.4zM8.4 6.83h2.35v2.34H8.4zM13.15 6.83h2.35v2.34h-2.35zM6 9.17h2.4v2.33H6zM10.75 9.17h2.4v2.33h-2.4z" fill="#25282a"/></svg> GT RACE CONTROL</button>
+  <button type="button" class="app-tab" id="tabYoutube" role="tab" aria-selected="false" aria-controls="youtubeContent" data-tab="youtube"><svg class="app-tab-icon" viewBox="0 0 28 20" width="22" height="16" aria-hidden="true" focusable="false"><path d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5c.6-2.2.6-6.9.6-6.9s0-4.7-.6-6.9z" fill="#f00"/><path d="M11.2 14.3 18.5 10l-7.3-4.3z" fill="#fff"/></svg> YOUTUBE</button>
+  <button type="button" class="app-tab" id="tabPlex" role="tab" aria-selected="false" aria-controls="plexContent" data-tab="plex"><svg class="app-tab-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M11.64 0H4.68l7.68 12-7.68 12h6.96L19.32 12z" fill="#ebaf00"/></svg> PLEX</button>
 
  </div>
  <div class="app-tabs-actions">
