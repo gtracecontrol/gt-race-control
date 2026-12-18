@@ -95,6 +95,14 @@ input:focus{border-color:var(--gt-red);box-shadow:0 0 0 2px color-mix(in srgb,va
 .overlay-foot b{color:#fff;font-size:10px}.overlay-live{color:#f08b80}
 @media(min-width:1200px){.broadcast-screen .video{aspect-ratio:21/9;max-height:calc(100vh - 150px)}.overlay-track-svg{max-height:280px}}
 @media(max-width:760px){.header-actions{gap:8px;flex-wrap:wrap;justify-content:flex-end}.header-account{min-width:0;max-width:220px}.header-account small{display:none}}
+/* Give the account name a stable lane and reserve room for an equipped companion. */
+.header-account{width:max-content;min-width:300px;max-width:min(420px,46vw)}
+.header-account .party-account-username{flex:1 1 auto;min-width:130px;max-width:none;overflow:visible;white-space:nowrap}
+.header-account .party-account-username strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.header-account .party-account-companion{width:40px;height:40px;flex:0 0 40px;margin-left:2px;object-fit:contain}
+@media(max-width:760px){.header-account{width:auto;min-width:260px;max-width:min(100%,360px)}.header-account .party-account-username{min-width:100px}}
+@media(max-width:480px){.header-account{min-width:0;max-width:100%}.header-account .party-account-username{min-width:72px}.header-account .party-account-companion{width:40px;height:40px;flex-basis:40px}}
+
 @media(max-width:760px){.broadcast-screen .video{aspect-ratio:16/9;min-height:220px;max-height:none}.track-overlay{right:8px;bottom:8px;width:min(48%,320px);min-width:190px}.overlay-track-svg{max-height:180px}.map-adjust{gap:5px}.map-adjust input{width:42px}.map-toggle{right:8px;top:8px;padding:7px 9px;font-size:9px}}
 @media(max-width:480px){.track-overlay{width:70%;min-width:0}.overlay-track-svg{max-height:130px}.overlay-head{height:29px;font-size:8px}.overlay-foot{font-size:7px;padding:5px 7px}.broadcast-screen .video{min-height:190px}}
 
