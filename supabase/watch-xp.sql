@@ -120,7 +120,7 @@ end;
 $$;
 
 create or replace function public.gtwc_set_equipped_cinnamoroll(p_collectible_id text)
-returns text language plpgsql security definer set search_path=public as $
+returns text language plpgsql security definer set search_path=public as $equip$
 declare selected_id text;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
@@ -135,7 +135,7 @@ begin
   if not found then raise exception 'You can only equip a Cinnamoroll you have found.'; end if;
   return selected_id;
 end;
-$;
+$equip$;
 
 create or replace function public.gtwc_get_xp_log()
 returns table(created_at timestamptz,xp_delta bigint,reason text,source_title text)
