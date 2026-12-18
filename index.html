@@ -4206,6 +4206,10 @@ function partySeekThreshold(payload){
 }
 function partyApplyPlayback(payload){
  if(!partyChannel||!payload)return;partyLastSnapshot=payload;
+ /* Apply source routing to snapshots too, not just new-video announcements. This covers guests
+    rejoining a room or switching tabs while the host is already watching another source. */
+ if(payload.source==='plex')ensureAppTab('plex');
+ else if(payload.videoId)ensureAppTab(payload.source==='gt'?'gt':'youtube');
  const threshold=partySeekThreshold(payload);
  if(payload.source==='plex'){
   if(!payload.plexKey)return;
