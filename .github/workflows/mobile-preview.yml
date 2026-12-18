@@ -1,0 +1,40 @@
+name: Deploy Brycky mobile preview
+
+on:
+  push:
+    branches: [mobile-responsive]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brycky-mobile-preview
+  cancel-in-progress: true
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate dashboard and event mappings
+        run: python scripts/validate_dashboard.py
+
+      - name: Upload YouTube API key to preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE }}
+        run: |
+          printf '%s' "$YOUTUBE_API_KEY" | npx --yes wrangler@4 secret put YOUTUBE_API_KEY --name brycky-mobile-preview --config wrangler.jsonc
+
+      - name: Stage public site assets without repository metadata
+        run: python scripts/prepare_mobile_preview.py
+
+      - name: Deploy isolated preview Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy --config wrangler-preview.json --name brycky-mobile-preview
