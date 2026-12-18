@@ -2144,6 +2144,10 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
   width:min(100%,calc((100vh - 190px)*16/9))!important;
   height:auto!important;aspect-ratio:16/9!important;max-height:calc(100vh - 190px)!important;margin:0 auto!important;
 }
+
+/* Plex Home profile picker with native Plex avatars and initials as a reliable fallback. */
+.plex-profile-picker{position:relative;display:flex;align-items:center;gap:7px;min-width:0}.plex-profile-caption{font-size:9px;letter-spacing:.12em;color:#9299a4;font-weight:800}.plex-profile-current{display:flex;align-items:center;gap:8px;min-width:145px;padding:5px 8px;background:#171a20;border:1px solid #393e48;border-radius:4px;color:#f4f5f7;text-align:left}.plex-profile-current-name{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:650}.plex-profile-chevron{margin-left:auto;color:#9299a4}.plex-profile-avatar{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#343a46,#1b2029);border:1px solid #555d6b;color:#f5f5f7;font-size:12px;font-weight:800;letter-spacing:0}.plex-profile-avatar.is-large{width:32px;height:32px;flex-basis:32px}.plex-profile-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.plex-profile-menu{position:absolute;z-index:80;top:calc(100% + 7px);right:0;min-width:205px;max-width:min(280px,85vw);padding:5px;background:#11141a;border:1px solid #3a404b;border-radius:6px;box-shadow:0 14px 36px #000b}.plex-profile-option{display:flex;width:100%;align-items:center;gap:9px;padding:7px 8px;border:1px solid transparent;border-radius:4px;background:transparent;text-align:left;color:#e9ebef}.plex-profile-option:hover,.plex-profile-option[aria-selected=true]{background:#242932;border-color:#424956}.plex-profile-option-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.plex-profile-option-check{color:#b6f34a;font-weight:900}.plex-profile-current:disabled{opacity:.55;cursor:wait}
+@media(max-width:700px){.plex-profile-picker{flex-wrap:wrap}.plex-profile-current{min-width:0}.plex-profile-menu{right:auto;left:0}}
 </style>
 <style>
 /* Plex playback settings remain available from the bottom playback bar only. */
@@ -2271,7 +2275,7 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
    <div class="plex-global-search-status" id="plexGlobalSearchStatus" role="status" aria-live="polite" hidden></div>
    <section class="plex-global-results" id="plexGlobalResults" hidden aria-label="Plex search results"><div class="plex-home-heading"><strong id="plexGlobalResultsTitle">SEARCH RESULTS</strong><button type="button" id="plexGlobalSearchClear">CLEAR</button></div><div class="plex-home-rows" id="plexGlobalResultsRows"></div></section>
    <section class="plex-connect panel" aria-label="Connect Plex server">
-    <div class="head"><strong>SERVER CONNECTION</strong><div class="plex-connection-actions"><span class="plex-status" id="plexStatus" role="status">Sign in to Plex to load your libraries.</span><span class="chip" id="plexConnectionState">NOT CONNECTED</span><label class="plex-profile-label" id="plexProfileWrap" hidden>PROFILE <select id="plexProfileSelect" aria-label="Choose Plex profile"><option value="">CURRENT PROFILE</option></select></label><button type="button" id="plexSignInButton">SIGN IN WITH PLEX</button><button type="button" id="plexSignOutButton" hidden>SIGN OUT</button></div></div>
+    <div class="head"><strong>SERVER CONNECTION</strong><div class="plex-connection-actions"><span class="plex-status" id="plexStatus" role="status">Sign in to Plex to load your libraries.</span><span class="chip" id="plexConnectionState">NOT CONNECTED</span><div class="plex-profile-picker" id="plexProfileWrap" hidden><span class="plex-profile-caption">PROFILE</span><button type="button" class="plex-profile-current" id="plexProfileCurrent" aria-haspopup="listbox" aria-expanded="false"><span class="plex-profile-avatar" id="plexProfileCurrentAvatar"><span>?</span></span><span class="plex-profile-current-name" id="plexProfileCurrentName">CURRENT PROFILE</span><span class="plex-profile-chevron">▾</span></button><div class="plex-profile-menu" id="plexProfileMenu" role="listbox" aria-label="Choose Plex profile" hidden></div></div><button type="button" id="plexSignInButton">SIGN IN WITH PLEX</button><button type="button" id="plexSignOutButton" hidden>SIGN OUT</button></div></div>
     <form id="plexConnectForm" class="plex-connect-form" aria-hidden="true"></form>
    </section>
    <section class="plex-home-area" id="plexHomeArea" hidden aria-label="Plex Home"><div class="plex-home-heading"><strong>HOME</strong><span>CONTINUE WATCHING AND RECENTLY ADDED</span></div><div id="plexHomeRows" class="plex-home-rows"></div></section>
@@ -4664,30 +4668,72 @@ applyPreferences();
   try{const json=JSON.parse(raw);const users=json.users||json.User||json.MediaContainer?.User||json.MediaContainer?.Users||[];return Array.isArray(users)?users:users?[users]:[];}catch(ignore){}
   const xml=new DOMParser().parseFromString(raw,'application/xml');return [...xml.querySelectorAll('User')].map(node=>{const user={};for(const attr of node.attributes)user[attr.name]=attr.value;return user;});
  }
- let pendingProfile=null,lastProfileValue='';
- // Builds the profile menu and selects the active profile by id, then uuid, then name, so it shows the profile's name instead of CURRENT PROFILE.
+ let pendingProfile=null,lastProfileValue='',plexProfiles=[];
+ // Plex Home exposes each profile's avatar path as "thumb". Use the Plex initial until its image loads.
+ function plexProfileAvatar(profile,token){
+  const thumb=String(profile?.thumb||'').trim();if(!thumb)return '';
+  try{const url=new URL(thumb, 'https://plex.tv');if(!/^(plex\.tv|www\.plex\.tv)$/i.test(url.hostname))return '';if(token)url.searchParams.set('X-Plex-Token',token);return url.href;}catch(ignore){return '';}
+ }
+ function profileInitial(name){const clean=String(name||'?').trim();return clean?Array.from(clean)[0].toUpperCase():'?';}
+ function makeProfileAvatar(profile,token,large=false){
+  const avatar=document.createElement('span');avatar.className='plex-profile-avatar'+(large?' is-large':'');
+  const fallback=document.createElement('span');fallback.textContent=profileInitial(profile?.name);avatar.appendChild(fallback);
+  const src=plexProfileAvatar(profile,token);
+  if(src){const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=src;img.addEventListener('load',()=>{fallback.hidden=true;},{once:true});img.addEventListener('error',()=>{img.remove();},{once:true});avatar.appendChild(img);}
+  return avatar;
+ }
  function renderProfileOptions(profiles,active){
-  const wrap=$('plexProfileWrap'),select=$('plexProfileSelect');
+  const wrap=$('plexProfileWrap'),menu=$('plexProfileMenu'),current=$('plexProfileCurrent');
+  plexProfiles=profiles||[];
   const ids=[active?.id,active?.accountId].filter(Boolean).map(String),name=String(active?.name||'').toLowerCase();
-  const match=profiles.find(p=>ids.includes(String(p.id)))||(active?.uuid&&profiles.find(p=>p.uuid&&p.uuid===active.uuid))||(name&&profiles.find(p=>p.name.toLowerCase()===name))||null;
-  const options=match?[]:[new Option(active?.name||'CURRENT PROFILE','')];
-  profiles.forEach(p=>{const option=new Option(p.name,p.id);option.dataset.protected=p.protected;options.push(option);});
-  select.replaceChildren(...options);select.value=lastProfileValue=match?String(match.id):'';
-  wrap.hidden=profiles.length<2;
+  const match=plexProfiles.find(p=>ids.includes(String(p.id)))||(active?.uuid&&plexProfiles.find(p=>p.uuid&&p.uuid===active.uuid))||(name&&plexProfiles.find(p=>p.name.toLowerCase()===name))||null;
+  const selected=match||{id:'',name:active?.name||'CURRENT PROFILE',thumb:''};
+  lastProfileValue=String(selected.id||'');
+  $('plexProfileCurrentAvatar').replaceWith(makeProfileAvatar(selected,plexOwnerToken,true));
+  $('plexProfileCurrentAvatar').id='plexProfileCurrentAvatar';
+  $('plexProfileCurrentName').textContent=selected.name;
+  menu.replaceChildren();
+  plexProfiles.forEach(profile=>{
+   const option=document.createElement('button');option.type='button';option.className='plex-profile-option';option.dataset.profileId=profile.id;option.setAttribute('role','option');option.setAttribute('aria-selected',String(String(profile.id)===lastProfileValue));
+   option.appendChild(makeProfileAvatar(profile,plexOwnerToken));
+   const label=document.createElement('span');label.className='plex-profile-option-name';label.textContent=profile.name;option.appendChild(label);
+   if(String(profile.id)===lastProfileValue){const check=document.createElement('span');check.className='plex-profile-option-check';check.textContent='✓';option.appendChild(check);}
+   menu.appendChild(option);
+  });
+  wrap.hidden=plexProfiles.length<2;
+  current.setAttribute('aria-expanded','false');menu.hidden=true;
  }
  async function renderPlexProfiles(ownerToken,active){
   try{
    const users=await fetchPlexHomeUsers(ownerToken);
-   const profiles=users.map(user=>({id:String(user.id||user.uuid||''),uuid:String(user.uuid||''),name:user.title||user.username||user.name||'Plex profile',protected:String(user.protected||user.hasPin||'0')})).filter(p=>p.id);
+   const profiles=users.map(user=>({id:String(user.id||user.uuid||''),uuid:String(user.uuid||''),name:user.title||user.username||user.name||'Plex profile',thumb:user.thumb||user.avatar||'',protected:String(user.protected||user.hasPin||'0')})).filter(p=>p.id);
    renderProfileOptions(profiles,active);
    const current=readSaved();if(current.token){current.profiles=profiles;try{localStorage.setItem(storageKey,JSON.stringify(current));}catch(ignore){}}
   }catch(error){if(!readSaved().profiles?.length)$('plexProfileWrap').hidden=true;console.warn('Plex Home profiles unavailable:',error);}
  }
  async function switchPlexProfile(userId){
-  if(!userId||!plexOwnerToken)return;const select=$('plexProfileSelect'),option=select.selectedOptions[0],protectedProfile=['1','true'].includes(option?.dataset.protected);const pin=protectedProfile?window.prompt('Enter the PIN for '+option.text+'.'):'';if(protectedProfile&&pin===null){select.value=lastProfileValue;return;}
-  select.disabled=true;setStatus('Switching to '+option.text+'…');try{const url=new URL('https://plex.tv/api/home/users/'+encodeURIComponent(userId)+'/switch');if(pin)url.searchParams.set('pin',pin);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));const response=await fetchWithTimeout(url,{method:'POST',headers:{'X-Plex-Token':plexOwnerToken}},10000);const raw=await response.text();if(!response.ok)throw new Error('Plex could not switch profiles (HTTP '+response.status+').');let token='';try{const json=JSON.parse(raw);token=json.authToken||json.authenticationToken||'';}catch(ignore){const xml=new DOMParser().parseFromString(raw,'application/xml');const node=xml.querySelector('user,User')||xml.documentElement;token=node.getAttribute('authenticationToken')||node.getAttribute('authToken')||node.getAttribute('token')||'';}if(!token)throw new Error('Plex did not return a profile token. Check the PIN and try again.');const saved=readSaved();pendingProfile={id:String(userId),name:option.text};await connect(token,saved.hint||'',plexOwnerToken);setStatus('Using Plex profile '+option.text+'.',false,true);}catch(error){pendingProfile=null;setStatus(error.message,true);select.value=lastProfileValue;}finally{select.disabled=false;}
+  if(!userId||!plexOwnerToken)return;const profile=plexProfiles.find(p=>String(p.id)===String(userId));if(!profile)return;
+  const protectedProfile=['1','true'].includes(profile.protected);const pin=protectedProfile?window.prompt('Enter the PIN for '+profile.name+'.'):'';if(protectedProfile&&pin===null)return;
+  $('plexProfileCurrent').disabled=true;setStatus('Switching to '+profile.name+'…');
+  try{
+   const url=new URL('https://plex.tv/api/home/users/'+encodeURIComponent(userId)+'/switch');if(pin)url.searchParams.set('pin',pin);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));
+   const response=await fetchWithTimeout(url,{method:'POST',headers:{'X-Plex-Token':plexOwnerToken}},10000);const raw=await response.text();if(!response.ok)throw new Error('Plex could not switch profiles (HTTP '+response.status+').');
+   let token='';try{const json=JSON.parse(raw);token=json.authToken||json.authenticationToken||'';}catch(ignore){const xml=new DOMParser().parseFromString(raw,'application/xml');const node=xml.querySelector('user,User')||xml.documentElement;token=node.getAttribute('authenticationToken')||node.getAttribute('authToken')||node.getAttribute('token')||'';}
+   if(!token)throw new Error('Plex did not return a profile token. Check the PIN and try again.');
+   const saved=readSaved();pendingProfile={id:String(userId),name:profile.name};await connect(token,saved.hint||'',plexOwnerToken);setStatus('Using Plex profile '+profile.name+'.',false,true);
+  }catch(error){pendingProfile=null;setStatus(error.message,true);renderProfileOptions(plexProfiles,{id:lastProfileValue,name:plexProfiles.find(p=>String(p.id)===lastProfileValue)?.name});}
+  finally{$('plexProfileCurrent').disabled=false;}
  }
- $('plexProfileSelect').addEventListener('change',event=>switchPlexProfile(event.target.value));
+ $('plexProfileCurrent').addEventListener('click',()=>{
+  const menu=$('plexProfileMenu'),button=$('plexProfileCurrent');menu.hidden=!menu.hidden;button.setAttribute('aria-expanded',String(!menu.hidden));
+ });
+ $('plexProfileMenu').addEventListener('click',event=>{
+  const option=event.target.closest('.plex-profile-option');if(!option)return;
+  $('plexProfileMenu').hidden=true;$('plexProfileCurrent').setAttribute('aria-expanded','false');switchPlexProfile(option.dataset.profileId);
+ });
+ document.addEventListener('click',event=>{
+  const wrap=$('plexProfileWrap');if(wrap&&!wrap.contains(event.target)){$('plexProfileMenu').hidden=true;$('plexProfileCurrent').setAttribute('aria-expanded','false');}
+ });
  // Resolves with the first candidate that answers, instead of waiting on candidates in rank order (a dead LAN address used to stall a working remote one for the full timeout).
  function firstReachable(candidates,path,ms){
   return new Promise((resolve,reject)=>{
