@@ -4221,10 +4221,16 @@ function partyApplyPlayback(payload){
  const explicitPlay=payload.type==='control'&&payload.control==='play'&&payload.state===1;
  const localSnapshot=partyCurrentSnapshot();
  const alreadyOnThisTitle=partySameTitle(localSnapshot,payload);
- if(!explicitPlay&&!alreadyOnThisTitle)return;
+ const targetTab=payload.source==='gt'?'gt':payload.source==='plex'?'plex':'youtube';
+ const localHasTitle=localSnapshot.source==='plex'?!!localSnapshot.plexKey:!!localSnapshot.videoId;
+ /* A refreshed host has no iframe title yet. Accept a directed room snapshot to restore it,
+    but only into the tab that is already open. This does not trigger a tab switch. */
+ const restoringHost=partyIsHost&&payload.type==='snapshot'&&!localHasTitle&&currentAppTab()===targetTab;
+ const restoringRejoin=partyRejoining&&payload.type==='snapshot'&&currentAppTab()===targetTab;
+ if(!explicitPlay&&!alreadyOnThisTitle&&!restoringHost&&!restoringRejoin)return;
  if(explicitPlay&&!alreadyOnThisTitle){
   if(payload.source==='plex')ensureAppTab('plex');
-  else if(payload.videoId)ensureAppTab(payload.source==='gt'?'gt':'youtube');
+  else if(payload.videoId)ensureAppTab(targetTab);
  }
  const threshold=partySeekThreshold(payload);
  if(payload.source==='plex'){
@@ -4262,7 +4268,10 @@ function partyApplyPlayback(payload){
  if(!payload.videoId)return;
  /* The same YouTube iframe API powers GT replays and the YouTube tab, but they are separate sources.
     Switch the guest to the sender's section before loading so the video is restored into the correct tab slot. */
- ensureAppTab(payload.source==='gt'?'gt':'youtube');
+ if(currentAppTab()!==targetTab){
+  if(explicitPlay)ensureAppTab(targetTab);
+  else {partyFinishRejoin();return;}
+ }
  if(payload.videoId!==pendingVideoId||!ytPlayer||!playerReady){
   /* Load first, then line up time and play/pause once the player reports in (onYouTubeStateChange). */
   partyPendingYtSync=payload;partyHoldRemote(10000);
@@ -4511,7 +4520,15 @@ partyEl('partySyncNow').addEventListener('click',()=>{
  if(!partyChannel){partyFlashReadout('Join a party first','Join a Watch Party before syncing.');return;}
  if(partyMembers().length<2){partyFlashReadout('Nobody to sync with','Nobody else is in the room yet.');return;}
  /* Host: snap every guest to the host right now. */
- if(partyIsHost){const snapshot=partyCurrentSnapshot();partySend({...snapshot,force:true});partyFlashReadout('Synced everyone','Every guest was moved to your position.');return;}
+ if(partyIsHost){
+  const snapshot=partyCurrentSnapshot();
+  if(!snapshot.videoId&&!snapshot.plexKey){
+   partyFlashReadout('Restoring player…','Asking the other viewer for the current video.');
+   partyRequestSync(true);
+   return;
+  }
+  partySend({...snapshot,force:true});partyFlashReadout('Synced everyone','Every guest was moved to your position.');return;
+ }
  /* Guest: with a fresh host position, seek now; otherwise ask the host for one and apply it on arrival. */
  const position=partyRemotePosition,local=partyCurrentSnapshot();
  if(position&&performance.now()-position._rx<3000&&partySameTitle(local,position)){
