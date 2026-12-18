@@ -2283,6 +2283,32 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 
 </style>
 <style>
+
+/* Fullscreen performance mode: keep the video compositor clear of decorative UI work. */
+#video:fullscreen .fullscreen-party-island,
+#video:-webkit-full-screen .fullscreen-party-island{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important;transition:none!important;animation:none!important;
+}
+#video:fullscreen .fullscreen-party-island *,
+#video:-webkit-full-screen .fullscreen-party-island *{
+  transition:none!important;scroll-behavior:auto!important;
+}
+#video:fullscreen .fullscreen-island-avatars .party-avatar,
+#video:-webkit-full-screen .fullscreen-island-avatars .party-avatar{
+  filter:none!important;box-shadow:none!important;
+}
+#video:fullscreen .party-flying-emote,
+#video:-webkit-full-screen .party-flying-emote{
+  will-change:auto!important;filter:none!important;text-shadow:none!important;
+}
+#video:fullscreen .xp-flyby.fly,
+#video:-webkit-full-screen .xp-flyby.fly{
+  will-change:transform;contain:layout paint style;filter:none!important;
+}
+#video:fullscreen .xp-flyby-art,
+#video:-webkit-full-screen .xp-flyby-art{filter:none!important;box-shadow:none!important}
+
 /* Plex playback settings remain available from the bottom playback bar only. */
 body.plex-mode #playbackSettingsToggle{display:none!important;}
 
@@ -3385,12 +3411,13 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  async function toggleVideoFullscreen(){try{if(document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();else setPlayerStatus('Video-only fullscreen is not supported by this browser.');}catch(error){setPlayerStatus('Unable to enter video fullscreen. '+(error?.message||'Check browser fullscreen permissions.'));}}
  trigger.addEventListener('click',toggleVideoFullscreen);
  document.addEventListener('keydown',event=>{const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;if(!active||event.code!=='Space'||event.repeat)return;const target=event.target;if(target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName)))return;const video=document.getElementById('plexVideoPlayer');if(!video)return;event.preventDefault();if(video.paused)video.play().catch(()=>{});else video.pause();});
- let fullscreenSyncFrame=0,fullscreenUiFrame=0;
+ let fullscreenSyncFrame=0,fullscreenUiFrame=0,fullscreenActive=false;
+ const fullscreenObserved=[];
  const fullscreenUiObserver=new MutationObserver(()=>{
-  if(island.hidden||fullscreenUiFrame)return;
-  fullscreenUiFrame=requestAnimationFrame(()=>{fullscreenUiFrame=0;if(!island.hidden){renderAvatars();syncStatus();}});
+  if(!fullscreenActive||fullscreenUiFrame)return;
+  fullscreenUiFrame=requestAnimationFrame(()=>{fullscreenUiFrame=0;if(fullscreenActive){renderAvatars();syncStatus();}});
  });
- const observeFullscreenUi=(id,options)=>{const node=document.getElementById(id);if(node)fullscreenUiObserver.observe(node,options);};
+ const observeFullscreenUi=(id,options)=>{const node=document.getElementById(id);if(node)fullscreenObserved.push([node,options]);};
  observeFullscreenUi('partyAvatars',{childList:true,subtree:true});
  observeFullscreenUi('partyPillText',{childList:true,characterData:true,subtree:true});
  observeFullscreenUi('xpEarningIndicator',{attributes:true,attributeFilter:['hidden']});
@@ -3399,6 +3426,12 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  observeFullscreenUi('partyDesyncDetail',{childList:true,characterData:true,subtree:true});
  observeFullscreenUi('partyRoom',{attributes:true,attributeFilter:['hidden']});
  observeFullscreenUi('partyEmoteToggle',{attributes:true,attributeFilter:['disabled']});
+ function setFullscreenObserver(active){
+  if(active===fullscreenActive)return;
+  fullscreenActive=active;
+  if(!active){fullscreenUiObserver.disconnect();if(fullscreenUiFrame){cancelAnimationFrame(fullscreenUiFrame);fullscreenUiFrame=0;}return;}
+  fullscreenObserved.forEach(([node,options])=>fullscreenUiObserver.observe(node,options));
+ }
  function sync(){
   // Both fullscreen event names can fire in some browsers. Coalesce them so
   // DOM moves and party UI updates happen once, after the browser's transition.
@@ -3406,7 +3439,7 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
   fullscreenSyncFrame=requestAnimationFrame(()=>{
    fullscreenSyncFrame=0;
    const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;
-   island.hidden=!active;trigger.hidden=false;trigger.setAttribute('aria-label',active?'Exit video fullscreen':'Enter video fullscreen');trigger.title=active?'Exit video fullscreen':'Enter video fullscreen';
+   island.hidden=!active;setFullscreenObserver(active);trigger.hidden=false;trigger.setAttribute('aria-label',active?'Exit video fullscreen':'Enter video fullscreen');trigger.title=active?'Exit video fullscreen':'Enter video fullscreen';
    if(playbackPanel&&playbackHome){if(active&&playbackPanel.parentNode!==videoSurface)videoSurface.appendChild(playbackPanel);else if(!active&&playbackPanel.parentNode===videoSurface){playbackPanel.hidden=true;playbackToggle?.setAttribute('aria-expanded','false');document.querySelector('.plex-scrub-settings')?.setAttribute('aria-expanded','false');if(playbackHomeNext&&playbackHomeNext.parentNode===playbackHome)playbackHome.insertBefore(playbackPanel,playbackHomeNext);else playbackHome.appendChild(playbackPanel);}}
    // The flyby uses a Web Animations timeline, which survives moving the same
    // element into/out of the fullscreen subtree without restarting its flight.
@@ -3424,19 +3457,33 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
   });
  }
  document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
- function renderAvatars(){const source=document.getElementById('partyAvatars');avatars.replaceChildren();if(source)source.querySelectorAll('.party-avatar').forEach(node=>avatars.appendChild(node.cloneNode(true)));}
+ let avatarSignature='';
+ function renderAvatars(){
+  const source=document.getElementById('partyAvatars');
+  const members=source?[...source.querySelectorAll('.party-avatar')]:[];
+  const signature=members.map(node=>(node.getAttribute('src')||'')+'|'+(node.getAttribute('alt')||'')+'|'+(node.title||'')).join('::');
+  if(signature===avatarSignature)return;
+  avatarSignature=signature;
+  avatars.replaceChildren(...members.map(node=>node.cloneNode(true)));
+ }
  function syncStatus(){
   const earning=!document.getElementById('xpEarningIndicator')?.hidden;
-  xp.hidden=!earning;xp.textContent='XP';
-  const source=document.getElementById('xpPartyBonusIndicator');
-  bonus.hidden=!source||source.hidden;bonus.textContent='WATCH PARTY BONUS';
+  if(xp.hidden===earning)xp.hidden=!earning;
+  if(xp.textContent!=='XP')xp.textContent='XP';
+  const source=document.getElementById('xpPartyBonusIndicator'),bonusHidden=!source||source.hidden;
+  if(bonus.hidden!==bonusHidden)bonus.hidden=bonusHidden;
+  if(bonus.textContent!=='WATCH PARTY BONUS')bonus.textContent='WATCH PARTY BONUS';
   const readout=document.getElementById('partyDesyncValue'),detail=document.getElementById('partyDesyncDetail');
   const inParty=document.getElementById('partyRoom')?.hidden===false;
-  syncStatusLabel.textContent=inParty?(readout?.textContent?.trim()||'SYNCING'):'NOT IN A PARTY';
-  syncStatusLabel.title=detail?.textContent||syncStatusLabel.textContent;
-  syncButton.disabled=!inParty||document.getElementById('partySyncNow')?.disabled===true;
-  partyButton.textContent=document.getElementById('partyPillText')?.textContent||'PARTY';
-  reactButton.disabled=document.getElementById('partyEmoteToggle')?.disabled!==false;
+  const status=inParty?(readout?.textContent?.trim()||'SYNCING'):'NOT IN A PARTY';
+  if(syncStatusLabel.textContent!==status)syncStatusLabel.textContent=status;
+  const title=detail?.textContent||status;if(syncStatusLabel.title!==title)syncStatusLabel.title=title;
+  const syncDisabled=!inParty||document.getElementById('partySyncNow')?.disabled===true;
+  if(syncButton.disabled!==syncDisabled)syncButton.disabled=syncDisabled;
+  const partyText=document.getElementById('partyPillText')?.textContent||'PARTY';
+  if(partyButton.textContent!==partyText)partyButton.textContent=partyText;
+  const reactDisabled=document.getElementById('partyEmoteToggle')?.disabled!==false;
+  if(reactButton.disabled!==reactDisabled)reactButton.disabled=reactDisabled;
  }
  partyButton.addEventListener('click',()=>document.getElementById('partyOpenButton')?.click());
  syncButton.addEventListener('click',()=>document.getElementById('partySyncNow')?.click());
