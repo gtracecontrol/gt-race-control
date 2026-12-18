@@ -4389,7 +4389,7 @@ applyPreferences();
     const end=Math.max(start+.05,item.end-(plexCueExternal?plexCueBase:0)+plexSubtitleOffset);
     if(end<=0)return;
     const cue=new VTTCue(start,end,item.text);
-    cue.position=50;cue.positionAlign='center';cue.size=90;cue.align='middle';
+    cue.position=50;cue.positionAlign='center';cue.size=90;cue.align='center';
     cue.line=top?2:-3;cue.lineAlign='start';
     nativeTrack.addCue(cue);
    });
