@@ -1658,6 +1658,17 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
 .fullscreen-island-picker[hidden]{display:none!important}
 .fullscreen-island-picker button{padding:5px 6px;font-size:17px}
 .fullscreen-island-react-wrap>button{font-size:17px;line-height:1}
+
+.playback-settings-panel{position:absolute;z-index:35;right:12px;top:54px;width:min(290px,calc(100% - 24px));padding:12px;background:rgba(15,18,24,.98);border:1px solid #454c58;border-radius:8px;box-shadow:0 14px 38px #000b;color:#f4f5f7}
+.playback-settings-panel[hidden]{display:none!important}
+.playback-settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #303640}
+.playback-settings-head strong{font-size:10px;letter-spacing:.14em}
+.playback-settings-head button{padding:2px 8px;font-size:19px;line-height:1;border:0;background:transparent}
+.playback-settings-panel label{display:block;margin:10px 0 4px;color:#aeb6c2;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.playback-settings-panel select{width:100%;padding:8px 9px;border:1px solid #3b424e;border-radius:4px;background:#1a1f28;color:#f5f6f8;font:inherit;font-size:12px}
+.playback-settings-note{margin:10px 0 0;color:#929ba8;font-size:10px;line-height:1.5}
+@media(max-width:600px){.playback-settings-panel{top:48px;right:6px;width:min(280px,calc(100% - 12px));padding:10px}}
+
 @media(max-width:600px){.fullscreen-party-island{top:8px;right:8px;gap:5px;padding:6px 7px}.fullscreen-island-avatars .party-avatar{width:23px;height:23px}.fullscreen-party-island button{padding:6px 7px}.fullscreen-island-xp,.fullscreen-island-bonus{font-size:8px}}
 </style></head>
 <body>
@@ -1797,8 +1808,23 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
    <span class="xp-earning-indicator" id="xpEarningIndicator" role="status" aria-live="polite" hidden><i></i> EARNING XP</span><span class="xp-party-bonus-indicator" id="xpPartyBonusIndicator" role="status" aria-live="polite" title="Extra XP earned while watching together" hidden><i></i> WATCH PARTY BONUS · 1.5X</span>
    <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
    <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div>
-   <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="fullscreenDashboard" title="Enter dashboard fullscreen">FULLSCREEN</button></div>
+   <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="playbackSettingsToggle" title="Playback settings" aria-label="Playback settings" aria-expanded="false">⚙</button><button type="button" id="fullscreenDashboard" title="Enter dashboard fullscreen">FULLSCREEN</button></div>
   </div></div>
+  <div class="playback-settings-panel" id="playbackSettingsPanel" hidden>
+    <div class="playback-settings-head"><strong>PLAYBACK SETTINGS</strong><button type="button" id="playbackSettingsClose" aria-label="Close playback settings">×</button></div>
+    <div id="youtubePlaybackSettings" hidden>
+     <label for="youtubeCaptionSetting">Captions</label><select id="youtubeCaptionSetting"><option value="off">Off</option><option value="en">English</option><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="ja">Japanese</option></select>
+     <label for="youtubeSpeedSetting">Playback speed</label><select id="youtubeSpeedSetting"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">Normal</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
+     <p class="playback-settings-note">Caption languages depend on the video. Audio and quality remain in YouTube's player menu.</p>
+    </div>
+    <div id="plexPlaybackSettings" hidden>
+     <label for="plexSubtitleSetting">Subtitles</label><select id="plexSubtitleSetting"><option value="-1">Off</option></select>
+     <label for="plexAudioSetting">Audio track</label><select id="plexAudioSetting"><option value="-1">Default</option></select>
+     <label for="plexSpeedSetting">Playback speed</label><select id="plexSpeedSetting"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">Normal</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
+     <p class="playback-settings-note" id="plexTrackNote">Available tracks depend on the media and browser.</p>
+    </div>
+    <div id="noPlaybackSettings" class="playback-settings-note">Start a video to access its playback settings.</div>
+   </div>
   <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div><div class="fullscreen-party-island" id="fullscreenPartyIsland" hidden><div class="fullscreen-island-drag" id="fullscreenIslandDrag" title="Drag to move"><span class="fullscreen-island-grip">⠿</span><div class="fullscreen-island-avatars" id="fullscreenIslandAvatars"></div></div><button type="button" id="fullscreenIslandParty" title="Open Watch Party">PARTY</button><button type="button" id="fullscreenIslandFullscreen" title="Exit video fullscreen" aria-label="Exit video fullscreen">⛶</button><span class="fullscreen-island-xp" id="fullscreenIslandXp" hidden>EARNING XP</span><span class="fullscreen-island-bonus" id="fullscreenIslandBonus" hidden></span><div class="fullscreen-island-react-wrap"><button type="button" id="fullscreenIslandReact">☺</button><div class="fullscreen-island-picker" id="fullscreenIslandPicker" hidden><button type="button" data-island-emote="🎉">🎉</button><button type="button" data-island-emote="❤️">❤️</button><button type="button" data-island-emote="😂">😂</button><button type="button" data-island-emote="🔥">🔥</button><button type="button" data-island-emote="🏎️">🏎️</button></div></div></div><button type="button" class="video-fullscreen-trigger" id="videoOnlyFullscreen" title="Fullscreen video only">⛶ VIDEO</button></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
@@ -1900,7 +1926,7 @@ function onYouTubeIframeAPIReady(){
  if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';
  ytPlayer=new YT.Player('videoPlayer',{
   host:'https://www.youtube-nocookie.com',
-  playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1},
+  playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1,cc_load_policy:0,cc_lang_pref:'en'},
   events:{onReady:()=>{playerReady=true;restorePlayerVolume();setPlayerStatus('YouTube player ready.');if(pendingVideoId)ytPlayer.loadVideoById(pendingVideoId);},
    onStateChange:onYouTubeStateChange,
    onError:e=>{const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'The player could not load this video.'));}}
@@ -3212,6 +3238,21 @@ applyPreferences();
   else window.open('https://app.plex.tv/desktop','_blank','noopener');
  }
  let allItems=[],visibleCount=16,browseStack=[],selectedPlexItem=null,plexHls=null;
+ window.bryckyGetPlexTracks=function(){
+  const video=$('plexVideoPlayer');
+  const subtitleTracks=plexHls?.subtitleTracks?.length?plexHls.subtitleTracks:(video?.textTracks?Array.from(video.textTracks):[]);
+  const audioTracks=plexHls?.audioTracks?.length?plexHls.audioTracks:(video?.audioTracks?Array.from(video.audioTracks):[]);
+  return {subtitles:subtitleTracks.map((track,index)=>({index,label:track.name||track.label||track.lang||('Subtitle '+(index+1)),language:track.lang||''})),audio:audioTracks.map((track,index)=>({index,label:track.name||track.label||track.lang||('Audio '+(index+1)),language:track.lang||''}))};
+ };
+ window.bryckySetPlexSubtitleTrack=function(index){
+  const video=$('plexVideoPlayer');if(plexHls){plexHls.subtitleTrack=Number(index);return true;}
+  if(video?.textTracks){Array.from(video.textTracks).forEach((track,i)=>{track.mode=Number(index)===i?'showing':'disabled';});return true;}return false;
+ };
+ window.bryckySetPlexAudioTrack=function(index){
+  const video=$('plexVideoPlayer');if(plexHls){plexHls.audioTrack=Number(index);return true;}
+  if(video?.audioTracks){Array.from(video.audioTracks).forEach((track,i)=>{track.enabled=Number(index)===i;});return true;}return false;
+ };
+
  function itemKey(item){return item?.key||((item?.ratingKey)?'/library/metadata/'+item.ratingKey:'');}
  window.bryckyLoadPlexItem=async function(sharedKey){if(!connection)throw new Error('Sign in to Plex on this account first.');const data=await plexRequest(sharedKey);const item=rows(data)[0];if(!item)throw new Error('Plex could not find that library item.');await playPlexItem(item,{broadcast:false,autoplay:false});};
  function updateBrowseControls(){
@@ -3290,7 +3331,7 @@ applyPreferences();
     }});
     plexHls.on(Hls.Events.ERROR,(event,data)=>{if(data?.fatal)setStatus('Plex stream error: '+(data.details||data.type||'Unable to load media')+'.',true);});
     plexHls.loadSource(stream.toString());plexHls.attachMedia(video);
-    plexHls.on(Hls.Events.MANIFEST_PARSED,()=>{if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));else video.pause();});
+    plexHls.on(Hls.Events.MANIFEST_PARSED,()=>{window.dispatchEvent(new Event('bryckytrackschange'));if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));else video.pause();});
    }else{
     const media=full.Media?.[0],part=media?.Part?.[0];
     if(!part?.key)throw new Error('This browser does not support HLS playback and Plex did not provide a direct media file.');
@@ -3395,6 +3436,62 @@ applyPreferences();
   const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
   if(saved?.token){$('plexConnectionState').textContent=saved.accountName?'RECONNECTING · '+saved.accountName:'RECONNECTING';$('plexSignInButton').hidden=true;connect(saved.token,saved.hint||'').catch(error=>{$('plexConnectionState').textContent='RECONNECT NEEDED';$('plexSignInButton').hidden=false;$('plexSignOutButton').hidden=true;setStatus(error.message,true);});}
  }catch(ignore){}
+})();
+
+
+/* Unified playback settings for YouTube and Plex. Track choices stay local to each viewer. */
+(function initPlaybackSettings(){
+ const $=id=>document.getElementById(id);
+ const toggle=$('playbackSettingsToggle'),panel=$('playbackSettingsPanel');
+ if(!toggle||!panel)return;
+ const ytBox=$('youtubePlaybackSettings'),plexBox=$('plexPlaybackSettings'),empty=$('noPlaybackSettings');
+ const saved=(key,fallback)=>{try{return localStorage.getItem('brycky-playback-'+key)||fallback;}catch(ignore){return fallback;}};
+ const store=(key,value)=>{try{localStorage.setItem('brycky-playback-'+key,String(value));}catch(ignore){}};
+ function activePlex(){return !!document.getElementById('plexVideoPlayer');}
+ function fillTracks(){
+  const tracks=window.bryckyGetPlexTracks?.()||{subtitles:[],audio:[]};
+  const sub=$('plexSubtitleSetting'),audio=$('plexAudioSetting');
+  const subValue=sub.value,audioValue=audio.value;
+  sub.replaceChildren(new Option('Off','-1'));
+  tracks.subtitles.forEach(track=>sub.add(new Option(track.label,track.index)));
+  audio.replaceChildren(new Option('Default','-1'));
+  tracks.audio.forEach(track=>audio.add(new Option(track.label,track.index)));
+  if([...sub.options].some(option=>option.value===subValue))sub.value=subValue;
+  if([...audio.options].some(option=>option.value===audioValue))audio.value=audioValue;
+  $('plexTrackNote').textContent=tracks.subtitles.length||tracks.audio.length?'Choose an available track. Choices affect only your playback.':'No alternate tracks were exposed by this stream. If the title has tracks in Plex, they may require a different stream format.';
+ }
+ function refresh(){
+  const plex=activePlex(),youtube=!plex&&(!!ytPlayer||!!pendingVideoId);
+  ytBox.hidden=!youtube;plexBox.hidden=!plex;empty.hidden=plex||youtube;
+  if(plex){fillTracks();$('plexSpeedSetting').value=String(document.getElementById('plexVideoPlayer')?.playbackRate||1);}
+  if(youtube){
+   $('youtubeSpeedSetting').value=String(ytPlayer?.getPlaybackRate?.()||1);
+   $('youtubeCaptionSetting').value=saved('youtube-captions','off');
+  }
+ }
+ function setYoutubeCaptions(value){
+  if(!ytPlayer)return;
+  try{
+   if(value==='off'){ytPlayer.unloadModule('captions');}
+   else{ytPlayer.loadModule('captions');ytPlayer.setOption('captions','track',{languageCode:value});}
+   store('youtube-captions',value);
+  }catch(error){$('noPlaybackSettings').hidden=false;$('noPlaybackSettings').textContent='This video does not expose the selected caption option.';}
+ }
+ toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)refresh();});
+ $('playbackSettingsClose').addEventListener('click',()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');});
+ $('youtubeCaptionSetting').value=saved('youtube-captions','off');
+ $('youtubeCaptionSetting').addEventListener('change',event=>setYoutubeCaptions(event.target.value));
+ $('youtubeSpeedSetting').addEventListener('change',event=>{const rate=Number(event.target.value);if(ytPlayer&&Number.isFinite(rate)){ytPlayer.setPlaybackRate(rate);store('youtube-speed',rate);}});
+ $('plexSpeedSetting').addEventListener('change',event=>{const video=document.getElementById('plexVideoPlayer'),rate=Number(event.target.value);if(video&&Number.isFinite(rate))video.playbackRate=rate;store('plex-speed',rate);});
+ $('plexSubtitleSetting').addEventListener('change',event=>window.bryckySetPlexSubtitleTrack?.(Number(event.target.value)));
+ $('plexAudioSetting').addEventListener('change',event=>window.bryckySetPlexAudioTrack?.(Number(event.target.value)));
+ window.addEventListener('bryckytrackschange',()=>{if(!panel.hidden&&activePlex())fillTracks();});
+ document.addEventListener('click',event=>{if(panel.hidden)return;if(!panel.contains(event.target)&&!toggle.contains(event.target)){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
+ const playerHost=$('videoPlayerHost');
+ playerHost?.addEventListener('loadedmetadata',()=>{const video=document.getElementById('plexVideoPlayer');if(video){const rate=Number(saved('plex-speed','1'));if(Number.isFinite(rate))video.playbackRate=rate;window.dispatchEvent(new Event('bryckytrackschange'));}});
+ const ytReadyObserver=new MutationObserver(()=>{if(!panel.hidden)refresh();});
+ ytReadyObserver.observe(playerHost,{childList:true,subtree:true});
 })();
 
 /* App tab switching. The broadcast player stays mounted so the active Watch Party
