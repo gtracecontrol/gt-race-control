@@ -4298,7 +4298,24 @@ function partyHandleMessage(payload){
  if(payload.type==='emote'&&typeof payload.emoji==='string'&&['🎉','❤️','😂','🔥','🏎️'].includes(payload.emoji)){partyShowEmote(payload.emoji);return;}
  if(['snapshot','tick','play','pause'].includes(payload.type)){partyApplyPlayback(payload);if(payload.force&&!partyIsHost)partyFlashReadout('Synced','Lined up with the host.');}
 }
-let ytLastState=null,ytBufferStartTime=0,ytBufferStartedAt=0,ytBufferStartFraction=0;
+let ytLastState=null,ytBufferStartTime=0,ytBufferStartedAt=0,ytBufferStartFraction=0,ytBufferSampleTimer=null;
+/* Long tasks distinguish app-thread stalls from YouTube buffer starvation. */
+if(window.PerformanceObserver&&PerformanceObserver.supportedEntryTypes?.includes('longtask')){
+ try{new PerformanceObserver(list=>{
+  if(!ytPlayer||!playerReady)return;
+  let state=-1;try{state=ytPlayer.getPlayerState();}catch(ignore){}
+  if(state!==1&&state!==3)return;
+  list.getEntries().forEach(entry=>console.warn('[Brycky main-thread long task]',{durationMs:Math.round(entry.duration),startTimeMs:Math.round(entry.startTime),playerState:state}));
+ }).observe({type:'longtask',buffered:true});}catch(ignore){}
+}
+function ytBufferSampling(start){
+ if(ytBufferSampleTimer){clearInterval(ytBufferSampleTimer);ytBufferSampleTimer=null;}
+ if(!start)return;
+ ytBufferSampleTimer=setInterval(()=>{
+  if(!ytPlayer||!playerReady||ytLastState!==3){clearInterval(ytBufferSampleTimer);ytBufferSampleTimer=null;return;}
+  ytPlaybackDiagnostics(3);
+ },1000);
+}
 function ytPlaybackDiagnostics(state){
  if(!ytPlayer||!playerReady)return;
  let fraction=0,quality='unknown',time=0;
@@ -4320,6 +4337,7 @@ function onYouTubeStateChange(event){
   ytBufferStartedAt=performance.now();
   const diagnostic=ytPlaybackDiagnostics(state);
   ytBufferStartFraction=(diagnostic?.bufferedPercent||0)/100;
+  ytBufferSampling(true);
  }
  if(state===1&&previous===3&&ytBufferStartedAt){
   const diagnostic=ytPlaybackDiagnostics(state);
@@ -4329,6 +4347,7 @@ function onYouTubeStateChange(event){
    bufferedPercentAfterRecovery:diagnostic?.bufferedPercent??null
   });
   ytBufferStartedAt=0;
+  ytBufferSampling(false);
  }
  savePlayerVolume();
  if(partyPendingYtSync&&(state===1||state===2||state===5)&&playerReady){const pending=partyPendingYtSync;partyPendingYtSync=null;partyApplyingRemote=false;partyApplyPlayback(pending);return;}
