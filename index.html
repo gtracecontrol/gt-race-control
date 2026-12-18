@@ -491,6 +491,7 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 /* Until something is picked, the player collapses to its top bar; it grows in when a video starts. */
 body.player-empty .broadcast-screen,body.player-collapsed .broadcast-screen,body.player-away .broadcast-screen{display:none!important}
 body.player-empty #playerCollapseToggle,body.player-away #playerCollapseToggle{display:none}
+body:not(.plex-mode) #plexNowPlayingDetails,body.player-away #plexNowPlayingDetails{display:none!important}
 #playerCollapseToggle{white-space:nowrap;align-self:center;background:#17191f;border:1px solid #454b56;color:#dce1e8;padding:6px 9px;font-size:8px;line-height:1.2;font-weight:850;letter-spacing:.06em;cursor:pointer}
 #playerCollapseToggle:hover{border-color:var(--gt-red);color:#fff;background:#211416}
 .broadcast-screen.player-revealing{overflow:hidden;animation:brycky-player-reveal .38s cubic-bezier(.2,.7,.2,1) both}
@@ -2392,7 +2393,7 @@ function parseYouTubeVideoId(value){
 function loadYouTubeVideo(value,{broadcast=true}={}){
  const videoId=parseYouTubeVideoId(value);
  if(!videoId){setPlayerStatus('Enter a valid YouTube video link or video ID.');return false;}
- pendingVideoId=videoId;lastYouTubeVideoId=videoId;window.bryckyExpandPlayer?.();claimPlayer(currentAppTab()==='plex'?'youtube':currentAppTab());
+ pendingVideoId=videoId;lastYouTubeVideoId=videoId;window.bryckyExpandPlayer?.();window.bryckyClearPlexChrome?.();claimPlayer(currentAppTab()==='plex'?'youtube':currentAppTab());
  const host=document.getElementById('videoPlayerHost');
  if(!host)return false;
  if(!ytPlayer){
@@ -4316,6 +4317,13 @@ applyPreferences();
  window.bryckyPlexAudioPrefsChanged=wirePlexAudio;
  /* Auto play: when an episode ends, start the next one in the show after 5 seconds. In a watch party only the host advances; guests follow. */
  let plexAutoPlayTimer=null;
+ /* Per-episode player chrome (scrub bar, seek previews, listeners on #video). Torn down on every media change so nothing from the last episode can linger. */
+ let plexChromeAbort=null;
+ function clearPlexChrome(){
+  plexChromeAbort?.abort();plexChromeAbort=null;
+  document.querySelectorAll('#video .plex-scrub-preview').forEach(node=>{const img=node.querySelector('img');if(img){img.onload=img.onerror=null;img.removeAttribute('src');}node.remove();});
+ }
+ window.bryckyClearPlexChrome=()=>{clearPlexChrome();plexNowPlayingSequence++;document.getElementById('plexNowPlayingDetails')?.remove();};
  async function queueNextPlexEpisode(finished){
   clearTimeout(plexAutoPlayTimer);
   if(plexPref('autoplay','1')!=='1'||String(finished?.type||'').toLowerCase()!=='episode'||!finished.grandparentRatingKey)return;
@@ -4485,6 +4493,7 @@ applyPreferences();
    if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(ignore){}}
    ytPlayer=null;playerReady=false;pendingVideoId='';
    stopPlexPlayback();
+   clearPlexChrome();const chromeSignal=(plexChromeAbort=new AbortController()).signal;
    host.innerHTML='<video id="plexVideoPlayer" playsinline preload="metadata"></video>';
    const video=$('plexVideoPlayer');
    video.addEventListener('click',event=>{const bounds=video.getBoundingClientRect();if(event.clientY>bounds.bottom-54)return;if(video.paused)video.play().catch(()=>{});else video.pause();});
@@ -4498,17 +4507,17 @@ applyPreferences();
     if(!video.paused&&!video.ended)controlsHideTimer=setTimeout(()=>{if(!video.paused&&!video.ended&&!scrub.matches(':focus-within')&&document.getElementById('playbackSettingsPanel')?.hidden!==false)scrub.classList.add('plex-controls-hidden');},2800);
    };
    const keepPlexControlsVisible=()=>{clearTimeout(controlsHideTimer);scrub.classList.remove('plex-controls-hidden');};
-   videoSurface.addEventListener('pointermove',showPlexControls);
-   videoSurface.addEventListener('pointerdown',showPlexControls);
-   videoSurface.addEventListener('touchstart',showPlexControls,{passive:true});
-   videoSurface.addEventListener('pointerleave',()=>{if(!video.paused&&!video.ended)showPlexControls();});
+   videoSurface.addEventListener('pointermove',showPlexControls,{signal:chromeSignal});
+   videoSurface.addEventListener('pointerdown',showPlexControls,{signal:chromeSignal});
+   videoSurface.addEventListener('touchstart',showPlexControls,{passive:true,signal:chromeSignal});
+   videoSurface.addEventListener('pointerleave',()=>{if(!video.paused&&!video.ended)showPlexControls();},{signal:chromeSignal});
    scrub.addEventListener('pointerenter',keepPlexControlsVisible);
    scrub.addEventListener('focusin',keepPlexControlsVisible);
    scrub.addEventListener('focusout',()=>{if(!scrub.matches(':focus-within'))showPlexControls();});
    video.addEventListener('play',showPlexControls);
    video.addEventListener('pause',keepPlexControlsVisible);
    video.addEventListener('ended',keepPlexControlsVisible);
-   videoSurface.addEventListener('keydown',event=>{if([' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))showPlexControls();});
+   videoSurface.addEventListener('keydown',event=>{if([' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))showPlexControls();},{signal:chromeSignal});
    const scrubRange=scrub.querySelector('.plex-scrub-range'),previewWrap=scrub.querySelector('.plex-scrub-preview-image-wrap'),previewImage=scrub.querySelector('img'),previewTime=scrub.querySelector('.plex-scrub-preview-time'),playButton=scrub.querySelector('.plex-scrub-play'),muteButton=scrub.querySelector('.plex-scrub-mute'),volumeRange=scrub.querySelector('.plex-scrub-volume');
    const playIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>',pauseIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',soundIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a5 5 0 010 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',mutedIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
    playButton.addEventListener('click',()=>{if(video.paused)video.play().catch(error=>setStatus('Could not start Plex playback: '+error.message,true));else video.pause();});
@@ -4523,7 +4532,7 @@ applyPreferences();
    const showSeekPreview=seconds=>{
     if(!bifAvailable||!bifPartId)return;const second=Math.max(0,Math.floor(seconds));if(second===lastPreviewSecond)return;lastPreviewSecond=second;const request=++previewRequest;
     const imageUrl=plexUrl(connection.server,'/library/parts/'+encodeURIComponent(bifPartId)+'/indexes/sd/'+Math.round(second*1000),connection.token);
-    imageUrl.searchParams.set('width','240');previewImage.onload=()=>{if(request===previewRequest){previewWrap.hidden=false;previewTime.textContent=formatTime(second);}};previewImage.onerror=()=>{if(request===previewRequest)previewWrap.hidden=true;};previewImage.src=imageUrl.toString();
+    imageUrl.searchParams.set('width','240');previewImage.onload=()=>{if(request===previewRequest&&!chromeSignal.aborted){previewWrap.hidden=false;previewTime.textContent=formatTime(second);}};previewImage.onerror=()=>{if(request===previewRequest)previewWrap.hidden=true;};previewImage.src=imageUrl.toString();
    };
    let isScrubbing=false;
    const scrubTarget=()=>Number(scrubRange.value)/1000*video.duration;
