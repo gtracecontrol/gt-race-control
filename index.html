@@ -2824,7 +2824,7 @@ function partyHandleMessage(payload){
  if(!payload)return;
  if(payload.type==='sync-request'&&partyIsHost){partySend(partyCurrentSnapshot());return;}
  if(payload.type==='video'&&payload.hostId===partyHostId&&!partyIsHost){
-  partyLastSnapshot={...payload,state:0,time:0};
+  partyLastSnapshot=payload.source==='plex'?{...payload}:{...payload,state:0,time:0};
   partyApplyPlayback(partyLastSnapshot);return;
  }
  if(payload.type==='control'&&payload.actorId&&payload.actorId!==partyUser?.id){partyApplyPlayback(payload);return;}
@@ -3105,7 +3105,7 @@ applyPreferences();
   const data=await plexRequest(path);const children=rows(data);
   if(!children.length)throw new Error('Plex did not return any seasons or episodes for this title.');
   browseStack.push({items:allItems,title:$('plexLibraryTitle').textContent});
-  allItems=children;visibleCount=8;$('plexLibrarySearch').value='';$('plexLibraryTitle').textContent=(item.title||'SHOW').toUpperCase();renderItems();
+  allItems=children;visibleCount=16;$('plexLibrarySearch').value='';$('plexLibraryTitle').textContent=(item.title||'SHOW').toUpperCase();renderItems();
   $('plexMediaGrid').scrollIntoView({behavior:'smooth',block:'start'});
  }
  function stopPlexPlayback(){
@@ -3166,16 +3166,16 @@ applyPreferences();
   }catch(error){setStatus('Could not start Plex playback: '+error.message,true);}
  }
  async function loadSection(section){
-  activeSection=section;browseStack=[];allItems=[];visibleCount=8;$('plexLibrarySearch').value='';
+  activeSection=section;browseStack=[];allItems=[];visibleCount=16;$('plexLibrarySearch').value='';
   renderLibraries();$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;
   $('plexLibraryTitle').textContent=(section.title||'LIBRARY').toUpperCase();$('plexLibraryCount').textContent='LOADING';$('plexMediaGrid').replaceChildren();setStatus('Loading '+section.title+'…');
   try{const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc',connection.server,connection.token,30000);allItems=rows(data);renderItems();setStatus($('plexConnectionState').textContent+'. Select a movie to play it here, or open a show to browse episodes.',false,true);}
   catch(error){setStatus('Could not load this library: '+error.message,true);}
  }
- $('plexLibrarySearch').addEventListener('input',()=>{visibleCount=8;renderItems();});
+ $('plexLibrarySearch').addEventListener('input',()=>{visibleCount=16;renderItems();});
  $('plexLoadMore').addEventListener('click',()=>{visibleCount+=16;renderItems();});
  $('plexBrowseBack').addEventListener('click',()=>{
-  const previous=browseStack.pop();if(!previous)return;allItems=previous.items;$('plexLibraryTitle').textContent=previous.title;$('plexLibrarySearch').value='';visibleCount=8;renderItems();
+  const previous=browseStack.pop();if(!previous)return;allItems=previous.items;$('plexLibraryTitle').textContent=previous.title;$('plexLibrarySearch').value='';visibleCount=16;renderItems();
  });
  $('plexWatchTogetherButton').addEventListener('click',()=>{
   if(!selectedPlexItem){setStatus('Select a movie or episode first.',true);return;}
