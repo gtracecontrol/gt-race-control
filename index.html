@@ -1848,6 +1848,27 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 .plex-home-card.plex-home-episode .plex-home-card-copy small{font-size:10px!important}
 @media(max-width:600px){.plex-home-card.plex-home-episode{flex-basis:190px;min-width:190px}.plex-home-rail:has(.plex-home-episode){grid-auto-columns:190px}}
 
+
+/* Keep the YouTube search toolbar pinned while browsing the video page.
+   The player panel must not clip the sticky header. */
+#broadcastLayout.youtube-mode .broadcast-panel{
+  overflow:visible!important;
+}
+#broadcastLayout.youtube-mode .broadcast-panel>.broadcast-heading{
+  position:sticky!important;
+  top:0!important;
+  z-index:40!important;
+  background:rgba(13,15,19,.97)!important;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  box-shadow:0 8px 18px rgba(0,0,0,.28);
+}
+@media(max-width:760px){
+  #broadcastLayout.youtube-mode .broadcast-panel>.broadcast-heading{
+    top:0!important;
+  }
+}
+
 </style></head>
 <body>
 <header>
