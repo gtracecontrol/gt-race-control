@@ -3987,7 +3987,7 @@ applyPreferences();
   if(machine&&key){const deepLink='https://app.plex.tv/desktop#!/server/'+encodeURIComponent(machine)+'/details?key='+encodeURIComponent(key.startsWith('/')?key:'/library/metadata/'+key);window.open(deepLink,'_blank','noopener');}
   else window.open('https://app.plex.tv/desktop','_blank','noopener');
  }
- let allItems=[],visibleCount=16,browseStack=[],selectedPlexItem=null,plexHls=null,plexPlaybackRequest=0;
+ let allItems=[],visibleCount=16,browseStack=[],selectedPlexItem=null,plexHls=null,plexPlaybackRequest=0,plexStreamRequest=0;
  let plexSelectedAudioId=null,plexSelectedSubtitleId=null,plexPlaybackAutoplay=true;
  let plexTimelineTimer=null;
  let plexSelectedQuality=(()=>{try{return localStorage.getItem('brycky-playback-plex-quality')||'auto';}catch(ignore){return 'auto';}})();
@@ -4491,8 +4491,23 @@ applyPreferences();
   }catch(error){console.warn('Could not find the next Plex episode:',error);}
  }
  function stopPlexPlayback(){
+  /* Fully detach the previous media pipeline before replacing it. Destroying Hls.js alone
+     leaves the old media element's source and pending play promise alive across refreshes. */
+  ++plexStreamRequest;
   clearPlexSidecarSubtitle();
-  if(plexHls){try{plexHls.destroy();}catch(ignore){}plexHls=null;}
+  const video=$('plexVideoPlayer');
+  if(video){
+   try{video.pause();}catch(ignore){}
+   video.removeAttribute('src');
+   video.querySelectorAll('source').forEach(source=>source.remove());
+   try{video.load();}catch(ignore){}
+  }
+  const oldHls=plexHls;plexHls=null;
+  if(oldHls){try{oldHls.stopLoad();}catch(ignore){}try{oldHls.detachMedia();}catch(ignore){}try{oldHls.destroy();}catch(ignore){}}
+  const oldSession=plexTranscodeSession;plexTranscodeSession='';
+  if(oldSession&&connection){
+   try{const stop=plexUrl(connection.server,'/video/:/transcode/universal/stop',connection.token);stop.searchParams.set('session',oldSession);fetchWithTimeout(stop,{},5000).catch(()=>{});}catch(ignore){}
+  }
  }
  /* Every Plex transcode request for one stream must carry identical parameters, or Plex treats it as a different job. */
  function applyPlexStreamParams(stream,offset){
@@ -4516,32 +4531,49 @@ applyPreferences();
   const video=$('plexVideoPlayer');if(!video||!connection||!selectedPlexItem)return;
   plexPlaybackAutoplay=!!autoplay;
   stopPlexPlayback();
+  const streamRequest=++plexStreamRequest;
+  const isCurrent=()=>streamRequest===plexStreamRequest&&video.isConnected&&$('plexVideoPlayer')===video;
   const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
-  /* Each start gets its own transcode session. Reusing one id let Plex hand back the old transcode, so a switch to burned-in subtitles (or a new audio track) never took effect. The old session is stopped so the server isn't left transcoding. */
-  const previousSession=plexTranscodeSession;plexTranscodeSession=clientId()+'-'+Date.now().toString(36);
-  if(previousSession){try{const stop=plexUrl(connection.server,'/video/:/transcode/universal/stop',connection.token);stop.searchParams.set('session',previousSession);fetchWithTimeout(stop,{},5000).catch(()=>{});}catch(ignore){}}
+  /* Every stream receives a fresh session. stopPlexPlayback has already retired the previous one. */
+  plexTranscodeSession=clientId()+'-'+Date.now().toString(36)+'-'+streamRequest;
   plexLastStreamOffset=offset;applyPlexStreamParams(stream,offset);
-  /* Learn whether this stream's clock starts at the requested offset or at zero, once it is actually playing. */
   plexCueBase=0;
-  video.addEventListener('playing',()=>{plexCueBase=offset>5&&video.currentTime<offset-3?offset:0;plexCueKey='';renderPlexCues();},{once:true});
+  video.addEventListener('playing',()=>{if(!isCurrent())return;plexCueBase=offset>5&&video.currentTime<offset-3?offset:0;plexCueKey='';renderPlexCues();},{once:true});
+  const playWhenReady=()=>{
+   if(!autoplay||!isCurrent())return;
+   const attempt=()=>{if(!isCurrent())return;video.play().catch(error=>{if(isCurrent())setStatus('Plex is ready, but the browser blocked playback. Press Play to start. ('+error.message+')');});};
+   if(video.readyState>=1)attempt();else video.addEventListener('loadedmetadata',attempt,{once:true});
+  };
   if(video.canPlayType('application/vnd.apple.mpegurl')){
-   /* Web Audio can only process cross-origin media fetched in CORS mode, so ask for it when loudness or dialog effects are on. */
    if(plexAudioEffectsOn())video.crossOrigin='anonymous';
    video.src=stream.toString();
-   if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));
+   video.load();
+   playWhenReady();
   }else if(window.Hls&&window.Hls.isSupported()){
-   plexHls=new Hls({enableWorker:true,lowLatencyMode:false,xhrSetup:(xhr,url)=>{
+   const hls=new Hls({enableWorker:true,lowLatencyMode:false,xhrSetup:(xhr,url)=>{
     try{const target=new URL(url,connection.server);if(target.origin===new URL(connection.server).origin){target.searchParams.set('X-Plex-Token',connection.token);Object.entries(identity()).forEach(([name,value])=>target.searchParams.set(name,value));xhr.open('GET',target.toString(),true);}}
     catch(ignore){}
    }});
-   plexHls.on(Hls.Events.ERROR,(event,data)=>{if(data?.fatal)setStatus('Plex stream error: '+(data.details||data.type||'Unable to load media')+'.',true);});
-   plexHls.loadSource(stream.toString());plexHls.attachMedia(video);
-   plexHls.on(Hls.Events.MANIFEST_PARSED,()=>{window.dispatchEvent(new Event('bryckytrackschange'));if(autoplay||plexPlaybackAutoplay)video.play().catch(error=>setStatus('Could not start Plex playback: '+error.message,true));});
+   plexHls=hls;
+   let mediaRecoveries=0;
+   hls.on(Hls.Events.ERROR,(event,data)=>{
+    if(!isCurrent()||plexHls!==hls||!data?.fatal)return;
+    if(data.type===Hls.ErrorTypes.NETWORK_ERROR&&mediaRecoveries<2){mediaRecoveries++;hls.startLoad();return;}
+    if(data.type===Hls.ErrorTypes.MEDIA_ERROR&&mediaRecoveries<2){mediaRecoveries++;hls.recoverMediaError();return;}
+    setStatus('Plex stream failed: '+(data.details||data.type||'Unable to load media')+'. Try Play again to create a fresh stream.',true);
+   });
+   hls.on(Hls.Events.MANIFEST_PARSED,()=>{
+    if(!isCurrent()||plexHls!==hls)return;
+    window.dispatchEvent(new Event('bryckytrackschange'));
+    if(autoplay)playWhenReady();
+   });
+   hls.loadSource(stream.toString());hls.attachMedia(video);
   }else{
    const part=selectedPlexItem.Media?.[0]?.Part?.[0];
    if(!part?.key)throw new Error('This browser does not support HLS playback and Plex did not provide a direct media file.');
    video.src=plexUrl(connection.server,part.key,connection.token).toString();
-   if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));
+   video.load();
+   playWhenReady();
   }
   loadPlexSidecarSubtitle();
  }
@@ -4717,7 +4749,7 @@ applyPreferences();
    video.addEventListener('play',wirePlexAudio);
    video.addEventListener('seeked',()=>reportPlexTimeline(video.paused?'paused':'playing'));
    ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(partyChannel&&!partyApplyingRemote)partySendControl(eventName==='seeked'?'seek':eventName);}));
-   video.addEventListener('error',()=>setStatus('Plex could not play this stream in the browser. Try another title or open it in Plex Web.',true),{once:true});
+   video.addEventListener('error',()=>{const mediaError=video.error,reason=mediaError?({1:'aborted',2:'network error',3:'decode error',4:'unsupported media source'}[mediaError.code]||'unknown media error'):'unknown media error';setStatus('Plex playback failed: '+reason+'. Retry Play to create a fresh stream.',true);},{once:true});
    saveView({playing:{...slimPlexItem(full),time:startAt,wasPlaying:autoplay}});
    let lastViewSave=0;
    video.addEventListener('timeupdate',()=>{const now=Date.now();if(now-lastViewSave<5000||!Number.isFinite(video.currentTime)||video.currentTime<=0)return;lastViewSave=now;saveView({playing:{...viewState.playing,time:video.currentTime,wasPlaying:!video.paused}});});
