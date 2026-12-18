@@ -1775,8 +1775,6 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 .plex-current-episode p{margin:7px 0 0;color:#c1c8d2;font-size:12px;line-height:1.6}
 .plex-now-playing-details .plex-episode-row{grid-template-columns:minmax(130px,180px) minmax(0,1fr) auto}
 .plex-now-playing-details .plex-season-tabs{margin-top:18px}
-.plex-now-playing-details .plex-episode-row.is-current{border-left:3px solid var(--gt-red);background:#232831}
-.plex-now-playing-details .plex-episode-row.is-current .plex-episode-copy strong:after{content:"  · NOW PLAYING";color:#ff8a8f;font-size:.6em;letter-spacing:.12em}
 @media(max-width:700px){.plex-now-playing-details{padding:12px}.plex-now-playing-summary{font-size:12px}.plex-now-playing-details .plex-episode-row{grid-template-columns:88px minmax(0,1fr)}}
 
 
@@ -1994,17 +1992,29 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 .plex-detail-hero-episode .plex-series-title-link{font-size:16px!important}
 .plex-detail-hero-episode .plex-detail-info h2{font-size:clamp(28px,3.4vw,46px)!important}
 @media(max-width:700px){.plex-now-playing-summary,.plex-detail-hero-episode .plex-detail-summary{font-size:15px!important}.plex-current-episode strong{font-size:18px!important}.plex-current-episode p,.plex-now-playing-details .plex-episode-copy small{font-size:13px!important}.plex-now-playing-details .plex-episode-copy strong{font-size:16px!important}.plex-now-playing-details .plex-episode-row{grid-template-columns:88px minmax(0,1fr)!important}}
-/* Bigger episode rows: larger thumbnails and text, scaling with the viewport. */
-.plex-episode-row,.plex-now-playing-details .plex-episode-row{grid-template-columns:clamp(200px,22vw,380px) minmax(0,1fr) auto!important;gap:clamp(14px,1.6vw,26px)!important;padding:16px 18px!important;align-items:center}
-.plex-episode-thumb-wrap{aspect-ratio:16/9;align-self:center!important}
-.plex-episode-copy strong,.plex-now-playing-details .plex-episode-copy strong{font-size:clamp(20px,1.7vw,28px)!important}
-.plex-episode-copy small,.plex-now-playing-details .plex-episode-copy small{font-size:clamp(16px,1.2vw,20px)!important;line-height:1.55!important}
-.plex-episode-expanded p{font-size:clamp(16px,1.2vw,20px)!important;line-height:1.65!important}
-.plex-episode-expanded{padding-top:14px!important}
-.plex-episode-state{font-size:clamp(13px,.95vw,16px)!important;padding:9px 14px!important}
+/* Watched/in-progress badges on poster cards are absolutely positioned: anchor them to the card, not the page. */
+.plex-media-card{position:relative}
+/* Episode grid (Disney+ style): 16:9 thumbnail on top, title, two-line description, length. */
+.plex-episode-list,.plex-now-playing-details .plex-episode-list{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(clamp(210px,20vw,300px),1fr));gap:clamp(22px,2.4vw,34px) clamp(14px,1.6vw,24px);padding-top:18px}
+.plex-episode-row,.plex-now-playing-details .plex-episode-row{display:flex!important;flex-direction:column;gap:11px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;min-width:0;cursor:pointer}
+.plex-episode-thumb-wrap{position:relative;display:block;width:100%;aspect-ratio:16/9;align-self:auto!important;overflow:hidden;border-radius:6px;background:linear-gradient(135deg,#1b2029,#12151b);outline:2px solid transparent;outline-offset:2px;transition:outline-color .15s,transform .15s}
+.plex-episode-row:hover .plex-episode-thumb-wrap,.plex-episode-row:focus-visible .plex-episode-thumb-wrap{outline-color:#fff;transform:scale(1.02)}
+.plex-episode-row:focus-visible{outline:none}
+.plex-episode-thumb-wrap .plex-episode-thumb{display:block;width:100%;height:100%;object-fit:cover}
+.plex-episode-thumb-wrap .plex-episode-thumb[hidden]{display:none!important}
+.plex-episode-thumb-wrap.is-missing:before{content:"\25B6";position:absolute;inset:0;display:grid;place-items:center;color:#39414d;font-size:34px}
+.plex-episode-thumb-play{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;color:#fff;background:#05070b66;opacity:0;transition:opacity .15s;border:0;pointer-events:none}
+.plex-episode-row:hover .plex-episode-thumb-play,.plex-episode-row:focus-visible .plex-episode-thumb-play{opacity:1}
+.plex-episode-thumb-wrap .plex-episode-state{position:absolute;top:8px;right:8px;margin:0;font-size:10px!important;padding:3px 7px!important;letter-spacing:.06em;border-radius:3px;background:rgba(8,11,15,.82)!important;box-shadow:none!important;text-shadow:none!important}
+.plex-episode-progress{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0009}
+.plex-episode-progress i{display:block;height:100%;background:var(--gt-red)}
+.plex-episode-copy{display:flex;flex-direction:column;gap:6px;min-width:0}
+.plex-episode-copy strong,.plex-now-playing-details .plex-episode-copy strong{font-size:clamp(15px,1.1vw,18px)!important;line-height:1.3;color:#fff}
+.plex-episode-copy .plex-episode-summary,.plex-now-playing-details .plex-episode-copy .plex-episode-summary{font-size:clamp(13px,.95vw,15px)!important;line-height:1.5!important;color:#b9c1cc;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.plex-episode-length{font-style:normal;font-size:12px;color:#8e98a6}
+.plex-episode-row.is-current .plex-episode-thumb-wrap{outline-color:var(--gt-red)}
+.plex-episode-row.is-current .plex-episode-thumb-wrap:after{content:"NOW PLAYING";position:absolute;left:8px;bottom:10px;padding:3px 7px;border-radius:3px;background:var(--gt-red);color:#fff;font-size:10px;font-weight:900;letter-spacing:.1em}
 .plex-season-heading strong{font-size:18px!important}.plex-season-heading small{font-size:14px!important}
-.plex-now-playing-details .plex-season-tab{font-size:14px!important;padding:12px 18px!important}
-@media(max-width:700px){.plex-episode-row,.plex-now-playing-details .plex-episode-row{grid-template-columns:130px minmax(0,1fr)!important;padding:12px!important}.plex-episode-state{grid-column:2;justify-self:start}.plex-episode-copy strong,.plex-now-playing-details .plex-episode-copy strong{font-size:18px!important}.plex-episode-copy small,.plex-now-playing-details .plex-episode-copy small,.plex-episode-expanded p{font-size:15px!important}}
 
 /* Playback controls use clean standalone icons without button boxes. */
 #video .plex-scrub-controls button,
@@ -3802,10 +3812,30 @@ applyPreferences();
   return {label:'NOT WATCHED',className:'is-unwatched'};
  }
  function plexDetailImage(item,episode=false){
-  const path=episode?(item.thumb||item.parentThumb||item.grandparentThumb):(item.thumb||item.parentThumb||item.grandparentThumb);
-  const img=document.createElement('img');img.className=episode?'plex-episode-thumb':'plex-detail-poster';img.alt='';img.loading='lazy';
+  const path=item.thumb||item.parentThumb||item.grandparentThumb;
+  const img=document.createElement('img');img.className=episode?'plex-episode-thumb':'plex-detail-poster';img.alt='';img.loading='lazy';img.decoding='async';
   if(path)img.src=imageUrl(path,episode?640:600,episode?360:900);else img.hidden=true;
-  img.onerror=()=>{img.hidden=true;};return img;
+  /* A missing or broken image becomes a neutral placeholder instead of a broken-image icon. */
+  img.onerror=()=>{img.hidden=true;img.parentElement?.classList.add('is-missing');};return img;
+ }
+ /* One compact Disney-style episode card, shared by the show page and the now-playing list. */
+ function plexEpisodeCard(ep,currentKey=''){
+  const row=document.createElement('div');row.className='plex-episode-row plex-episode-expandable'+(currentKey&&String(ep.ratingKey||'')===currentKey?' is-current':'');row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Play '+(ep.title||'episode'));
+  const thumbWrap=document.createElement('span');thumbWrap.className='plex-episode-thumb-wrap';
+  const image=plexDetailImage(ep,true);thumbWrap.appendChild(image);if(image.hidden)thumbWrap.classList.add('is-missing');
+  const thumbPlay=document.createElement('span');thumbPlay.className='plex-episode-thumb-play';thumbPlay.setAttribute('aria-hidden','true');thumbPlay.textContent='▶';thumbWrap.appendChild(thumbPlay);
+  const state=plexWatchedState(ep),badge=document.createElement('span');badge.className='plex-episode-state '+state.className;badge.textContent=state.label;thumbWrap.appendChild(badge);
+  const duration=Number(ep.duration)||0,offset=Number(ep.viewOffset)||0;
+  if(duration>0&&offset>0&&!(Number(ep.viewCount)>0)){const bar=document.createElement('span');bar.className='plex-episode-progress';const fill=document.createElement('i');fill.style.width=Math.min(100,Math.round(offset/duration*100))+'%';bar.appendChild(fill);thumbWrap.appendChild(bar);}
+  row.appendChild(thumbWrap);
+  const copy=document.createElement('span');copy.className='plex-episode-copy';
+  const title=document.createElement('strong');title.textContent=String(ep.index||0)+'. '+(ep.title||'Untitled episode');copy.appendChild(title);
+  const summary=document.createElement('small');summary.className='plex-episode-summary';summary.textContent=ep.summary||'No description available.';copy.appendChild(summary);
+  if(duration>0){const length=document.createElement('em');length.className='plex-episode-length';length.textContent='('+Math.round(duration/60000)+'m)';copy.appendChild(length);}
+  row.appendChild(copy);
+  const play=()=>playPlexItem(ep);
+  row.addEventListener('click',play);row.addEventListener('keydown',event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();play();}});
+  return row;
  }
  function plexDetailHero(item,type){
   const hero=document.createElement('div');hero.className='plex-detail-hero'+(type==='episode'?' plex-detail-hero-episode':'');
@@ -3892,7 +3922,7 @@ applyPreferences();
     const seasonEpisodes=grouped.get(seasonNumber)||[];
     const heading=document.createElement('div');heading.className='plex-season-heading';const name=document.createElement('strong');name.textContent=seasonNumber===0?'SPECIALS':'SEASON '+String(seasonNumber).padStart(2,'0');heading.appendChild(name);const count=document.createElement('small');count.textContent=seasonEpisodes.length+' EPISODES';heading.appendChild(count);section.appendChild(heading);
     const rowsHost=document.createElement('div');rowsHost.className='plex-episode-list';
-    seasonEpisodes.forEach(ep=>{const row=document.createElement('div');row.className='plex-episode-row plex-episode-expandable';row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-expanded','false');const thumbWrap=document.createElement('span');thumbWrap.className='plex-episode-thumb-wrap';thumbWrap.appendChild(plexDetailImage(ep,true));const thumbPlay=document.createElement('button');thumbPlay.type='button';thumbPlay.className='plex-episode-thumb-play';thumbPlay.title='Play episode';thumbPlay.setAttribute('aria-label','Play '+(ep.title||'episode'));thumbPlay.textContent='▶';thumbPlay.addEventListener('click',event=>{event.stopPropagation();playPlexItem(ep);});thumbWrap.appendChild(thumbPlay);row.appendChild(thumbWrap);const copy=document.createElement('span');copy.className='plex-episode-copy';const episodeTitle=document.createElement('strong');episodeTitle.textContent=String(ep.index||0)+' · '+(ep.title||'Untitled episode');copy.appendChild(episodeTitle);const description=document.createElement('small');const meta=[ep.originallyAvailableAt,ep.duration?Math.round(Number(ep.duration)/60000)+' min':''].filter(Boolean).join(' · ');description.textContent=meta||'Select for episode details';copy.appendChild(description);row.appendChild(copy);const state=plexWatchedState(ep),badge=document.createElement('span');badge.className='plex-episode-state '+state.className;badge.textContent=state.label;row.appendChild(badge);const expanded=document.createElement('div');expanded.className='plex-episode-expanded';expanded.hidden=true;const synopsis=document.createElement('p');synopsis.textContent=ep.summary||'No episode description available.';expanded.appendChild(synopsis);row.appendChild(expanded);const toggle=()=>{expanded.hidden=!expanded.hidden;row.setAttribute('aria-expanded',String(!expanded.hidden));};row.addEventListener('click',event=>{if(!event.target.closest('button'))toggle();});row.addEventListener('keydown',event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggle();}});rowsHost.appendChild(row);});
+    seasonEpisodes.forEach(ep=>{rowsHost.appendChild(plexEpisodeCard(ep,typeof currentKey==='string'?currentKey:''));});
     section.appendChild(rowsHost);seasonPanels.appendChild(section);
    });
    if(!seasonNumbers.length){const empty=document.createElement('div');empty.className='plex-detail-empty';empty.textContent='No season information is available.';seasonPanels.appendChild(empty);}else activateSeason(defaultSeason);
@@ -4087,11 +4117,7 @@ applyPreferences();
      const section=body.querySelector('.plex-season-block[data-season="'+n+'"]');if(!section)return;
      const rowsHost=document.createElement('div');rowsHost.className='plex-episode-list';
      grouped.get(n).sort((a,b)=>(Number(a.index)||0)-(Number(b.index)||0)).forEach(ep=>{
-      const row=document.createElement('div');row.className='plex-episode-row plex-episode-expandable'+(String(ep.ratingKey||'')===currentKey?' is-current':'');row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-expanded','false');
-      const thumbWrap=document.createElement('span');thumbWrap.className='plex-episode-thumb-wrap';thumbWrap.appendChild(plexDetailImage(ep,true));const thumbPlay=document.createElement('button');thumbPlay.type='button';thumbPlay.className='plex-episode-thumb-play';thumbPlay.title='Play episode';thumbPlay.setAttribute('aria-label','Play '+(ep.title||'episode'));thumbPlay.textContent='▶';thumbPlay.addEventListener('click',event=>{event.stopPropagation();playPlexItem(ep);});thumbWrap.appendChild(thumbPlay);row.appendChild(thumbWrap);const copy=document.createElement('span');copy.className='plex-episode-copy';
-      const epTitle=document.createElement('strong');epTitle.textContent=String(ep.index||0)+' · '+(ep.title||'Untitled episode');copy.appendChild(epTitle);
-      const epMeta=document.createElement('small');epMeta.textContent=[ep.duration?Math.round(Number(ep.duration)/60000)+' min':'',ep.summary||''].filter(Boolean).join(' · ');copy.appendChild(epMeta);row.appendChild(copy);
-      const state=plexWatchedState(ep),badge=document.createElement('span');badge.className='plex-episode-state '+state.className;badge.textContent=state.label;row.appendChild(badge);const expanded=document.createElement('div');expanded.className='plex-episode-expanded';expanded.hidden=true;const synopsis=document.createElement('p');synopsis.textContent=ep.summary||'No episode description available.';expanded.appendChild(synopsis);row.appendChild(expanded);const toggle=()=>{expanded.hidden=!expanded.hidden;row.setAttribute('aria-expanded',String(!expanded.hidden));};row.addEventListener('click',event=>{if(!event.target.closest('button'))toggle();});row.addEventListener('keydown',event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggle();}});rowsHost.appendChild(row);
+      rowsHost.appendChild(plexEpisodeCard(ep,typeof currentKey==='string'?currentKey:''));
      });section.appendChild(rowsHost);
     }
     panel.append(tabs,body);activate(grouped.has(currentSeason)?currentSeason:[...grouped.keys()].sort((a,b)=>a-b).pop());
