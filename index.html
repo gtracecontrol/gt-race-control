@@ -3965,7 +3965,7 @@ applyPreferences();
   if(machine&&key){const deepLink='https://app.plex.tv/desktop#!/server/'+encodeURIComponent(machine)+'/details?key='+encodeURIComponent(key.startsWith('/')?key:'/library/metadata/'+key);window.open(deepLink,'_blank','noopener');}
   else window.open('https://app.plex.tv/desktop','_blank','noopener');
  }
- let allItems=[],visibleCount=16,browseStack=[],selectedPlexItem=null,plexHls=null;
+ let allItems=[],visibleCount=16,browseStack=[],selectedPlexItem=null,plexHls=null,plexPlaybackRequest=0;
  let plexSelectedAudioId=null,plexSelectedSubtitleId=null,plexPlaybackAutoplay=true;
  let plexTimelineTimer=null;
  let plexSelectedQuality=(()=>{try{return localStorage.getItem('brycky-playback-plex-quality')||'auto';}catch(ignore){return 'auto';}})();
@@ -4581,13 +4581,16 @@ applyPreferences();
   plexHideDuplicateShow();
  }
  async function playPlexItem(item,{broadcast=true,autoplay=true,startAt=0,keepCollapsed=false}={}){
+  /* A refresh can restore the last episode while the user is already choosing another one. Plex metadata requests are asynchronous, so an older restore must never replace a newer manual selection. */
+  const playbackRequest=++plexPlaybackRequest;
   if(!keepCollapsed)window.bryckyExpandPlayer?.();
   claimPlayer('plex');
   if(!connection){setStatus('Connect to Plex before starting playback.',true);return;}
   try{
    setStatus('Preparing '+(item.title||'your video')+'…');
    const key=itemKey(item);let full=item;
-   if(key){const detail=await plexRequest(key);full=rows(detail)[0]||item;}
+   if(key){const detail=await plexRequest(key);if(playbackRequest!==plexPlaybackRequest)return;full=rows(detail)[0]||item;}
+   if(playbackRequest!==plexPlaybackRequest)return;
    if(selectedPlexItem&&$('plexVideoPlayer')){reportPlexTimeline('stopped');stopPlexTimeline();}
    clearTimeout(plexAutoPlayTimer);plexSubtitleOffset=0;
    selectedPlexItem=full;
