@@ -3482,6 +3482,7 @@ applyPreferences();
   const captions=saved('youtube-captions','off');
   try{if(captions==='off')ytPlayer.unloadModule('captions');else{ytPlayer.loadModule('captions');ytPlayer.setOption('captions','track',{languageCode:captions});}}catch(ignore){}
  };
+ if(playerReady)window.bryckyApplyYouTubePrefs();
  function setYoutubeCaptions(value){
   if(!ytPlayer)return;
   try{
