@@ -1532,13 +1532,12 @@ body[data-theme="light"] .plex-features{background:#f6f7f9}
 .plex-browser-head .plex-copy{margin:0;max-width:700px;font-size:12px}
 .plex-browser-head .plex-launch{margin:0;white-space:nowrap}
 .plex-connect{padding-bottom:10px}
-.plex-connect-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;padding:12px 14px 8px}
+.plex-connect-form{display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
 .plex-connect-form label{display:grid;gap:5px;color:#aeb5bf;font-size:9px;font-weight:850;letter-spacing:.12em}
 .plex-connect-form input{width:100%;min-width:0;background:#0b0d11;border:1px solid #343943;border-radius:3px;padding:10px 11px;color:#f4f5f7;font-size:12px;letter-spacing:normal}
 .plex-connect-actions{display:flex;gap:6px}
 .plex-connect-actions button{white-space:nowrap}
 .plex-connect-actions .plex-secondary{background:#11141a;border-color:#343943;color:#aeb5bf}
-.plex-security-note{margin:0;padding:0 14px;color:#737e8b;font-size:10px;line-height:1.5}
 .plex-status{padding:9px 14px;color:#e5aa61;font-size:11px;border-top:1px solid #292d35;margin-top:9px}
 .plex-library-area{min-width:0}
 .plex-library-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
@@ -1713,11 +1712,8 @@ body.plex-mode #driverSidebar{display:none!important}
    <section class="plex-connect panel" aria-label="Connect Plex server">
     <div class="head"><strong>SERVER CONNECTION</strong><span class="chip" id="plexConnectionState">NOT CONNECTED</span></div>
     <form id="plexConnectForm" class="plex-connect-form">
-     <label>SERVER ADDRESS (OPTIONAL)<input id="plexServerUrl" type="url" placeholder="Leave blank to find it automatically" autocomplete="url"></label>
-     <label>PLEX TOKEN (ADVANCED)<input id="plexToken" type="password" placeholder="Filled in when you sign in with Plex" autocomplete="off"></label>
-     <div class="plex-connect-actions"><button type="button" id="plexSignInButton">SIGN IN WITH PLEX</button><button type="submit" id="plexConnectButton" class="plex-secondary">CONNECT</button><button type="button" id="plexDisconnectButton" class="plex-secondary">DISCONNECT</button></div>
+     <button type="button" id="plexSignInButton">SIGN IN WITH PLEX</button>
     </form>
-    <p class="plex-security-note">Sign in with Plex and Brycky finds your server's secure address for you. Your Plex sign in is saved only in this browser's local storage and is sent only to plex.tv and your own Plex server, never to Brycky's servers. Use a trusted device.</p>
     <div class="plex-status" id="plexStatus" role="status">Connect your Plex Media Server to load your libraries.</div>
    </section>
    <section class="plex-library-area" id="plexLibraryArea" hidden>
@@ -3202,17 +3198,11 @@ applyPreferences();
   saveConnection(token,hint);$('plexConnectionState').textContent='CONNECTED';$('plexConnectionState').style.borderLeftColor='#91cf68';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.');
   await loadSection(libraries[0]);
  }
- async function runConnect(token,hint){
-  $('plexConnectButton').disabled=true;$('plexSignInButton').disabled=true;
-  try{await connect(token,hint);}
-  catch(error){$('plexConnectionState').textContent='CONNECTION FAILED';setStatus(error.message,true);}
-  finally{$('plexConnectButton').disabled=false;$('plexSignInButton').disabled=false;}
- }
  async function signInWithPlex(){
   const run=++signInRun;
   const popup=window.open('about:blank','_blank');
   if(!popup){setStatus('Your browser blocked the Plex sign in window. Allow pop-ups for this site and try again.',true);return;}
-  $('plexConnectButton').disabled=true;$('plexSignInButton').disabled=true;
+  $('plexSignInButton').disabled=true;
   try{
    setStatus('Opening Plex sign in…');
    const pinUrl=new URL('https://plex.tv/api/v2/pins');pinUrl.searchParams.set('strong','true');Object.entries(identity()).forEach(([key,value])=>pinUrl.searchParams.set(key,value));
@@ -3227,22 +3217,17 @@ applyPreferences();
     if(run!==signInRun)return;
     const checkUrl=new URL('https://plex.tv/api/v2/pins/'+encodeURIComponent(pin.id));checkUrl.searchParams.set('code',pin.code);Object.entries(identity()).forEach(([key,value])=>checkUrl.searchParams.set(key,value));
     let data=null;try{const response=await fetchWithTimeout(checkUrl,{},8000);if(response.ok)data=await response.json();}catch(ignore){}
-    if(data?.authToken){try{popup.close();}catch(ignore){}$('plexToken').value=data.authToken;await connect(data.authToken,$('plexServerUrl').value);return;}
+    if(data?.authToken){try{popup.close();}catch(ignore){}await connect(data.authToken,'');return;}
    }
    if(run===signInRun)throw new Error('Plex sign in timed out. Try again.');
   }catch(error){$('plexConnectionState').textContent='CONNECTION FAILED';setStatus(error.message,true);}
-  finally{if(run===signInRun){$('plexConnectButton').disabled=false;$('plexSignInButton').disabled=false;}}
+  finally{if(run===signInRun){$('plexSignInButton').disabled=false;}}
  }
- form.addEventListener('submit',event=>{event.preventDefault();signInRun++;runConnect($('plexToken').value,$('plexServerUrl').value);});
+ form.addEventListener('submit',event=>event.preventDefault());
  $('plexSignInButton').addEventListener('click',signInWithPlex);
- $('plexDisconnectButton').addEventListener('click',()=>{
-  signInRun++;connection=null;libraries=[];activeSection=null;serverIdentity=null;allItems=[];browseStack=[];selectedPlexItem=null;stopPlexPlayback();$('plexWatchTogetherButton').hidden=true;
-  try{localStorage.removeItem(storageKey);localStorage.removeItem('brycky-plex-connection-v1');}catch(ignore){}
-  $('plexToken').value='';$('plexConnectButton').disabled=false;$('plexSignInButton').disabled=false;$('plexConnectionState').textContent='NOT CONNECTED';$('plexLibraryArea').hidden=true;$('plexEmptyState').hidden=false;$('plexLibraryTabs').replaceChildren();$('plexMediaGrid').replaceChildren();setStatus('Disconnected. Your saved Plex sign in was removed from this browser.');
- });
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
-  if(saved?.token){$('plexToken').value=saved.token;$('plexServerUrl').value=saved.hint||'';connect(saved.token,saved.hint).catch(error=>{$('plexConnectionState').textContent='RECONNECT NEEDED';setStatus(error.message,true);});}
+  if(saved?.token){connect(saved.token,saved.hint||'').catch(error=>{$('plexConnectionState').textContent='RECONNECT NEEDED';setStatus(error.message,true);});}
  }catch(ignore){}
 })();
 
