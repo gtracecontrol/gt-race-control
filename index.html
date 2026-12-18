@@ -1691,11 +1691,11 @@ body.plex-mode #driverSidebar{display:none!important}
    <section class="plex-connect panel" aria-label="Connect Plex server">
     <div class="head"><strong>SERVER CONNECTION</strong><span class="chip" id="plexConnectionState">NOT CONNECTED</span></div>
     <form id="plexConnectForm" class="plex-connect-form">
-     <label>PLEX SERVER ADDRESS<input id="plexServerUrl" type="url" placeholder="http://192.168.1.100:32400" autocomplete="url" required></label>
-     <label>PLEX TOKEN<input id="plexToken" type="password" placeholder="Paste your Plex token" autocomplete="off" required></label>
-     <div class="plex-connect-actions"><button type="submit" id="plexConnectButton">CONNECT</button><button type="button" id="plexDisconnectButton" class="plex-secondary">DISCONNECT</button></div>
+     <label>SERVER ADDRESS (OPTIONAL)<input id="plexServerUrl" type="url" placeholder="Leave blank to find it automatically" autocomplete="url"></label>
+     <label>PLEX TOKEN (ADVANCED)<input id="plexToken" type="password" placeholder="Filled in when you sign in with Plex" autocomplete="off"></label>
+     <div class="plex-connect-actions"><button type="button" id="plexSignInButton">SIGN IN WITH PLEX</button><button type="submit" id="plexConnectButton" class="plex-secondary">CONNECT</button><button type="button" id="plexDisconnectButton" class="plex-secondary">DISCONNECT</button></div>
     </form>
-    <p class="plex-security-note">Your server address and token are saved only in this browser's local storage. They are sent directly from your browser to your Plex server. Use a trusted device and do not share your token.</p>
+    <p class="plex-security-note">Sign in with Plex and Brycky finds your server's secure address for you. Your Plex sign in is saved only in this browser's local storage and is sent only to plex.tv and your own Plex server, never to Brycky's servers. Use a trusted device.</p>
     <div class="plex-status" id="plexStatus" role="status">Connect your Plex Media Server to load your libraries.</div>
    </section>
    <section class="plex-library-area" id="plexLibraryArea" hidden>
@@ -2983,20 +2983,22 @@ applyPreferences();
 })();
 
 
-/* Plex library browser. Credentials stay in this browser and requests go directly to the configured server. */
+/* Plex library browser. Signs in through plex.tv, finds the server's secure address there, and then talks to the server straight from this browser. */
 (function initPlexLibrary(){
  const form=document.getElementById('plexConnectForm');
  if(!form)return;
  const $=id=>document.getElementById(id);
- const storageKey='brycky-plex-connection-v1';
- let connection=null, libraries=[], activeSection=null, serverIdentity=null;
+ const storageKey='brycky-plex-connection-v2',idKey='brycky-plex-client-id';
+ let connection=null,libraries=[],activeSection=null,serverIdentity=null,signInRun=0;
+ function clientId(){try{let id=localStorage.getItem(idKey);if(!id){id='brycky-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2));localStorage.setItem(idKey,id);}return id;}catch(ignore){return 'brycky-secret-club';}}
+ function identity(){return {'X-Plex-Client-Identifier':clientId(),'X-Plex-Product':'Brycky Secret Club','X-Plex-Version':'1.1.0','X-Plex-Platform':'Web','X-Plex-Device-Name':'Brycky'};}
  function setStatus(message,isError=false){$('plexStatus').textContent=message;$('plexStatus').style.color=isError?'#ff8790':'#e5aa61';}
  function normalizeServer(value){return String(value||'').trim().replace(/\/+$/,'');}
- function apiUrl(path){const url=new URL(connection.server+path);url.searchParams.set('X-Plex-Token',connection.token);return url.toString();}
- function plexHeaders(){return {'Accept':'application/json, application/xml','X-Plex-Client-Identifier':'brycky-secret-club','X-Plex-Product':'Brycky Secret Club','X-Plex-Version':'1.0.0','X-Plex-Platform':'Web'};}
- async function plexRequest(path){
-  const response=await fetch(apiUrl(path),{headers:plexHeaders()});
-  if(!response.ok)throw new Error(response.status===401?'Plex rejected this token. Check that it is valid.':'Plex server returned HTTP '+response.status+'.');
+ function plexUrl(base,path,token){const url=new URL(base+path);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));if(token)url.searchParams.set('X-Plex-Token',token);return url;}
+ async function fetchWithTimeout(url,options={},ms=8000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(url,{...options,headers:{Accept:'application/json'},signal:controller.signal});}finally{clearTimeout(timer);}}
+ async function plexRequest(path,base=connection.server,token=connection.token,ms=8000){
+  const response=await fetchWithTimeout(plexUrl(base,path,token),{},ms);
+  if(!response.ok)throw new Error(response.status===401?'Plex rejected this sign in. Sign in with Plex again.':'Plex server returned HTTP '+response.status+'.');
   const text=await response.text();
   try{return JSON.parse(text);}catch(ignore){}
   const xml=new DOMParser().parseFromString(text,'application/xml');
@@ -3008,7 +3010,22 @@ applyPreferences();
  }
  function container(data){return data?.MediaContainer||data?.mediaContainer||data||{};}
  function rows(data){const c=container(data);return c.Directory||c.Metadata||c.directory||c.metadata||[];}
- function saveConnection(){try{localStorage.setItem(storageKey,JSON.stringify(connection));}catch(error){setStatus('Could not save connection in this browser: '+error.message,true);}}
+ function saveConnection(token,hint){try{localStorage.setItem(storageKey,JSON.stringify({token,hint}));}catch(error){setStatus('Could not save connection in this browser: '+error.message,true);}}
+ async function discoverServers(token){
+  const url=new URL('https://plex.tv/api/v2/resources');url.searchParams.set('includeHttps','1');url.searchParams.set('includeRelay','1');url.searchParams.set('X-Plex-Token',token);
+  Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));
+  const response=await fetchWithTimeout(url,{},10000);
+  if(response.status===401)throw new Error('Plex rejected this token. Sign in with Plex again.');
+  if(!response.ok)throw new Error('plex.tv returned HTTP '+response.status+'.');
+  const devices=await response.json();
+  return (Array.isArray(devices)?devices:[]).filter(device=>String(device.provides||'').split(',').includes('server'));
+ }
+ function rankConnections(device){
+  const secureOnly=location.protocol==='https:';
+  return (device.connections||[]).filter(c=>c.uri&&(!secureOnly||c.protocol==='https'||/^https:/i.test(c.uri)))
+   .sort((a,b)=>((a.relay?4:a.local?0:2)+(/^https:/i.test(a.uri)?0:1))-((b.relay?4:b.local?0:2)+(/^https:/i.test(b.uri)?0:1)));
+ }
+ function hostOf(value){try{return new URL(value).hostname;}catch(ignore){return '';}}
  function renderLibraries(){
   const nav=$('plexLibraryTabs');nav.replaceChildren();
   libraries.forEach(section=>{
@@ -3016,7 +3033,7 @@ applyPreferences();
    button.addEventListener('click',()=>loadSection(section));nav.appendChild(button);
   });
  }
- function imageUrl(path){if(!path)return '';const url=new URL(connection.server+'/:/image');url.searchParams.set('url',path);url.searchParams.set('width','420');url.searchParams.set('X-Plex-Token',connection.token);return url.toString();}
+ function imageUrl(path){if(!path)return '';const url=plexUrl(connection.server,'/photo/:/transcode',connection.token);url.searchParams.set('url',path);url.searchParams.set('width','420');url.searchParams.set('height','630');return url.toString();}
  function openInPlex(item){
   const machine=serverIdentity?.machineIdentifier;
   const key=item.key||item.ratingKey;
@@ -3039,37 +3056,84 @@ applyPreferences();
  }
  async function loadSection(section){
   activeSection=section;renderLibraries();$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;$('plexLibraryTitle').textContent=(section.title||'LIBRARY').toUpperCase();$('plexLibraryCount').textContent='LOADING';$('plexMediaGrid').replaceChildren();setStatus('Loading '+section.title+'…');
-  try{const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc');const items=rows(data);renderItems(items);setStatus('Connected. Select a title to open it in Plex Web.');}
-  catch(error){setStatus(error.message+' If this is a browser CORS error, the server may need to be accessed through a Plex-supported secure connection.',true);}
+  try{const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc',connection.server,connection.token,30000);const items=rows(data);renderItems(items);setStatus('Connected. Select a title to open it in Plex Web.');}
+  catch(error){setStatus('Could not load this library: '+error.message,true);}
  }
- async function connect(server,token){
-  connection={server:normalizeServer(server),token:String(token||'').trim()};
-  if(!/^https?:\/\//i.test(connection.server))throw new Error('Enter a full server address starting with http:// or https://.');
-  if(!connection.token)throw new Error('Paste your Plex token.');
-  setStatus('Checking Plex server connection…');
-  const data=await plexRequest('/');
-  const c=container(data);
-  serverIdentity={machineIdentifier:c.machineIdentifier||c.machineidentifier||null};
+ async function connect(tokenValue,hintValue){
+  const token=String(tokenValue||'').trim(),hint=normalizeServer(hintValue);
+  if(!token)throw new Error('Sign in with Plex, or paste your Plex token.');
+  if(hint&&!/^https?:\/\//i.test(hint))throw new Error('Enter a full server address starting with https://, or leave it blank.');
+  setStatus('Looking for your Plex server…');
+  let devices=[],discoveryError=null;
+  try{devices=await discoverServers(token);}catch(error){discoveryError=error;if(/rejected/.test(error.message))throw error;}
+  const hintHost=hostOf(hint);
+  let device=null;
+  if(hintHost)device=devices.find(d=>(d.connections||[]).some(c=>c.address===hintHost||hostOf(c.uri)===hintHost))||null;
+  if(!device&&!hint)device=devices.find(d=>d.owned)||devices[0]||null;
+  const candidates=[],seen=new Set();
+  const add=(uri,key)=>{uri=normalizeServer(uri);if(uri&&!seen.has(uri)){seen.add(uri);candidates.push({uri,token:key});}};
+  if(hint&&(/^https:/i.test(hint)||location.protocol!=='https:'))add(hint,device?.accessToken||token);
+  if(device)rankConnections(device).forEach(c=>add(c.uri,device.accessToken||token));
+  if(!candidates.length){
+   if(hint&&location.protocol==='https:')throw new Error('Brycky is a secure (https) site, so browsers block plain http:// Plex addresses. Leave the server address blank and Brycky will find your server\'s secure address through Plex.');
+   if(discoveryError)throw discoveryError;
+   throw new Error(devices.length?'Found your Plex server, but it has no secure address. In Plex, open Settings, Remote Access and make sure secure connections are allowed.':'No Plex server was found on this Plex account.');
+  }
+  setStatus('Connecting to '+(device?.name||'your Plex server')+'…');
+  const probes=candidates.map(candidate=>plexRequest('/',candidate.uri,candidate.token,7000).then(data=>({candidate,data}),error=>({candidate,error})));
+  let winner=null,lastError=null;
+  for(const probe of probes){const result=await probe;if(result.data){winner=result;break;}lastError=result.error;}
+  if(!winner)throw new Error('Found '+(device?.name?'"'+device.name+'"':'your Plex server')+' but could not reach it from this browser ('+(lastError?.message||'no response')+'). Check that the server is on and Remote Access is enabled in Plex settings.');
+  connection={server:winner.candidate.uri,token:winner.candidate.token};
+  const c=container(winner.data);
+  serverIdentity={machineIdentifier:c.machineIdentifier||c.machineidentifier||device?.clientIdentifier||null};
   const sections=await plexRequest('/library/sections');
   libraries=rows(sections).filter(item=>item.key);
   if(!libraries.length)throw new Error('Connected to Plex, but no accessible libraries were found for this account.');
-  saveConnection();$('plexConnectionState').textContent='CONNECTED';$('plexConnectionState').style.borderLeftColor='#91cf68';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Connected to '+(c.friendlyName||c.friendlyname||'your Plex server')+'. Choose a library to browse.');
+  saveConnection(token,hint);$('plexConnectionState').textContent='CONNECTED';$('plexConnectionState').style.borderLeftColor='#91cf68';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.');
   await loadSection(libraries[0]);
  }
- form.addEventListener('submit',async event=>{
-  event.preventDefault();$('plexConnectButton').disabled=true;
-  try{await connect($('plexServerUrl').value,$('plexToken').value);}
+ async function runConnect(token,hint){
+  $('plexConnectButton').disabled=true;$('plexSignInButton').disabled=true;
+  try{await connect(token,hint);}
   catch(error){$('plexConnectionState').textContent='CONNECTION FAILED';setStatus(error.message,true);}
-  finally{$('plexConnectButton').disabled=false;}
- });
+  finally{$('plexConnectButton').disabled=false;$('plexSignInButton').disabled=false;}
+ }
+ async function signInWithPlex(){
+  const run=++signInRun;
+  const popup=window.open('about:blank','_blank');
+  if(!popup){setStatus('Your browser blocked the Plex sign in window. Allow pop-ups for this site and try again.',true);return;}
+  $('plexConnectButton').disabled=true;$('plexSignInButton').disabled=true;
+  try{
+   setStatus('Opening Plex sign in…');
+   const pinUrl=new URL('https://plex.tv/api/v2/pins');pinUrl.searchParams.set('strong','true');Object.entries(identity()).forEach(([key,value])=>pinUrl.searchParams.set(key,value));
+   const created=await fetchWithTimeout(pinUrl,{method:'POST'},10000);
+   if(!created.ok)throw new Error('plex.tv would not start a sign in (HTTP '+created.status+').');
+   const pin=await created.json();
+   popup.location.href='https://app.plex.tv/auth#?'+new URLSearchParams({clientID:clientId(),code:pin.code,'context[device][product]':'Brycky Secret Club'});
+   setStatus('Finish signing in to Plex in the new window…');
+   const deadline=Date.now()+5*60000;
+   while(Date.now()<deadline&&run===signInRun){
+    await new Promise(resolve=>setTimeout(resolve,2000));
+    if(run!==signInRun)return;
+    const checkUrl=new URL('https://plex.tv/api/v2/pins/'+encodeURIComponent(pin.id));checkUrl.searchParams.set('code',pin.code);Object.entries(identity()).forEach(([key,value])=>checkUrl.searchParams.set(key,value));
+    let data=null;try{const response=await fetchWithTimeout(checkUrl,{},8000);if(response.ok)data=await response.json();}catch(ignore){}
+    if(data?.authToken){try{popup.close();}catch(ignore){}$('plexToken').value=data.authToken;await connect(data.authToken,$('plexServerUrl').value);return;}
+   }
+   if(run===signInRun)throw new Error('Plex sign in timed out. Try again.');
+  }catch(error){$('plexConnectionState').textContent='CONNECTION FAILED';setStatus(error.message,true);}
+  finally{if(run===signInRun){$('plexConnectButton').disabled=false;$('plexSignInButton').disabled=false;}}
+ }
+ form.addEventListener('submit',event=>{event.preventDefault();signInRun++;runConnect($('plexToken').value,$('plexServerUrl').value);});
+ $('plexSignInButton').addEventListener('click',signInWithPlex);
  $('plexDisconnectButton').addEventListener('click',()=>{
-  connection=null;libraries=[];activeSection=null;serverIdentity=null;
-  try{localStorage.removeItem(storageKey);}catch(ignore){}
-  $('plexToken').value='';$('plexConnectionState').textContent='NOT CONNECTED';$('plexLibraryArea').hidden=true;$('plexEmptyState').hidden=false;$('plexLibraryTabs').replaceChildren();$('plexMediaGrid').replaceChildren();setStatus('Disconnected. Your saved Plex connection was removed from this browser.');
+  signInRun++;connection=null;libraries=[];activeSection=null;serverIdentity=null;
+  try{localStorage.removeItem(storageKey);localStorage.removeItem('brycky-plex-connection-v1');}catch(ignore){}
+  $('plexToken').value='';$('plexConnectButton').disabled=false;$('plexSignInButton').disabled=false;$('plexConnectionState').textContent='NOT CONNECTED';$('plexLibraryArea').hidden=true;$('plexEmptyState').hidden=false;$('plexLibraryTabs').replaceChildren();$('plexMediaGrid').replaceChildren();setStatus('Disconnected. Your saved Plex sign in was removed from this browser.');
  });
  try{
   const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
-  if(saved?.server&&saved?.token){$('plexServerUrl').value=saved.server;$('plexToken').value=saved.token;connect(saved.server,saved.token).catch(error=>{ $('plexConnectionState').textContent='RECONNECT NEEDED';setStatus(error.message,true);});}
+  if(saved?.token){$('plexToken').value=saved.token;$('plexServerUrl').value=saved.hint||'';connect(saved.token,saved.hint).catch(error=>{$('plexConnectionState').textContent='RECONNECT NEEDED';setStatus(error.message,true);});}
  }catch(ignore){}
 })();
 
