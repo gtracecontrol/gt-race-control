@@ -34,27 +34,20 @@ create index if not exists gtwc_xp_activity_user_created_idx
 alter table public.gtwc_xp_activity enable row level security;
 revoke all on public.gtwc_xp_activity from anon, authenticated;
 
+-- Automatic monthly collection resets are currently disabled.
+-- Kept as a no-op so existing callers and deployments remain compatible.
 create or replace function public.gtwc_maintain_monthly_cinnamoroll_collection()
-returns void language plpgsql security definer set search_path=public as $$
+returns void language plpgsql security definer set search_path=public as $
 begin
-  if auth.uid() is null then return; end if;
-  update public.gtwc_profiles
-     set cinnamoroll_collection='[]'::jsonb,
-         cinnamoroll_collection_found='{}'::jsonb,
-         cinnamoroll_collection_month=date_trunc('month',now())::date,
-         cinnamoroll_collection_reset_version=1
-   where user_id=auth.uid()
-     and (cinnamoroll_collection_reset_version<1
-       or cinnamoroll_collection_month<date_trunc('month',now())::date);
+  return;
 end;
-$$;
+$;
 
 drop function if exists public.gtwc_get_my_profile();
 create function public.gtwc_get_my_profile()
 returns table(username text,display_name text,avatar_url text,watch_xp bigint,watch_minutes bigint,cinnamoroll_enabled boolean,last_cinnamoroll_bonus_at timestamptz,is_admin boolean,cinnamoroll_collection jsonb,cinnamoroll_collection_found jsonb,last_test_flyby_at timestamptz)
 language plpgsql security definer set search_path=public as $$
 begin
-  perform public.gtwc_maintain_monthly_cinnamoroll_collection();
   return query
   select p.username,p.display_name,p.avatar_url,p.watch_xp,p.watch_minutes,p.cinnamoroll_enabled,p.last_cinnamoroll_bonus_at,p.is_admin,p.cinnamoroll_collection,p.cinnamoroll_collection_found,p.last_test_flyby_at
   from public.gtwc_profiles p where p.user_id=auth.uid();
@@ -69,7 +62,6 @@ returns jsonb language plpgsql security definer set search_path=public as $$
 declare current_profile public.gtwc_profiles%rowtype; awarded_xp bigint; safe_multiplier numeric;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
-  perform public.gtwc_maintain_monthly_cinnamoroll_collection();
   safe_multiplier:=greatest(1,least(3.5,coalesce(p_multiplier,1)));
   awarded_xp:=round(10*safe_multiplier)::bigint;
   update public.gtwc_profiles
@@ -99,7 +91,6 @@ returns jsonb language plpgsql security definer set search_path=public as $$
 declare current_profile public.gtwc_profiles%rowtype; already_owned boolean;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
-  perform public.gtwc_maintain_monthly_cinnamoroll_collection();
   if p_collectible_id not in ('classic','angel','swing','carousel','cupcake','witch','teacup','flower','icecream','strawberry') then
     raise exception 'Unknown Cinnamoroll collectible.';
   end if;
@@ -154,7 +145,6 @@ returns jsonb language plpgsql security definer set search_path=public as $$
 declare current_profile public.gtwc_profiles%rowtype; already_owned boolean;
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
-  perform public.gtwc_maintain_monthly_cinnamoroll_collection();
   if p_collectible_id not in ('classic','angel','swing','carousel','cupcake','witch','teacup','flower','icecream','strawberry') then
     raise exception 'Unknown Cinnamoroll collectible.';
   end if;
@@ -221,8 +211,8 @@ revoke all on function public.gtwc_claim_test_flyby(text) from public;
 grant execute on function public.gtwc_claim_test_flyby(text) to authenticated;
 grant execute on function public.gtwc_reset_my_progress() to authenticated;
 
--- Collection discoveries reset automatically at the start of each calendar month.
--- The first profile refresh after this migration also wipes the existing collection once.
--- XP, watch minutes, and level are never reset by the collection maintenance function.
+-- Automatic monthly Cinnamoroll collection resets are disabled.
+-- The collection and discovery dates remain until the user manually resets progress.
+-- XP, watch minutes, and level are unaffected by collection maintenance.
 --
 -- Users can reset their own XP, watch minutes, collection, and activity from account settings.
