@@ -2707,7 +2707,9 @@ const PLAYER_VOLUME_KEY='brycky-youtube-volume-v1';
 function readSavedPlayerVolume(){try{const saved=localStorage.getItem(PLAYER_VOLUME_KEY);if(saved===null)return 10;const n=Number(saved);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):10;}catch(ignore){return 10;}}
 function savePlayerVolume(){if(!playerReady||!ytPlayer||typeof ytPlayer.getVolume!=='function')return;try{localStorage.setItem(PLAYER_VOLUME_KEY,String(ytPlayer.getVolume()));}catch(ignore){}}
 function restorePlayerVolume(){if(!playerReady||!ytPlayer||typeof ytPlayer.setVolume!=='function')return;try{ytPlayer.setVolume(readSavedPlayerVolume());}catch(ignore){}}
-setInterval(savePlayerVolume,750);window.addEventListener('pagehide',savePlayerVolume);window.addEventListener('beforeunload',savePlayerVolume);
+/* Persist volume on player state changes and page exit. Polling the cross-origin iframe every 750ms
+   adds needless postMessage traffic while a video is decoding. */
+window.addEventListener('pagehide',savePlayerVolume);window.addEventListener('beforeunload',savePlayerVolume);
 const playerStatus=document.getElementById('playerStatus');
 function setPlayerStatus(message){playerStatus.textContent=message;}
 let currentVideoTitle='';
@@ -4297,7 +4299,15 @@ function partyHandleMessage(payload){
  if(payload.type==='emote'&&typeof payload.emoji==='string'&&['🎉','❤️','😂','🔥','🏎️'].includes(payload.emoji)){partyShowEmote(payload.emoji);return;}
  if(['snapshot','tick','play','pause'].includes(payload.type)){partyApplyPlayback(payload);if(payload.force&&!partyIsHost)partyFlashReadout('Synced','Lined up with the host.');}
 }
-let ytLastState=null,ytBufferStartTime=0;
+let ytLastState=null,ytBufferStartTime=0,ytBufferStartedAt=0,ytBufferStartFraction=0;
+function ytPlaybackDiagnostics(state){
+ if(!ytPlayer||!playerReady)return;
+ let fraction=0,quality='unknown',time=0;
+ try{fraction=Number(ytPlayer.getVideoLoadedFraction?.())||0;quality=ytPlayer.getPlaybackQuality?.()||'unknown';time=Number(ytPlayer.getCurrentTime?.())||0;}catch(ignore){}
+ const details={state,bufferedPercent:Math.round(fraction*100),quality,time:Math.round(time*10)/10};
+ console.info('[Brycky YouTube diagnostics]',details);
+ return details;
+}
 function onYouTubeStateChange(event){
  if(event?.target&&ytPlayer&&event.target!==ytPlayer)return;
  xpLastTick=Date.now();
@@ -4306,7 +4316,22 @@ function onYouTubeStateChange(event){
     buffering spinner, and -1 also means an ad is playing or the video is waiting for a click, so
     covering the frame then made a playing video look stuck. */
  window.bryckySetPlayerLoading?.(false);
- if(state===3){try{ytBufferStartTime=ytPlayer.getCurrentTime()||0;}catch(ignore){}}
+ if(state===3){
+  try{ytBufferStartTime=ytPlayer.getCurrentTime()||0;}catch(ignore){}
+  ytBufferStartedAt=performance.now();
+  const diagnostic=ytPlaybackDiagnostics(state);
+  ytBufferStartFraction=(diagnostic?.bufferedPercent||0)/100;
+ }
+ if(state===1&&previous===3&&ytBufferStartedAt){
+  const diagnostic=ytPlaybackDiagnostics(state);
+  console.info('[Brycky YouTube stall recovered]',{
+   stallMilliseconds:Math.round(performance.now()-ytBufferStartedAt),
+   bufferedPercentAtStall:Math.round(ytBufferStartFraction*100),
+   bufferedPercentAfterRecovery:diagnostic?.bufferedPercent??null
+  });
+  ytBufferStartedAt=0;
+ }
+ savePlayerVolume();
  if(partyPendingYtSync&&(state===1||state===2||state===5)&&playerReady){const pending=partyPendingYtSync;partyPendingYtSync=null;partyApplyingRemote=false;partyApplyPlayback(pending);return;}
  if(partyApplyingRemote){if(state===1||state===2)partySettleRemote();return;}
  if(!partyChannel)return;
