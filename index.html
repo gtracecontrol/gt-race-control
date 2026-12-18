@@ -5535,17 +5535,13 @@ applyPreferences();
   return m?String(m[1]).padStart(2,'0')+':'+m[2]+':'+m[3]+'.'+m[4].padEnd(3,'0').slice(0,3):null;
  }
  function plexSubtitleToVtt(raw){
-  const text=String(raw||'').replace(/^\uFEFF/,'').replace(/\r
-?/g,'
-');
+  const text=String(raw||'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   if(/^WEBVTT\b/.test(text.trim()))return text;
-  const clean=value=>String(value).replace(/\{[^}]*\}/g,'').replace(/\\[Nn]/g,'
-').replace(/\\h/g,' ').replace(/<[^>]*>/g,'').trim();
+  const clean=value=>String(value).replace(/\{[^}]*\}/g,'').replace(/\\[Nn]/g,'\n').replace(/\\h/g,' ').replace(/<[^>]*>/g,'').trim();
   /* Plex/FFmpeg can label an ASS stream as text/vtt while returning the original
      Advanced SubStation Alpha script. Parse its Events section and preserve cue text. */
   if(/^\s*\[(?:Script Info|V4\+? Styles|V4 Styles|Events)\]|^\s*Dialogue\s*:/mi.test(text)){
-   const lines=text.split('
-');let fmt=null;const cues=[];
+   const lines=text.split('\n');let fmt=null;const cues=[];
    for(const rawLine of lines){
     const line=rawLine.trim();
     if(/^Format\s*:/i.test(line)){
@@ -5563,25 +5559,16 @@ applyPreferences();
     if(from&&to&&body)cues.push([from,to,body]);
    }
    cues.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
-   return cues.length?'WEBVTT
-
-'+cues.map(c=>c[0]+' --> '+c[1]+'
-'+c[2]).join('
-
-')+'
-':'';
+   return cues.length?'WEBVTT\n\n'+cues.map(c=>c[0]+' --> '+c[1]+'\n'+c[2]).join('\n\n')+'\n':'';
   }
   if(!text.includes('-->'))return '';
-  return 'WEBVTT
-
-'+text.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2').replace(/\{\\[^}]*\}/g,'').replace(/<\/?(?:font|i|b|u)[^>]*>/gi,'');
+  return 'WEBVTT\n\n'+text.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2').replace(/\{\\[^}]*\}/g,'').replace(/<\/?(?:font|i|b|u)[^>]*>/gi,'');
  }
  /* Plex hands embedded subtitles over through the running transcode as a stream: cues arrive as the transcoder moves through the episode,
     and the response only ends when the whole episode has been transcoded. Read it incrementally and show cues as they arrive. */
  let plexSubtitleAbort=null;
  function plexAssTimeSeconds(value){const m=/^(\d+):(\d{2}):(\d{2})[.,](\d{1,3})$/.exec(String(value).trim());return m?Number(m[1])*3600+Number(m[2])*60+Number(m[3])+Number(m[4].padEnd(3,'0'))/1000:NaN;}
- function plexAssText(text){return String(text).replace(/\{\\i1\}/g,'<i>').replace(/\{\\i0\}/g,'</i>').replace(/\{\\b1\}/g,'<b>').replace(/\{\\b0\}/g,'</b>').replace(/\{[^}]*\}/g,'').replace(/\\N/gi,'
-').replace(/\\h/g,' ').trim();}
+ function plexAssText(text){return String(text).replace(/\{\\i1\}/g,'<i>').replace(/\{\\i0\}/g,'</i>').replace(/\{\\b1\}/g,'<b>').replace(/\{\\b0\}/g,'</b>').replace(/\{[^}]*\}/g,'').replace(/\\N/gi,'\n').replace(/\\h/g,' ').trim();}
  function createPlexCueStreamParser(onCues){
   let buffer='',mode='',format=null;const seen=new Set();
   const emit=list=>{const fresh=list.filter(cue=>{const key=cue.start+'|'+cue.text;if(seen.has(key))return false;seen.add(key);return true;});if(fresh.length)onCues(fresh);};
@@ -5596,20 +5583,14 @@ applyPreferences();
    return Number.isFinite(start)&&Number.isFinite(end)&&end>start&&text?{start,end,text}:null;
   };
   const feed=(chunk,final=false)=>{
-   buffer+=chunk.replace(/\r
-?/g,'
-');
+   buffer+=chunk.replace(/\r\n?/g,'\n');
    if(!mode){const head=buffer.replace(/^\uFEFF/,'').trimStart();if(head.length<12&&!final)return;mode=/^\[Script Info\]|^Dialogue:/m.test(head)?'ass':'text';}
    if(mode==='ass'){
-    const lines=buffer.split('
-');buffer=final?'':lines.pop();
+    const lines=buffer.split('\n');buffer=final?'':lines.pop();
     emit(lines.map(assLine).filter(Boolean));
    }else{
-    const blocks=buffer.split(/
-{2,}/);buffer=final?'':blocks.pop();
-    const body=blocks.join('
-
-');
+    const blocks=buffer.split(/\n{2,}/);buffer=final?'':blocks.pop();
+    const body=blocks.join('\n\n');
     if(body.includes('-->'))emit(parsePlexVtt(plexSubtitleToVtt(body)||body));
    }
   };
@@ -5745,15 +5726,10 @@ applyPreferences();
  function plexVttTime(value){const m=/^(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/.exec(String(value).trim());return m?(Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3])+Number(m[4].padEnd(3,'0'))/1000):NaN;}
  function parsePlexVtt(vtt){
   const cues=[];
-  String(vtt||'').replace(/\r
-?/g,'
-').split(/
-{2,}/).forEach(block=>{
-   const lines=block.split('
-'),at=lines.findIndex(line=>line.includes('-->'));if(at<0)return;
+  String(vtt||'').replace(/\r\n?/g,'\n').split(/\n{2,}/).forEach(block=>{
+   const lines=block.split('\n'),at=lines.findIndex(line=>line.includes('-->'));if(at<0)return;
    const [from,to]=lines[at].split('-->'),start=plexVttTime(from),end=plexVttTime(String(to||'').trim().split(/\s+/)[0]);
-   const text=lines.slice(at+1).join('
-').trim();
+   const text=lines.slice(at+1).join('\n').trim();
    if(Number.isFinite(start)&&Number.isFinite(end)&&end>start&&text)cues.push({start,end,text});
   });
   return cues.sort((a,b)=>a.start-b.start);
@@ -5792,8 +5768,7 @@ applyPreferences();
   const audioLag=plexAudioGraph?.video===video&&plexAudioCtx?(plexAudioCtx.outputLatency||0)+(plexAudioCtx.baseLatency||0):0;
   const time=plexMediaTime(video)+(plexCueExternal?plexCueBase:0)-plexSubtitleOffset-audioLag;
   const active=plexCues.filter(c=>time>=c.start&&time<c.end);
-  const key=[position,color,size,active.map(c=>c.start+'|'+c.end+'|'+c.text).join('
-')].join('|');
+  const key=[position,color,size,active.map(c=>c.start+'|'+c.end+'|'+c.text).join('\n')].join('|');
   if(plexCueKey!==key){
    overlay.replaceChildren(...active.map(c=>plexCueLine(c.text)));
    plexCueKey=key;
