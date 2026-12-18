@@ -4452,7 +4452,7 @@ function partyHandleMessage(payload){
   if(!partyUser||!payload.from||payload.from===partyUser.id||partySyncResponder(payload.from)!==partyUser.id)return;
   const current=partyCurrentSnapshot();
   const hasTitle=current.source==='plex'?!!current.plexKey:!!current.videoId;
-  if(!hasTitle||![1,2].includes(current.state))return;
+  if(!hasTitle||![1,2,3,5].includes(current.state))return;
   /* A refresh is a room-wide pause barrier. The surviving viewer becomes the temporary
      recovery authority, pauses locally, then sends the exact paused playhead to everyone. */
   const recovery={...current,type:'recovery',state:2,rate:1,force:true,actorId:partyUser.id,hostId:partyHostId,at:Date.now()};
