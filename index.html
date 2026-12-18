@@ -3445,10 +3445,10 @@ applyPreferences();
   const title=document.createElement('h2');title.textContent=item.title||'Untitled';info.appendChild(title);
   const meta=document.createElement('div');meta.className='plex-detail-meta';
   const parts=[];
-  if(type==='episode'){if(item.grandparentTitle)parts.push(item.grandparentTitle);if(item.parentTitle)parts.push(item.parentTitle);if(item.parentIndex!=null)parts.push('SEASON '+item.parentIndex);if(item.index!=null)parts.push('EPISODE '+item.index);}
+  if(type==='episode'){if(item.parentTitle)parts.push(item.parentTitle);if(item.parentIndex!=null)parts.push('SEASON '+item.parentIndex);if(item.index!=null)parts.push('EPISODE '+item.index);}
   if(item.year)parts.push(item.year);if(item.contentRating)parts.push(item.contentRating);if(item.duration)parts.push(Math.round(Number(item.duration)/60000)+' MIN');
   if(item.studio)parts.push(item.studio);
-  meta.textContent=parts.join(' · ');info.appendChild(meta);
+  if(type==='episode'&&item.grandparentTitle){const showLink=document.createElement('button');showLink.type='button';showLink.className='plex-series-title-link';showLink.textContent=item.grandparentTitle;showLink.title='View all seasons and episodes';showLink.addEventListener('click',()=>showPlexDetail({type:'show',title:item.grandparentTitle,ratingKey:item.grandparentRatingKey,key:item.grandparentKey,thumb:item.grandparentThumb,year:item.grandparentYear,librarySectionID:item.librarySectionID}));meta.appendChild(showLink);}if(parts.length){const details=document.createElement('span');details.textContent=parts.join(' · ');meta.appendChild(details);}info.appendChild(meta);
   const summary=document.createElement('p');summary.className='plex-detail-summary';summary.textContent=item.summary||'No description is available for this title.';info.appendChild(summary);
   const genres=Array.isArray(item.Genre)?item.Genre:(Array.isArray(item.genres)?item.genres:[]);
   if(genres.length){const chips=document.createElement('div');chips.className='plex-detail-genres';genres.forEach(g=>{const chip=document.createElement('span');chip.textContent=g.tag||g;chips.appendChild(chip);});info.appendChild(chips);}
@@ -3637,7 +3637,7 @@ applyPreferences();
  async function fetchPlexHomeUsers(token){
   const url=new URL('https://plex.tv/api/home/users');Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));url.searchParams.set('X-Plex-Token',token);
   const response=await fetchWithTimeout(url,{},10000);if(!response.ok)throw new Error('Plex Home profiles could not be loaded (HTTP '+response.status+').');const raw=await response.text();
-  try{const json=JSON.parse(raw);const users=json.users||json.User||[];return Array.isArray(users)?users:users?[users]:[];}catch(ignore){}
+  try{const json=JSON.parse(raw);const users=json.users||json.User||json.MediaContainer?.User||json.MediaContainer?.Users||[];return Array.isArray(users)?users:users?[users]:[];}catch(ignore){}
   const xml=new DOMParser().parseFromString(raw,'application/xml');return [...xml.querySelectorAll('User')].map(node=>{const user={};for(const attr of node.attributes)user[attr.name]=attr.value;return user;});
  }
  async function renderPlexProfiles(ownerToken,activeName){
