@@ -1644,7 +1644,7 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
 .plex-connection-actions button{padding:7px 10px;font-size:9px;font-weight:900;letter-spacing:.08em}
 .plex-connection-actions button[hidden]{display:none!important}.plex-profile-label{display:flex;align-items:center;gap:6px;color:#9ba3ae;font-size:8px;font-weight:900;letter-spacing:.12em;white-space:nowrap}.plex-profile-label[hidden]{display:none!important}.plex-profile-label select{max-width:170px;background:#171a20;color:#f4f5f7;border:1px solid #383d46;border-radius:3px;padding:7px 9px;font:inherit;font-size:9px}
 .plex-connect-form[aria-hidden="true"]{display:none!important}
-video::cue{font-size:72%;line-height:1.2}#plexVideoPlayer::-webkit-media-controls-fullscreen-button{display:none!important}.video-fullscreen-trigger{display:none!important}
+video::cue{font-size:55%!important;line-height:1.12!important}#plexVideoPlayer::-webkit-media-controls-fullscreen-button{display:none!important}.video-fullscreen-trigger{display:none!important}
 /* Video-only fullscreen: the player surface fills the display, with a movable party island above it. */
 #video{position:relative}
 .video-fullscreen-trigger{position:absolute;right:8px;top:8px;z-index:25;padding:6px 9px;border:1px solid #606775;background:#10141cdd;color:#fff;font-size:9px;font-weight:900;letter-spacing:.07em;opacity:.72}
@@ -1654,7 +1654,7 @@ video::cue{font-size:72%;line-height:1.2}#plexVideoPlayer::-webkit-media-control
 #video:fullscreen #videoPlayerHost>*,#video:-webkit-full-screen #videoPlayerHost>*{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}
 #video:fullscreen video,#video:-webkit-full-screen video{width:100%!important;height:100%!important;object-fit:contain;background:#000}
 #video:fullscreen iframe,#video:-webkit-full-screen iframe{width:100%!important;height:100%!important;border:0}
-#video:fullscreen .video-fullscreen-trigger,#video:-webkit-full-screen .video-fullscreen-trigger{display:none}
+#video:fullscreen .video-fullscreen-trigger,#video:-webkit-full-screen .video-fullscreen-trigger{display:flex!important;right:18px;bottom:16px;top:auto;z-index:2147483001}
 .fullscreen-party-island{position:absolute;z-index:2147483000;top:18px;right:18px;display:flex;align-items:center;gap:8px;max-width:min(94vw,520px);padding:8px 10px;border:1px solid #565d6a;border-radius:16px;background:rgba(12,15,21,.94);backdrop-filter:blur(16px);box-shadow:0 8px 34px #0009;color:#f5f6f8;font-size:10px;user-select:none;opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:translateZ(0);isolation:isolate}
 .fullscreen-party-island:hover,.fullscreen-party-island:focus-within{opacity:1!important;visibility:visible!important;pointer-events:auto!important;z-index:2147483000!important}
 .fullscreen-party-island[hidden]{display:none!important}
@@ -1718,6 +1718,40 @@ body.plex-mode #broadcastLayout .broadcast-screen .video{
 #video:fullscreen .fullscreen-party-island:not([hidden]),#video:-webkit-full-screen .fullscreen-party-island:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 .fullscreen-island-drag,#fullscreenIslandParty,#fullscreenIslandPlayback,#fullscreenIslandFullscreen,#fullscreenIslandReact{pointer-events:auto!important}
 @media(max-width:600px){.video-fullscreen-trigger{right:9px;bottom:9px;width:34px;height:34px;font-size:22px}}
+
+/* Plex expanded viewing layout and readable episode browsing */
+body.plex-mode .plex-content{width:100%!important;max-width:none!important;margin-left:auto!important;margin-right:auto!important;padding-left:clamp(8px,1.1vw,18px)!important;padding-right:clamp(8px,1.1vw,18px)!important}
+body.plex-mode .broadcast-screen,body.plex-mode #video,body.plex-mode #videoPlayerHost{width:100%!important;max-width:none!important}
+body.plex-mode #plexVideoPlayer{width:100%!important;max-height:78vh!important;min-height:clamp(420px,62vw,760px)!important;object-fit:contain;background:#000}
+.plex-detail-view{width:100%;max-width:none!important;margin-top:16px}
+.plex-detail-hero{grid-template-columns:minmax(170px,260px) minmax(0,1fr);gap:24px;padding:20px}
+.plex-detail-info{gap:12px}
+.plex-detail-info h2{font-size:clamp(26px,3vw,40px)}
+.plex-detail-meta{font-size:14px;line-height:1.7}
+.plex-detail-summary{font-size:15px;line-height:1.7}
+.plex-detail-genres span{font-size:11px;padding:6px 10px}
+.plex-detail-action{font-size:12px;padding:11px 17px}
+.plex-season-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;border-bottom:1px solid #343b46;scrollbar-width:thin}
+.plex-season-tab{flex:0 0 auto;padding:10px 16px;border:1px solid #3a424e;background:#141820;color:#aeb7c4;font-size:12px;font-weight:900;letter-spacing:.08em;cursor:pointer}
+.plex-season-tab.active{color:#fff;border-color:var(--gt-red);background:linear-gradient(180deg,#3a171a,#1b1519);box-shadow:inset 0 -2px var(--gt-red)}
+.plex-season-panels{padding-top:10px}
+.plex-season-block[hidden]{display:none!important}
+.plex-season-heading{margin:5px 0 14px}
+.plex-season-heading strong{font-size:14px}
+.plex-season-heading small{font-size:11px}
+.plex-episode-list{gap:10px}
+.plex-episode-row{grid-template-columns:minmax(170px,230px) minmax(0,1fr) auto;gap:18px;padding:13px 15px}
+.plex-episode-copy{gap:7px}
+.plex-episode-copy strong{font-size:17px;line-height:1.3}
+.plex-episode-copy small{font-size:12px;line-height:1.55}
+.plex-episode-state{font-size:12px;font-weight:950;letter-spacing:.08em;padding:7px 11px;border:1px solid rgba(34,220,105,.45);border-radius:3px;background:rgba(12,116,54,.2);color:#55ff91!important;text-shadow:0 0 10px rgba(34,255,120,.28);box-shadow:0 0 12px rgba(20,220,95,.12)}
+.plex-episode-state.is-progress{color:#ffe08a!important;border-color:#b68a38;background:rgba(160,110,20,.16);text-shadow:none;box-shadow:none}
+.plex-episode-state.is-unwatched{color:#aeb7c4!important;border-color:#454d59;background:#181d25;text-shadow:none;box-shadow:none}
+.video-fullscreen-trigger{display:flex!important;align-items:center;justify-content:center;right:58px;bottom:10px;top:auto;width:38px;height:30px;padding:0;border:0;border-radius:3px;background:transparent;color:#fff;font-size:23px;opacity:.9;z-index:2147482000}
+.video-fullscreen-trigger:hover,.video-fullscreen-trigger:focus-visible{background:#ffffff20;border-color:transparent;outline:1px solid #ffffff55}
+#video:fullscreen .video-fullscreen-trigger,#video:-webkit-full-screen .video-fullscreen-trigger{display:flex!important;right:18px;bottom:16px;width:42px;height:36px;background:#111a;border-radius:4px}
+@media(max-width:700px){body.plex-mode #plexVideoPlayer{min-height:240px;max-height:62vh!important}.plex-detail-hero{grid-template-columns:100px minmax(0,1fr);padding:10px;gap:12px}.plex-detail-meta{font-size:11px}.plex-detail-summary{font-size:12px}.plex-episode-row{grid-template-columns:100px minmax(0,1fr);gap:10px;padding:8px}.plex-episode-copy strong{font-size:13px}.plex-episode-copy small{font-size:10px}.plex-episode-state{grid-column:2;justify-self:start;font-size:10px}}
+
 </style></head>
 <body>
 <header>
@@ -2552,7 +2586,7 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  trigger.addEventListener('click',toggleVideoFullscreen);fullscreenIslandButton.addEventListener('click',toggleVideoFullscreen);
  function sync(){
   const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;
-  island.hidden=!active;trigger.hidden=active;fullscreenIslandButton.title=active?'Exit video fullscreen':'Enter video fullscreen';fullscreenIslandButton.setAttribute('aria-label',active?'Exit video fullscreen':'Enter video fullscreen');trigger.title=active?'Exit video fullscreen':'Enter video fullscreen';
+  island.hidden=!active;trigger.hidden=false;fullscreenIslandButton.title=active?'Exit video fullscreen':'Enter video fullscreen';fullscreenIslandButton.setAttribute('aria-label',active?'Exit video fullscreen':'Enter video fullscreen');trigger.title=active?'Exit video fullscreen':'Enter video fullscreen';
   if(playbackPanel&&playbackHome){if(active&&playbackPanel.parentNode!==island)island.appendChild(playbackPanel);else if(!active&&playbackPanel.parentNode===island){playbackPanel.hidden=true;playbackToggle?.setAttribute('aria-expanded','false');playbackButton?.setAttribute('aria-expanded','false');if(playbackHomeNext&&playbackHomeNext.parentNode===playbackHome)playbackHome.insertBefore(playbackPanel,playbackHomeNext);else playbackHome.appendChild(playbackPanel);}}
   if(flyby){
    if(active&&flyby.parentNode!==videoSurface)videoSurface.appendChild(flyby);
@@ -3512,10 +3546,22 @@ applyPreferences();
    seasons.sort((a,b)=>(Number(a.index)||0)-(Number(b.index)||0));
    if(!episodes.length&&!seasons.length){const empty=document.createElement('div');empty.className='plex-detail-empty';empty.textContent='Plex returned the show details but no season or episode records. Check that this profile has access to the TV library, then refresh the library in Plex.';list.appendChild(empty);}
    else if(!episodes.length){seasons.forEach(season=>{const section=document.createElement('section');section.className='plex-season-block';const heading=document.createElement('div');heading.className='plex-season-heading';const name=document.createElement('strong');name.textContent='SEASON '+String(Number(season.index)||0).padStart(2,'0');heading.appendChild(name);const count=document.createElement('small');count.textContent=String(season.leafCount||0)+' EPISODES';heading.appendChild(count);section.appendChild(heading);const empty=document.createElement('div');empty.className='plex-detail-empty';empty.textContent='Episodes could not be loaded for this season.';section.appendChild(empty);list.appendChild(section);});}
-   grouped.forEach((seasonEpisodes,seasonNumber)=>{const section=document.createElement('section');section.className='plex-season-block';const heading=document.createElement('div');heading.className='plex-season-heading';const name=document.createElement('strong');name.textContent=seasonNumber===0?'SPECIALS':'SEASON '+String(seasonNumber).padStart(2,'0');heading.appendChild(name);const count=document.createElement('small');count.textContent=seasonEpisodes.length+' EPISODES';heading.appendChild(count);section.appendChild(heading);const rowsHost=document.createElement('div');rowsHost.className='plex-episode-list';
-    seasonEpisodes.forEach(ep=>{const row=document.createElement('button');row.type='button';row.className='plex-episode-row';row.addEventListener('click',()=>showPlexDetail(ep));row.appendChild(plexDetailImage(ep,true));const copy=document.createElement('span');copy.className='plex-episode-copy';const episodeTitle=document.createElement('strong');episodeTitle.textContent='S'+String(seasonNumber).padStart(2,'0')+'E'+String(ep.index||0).padStart(2,'0')+' · '+(ep.title||'Untitled episode');copy.appendChild(episodeTitle);const description=document.createElement('small');const meta=[ep.originallyAvailableAt,ep.duration?Math.round(Number(ep.duration)/60000)+' min':''].filter(Boolean).join(' · ');description.textContent=[meta,ep.summary||'No episode description available.'].filter(Boolean).join(' | ');copy.appendChild(description);row.appendChild(copy);const state=plexWatchedState(ep),badge=document.createElement('span');badge.className='plex-episode-state '+state.className;badge.textContent=state.label;row.appendChild(badge);rowsHost.appendChild(row);});
-    section.appendChild(rowsHost);list.appendChild(section);
+   const seasonTabs=document.createElement('div');seasonTabs.className='plex-season-tabs';seasonTabs.setAttribute('role','tablist');seasonTabs.setAttribute('aria-label','Seasons');
+   const seasonPanels=document.createElement('div');seasonPanels.className='plex-season-panels';list.append(seasonTabs,seasonPanels);
+   const seasonNumbers=[...new Set([...grouped.keys(),...seasons.map(season=>Number(season.index)||0)])].sort((a,b)=>a-b);
+   const requestedSeason=Number(item.parentIndex)||0;
+   const defaultSeason=seasonNumbers.includes(requestedSeason)?requestedSeason:(seasonNumbers[seasonNumbers.length-1]??0);
+   const activateSeason=number=>{seasonTabs.querySelectorAll('button').forEach(tab=>{const active=Number(tab.dataset.season)===number;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});seasonPanels.querySelectorAll('.plex-season-block').forEach(panel=>panel.hidden=Number(panel.dataset.season)!==number);};
+   seasonNumbers.forEach(seasonNumber=>{
+    const tab=document.createElement('button');tab.type='button';tab.className='plex-season-tab';tab.dataset.season=String(seasonNumber);tab.setAttribute('role','tab');tab.textContent=seasonNumber===0?'SPECIALS':'SEASON '+seasonNumber;tab.addEventListener('click',()=>activateSeason(seasonNumber));seasonTabs.appendChild(tab);
+    const section=document.createElement('section');section.className='plex-season-block';section.dataset.season=String(seasonNumber);section.setAttribute('role','tabpanel');
+    const seasonEpisodes=grouped.get(seasonNumber)||[];
+    const heading=document.createElement('div');heading.className='plex-season-heading';const name=document.createElement('strong');name.textContent=seasonNumber===0?'SPECIALS':'SEASON '+String(seasonNumber).padStart(2,'0');heading.appendChild(name);const count=document.createElement('small');count.textContent=seasonEpisodes.length+' EPISODES';heading.appendChild(count);section.appendChild(heading);
+    const rowsHost=document.createElement('div');rowsHost.className='plex-episode-list';
+    seasonEpisodes.forEach(ep=>{const row=document.createElement('button');row.type='button';row.className='plex-episode-row';row.addEventListener('click',()=>showPlexDetail(ep));row.appendChild(plexDetailImage(ep,true));const copy=document.createElement('span');copy.className='plex-episode-copy';const episodeTitle=document.createElement('strong');episodeTitle.textContent=String(ep.index||0)+' · '+(ep.title||'Untitled episode');copy.appendChild(episodeTitle);const description=document.createElement('small');const meta=[ep.originallyAvailableAt,ep.duration?Math.round(Number(ep.duration)/60000)+' min':''].filter(Boolean).join(' · ');description.textContent=[meta,ep.summary||'No episode description available.'].filter(Boolean).join(' | ');copy.appendChild(description);row.appendChild(copy);const state=plexWatchedState(ep),badge=document.createElement('span');badge.className='plex-episode-state '+state.className;badge.textContent=state.label;row.appendChild(badge);rowsHost.appendChild(row);});
+    section.appendChild(rowsHost);seasonPanels.appendChild(section);
    });
+   if(!seasonNumbers.length){const empty=document.createElement('div');empty.className='plex-detail-empty';empty.textContent='No season information is available.';seasonPanels.appendChild(empty);}else activateSeason(defaultSeason);
   }
   setStatus('',false,true);
  }
@@ -3542,7 +3588,7 @@ applyPreferences();
   stream.searchParams.set('mediaIndex','0');stream.searchParams.set('partIndex','0');
   stream.searchParams.set('protocol','hls');stream.searchParams.set('fastSeek','1');
   stream.searchParams.set('directPlay','0');stream.searchParams.set('directStream','1');
-  stream.searchParams.set('session',clientId());stream.searchParams.set('subtitleSize','100');
+  stream.searchParams.set('session',clientId());stream.searchParams.set('subtitleSize','65');
   stream.searchParams.set('offset',String(Math.max(0,Math.round(offset*1000))));
   const quality=plexQualityPresets[plexSelectedQuality]||plexQualityPresets.auto;
   stream.searchParams.set('videoResolution',quality.resolution);
