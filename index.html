@@ -4564,7 +4564,8 @@ applyPreferences();
    const attempts=[],tries=[];
    const fileUrl=plexUrl(connection.server,track.key||('/library/streams/'+encodeURIComponent(track.id)),connection.token);fileUrl.searchParams.set('encoding','utf-8');fileUrl.searchParams.set('format','srt');
    tries.push(['file',fileUrl,15000]);
-   if(!track.key){const live=plexUrl(connection.server,'/video/:/transcode/universal/subtitles',connection.token);applyPlexStreamParams(live,plexLastStreamOffset);tries.push(['transcode',live,30000]);}
+   /* Always keep Plex's live subtitle transcode as a fallback. A direct stream key can exist even when its file endpoint returns HTTP 501 or unreadable data. */
+   {const live=plexUrl(connection.server,'/video/:/transcode/universal/subtitles',connection.token);applyPlexStreamParams(live,plexLastStreamOffset);tries.push(['transcode',live,30000]);}
    let vtt='',source='';
    for(const [name,url,timeout] of tries){
     if(run!==plexSubtitleRun)return;
