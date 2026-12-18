@@ -5175,8 +5175,12 @@ applyPreferences();
   })]);
   // Fill in the server name and id from plex.tv for next time if the saved address answered first.
   if(cached&&!device)discovery.then(found=>{if(found.device&&connection?.server===winner.candidate.uri){const current=readSaved();if(current.serverFor===token){current.serverName=found.device.name||current.serverName;current.machineIdentifier=found.device.clientIdentifier||current.machineIdentifier;serverIdentity={machineIdentifier:current.machineIdentifier};try{localStorage.setItem(storageKey,JSON.stringify(current));}catch(ignore){}}}}).catch(()=>{});
-  await loads;
+  /* Restore the selected title as soon as the server connection is ready.
+     Playback must not depend on Home hubs, library browsing, or Plex profile
+     requests finishing. Any of those unrelated requests can be slow or fail,
+     which previously prevented the saved player from being recreated at all. */
   await restorePlexView();
+  await loads;
  }
  async function signInWithPlex(){
   const run=++signInRun;
