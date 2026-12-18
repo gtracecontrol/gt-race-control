@@ -1927,7 +1927,7 @@ function onYouTubeIframeAPIReady(){
  ytPlayer=new YT.Player('videoPlayer',{
   host:'https://www.youtube-nocookie.com',
   playerVars:{playsinline:1,rel:0,origin:window.location.origin,enablejsapi:1,cc_load_policy:0,cc_lang_pref:'en'},
-  events:{onReady:()=>{playerReady=true;restorePlayerVolume();setPlayerStatus('YouTube player ready.');if(pendingVideoId)ytPlayer.loadVideoById(pendingVideoId);},
+  events:{onReady:()=>{playerReady=true;restorePlayerVolume();window.bryckyApplyYouTubePrefs?.();setPlayerStatus('YouTube player ready.');if(pendingVideoId)ytPlayer.loadVideoById(pendingVideoId);},
    onStateChange:onYouTubeStateChange,
    onError:e=>{const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'The player could not load this video.'));}}
  });
@@ -3469,6 +3469,12 @@ applyPreferences();
    $('youtubeCaptionSetting').value=saved('youtube-captions','off');
   }
  }
+ window.bryckyApplyYouTubePrefs=function(){
+  if(!ytPlayer)return;
+  const rate=Number(saved('youtube-speed','1'));if(Number.isFinite(rate))try{ytPlayer.setPlaybackRate(rate);}catch(ignore){}
+  const captions=saved('youtube-captions','off');
+  try{if(captions==='off')ytPlayer.unloadModule('captions');else{ytPlayer.loadModule('captions');ytPlayer.setOption('captions','track',{languageCode:captions});}}catch(ignore){}
+ };
  function setYoutubeCaptions(value){
   if(!ytPlayer)return;
   try{
