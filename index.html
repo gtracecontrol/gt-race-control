@@ -4877,7 +4877,7 @@ applyPreferences();
       Media/Part stream metadata. Use that playable record directly instead of making a
       second metadata request that can stall after a page refresh. Only resolve the key
       when the selected record does not contain a playable media part. */
-   const hasPlayablePart=Array.isArray(item?.Media)&&item.Media.some(media=>Array.isArray(media?.Part)&&media.Part.some(part=>part?.key));
+   const hasPlayablePart=Array.isArray(item?.Media)&&item.Media.some(media=>Array.isArray(media?.Part)&&media.Part.some(part=>part?.key&&Array.isArray(part?.Stream)&&part.Stream.length>0));
    if(key&&!hasPlayablePart){
     const detail=await plexRequest(key,connection.server,connection.token,20000);
     if(playbackRequest!==plexPlaybackRequest)return;
