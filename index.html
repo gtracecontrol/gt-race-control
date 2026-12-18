@@ -3752,9 +3752,29 @@ applyPreferences();
   startPlexStream(offset,wasPlaying);
   return true;
  }
+ /* Subtitle preference, remembered across episodes: 'off', or a language key such as 'en'. Unset means English on. */
+ const plexSubtitlePrefKey='brycky-playback-plex-subtitles';
+ function plexSubtitleLanguage(track){
+  const raw=String(track?.languageTag||track?.languageCode||track?.language||'').toLowerCase();
+  const base=raw.split(/[-_]/)[0];
+  return ({eng:'en',english:'en',spa:'es',spanish:'es',fre:'fr',fra:'fr',french:'fr',ger:'de',deu:'de',german:'de',ita:'it',italian:'it',por:'pt',portuguese:'pt',jpn:'ja',japanese:'ja'})[base]||base;
+ }
+ function plexSubtitleForced(track){return track?.forced===true||track?.forced===1||track?.forced==='1'||/\bforced\b/i.test(String(track?.title||track?.displayTitle||''));}
+ function readPlexSubtitlePref(){try{return localStorage.getItem(plexSubtitlePrefKey)||'en';}catch(ignore){return 'en';}}
+ /* Pick the track for the saved language: full over forced, text (sent as a cheap sidecar) over image (burned in), then Plex's own default. Falls back to any full track, then the first one. */
+ function pickPlexDefaultSubtitle(subtitles){
+  const pref=readPlexSubtitlePref();
+  if(pref==='off'||!subtitles.length)return null;
+  const isText=track=>plexTextSubtitleCodecs.includes(String(track.codec||'').toLowerCase());
+  const score=track=>(plexSubtitleForced(track)?0:4)+(isText(track)?2:0)+(track.selected||track.default?1:0);
+  const best=list=>list.reduce((top,track)=>!top||score(track)>score(top)?track:top,null);
+  return best(subtitles.filter(track=>plexSubtitleLanguage(track)===pref))||best(subtitles.filter(track=>!plexSubtitleForced(track)))||subtitles[0];
+ }
  window.bryckySetPlexSubtitleTrack=function(index){
   const tracks=window.bryckyGetPlexTracks().subtitles;
   plexSelectedSubtitleId=Number(index)<0?null:(tracks[Number(index)]?.id??null);
+  const chosen=plexSelectedSubtitleTrack();
+  try{localStorage.setItem(plexSubtitlePrefKey,chosen?(plexSubtitleLanguage(chosen)||'en'):'off');}catch(ignore){}
   return restartPlexWithTrackOptions();
  };
  window.bryckySetPlexAudioTrack=function(index){
@@ -4135,14 +4155,8 @@ applyPreferences();
    selectedPlexItem=full;
    const initialStreams=plexPartStreams();
    plexSelectedAudioId=initialStreams.find(track=>String(track.streamType)==='2'&&track.selected)?.id??null;
-   const availableSubtitles=initialStreams.filter(track=>String(track.streamType)==='3');
-   /* Subtitles start on only when they are external files (cheap). Embedded ones are burned into the video, so they are opt-in from the player settings. */
-   const externalSubtitles=availableSubtitles.filter(track=>track.key);
-   /* If Plex has to re-encode the video anyway (not H.264, above 1080p, or above the bitrate cap), burning subtitles in costs almost nothing, so use the normal default. */
-   const media=full.Media?.[0]||{},quality=plexQualityPresets[plexSelectedQuality]||plexQualityPresets.auto;
-   const videoPassesThrough=String(media.videoCodec||'').toLowerCase()==='h264'&&(Number(media.height)||0)<=(parseInt(String(quality.resolution).split('x')[1],10)||1080)&&(Number(media.bitrate)||0)<=quality.bitrate;
-   const defaultSubtitle=externalSubtitles.find(track=>track.selected||track.default)||externalSubtitles.find(track=>/^en(?:-|$)/i.test(track.languageCode||track.language||''))||(videoPassesThrough?null:(availableSubtitles.find(track=>track.selected||track.default)||availableSubtitles.find(track=>/^en(?:-|$)/i.test(track.languageCode||track.language||''))||null));
-   plexSelectedSubtitleId=defaultSubtitle?.id??null;
+   /* Subtitles start on by default (English unless the viewer picked another language or turned them off). Text tracks play as a sidecar with no re-encode. */
+   plexSelectedSubtitleId=pickPlexDefaultSubtitle(initialStreams.filter(track=>String(track.streamType)==='3'))?.id??null;
    const shareKey=itemKey(full)||key;
    window.bryckyPlexState={key:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video')};
    const host=$('videoPlayerHost');
