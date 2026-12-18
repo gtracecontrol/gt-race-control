@@ -1523,6 +1523,55 @@ body[data-theme="light"] .plex-features{background:#f6f7f9}
   height:100%!important;
   border:0!important;
 }
+
+/* Plex library browser */
+.plex-content{max-width:1500px;margin:14px auto 32px;padding:0 clamp(10px,2vw,24px)}
+.plex-browser{display:grid;gap:13px}
+.plex-browser-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:8px 2px}
+.plex-browser-head .plex-title{font-size:clamp(25px,3vw,34px);margin:4px 0}
+.plex-browser-head .plex-copy{margin:0;max-width:700px;font-size:12px}
+.plex-browser-head .plex-launch{margin:0;white-space:nowrap}
+.plex-connect{padding-bottom:10px}
+.plex-connect-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;padding:12px 14px 8px}
+.plex-connect-form label{display:grid;gap:5px;color:#aeb5bf;font-size:9px;font-weight:850;letter-spacing:.12em}
+.plex-connect-form input{width:100%;min-width:0;background:#0b0d11;border:1px solid #343943;border-radius:3px;padding:10px 11px;color:#f4f5f7;font-size:12px;letter-spacing:normal}
+.plex-connect-actions{display:flex;gap:6px}
+.plex-connect-actions button{white-space:nowrap}
+.plex-connect-actions .plex-secondary{background:#11141a;border-color:#343943;color:#aeb5bf}
+.plex-security-note{margin:0;padding:0 14px;color:#737e8b;font-size:10px;line-height:1.5}
+.plex-status{padding:9px 14px;color:#e5aa61;font-size:11px;border-top:1px solid #292d35;margin-top:9px}
+.plex-library-area{min-width:0}
+.plex-library-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+.plex-library-tabs button{flex:0 0 auto;background:#15181e;border:1px solid #303640;color:#aeb5bf;font-size:10px;letter-spacing:.08em}
+.plex-library-tabs button[aria-pressed="true"]{color:#fff;border-color:var(--gt-red);background:#281719;box-shadow:inset 0 -2px var(--gt-red)}
+.plex-library-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid #353943;border-bottom:1px solid #292d35;background:#101318}
+.plex-library-toolbar strong{font-size:10px;letter-spacing:.15em}
+.plex-library-toolbar span{color:#858e9a;font-size:10px}
+.plex-media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:14px 0}
+.plex-media-card{min-width:0;overflow:hidden;background:#11141a;border:1px solid #2d323b;border-radius:3px;cursor:pointer;text-align:left;padding:0;color:#f4f5f7;transition:border-color .15s,transform .15s}
+.plex-media-card:hover{border-color:var(--gt-red);transform:translateY(-2px)}
+.plex-media-poster{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;background:#080a0d}
+.plex-media-placeholder{display:grid;place-items:center;width:100%;aspect-ratio:2/3;background:linear-gradient(145deg,#272b34,#101318);color:#d6a06b;font-size:38px;font-weight:900}
+.plex-media-copy{display:grid;gap:3px;padding:8px 9px}
+.plex-media-copy strong{font-size:11px;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.plex-media-copy small{font-size:9px;color:#89929f}
+.plex-empty-state{display:grid;justify-items:center;gap:8px;padding:44px 14px;text-align:center;border:1px dashed #343943;color:#89929f}
+.plex-empty-state[hidden]{display:none}
+.plex-empty-state strong{font-size:10px;letter-spacing:.15em;color:#d8dce3}
+.plex-empty-state span{font-size:11px}
+.plex-empty-mark{display:grid;place-items:center;width:46px;height:46px;border:1px solid #9b672d;color:#e5a43d;font-size:26px;font-weight:900}
+.plex-footnote{padding:12px 14px;border-top:1px solid #292d35;color:#838c98;font-size:10px;line-height:1.6}
+body.plex-mode #driverSidebar{display:none!important}
+@media(max-width:760px){
+ .plex-browser-head{align-items:flex-start;flex-direction:column}
+ .plex-browser-head .plex-launch{align-self:flex-start}
+ .plex-connect-form{grid-template-columns:1fr}
+ .plex-connect-actions{width:100%}
+ .plex-connect-actions button{flex:1}
+ .plex-media-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+ .plex-media-copy{padding:7px}
+}
+
 </style></head>
 <body>
 <header>
@@ -1634,22 +1683,28 @@ body[data-theme="light"] .plex-features{background:#f6f7f9}
    <div class="youtube-search-results" id="youtubeSearchResults"></div>
  </section>
  <section id="plexContent" class="plex-content" hidden aria-label="Plex">
-  <div class="plex-shell">
-   <div class="plex-hero">
-    <div>
-     <div class="plex-kicker">YOUR PRIVATE MEDIA LIBRARY</div>
-     <h1 class="plex-title">Movie night, on your terms.</h1>
-     <p class="plex-copy">Open your Plex library and watch together using Plex's own Watch Together feature. You and Brynna can sign in with your separate Plex accounts and keep your libraries, profiles, and playback controls exactly as Plex designed them.</p>
-     <a class="plex-launch" href="https://app.plex.tv/desktop" target="_blank" rel="noopener noreferrer"><span>OPEN PLEX</span><span class="plex-launch-mark" aria-hidden="true">↗</span></a>
-    </div>
-    <div class="plex-side-mark" aria-hidden="true"><div class="plex-wordmark">PLE<span>X</span></div></div>
+  <div class="plex-browser">
+   <div class="plex-browser-head">
+    <div><div class="plex-kicker">YOUR PRIVATE MEDIA LIBRARY</div><h1 class="plex-title">Plex Library</h1><p class="plex-copy">Browse your own Plex server from Brycky. Playback and Watch Together remain handled by Plex.</p></div>
+    <a class="plex-launch" href="https://app.plex.tv/desktop" target="_blank" rel="noopener noreferrer">OPEN PLEX WEB ↗</a>
    </div>
-   <div class="plex-features">
-    <div class="plex-feature"><b>YOUR EXISTING ACCOUNTS</b><p>Sign in to Plex as yourself. Brynna signs in with her own account that has access to your shared server.</p></div>
-    <div class="plex-feature"><b>NATIVE WATCH TOGETHER</b><p>Start a Watch Together session from Plex. Playback sync and invitations stay managed by Plex.</p></div>
-    <div class="plex-feature"><b>BRYCKY STAYS HERE</b><p>Plex opens in a separate browser tab, so this dashboard remains open whenever you want to come back.</p></div>
-   </div>
-   <div class="plex-footnote">Plex Web is opened separately rather than embedded in this page. This keeps Plex sign-in, playback, and Watch Together working in their supported environment. If Plex asks you to sign in, use your normal Plex account.</div>
+   <section class="plex-connect panel" aria-label="Connect Plex server">
+    <div class="head"><strong>SERVER CONNECTION</strong><span class="chip" id="plexConnectionState">NOT CONNECTED</span></div>
+    <form id="plexConnectForm" class="plex-connect-form">
+     <label>PLEX SERVER ADDRESS<input id="plexServerUrl" type="url" placeholder="http://192.168.1.100:32400" autocomplete="url" required></label>
+     <label>PLEX TOKEN<input id="plexToken" type="password" placeholder="Paste your Plex token" autocomplete="off" required></label>
+     <div class="plex-connect-actions"><button type="submit" id="plexConnectButton">CONNECT</button><button type="button" id="plexDisconnectButton" class="plex-secondary">DISCONNECT</button></div>
+    </form>
+    <p class="plex-security-note">Your server address and token are saved only in this browser's local storage. They are sent directly from your browser to your Plex server. Use a trusted device and do not share your token.</p>
+    <div class="plex-status" id="plexStatus" role="status">Connect your Plex Media Server to load your libraries.</div>
+   </section>
+   <section class="plex-library-area" id="plexLibraryArea" hidden>
+    <nav class="plex-library-tabs" id="plexLibraryTabs" aria-label="Plex libraries"></nav>
+    <div class="plex-library-toolbar"><strong id="plexLibraryTitle">YOUR LIBRARY</strong><span id="plexLibraryCount"></span></div>
+    <div class="plex-media-grid" id="plexMediaGrid"></div>
+   </section>
+   <div class="plex-empty-state" id="plexEmptyState"><div class="plex-empty-mark">P</div><strong>YOUR LIBRARY, INSIDE BRYCKY</strong><span>Connect your Plex server above to browse movies and shows.</span></div>
+   <div class="plex-footnote">Choose a title to open it in Plex Web. Start Watch Together from Plex itself so your separate Plex accounts, shared-library permissions, and synced playback stay native to Plex.</div>
   </div>
  </section>
   <div class="broadcast-layout" id="broadcastLayout">
@@ -2925,6 +2980,97 @@ applyPreferences();
   clearTimeout(hideTimer);
   hideTimer=setTimeout(()=>results.classList.remove('is-scrolling'),2200);
  },{passive:true});
+})();
+
+
+/* Plex library browser. Credentials stay in this browser and requests go directly to the configured server. */
+(function initPlexLibrary(){
+ const form=document.getElementById('plexConnectForm');
+ if(!form)return;
+ const $=id=>document.getElementById(id);
+ const storageKey='brycky-plex-connection-v1';
+ let connection=null, libraries=[], activeSection=null, serverIdentity=null;
+ function setStatus(message,isError=false){$('plexStatus').textContent=message;$('plexStatus').style.color=isError?'#ff8790':'#e5aa61';}
+ function normalizeServer(value){return String(value||'').trim().replace(/\/+$/,'');}
+ function apiUrl(path){const url=new URL(connection.server+path);url.searchParams.set('X-Plex-Token',connection.token);return url.toString();}
+ function plexHeaders(){return {'Accept':'application/json, application/xml','X-Plex-Client-Identifier':'brycky-secret-club','X-Plex-Product':'Brycky Secret Club','X-Plex-Version':'1.0.0','X-Plex-Platform':'Web'};}
+ async function plexRequest(path){
+  const response=await fetch(apiUrl(path),{headers:plexHeaders()});
+  if(!response.ok)throw new Error(response.status===401?'Plex rejected this token. Check that it is valid.':'Plex server returned HTTP '+response.status+'.');
+  const text=await response.text();
+  try{return JSON.parse(text);}catch(ignore){}
+  const xml=new DOMParser().parseFromString(text,'application/xml');
+  if(xml.querySelector('parsererror'))throw new Error('Plex returned an unreadable response.');
+  const root=xml.documentElement;
+  const attrs={};for(const attr of root.attributes)attrs[attr.name]=attr.value;
+  const nodes=[...root.children].map(node=>{const item={};for(const attr of node.attributes)item[attr.name]=attr.value;return item;});
+  return {MediaContainer:{...attrs,Directory:nodes,Metadata:nodes}};
+ }
+ function container(data){return data?.MediaContainer||data?.mediaContainer||data||{};}
+ function rows(data){const c=container(data);return c.Directory||c.Metadata||c.directory||c.metadata||[];}
+ function saveConnection(){try{localStorage.setItem(storageKey,JSON.stringify(connection));}catch(error){setStatus('Could not save connection in this browser: '+error.message,true);}}
+ function renderLibraries(){
+  const nav=$('plexLibraryTabs');nav.replaceChildren();
+  libraries.forEach(section=>{
+   const button=document.createElement('button');button.type='button';button.textContent=section.title||section.title1||'Library';button.setAttribute('aria-pressed',String(String(section.key)===String(activeSection?.key)));
+   button.addEventListener('click',()=>loadSection(section));nav.appendChild(button);
+  });
+ }
+ function imageUrl(path){if(!path)return '';const url=new URL(connection.server+'/:/image');url.searchParams.set('url',path);url.searchParams.set('width','420');url.searchParams.set('X-Plex-Token',connection.token);return url.toString();}
+ function openInPlex(item){
+  const machine=serverIdentity?.machineIdentifier;
+  const key=item.key||item.ratingKey;
+  if(machine&&key){const deepLink='https://app.plex.tv/desktop#!/server/'+encodeURIComponent(machine)+'/details?key='+encodeURIComponent(key.startsWith('/')?key:'/library/metadata/'+key);window.open(deepLink,'_blank','noopener');}
+  else window.open('https://app.plex.tv/desktop','_blank','noopener');
+ }
+ function renderItems(items){
+  const grid=$('plexMediaGrid');grid.replaceChildren();
+  $('plexLibraryCount').textContent=items.length+' TITLES';
+  if(!items.length){const empty=document.createElement('div');empty.className='plex-empty-state';empty.textContent='No titles were returned for this library.';grid.appendChild(empty);return;}
+  items.forEach(item=>{
+   const button=document.createElement('button');button.type='button';button.className='plex-media-card';button.setAttribute('aria-label','Open '+(item.title||'media')+' in Plex');
+   const poster=imageUrl(item.thumb||item.parentThumb||item.grandparentThumb);
+   if(poster){const img=document.createElement('img');img.className='plex-media-poster';img.loading='lazy';img.alt='';img.src=poster;img.onerror=()=>{const placeholder=document.createElement('div');placeholder.className='plex-media-placeholder';placeholder.textContent='P';img.replaceWith(placeholder);};button.appendChild(img);}
+   else{const placeholder=document.createElement('div');placeholder.className='plex-media-placeholder';placeholder.textContent='P';button.appendChild(placeholder);}
+   const copy=document.createElement('span');copy.className='plex-media-copy';const title=document.createElement('strong');title.textContent=item.title||'Untitled';copy.appendChild(title);
+   const meta=document.createElement('small');meta.textContent=[item.year,item.type==='show'?'TV SHOW':item.type==='movie'?'MOVIE':item.type?.toUpperCase()].filter(Boolean).join(' · ');copy.appendChild(meta);button.appendChild(copy);
+   button.addEventListener('click',()=>openInPlex(item));grid.appendChild(button);
+  });
+ }
+ async function loadSection(section){
+  activeSection=section;renderLibraries();$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;$('plexLibraryTitle').textContent=(section.title||'LIBRARY').toUpperCase();$('plexLibraryCount').textContent='LOADING';$('plexMediaGrid').replaceChildren();setStatus('Loading '+section.title+'…');
+  try{const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc');const items=rows(data);renderItems(items);setStatus('Connected. Select a title to open it in Plex Web.');}
+  catch(error){setStatus(error.message+' If this is a browser CORS error, the server may need to be accessed through a Plex-supported secure connection.',true);}
+ }
+ async function connect(server,token){
+  connection={server:normalizeServer(server),token:String(token||'').trim()};
+  if(!/^https?:\/\//i.test(connection.server))throw new Error('Enter a full server address starting with http:// or https://.');
+  if(!connection.token)throw new Error('Paste your Plex token.');
+  setStatus('Checking Plex server connection…');
+  const data=await plexRequest('/');
+  const c=container(data);
+  serverIdentity={machineIdentifier:c.machineIdentifier||c.machineidentifier||null};
+  const sections=await plexRequest('/library/sections');
+  libraries=rows(sections).filter(item=>item.key);
+  if(!libraries.length)throw new Error('Connected to Plex, but no accessible libraries were found for this account.');
+  saveConnection();$('plexConnectionState').textContent='CONNECTED';$('plexConnectionState').style.borderLeftColor='#91cf68';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Connected to '+(c.friendlyName||c.friendlyname||'your Plex server')+'. Choose a library to browse.');
+  await loadSection(libraries[0]);
+ }
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();$('plexConnectButton').disabled=true;
+  try{await connect($('plexServerUrl').value,$('plexToken').value);}
+  catch(error){$('plexConnectionState').textContent='CONNECTION FAILED';setStatus(error.message,true);}
+  finally{$('plexConnectButton').disabled=false;}
+ });
+ $('plexDisconnectButton').addEventListener('click',()=>{
+  connection=null;libraries=[];activeSection=null;serverIdentity=null;
+  try{localStorage.removeItem(storageKey);}catch(ignore){}
+  $('plexToken').value='';$('plexConnectionState').textContent='NOT CONNECTED';$('plexLibraryArea').hidden=true;$('plexEmptyState').hidden=false;$('plexLibraryTabs').replaceChildren();$('plexMediaGrid').replaceChildren();setStatus('Disconnected. Your saved Plex connection was removed from this browser.');
+ });
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey)||'null');
+  if(saved?.server&&saved?.token){$('plexServerUrl').value=saved.server;$('plexToken').value=saved.token;connect(saved.server,saved.token).catch(error=>{ $('plexConnectionState').textContent='RECONNECT NEEDED';setStatus(error.message,true);});}
+ }catch(ignore){}
 })();
 
 /* App tab switching. The broadcast player stays mounted so the active Watch Party
