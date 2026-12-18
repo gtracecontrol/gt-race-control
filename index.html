@@ -4140,7 +4140,7 @@ applyPreferences();
  /* Text subtitles are delivered as a separate track and drawn by the browser, so Plex does not have to burn them into the video (a burn forces a full video re-encode). Image subtitles (PGS/VobSub) cannot be sent that way and still burn. If the text track cannot be fetched, the stream restarts once with burned-in subtitles, which is the old behaviour. */
  const plexTextSubtitleCodecs=['srt','subrip','ass','ssa','mov_text','webvtt','vtt','text'];
  const plexSubtitleBurnIds=new Set();
- let plexLastStreamOffset=0;
+ let plexLastStreamOffset=0,plexTranscodeSession='';
  let plexSubtitleRun=0,plexCueBase=0,plexCueExternal=false,plexCues=[],plexCueKey='',plexCueFrame=0,plexSubtitleStatus='Off';
  function plexSelectedSubtitleTrack(){return plexSelectedSubtitleId===null?null:(plexPartStreams().find(track=>track.id===plexSelectedSubtitleId)||null);}
  function plexSubtitleMode(){
@@ -4181,25 +4181,32 @@ applyPreferences();
   clearPlexSidecarSubtitle();
   if(!video||!connection||plexSubtitleMode()!=='sidecar')return;
   const run=plexSubtitleRun,track=plexSelectedSubtitleTrack();
+  plexSubtitleStatus='Loading subtitles…';
   try{
-   let url,timeout=15000;
-   if(track.key){
-    url=plexUrl(connection.server,'/library/streams/'+encodeURIComponent(track.id),connection.token);
-    url.searchParams.set('encoding','utf-8');url.searchParams.set('format','srt');
-   }else{
-    /* Embedded subtitle: Plex hands it over through the running transcode, matched by identical parameters (as Plex Web does). */
-    url=plexUrl(connection.server,'/video/:/transcode/universal/subtitles',connection.token);
-    applyPlexStreamParams(url,plexLastStreamOffset);timeout=30000;
+   /* Try the cheapest source first: the subtitle file itself (external files, and embedded streams on servers that extract them), then the running transcode. Every attempt is recorded so a failure says exactly what Plex sent back. */
+   const attempts=[],tries=[];
+   const fileUrl=plexUrl(connection.server,track.key||('/library/streams/'+encodeURIComponent(track.id)),connection.token);fileUrl.searchParams.set('encoding','utf-8');fileUrl.searchParams.set('format','srt');
+   tries.push(['file',fileUrl,15000]);
+   if(!track.key){const live=plexUrl(connection.server,'/video/:/transcode/universal/subtitles',connection.token);applyPlexStreamParams(live,plexLastStreamOffset);tries.push(['transcode',live,30000]);}
+   let vtt='',source='';
+   for(const [name,url,timeout] of tries){
+    if(run!==plexSubtitleRun)return;
+    try{
+     const response=await fetchWithTimeout(url,{headers:{Accept:'text/plain, text/vtt, application/x-subrip, */*'}},timeout);
+     const body=response.ok?await response.text():'';
+     vtt=response.ok?plexSubtitleToVtt(body):'';
+     attempts.push(name+': HTTP '+response.status+' '+(response.headers.get('content-type')||'?').split(';')[0]+(response.ok&&!vtt?' "'+body.slice(0,60).replace(/\s+/g,' ')+'"':''));
+     if(vtt&&parsePlexVtt(vtt).length){source=name;break;}
+     vtt='';
+    }catch(error){attempts.push(name+': '+(error?.name==='AbortError'?'timed out':(error?.message||error)));}
    }
-   const response=await fetchWithTimeout(url,{},timeout);
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const vtt=plexSubtitleToVtt(await response.text());
-   if(!vtt)throw new Error('no subtitle cues returned');
+   console.info('Plex subtitle attempts:',attempts);
+   if(!vtt)throw new Error(attempts.join('; '));
    if(run!==plexSubtitleRun)return;
    /* Brycky parses and draws the cues itself (no <track> element), so browser text-track modes, native HLS and hls.js can't hide them, and color, size, position and offset all apply. */
    const cues=parsePlexVtt(vtt);
    if(!cues.length)throw new Error('subtitle file had no readable cues');
-   plexCues=cues;plexCueExternal=!!track.key;plexSubtitleStatus=plexTrackLabel(track,'Subtitles')+' · '+cues.length+' lines';
+   plexCues=cues;plexCueExternal=source==='file';plexSubtitleStatus=plexTrackLabel(track,'Subtitles')+' · '+cues.length+' lines';
    applyPlexCueStyle();watchPlexCues(video);renderPlexCues();
   }catch(error){
    if(run!==plexSubtitleRun)return;
@@ -4328,7 +4335,7 @@ applyPreferences();
   stream.searchParams.set('mediaIndex','0');stream.searchParams.set('partIndex','0');
   stream.searchParams.set('protocol','hls');stream.searchParams.set('fastSeek','1');
   stream.searchParams.set('directPlay','0');stream.searchParams.set('directStream','1');
-  stream.searchParams.set('session',clientId());stream.searchParams.set('subtitleSize',String(plexBurnSizes[plexPref('subtitle-size','normal')]||85));
+  stream.searchParams.set('session',plexTranscodeSession);stream.searchParams.set('X-Plex-Session-Identifier',plexTranscodeSession);stream.searchParams.set('subtitleSize',String(plexBurnSizes[plexPref('subtitle-size','normal')]||85));
   stream.searchParams.set('offset',String(Math.max(0,Math.round(offset*1000))));
   const quality=plexQualityPresets[plexSelectedQuality]||plexQualityPresets.auto;
   stream.searchParams.set('videoResolution',quality.resolution);
@@ -4344,6 +4351,9 @@ applyPreferences();
   const video=$('plexVideoPlayer');if(!video||!connection||!selectedPlexItem)return;
   stopPlexPlayback();
   const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
+  /* Each start gets its own transcode session. Reusing one id let Plex hand back the old transcode, so a switch to burned-in subtitles (or a new audio track) never took effect. The old session is stopped so the server isn't left transcoding. */
+  const previousSession=plexTranscodeSession;plexTranscodeSession=clientId()+'-'+Date.now().toString(36);
+  if(previousSession){try{const stop=plexUrl(connection.server,'/video/:/transcode/universal/stop',connection.token);stop.searchParams.set('session',previousSession);fetchWithTimeout(stop,{},5000).catch(()=>{});}catch(ignore){}}
   plexLastStreamOffset=offset;applyPlexStreamParams(stream,offset);
   /* Learn whether this stream's clock starts at the requested offset or at zero, once it is actually playing. */
   plexCueBase=0;
