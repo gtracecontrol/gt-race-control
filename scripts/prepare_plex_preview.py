@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare a clean, tracked-file-only asset directory for the mobile preview."""
+"""Prepare a clean static asset directory for the isolated Plex preview."""
 import json
 import shutil
 import subprocess
@@ -29,7 +29,7 @@ for rel in tracked:
     path = Path(rel)
     if path.parts[0] in excluded_dirs or path.parts[0].startswith("."):
         continue
-    if rel in excluded_files or path.suffix.lower() in {".md"}:
+    if rel in excluded_files or path.suffix.lower() == ".md":
         continue
     source = ROOT / path
     if not source.is_file():
