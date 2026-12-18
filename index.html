@@ -1611,6 +1611,20 @@ body.plex-mode .broadcast-screen .video{aspect-ratio:16/9;min-height:0}
 .plex-library-area{height:540px;min-height:540px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #303640;background:#101318}.plex-library-tabs,.plex-library-toolbar{flex:0 0 auto}.plex-library-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#69727f #15191f;padding:0 8px 10px}.plex-media-grid{overflow:visible;max-height:none;align-content:start}.plex-load-more{margin:8px auto 5px}.plex-library-scroll::-webkit-scrollbar,.plex-home-rail::-webkit-scrollbar{width:10px;height:8px}.plex-library-scroll::-webkit-scrollbar-track,.plex-home-rail::-webkit-scrollbar-track{background:#15191f}.plex-library-scroll::-webkit-scrollbar-thumb,.plex-home-rail::-webkit-scrollbar-thumb{background:#59616d;border:2px solid #15191f;border-radius:8px}
 .party-dialog{width:min(100%,520px);max-height:min(88vh,780px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:#59616d #111318}.party-dialog .party-intro{margin:3px 0 8px}.party-dialog .party-actions{order:1;margin-top:2px;padding:10px;background:#191c23;border:1px solid #303640}.party-dialog .party-room{order:2;margin-top:2px;padding:10px;background:#15191f;border:1px solid #303640}.party-dialog .party-feedback{order:3;margin-top:2px}.party-dialog .party-social{order:4;margin-top:5px}.party-dialog .party-config-note{order:5}.party-kick-button{margin-left:auto;padding:5px 8px!important;border:1px solid #71383b!important;background:#291719!important;color:#ff9b9b!important;font-size:8px!important;font-weight:900;letter-spacing:.08em}.party-kick-button:hover{background:#542024!important;border-color:#ff5b62!important}
 @media(max-width:680px){.plex-library-area{height:58vh;min-height:390px}.plex-home-card{flex-basis:96px}.plex-home-area{padding:9px}.party-dialog{width:min(100%,96vw);max-height:90vh}.party-dialog .party-social{max-height:36vh;overflow:auto}}
+
+/* Plex player controls should match the GT player header. */
+body.plex-mode .broadcast-party-header>.party-pill{display:inline-flex!important}
+body.plex-mode .broadcast-party-header>.xp-earning-indicator:not([hidden]),
+body.plex-mode .broadcast-party-header>.xp-party-bonus-indicator:not([hidden]){display:inline-flex!important}
+body.plex-mode .broadcast-party-header>.party-emote-wrap{display:block!important}
+body.plex-mode .broadcast-party-header>.party-presence:not([hidden]){display:flex!important}
+body.plex-mode .broadcast-party-header{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+body.plex-mode .party-emote-button{display:inline-flex!important;align-items:center!important;justify-content:center!important}
+body.plex-mode .broadcast-heading{display:flex!important;align-items:center!important;gap:10px!important;min-height:48px!important;flex-wrap:wrap!important}
+body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important;align-items:center!important;margin-left:auto!important}
+/* Plex Home always uses portrait poster artwork, never episode frame grabs. */
+.plex-home-card.plex-home-episode img{aspect-ratio:2/2.85!important;object-fit:cover!important}
+.plex-home-card.plex-home-episode{flex-basis:112px!important}
 </style></head>
 <body>
 <header>
@@ -3107,8 +3121,10 @@ applyPreferences();
   if(!useful.length){$('plexHomeArea').hidden=true;return;}$('plexHomeArea').hidden=false;
   useful.forEach(hub=>{const section=document.createElement('section');section.className='plex-home-row';const heading=document.createElement('div');heading.className='plex-home-row-heading';const title=document.createElement('strong');title.textContent=hub.title||hub.title1||hub.hubIdentifier||'YOUR MEDIA';heading.appendChild(title);const count=document.createElement('small');count.textContent=plexHubItems(hub).length+' TITLES';heading.appendChild(count);section.appendChild(heading);const rail=document.createElement('div');rail.className='plex-home-rail';
    plexHubItems(hub).slice(0,24).forEach(item=>{const card=document.createElement('button');card.type='button';card.className='plex-home-card'+(item.type==='episode'?' plex-home-episode':'');card.title=item.title||'Play';
-    const episodeArt=item.type==='episode'?(item.thumb||item.art||''):'';
-    const art=imageUrl(episodeArt||item.thumb||item.parentThumb||item.grandparentThumb,420,item.type==='episode'?236:630);
+    // Keep Plex Home poster art consistent. Episode thumb is usually a 16:9 frame grab;
+    // prefer the series poster, then season poster, and only then fall back to the episode thumb.
+    const artPath=item.type==='episode'?(item.grandparentThumb||item.parentThumb||item.thumb||item.art):(item.thumb||item.parentThumb||item.grandparentThumb);
+    const art=imageUrl(artPath,420,630);
     if(art){const img=document.createElement('img');img.src=art;img.alt='';img.loading='lazy';img.onerror=()=>{if(item.grandparentThumb&&img.src!==imageUrl(item.grandparentThumb))img.src=imageUrl(item.grandparentThumb);else img.remove();};card.appendChild(img);}else{const empty=document.createElement('span');empty.className='plex-home-placeholder';empty.textContent='P';card.appendChild(empty);}
     const copy=document.createElement('span');copy.className='plex-home-card-copy';const name=document.createElement('strong');name.textContent=item.type==='episode'&&item.grandparentTitle?item.grandparentTitle+' · '+(item.title||'Episode'):(item.title||'Untitled');copy.appendChild(name);const meta=document.createElement('small');meta.textContent=[item.type==='episode'?item.parentTitle:'',item.year,item.type==='episode'?'NEXT EPISODE':item.type==='movie'?'MOVIE':item.type?.toUpperCase()].filter(Boolean).join(' · ');copy.appendChild(meta);card.appendChild(copy);
     const duration=Number(item.duration)||0,offset=Number(item.viewOffset)||0;if(duration>0&&offset>0){const track=document.createElement('i');track.className='plex-home-progress';const fill=document.createElement('b');fill.style.width=Math.min(100,offset/duration*100)+'%';track.appendChild(fill);card.appendChild(track);}card.addEventListener('click',()=>selectPlexItem(item));rail.appendChild(card);});section.appendChild(rail);host.appendChild(section);});
