@@ -3460,7 +3460,7 @@ const PARTY_CONFIG=window.GTWC_PARTY_CONFIG||{};
 let partyClient=null,partyUser=null,partyChannel=null,partyRoomCode='',partyIsHost=false,partyHostId='',partyApplyingRemote=false,partySyncTimer=null,partyLastSnapshot=null;
 // The host publishes one authoritative roster so every viewer uses the same member count and XP multiplier.
 let partySharedRoster=[];
-let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,partyUserIntentAt=0,partyFullscreenGraceUntil=0;
+let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,partyUserIntentAt=0,partyFullscreenGraceUntil=0,partyPauseIntentUntil=0;
 ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{partyUserIntentAt=performance.now();},{capture:true,passive:true}));
 /* Sync engine state. Drift is always measured against the host. Small drift is closed by nudging the playback
    speed (inaudible, no rebuffer); only drift over 2s seeks, and the seek aims ahead by the time this viewer's
@@ -4075,6 +4075,8 @@ function partySendControl(type){
   return;
  }
  const snapshot=partyCurrentSnapshot();
+ if(type==='pause')partyPauseIntentUntil=performance.now()+4000;
+ else if(type==='play')partyPauseIntentUntil=0;
  partyDebugLog('broadcast-tx-control',{control:type,source:snapshot.source,state:snapshot.state,videoId:snapshot.videoId||null});
  partyBroadcast({...snapshot,type:'control',control:type,actorId:partyUser.id,hostId:partyHostId,at:Date.now()});
 }
@@ -4223,6 +4225,14 @@ function partySyncTick(){
  }
  if(!localPlaying){
   partyResetCorrectionRate();
+  /* A guest's intentional pause is a room-wide request. The host's position heartbeat can still
+     say playing for up to a second while it processes that request. Do not let this stale heartbeat
+     immediately undo the pause and restart the guest. */
+  if(!partyIsHost&&local.state===2&&performance.now()<partyPauseIntentUntil){
+   partySetReadout('Pause requested','Waiting for the host to confirm the room pause.');
+   return;
+  }
+  if(position.state===2)partyPauseIntentUntil=0;
   /* A missed Play broadcast must not leave a guest paused indefinitely. If the host is playing,
      re-apply the current host snapshot as soon as the local player is not actively buffering. */
   if(local.state!==3&&!partyApplyingRemote){partyApplyPlayback({...position,type:'control',control:'play'});partySetReadout('Starting playback…','The host is playing. Starting your player automatically.');return;}
