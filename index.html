@@ -1920,8 +1920,8 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
  -webkit-appearance:none!important;
  appearance:none!important;
  display:block;
- flex:0 0 76px!important;
- width:76px!important;
+ flex:0 0 96px!important;
+ width:96px!important;
  height:14px!important;
  margin:0!important;
  padding:0!important;
@@ -1937,7 +1937,7 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
  height:4px;
  border:0;
  border-radius:999px;
- background:linear-gradient(to right,#f4f5f7 0%,#f4f5f7 var(--volume-level,100%),#646a73 var(--volume-level,100%),#646a73 100%);
+ background:var(--volume-track,#646a73);
  box-shadow:none;
 }
 #video .plex-scrub-controls .plex-scrub-volume::-webkit-slider-thumb{
@@ -1955,13 +1955,8 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
  height:4px;
  border:0;
  border-radius:999px;
- background:#646a73;
+ background:var(--volume-track,#646a73);
  box-shadow:none;
-}
-#video .plex-scrub-controls .plex-scrub-volume::-moz-range-progress{
- height:4px;
- border-radius:999px;
- background:#f4f5f7;
 }
 #video .plex-scrub-controls .plex-scrub-volume::-moz-range-thumb{
  width:10px;
@@ -1972,10 +1967,13 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
  box-shadow:0 1px 3px #0009;
 }
 #video .plex-scrub-controls .plex-scrub-volume:focus{outline:none!important;box-shadow:none!important}
+/* Past 100% the slider boosts Plex audio through Web Audio; the boosted part of the track and the thumb turn orange. */
+#video .plex-scrub-controls .plex-scrub-volume.is-boosted::-webkit-slider-thumb{background:#ff9f43;border-color:#ffd8a8}
+#video .plex-scrub-controls .plex-scrub-volume.is-boosted::-moz-range-thumb{background:#ff9f43;border-color:#ffd8a8}
 @media(max-width:600px){
  #video .plex-scrub-controls .plex-scrub-current,
  #video .plex-scrub-controls .plex-scrub-duration{font-size:12px!important}
- #video .plex-scrub-controls .plex-scrub-volume{flex-basis:48px!important;width:48px!important}
+ #video .plex-scrub-controls .plex-scrub-volume{flex-basis:64px!important;width:64px!important}
 }
 
 /* Roomier Plex home: full-width rails, bigger cards, larger detail text */
@@ -4890,34 +4888,60 @@ applyPreferences();
  window.bryckySubtitleStatus=function(){const mode=plexSubtitleMode();return mode==='none'?'Off':mode==='burn'&&!plexCues.length?(plexSubtitleStatus.startsWith('Text track failed')?plexSubtitleStatus:'Burned into the video by Plex (image subtitles)'):plexCues.length?plexSubtitleStatus:'Loading subtitles…';};
  window.bryckySetPlexSubtitleOffset=function(seconds){plexSubtitleOffset=Math.max(-30,Math.min(30,Number(seconds)||0));applyPlexSubtitleOffset();return plexSubtitleMode()==='sidecar';};
  window.bryckyPlexSubtitleStyleChanged=function(sizeChanged){applyPlexCueStyle();if(plexSubtitleMode()==='sidecar'){plexNativeCueMapKey='';renderPlexCues();}/* Never restart the stream for styling: burned-in (image) subtitles pick up the new size the next time the stream starts. */if(sizeChanged&&plexSubtitleMode()==='burn')setStatus('Subtitle size saved. Burned-in subtitles use it the next time the video starts.');};
- /* Normalize loudness (compressor + makeup gain) and Boost dialog (cut rumble, lift the 1-4 kHz voice band), built only once one is turned on. */
- let plexAudioCtx=null,plexAudioGraph=null;
- function plexAudioEffectsOn(){return plexPref('normalize','0')==='1'||plexPref('dialog','0')==='1';}
+ /* Plex audio graph, built only when an effect is on: Normalize loudness (compressor + makeup gain), Boost dialog (cut rumble,
+    lift the 1-4 kHz voice band) and Volume boost (gain past 100% into a fast limiter so loud scenes don't clip harshly).
+    A media element can be captured by createMediaElementSource only once, so the graph is kept per <video> and rewired, never rebuilt.
+    Moving the element in and out of #playerParking keeps the same element, so the graph survives tab switches. */
+ const PLEX_MAX_VOLUME=3;
+ let plexAudioCtx=null,plexAudioGraph=null,plexBoostGain=1,plexAudioGestureWait=false;
+ function plexAudioEffectsOn(){return plexPref('normalize','0')==='1'||plexPref('dialog','0')==='1'||plexBoostGain>1;}
+ function teardownPlexAudioGraph(){
+  const g=plexAudioGraph;if(!g)return;plexAudioGraph=null;
+  [g.source,g.comp,g.makeup,g.low,g.voice,g.boost,g.limiter].forEach(node=>{try{node.disconnect();}catch(ignore){}});
+ }
+ function waitForPlexAudioGesture(){
+  /* Without a user gesture the AudioContext starts suspended and a captured element would go silent, so play at 100% until the next tap or key. */
+  if(plexAudioGestureWait)return;plexAudioGestureWait=true;
+  const go=()=>{plexAudioGestureWait=false;document.removeEventListener('pointerdown',go,true);document.removeEventListener('keydown',go,true);wirePlexAudio();};
+  document.addEventListener('pointerdown',go,true);document.addEventListener('keydown',go,true);
+ }
  function wirePlexAudio(){
   const video=$('plexVideoPlayer');if(!video)return;
-  const normalize=plexPref('normalize','0')==='1',dialog=plexPref('dialog','0')==='1';
-  if(!normalize&&!dialog&&plexAudioGraph?.video!==video)return;
-  if(!plexHls&&video.src&&!video.crossOrigin){if(normalize||dialog)restartPlexWithTrackOptions();return;}
+  const normalize=plexPref('normalize','0')==='1',dialog=plexPref('dialog','0')==='1',boost=plexBoostGain>1;
+  if(plexAudioGraph&&plexAudioGraph.video!==video)teardownPlexAudioGraph();
+  if(!normalize&&!dialog&&!boost&&!plexAudioGraph)return;
+  if(!plexHls&&video.src&&!video.crossOrigin){if(normalize||dialog||boost)restartPlexWithTrackOptions();return;}
   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  if(!plexAudioGraph&&(!plexAudioCtx||plexAudioCtx.state!=='running')&&navigator.userActivation&&!navigator.userActivation.hasBeenActive){waitForPlexAudioGesture();return;}
   try{
-   plexAudioCtx=plexAudioCtx||new Ctx();
+   plexAudioCtx=plexAudioCtx||new Ctx({latencyHint:'playback'});
    const ctx=plexAudioCtx;
-   if(plexAudioGraph?.video!==video){
-    const g={video,source:ctx.createMediaElementSource(video),comp:ctx.createDynamicsCompressor(),makeup:ctx.createGain(),low:ctx.createBiquadFilter(),voice:ctx.createBiquadFilter()};
+   if(!plexAudioGraph){
+    const g={video,source:ctx.createMediaElementSource(video),comp:ctx.createDynamicsCompressor(),makeup:ctx.createGain(),low:ctx.createBiquadFilter(),voice:ctx.createBiquadFilter(),boost:ctx.createGain(),limiter:ctx.createDynamicsCompressor(),wiring:''};
     g.comp.threshold.value=-30;g.comp.knee.value=24;g.comp.ratio.value=4;g.comp.attack.value=0.005;g.comp.release.value=0.3;g.makeup.gain.value=1.7;
     g.low.type='lowshelf';g.low.frequency.value=180;g.low.gain.value=-5;
     g.voice.type='peaking';g.voice.frequency.value=2500;g.voice.Q.value=0.8;g.voice.gain.value=6;
+    g.limiter.threshold.value=-3;g.limiter.knee.value=3;g.limiter.ratio.value=20;g.limiter.attack.value=0.002;g.limiter.release.value=0.15;
     plexAudioGraph=g;
    }
-   const g=plexAudioGraph;[g.source,g.comp,g.makeup,g.low,g.voice].forEach(node=>{try{node.disconnect();}catch(ignore){}});
-   let node=g.source;
-   if(normalize){node.connect(g.comp);g.comp.connect(g.makeup);node=g.makeup;}
-   if(dialog){node.connect(g.low);g.low.connect(g.voice);node=g.voice;}
-   node.connect(ctx.destination);
+   const g=plexAudioGraph;
+   g.boost.gain.setTargetAtTime(plexBoostGain,ctx.currentTime,0.03);
+   /* Only reconnect when the set of effects changes; dragging the boost slider just moves the gain. */
+   const wiring=[normalize,dialog,boost].map(Number).join('');
+   if(g.wiring!==wiring){
+    [g.source,g.comp,g.makeup,g.low,g.voice,g.boost,g.limiter].forEach(node=>{try{node.disconnect();}catch(ignore){}});
+    let node=g.source;
+    if(normalize){node.connect(g.comp);g.comp.connect(g.makeup);node=g.makeup;}
+    if(dialog){node.connect(g.low);g.low.connect(g.voice);node=g.voice;}
+    if(boost){node.connect(g.boost);g.boost.connect(g.limiter);node=g.limiter;}
+    node.connect(ctx.destination);
+    g.wiring=wiring;
+   }
    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
   }catch(error){console.warn('Plex audio effects unavailable:',error);}
  }
  window.bryckyPlexAudioPrefsChanged=wirePlexAudio;
+ window.bryckySetPlexBoost=function(gain){plexBoostGain=Math.max(1,Math.min(PLEX_MAX_VOLUME,Number(gain)||1));wirePlexAudio();};
  /* Auto play: when an episode ends, start the next one in the show after 5 seconds. In a watch party only the host advances; guests follow. */
  let plexAutoPlayTimer=null;
  /* Per-episode player chrome (scrub bar, seek previews, listeners on #video). Torn down on every media change so nothing from the last episode can linger. */
@@ -4973,6 +4997,9 @@ applyPreferences();
   stream.searchParams.set('videoQuality',String(quality.quality));
   if(plexSelectedAudioId!==null)stream.searchParams.set('audioStreamID',String(plexSelectedAudioId));
   /* Ask for AAC audio so Plex can copy AAC sources and uses AAC (not MP3) when it has to convert. */
+  /* Plex's plain surround-to-stereo downmix is very quiet (about -35 dB RMS on a 5.1 episode). audioBoost turns on its louder
+     downmix (about +7.5 dB, measured live 2026-12-18); stereo sources are unchanged. */
+  stream.searchParams.set('audioBoost','200');
   stream.searchParams.set('X-Plex-Client-Profile-Extra','append-transcode-target-codec(type=videoProfile&context=streaming&protocol=hls&audioCodec=aac)');
   if(plexSelectedSubtitleId!==null){stream.searchParams.set('subtitleStreamID',String(plexSelectedSubtitleId));stream.searchParams.set('subtitles',plexSubtitleMode());}
   else stream.searchParams.set('subtitles','none');
@@ -5181,7 +5208,7 @@ applyPreferences();
     });
    };
    video.addEventListener('click',event=>{const bounds=video.getBoundingClientRect();if(event.clientY>bounds.bottom-54)return;if(video.paused)retryPlexPlayback();else video.pause();});
-   const scrub=document.createElement('div');scrub.className='plex-scrub-preview';scrub.innerHTML='<div class="plex-scrub-preview-image-wrap" hidden><img alt="Seek preview"><span class="plex-scrub-preview-time">0:00</span></div><div class="plex-scrub-controls"><button type="button" class="plex-scrub-play" aria-label="Play" title="Play">▶</button><span class="plex-scrub-current">0:00</span><input class="plex-scrub-range" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub video timeline"><span class="plex-scrub-duration">--:--</span><button type="button" class="plex-scrub-mute" aria-label="Mute" title="Mute">🔊</button><input class="plex-scrub-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume"><button type="button" class="plex-scrub-settings" aria-label="Playback settings" title="Playback settings" aria-expanded="false" aria-controls="playbackSettingsPanel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>';
+   const scrub=document.createElement('div');scrub.className='plex-scrub-preview';scrub.innerHTML='<div class="plex-scrub-preview-image-wrap" hidden><img alt="Seek preview"><span class="plex-scrub-preview-time">0:00</span></div><div class="plex-scrub-controls"><button type="button" class="plex-scrub-play" aria-label="Play" title="Play">▶</button><span class="plex-scrub-current">0:00</span><input class="plex-scrub-range" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub video timeline"><span class="plex-scrub-duration">--:--</span><button type="button" class="plex-scrub-mute" aria-label="Mute" title="Mute">🔊</button><input class="plex-scrub-volume" type="range" min="0" max="3" step="0.01" value="1" aria-label="Volume (past 100% boosts the audio)"><button type="button" class="plex-scrub-settings" aria-label="Playback settings" title="Playback settings" aria-expanded="false" aria-controls="playbackSettingsPanel"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></div>';
    const videoSurface=$('video');videoSurface.appendChild(scrub);
    scrub.querySelector('.plex-scrub-settings').addEventListener('click',event=>{event.stopPropagation();document.getElementById('playbackSettingsToggle')?.click();});
    let controlsHideTimer=null;
@@ -5205,15 +5232,27 @@ applyPreferences();
    const scrubRange=scrub.querySelector('.plex-scrub-range'),previewWrap=scrub.querySelector('.plex-scrub-preview-image-wrap'),previewImage=scrub.querySelector('img'),previewTime=scrub.querySelector('.plex-scrub-preview-time'),playButton=scrub.querySelector('.plex-scrub-play'),muteButton=scrub.querySelector('.plex-scrub-mute'),volumeRange=scrub.querySelector('.plex-scrub-volume');
    const playIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>',pauseIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',soundIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a5 5 0 010 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',mutedIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
    playButton.addEventListener('click',()=>{if(video.paused)retryPlexPlayback();else video.pause();});
-   const GT_VOLUME_KEY='brycky-gt-volume-v1';
-   const readSavedGtVolume=()=>{try{const saved=localStorage.getItem(GT_VOLUME_KEY);if(saved===null)return 0.1;const n=Number(saved);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):0.1;}catch(ignore){return 0.1;}};
-   const saveGtVolume=()=>{try{localStorage.setItem(GT_VOLUME_KEY,String(video.volume));}catch(ignore){}};
-   video.volume=readSavedGtVolume();
-   const syncTransport=()=>{playButton.innerHTML=video.paused?playIcon:pauseIcon;playButton.setAttribute('aria-label',video.paused?'Play':'Pause');playButton.title=video.paused?'Play':'Pause';muteButton.innerHTML=(video.muted||video.volume===0)?mutedIcon:soundIcon;muteButton.setAttribute('aria-label',(video.muted||video.volume===0)?'Unmute':'Mute');muteButton.title=(video.muted||video.volume===0)?'Unmute':'Mute';volumeRange.value=String(video.muted?0:video.volume);volumeRange.style.setProperty('--volume-level',(Number(volumeRange.value)*100)+'%');};
-   video.addEventListener('play',syncTransport);video.addEventListener('pause',syncTransport);video.addEventListener('volumechange',syncTransport);
-   muteButton.addEventListener('click',()=>{video.muted=!video.muted;syncTransport();});
-   volumeRange.addEventListener('input',()=>{video.volume=Number(volumeRange.value);video.muted=video.volume===0;saveGtVolume();});
-   video.addEventListener('volumechange',saveGtVolume);
+   /* Volume runs 0-300%. Up to 100% it is the element's own volume; past that the element stays at 1 and a Web Audio gain boosts it. */
+   const PLEX_VOLUME_KEY='brycky-plex-volume-v2',OLD_VOLUME_KEY='brycky-gt-volume-v1';
+   const readSavedVolume=()=>{try{const saved=localStorage.getItem(PLEX_VOLUME_KEY)??localStorage.getItem(OLD_VOLUME_KEY);if(saved===null)return 0.1;const n=Number(saved);return Number.isFinite(n)?Math.max(0,Math.min(PLEX_MAX_VOLUME,n)):0.1;}catch(ignore){return 0.1;}};
+   let volumeLevel=readSavedVolume(),volumeSaveTimer=0;
+   const saveVolume=()=>{clearTimeout(volumeSaveTimer);volumeSaveTimer=setTimeout(()=>{try{localStorage.setItem(PLEX_VOLUME_KEY,String(volumeLevel));}catch(ignore){}},250);};
+   const applyVolume=level=>{volumeLevel=Math.max(0,Math.min(PLEX_MAX_VOLUME,level));video.volume=Math.min(1,volumeLevel);window.bryckySetPlexBoost?.(volumeLevel);};
+   const paintVolume=()=>{
+    const level=video.muted?0:volumeLevel,pct=Math.round(level*100),edge=100/PLEX_MAX_VOLUME,white=Math.min(level,1)*edge,end=level*edge;
+    volumeRange.value=String(level);volumeRange.classList.toggle('is-boosted',level>1);
+    volumeRange.style.setProperty('--volume-track',level>1
+     ?`linear-gradient(to right,#f4f5f7 0 ${white}%,#ff9f43 ${white}% ${end}%,#646a73 ${end}%)`
+     :`linear-gradient(to right,#f4f5f7 0 ${white}%,#646a73 ${white}% ${edge}%,#4a4f57 ${edge}%)`);
+    const label=pct+'%'+(level>1?' (boosted)':'');volumeRange.setAttribute('aria-valuetext',label);volumeRange.title='Volume '+label;
+   };
+   applyVolume(volumeLevel);
+   const syncTransport=()=>{playButton.innerHTML=video.paused?playIcon:pauseIcon;playButton.setAttribute('aria-label',video.paused?'Play':'Pause');playButton.title=video.paused?'Play':'Pause';muteButton.innerHTML=(video.muted||volumeLevel===0)?mutedIcon:soundIcon;muteButton.setAttribute('aria-label',(video.muted||volumeLevel===0)?'Unmute':'Mute');muteButton.title=(video.muted||volumeLevel===0)?'Unmute':'Mute';paintVolume();};
+   video.addEventListener('play',syncTransport);video.addEventListener('pause',syncTransport);
+   /* Something else (keyboard, browser media controls) can set the element's volume below 1; follow it so the slider stays honest. */
+   video.addEventListener('volumechange',()=>{if(video.volume<1&&Math.abs(video.volume-Math.min(1,volumeLevel))>0.001){volumeLevel=video.volume;window.bryckySetPlexBoost?.(1);saveVolume();}syncTransport();});
+   muteButton.addEventListener('click',()=>{if(!video.muted&&volumeLevel===0){applyVolume(0.5);saveVolume();}else video.muted=!video.muted;syncTransport();});
+   volumeRange.addEventListener('input',()=>{let level=Number(volumeRange.value);if(Math.abs(level-1)<0.04)level=1;/* small detent at 100% */applyVolume(level);video.muted=level===0;saveVolume();syncTransport();});
    syncTransport();
    let bifPartId=null,bifAvailable=false,previewRequest=0,lastPreviewSecond=-1;
    const partForPreview=full.Media?.[0]?.Part?.[0];bifPartId=partForPreview?.id||null;bifAvailable=!!(bifPartId&&String(partForPreview?.indexes||'').split(',').includes('sd'));
