@@ -2138,7 +2138,12 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
   width:min(100%,calc((100vh - 190px)*16/9))!important;
   height:auto!important;aspect-ratio:16/9!important;max-height:calc(100vh - 190px)!important;margin:0 auto!important;
 }
-</style></head>
+</style>
+<style>
+/* Plex playback settings remain available from the bottom playback bar only. */
+body.plex-mode #playbackSettingsToggle{display:none!important;}
+</style>
+</head>
 <body class="player-empty">
 <header>
  <div><div class="logo">BRYCKY <em>SECRET CLUB</em></div></div>
