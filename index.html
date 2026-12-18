@@ -6701,3 +6701,24 @@ applyPreferences();
 })();
 </script>
 </body></html>
+
+/* Keep the YouTube player toolbar on one line by placing search at the left. */
+@media(min-width:761px){
+ #broadcastLayout.youtube-mode .broadcast-panel>.broadcast-heading{
+  grid-template-columns:minmax(220px,390px) minmax(0,1fr) auto!important;
+ }
+ #broadcastLayout.youtube-mode .broadcast-heading .player-search-tools{
+  grid-column:1!important;
+  justify-self:start!important;
+  max-width:390px!important;
+ }
+ #broadcastLayout.youtube-mode .broadcast-heading>strong{
+  grid-column:2!important;
+  justify-self:start!important;
+ }
+ #broadcastLayout.youtube-mode .broadcast-heading>.broadcast-party-header{
+  grid-column:3!important;
+  justify-self:end!important;
+ }
+}
+
