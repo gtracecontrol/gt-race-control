@@ -4585,6 +4585,7 @@ partyEl('partySyncNow').addEventListener('click',async()=>{\n try{
  }
  partyFlashReadout('Syncing…','Asking the host for its position.',4000);
  partyRequestSync(true);
+ }finally{await partyMenuResync();}
 });
 partyEl('partyAutoSync').addEventListener('change',async event=>{
  partyAutoSyncEnabled=!!event.target.checked;
