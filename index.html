@@ -3398,7 +3398,7 @@ function partySetAccount(user){
  partyUser=user||null;
  if(previousUserId!==(partyUser?.id||'')){partyProfile=null;partySocialRenderKey='';}
  const favoriteTab=user?.user_metadata?.brycky_favorite_tab;
- if(favoriteTab&&['gt','youtube','plex'].includes(favoriteTab)){try{localStorage.setItem('brycky-favorite-tab',favoriteTab);}catch(ignore){}window.bryckySetFavoriteTab?.(favoriteTab,false);window.bryckyActivateTab?.(favoriteTab);}
+ if(favoriteTab&&['gt','youtube','plex'].includes(favoriteTab)){try{localStorage.setItem('brycky-favorite-tab',favoriteTab);}catch(ignore){}window.bryckySetFavoriteTab?.(favoriteTab,false);window.bryckyApplyFavoriteTab?.(favoriteTab);}
  const saved=user?.user_metadata?.brycky_preferences;if(saved&&typeof saved==='object'){userPreferences={...defaultPreferences,...saved};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(userPreferences));}catch(ignore){}}applyPreferences(userPreferences);
  partyEl('partyEmoteToggle').disabled=!partyChannel;
  partyEl('partyAccountName').textContent=user?'Loading username…':'Not signed in';
@@ -5705,9 +5705,13 @@ applyPreferences();
  /* Restore the last active section before falling back to the preferred tab.
     Otherwise a refresh silently switches away from Plex, so its playback restore
     guard never runs even though the selected episode is still in session storage. */
- let initial=favoriteTab;
- try{const lastActive=sessionStorage.getItem('brycky-active-tab');if(validTabs.includes(lastActive))initial=lastActive;}catch(ignore){}
+ let initial=favoriteTab,restoredTab=false;
+ try{const lastActive=sessionStorage.getItem('brycky-active-tab');if(validTabs.includes(lastActive)){initial=lastActive;restoredTab=true;}}catch(ignore){}
  activate(initial);
+ /* The favorite tab only applies when the site is opened fresh. A refresh (same browser tab session) keeps the tab you were on,
+    and once you pick a tab yourself, a late account sync must not move you. */
+ let userPickedTab=false;tabs.forEach(button=>button.addEventListener('click',()=>{userPickedTab=true;}));
+ window.bryckyApplyFavoriteTab=tab=>{if(!restoredTab&&!userPickedTab&&validTabs.includes(tab))activate(tab);};
 })();
 
 ;
