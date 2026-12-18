@@ -1771,6 +1771,9 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 .plex-current-episode strong{font-size:15px;color:#fff}
 .plex-current-episode p{margin:7px 0 0;color:#c1c8d2;font-size:12px;line-height:1.6}
 .plex-now-playing-details .plex-episode-row{grid-template-columns:minmax(130px,180px) minmax(0,1fr) auto}
+.plex-now-playing-details .plex-season-tabs{margin-top:18px}
+.plex-now-playing-details .plex-episode-row.is-current{border-left:3px solid var(--gt-red);background:#232831}
+.plex-now-playing-details .plex-episode-row.is-current .plex-episode-copy strong:after{content:"  · NOW PLAYING";color:#ff8a8f;font-size:.6em;letter-spacing:.12em}
 @media(max-width:700px){.plex-now-playing-details{padding:12px}.plex-now-playing-summary{font-size:12px}.plex-now-playing-details .plex-episode-row{grid-template-columns:88px minmax(0,1fr)}}
 
 
@@ -4020,13 +4023,26 @@ applyPreferences();
    await playPlexItem(item);
   }catch(error){setStatus('Could not open this Plex title: '+error.message,true);}
  }
+ let plexNowPlayingSequence=0;
  async function renderPlexNowPlayingDetails(item){
-  const oldPanel=$('plexNowPlayingDetails');if(oldPanel)oldPanel.remove();
+  const sequence=++plexNowPlayingSequence;
   const screen=$('video')?.closest('.broadcast-screen');if(!screen)return;
   const panel=document.createElement('section');panel.id='plexNowPlayingDetails';panel.className='plex-now-playing-details';
   const isEpisode=String(item.type||'').toLowerCase()==='episode';
-  let show=null;
-  if(isEpisode&&item.grandparentRatingKey){try{const data=await plexRequest('/library/metadata/'+encodeURIComponent(item.grandparentRatingKey)+'?includeChildren=1',connection.server,connection.token,20000);show=plexEntries(data).find(entry=>String(entry.type).toLowerCase()==='show')||rows(data)[0]||null;}catch(error){console.warn('Could not load show metadata for now-playing details:',error);}}
+  let show=null,episodes=[];
+  if(isEpisode&&item.grandparentRatingKey){
+   /* Show metadata and the full episode list load in parallel so the panel appears in one round trip. */
+   const showPath='/library/metadata/'+encodeURIComponent(item.grandparentRatingKey);
+   const [showResult,leavesResult]=await Promise.allSettled([
+    plexRequest(showPath+'?includeChildren=1',connection.server,connection.token,20000),
+    plexRequest(showPath+'/allLeaves',connection.server,connection.token,25000)
+   ]);
+   if(showResult.status==='fulfilled'){const data=showResult.value;show=plexEntries(data).find(entry=>String(entry.type).toLowerCase()==='show')||rows(data)[0]||null;}else console.warn('Could not load show metadata for now-playing details:',showResult.reason);
+   if(leavesResult.status==='fulfilled')episodes=plexEntries(leavesResult.value).filter(ep=>String(ep.type).toLowerCase()==='episode');else console.warn('Could not load season episodes for now-playing details:',leavesResult.reason);
+  }
+  /* A newer episode started while this one was loading: let that render win. */
+  if(sequence!==plexNowPlayingSequence)return;
+  const oldPanel=$('plexNowPlayingDetails');if(oldPanel)oldPanel.remove();
   const primary=show||item;
   const heading=document.createElement('div');heading.className='plex-now-playing-heading';
   const label=document.createElement('span');label.textContent=isEpisode?'NOW PLAYING · SERIES DETAILS':'NOW PLAYING · TITLE DETAILS';heading.appendChild(label);
@@ -4043,6 +4059,30 @@ applyPreferences();
    const current=document.createElement('div');current.className='plex-current-episode';
    const currentTitle=document.createElement('strong');currentTitle.textContent='CURRENT EPISODE  ·  '+String(item.parentIndex||1)+' × '+String(item.index||1)+'  ·  '+(item.title||'Untitled episode');current.appendChild(currentTitle);
    const currentDescription=document.createElement('p');currentDescription.textContent=item.summary||'';current.appendChild(currentDescription);panel.appendChild(current);
+   if(episodes.length){
+    const grouped=new Map();episodes.forEach(ep=>{const n=Number(ep.parentIndex)||0;if(!grouped.has(n))grouped.set(n,[]);grouped.get(n).push(ep);});
+    const tabs=document.createElement('div');tabs.className='plex-season-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Show seasons');
+    const body=document.createElement('div');body.className='plex-season-panels';
+    const currentSeason=Number(item.parentIndex)||1,currentKey=String(item.ratingKey||'');
+    const built=new Set();const activate=n=>{if(!built.has(n)){built.add(n);buildSeason(n);}tabs.querySelectorAll('button').forEach(tab=>{const active=Number(tab.dataset.season)===n;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});body.querySelectorAll('.plex-season-block').forEach(section=>section.hidden=Number(section.dataset.season)!==n);};
+    [...grouped.keys()].sort((a,b)=>a-b).forEach(n=>{
+     const tab=document.createElement('button');tab.type='button';tab.className='plex-season-tab';tab.dataset.season=String(n);tab.setAttribute('role','tab');tab.textContent=n===0?'SPECIALS':'SEASON '+n;tab.addEventListener('click',()=>activate(n));tabs.appendChild(tab);
+     const section=document.createElement('section');section.className='plex-season-block';section.dataset.season=String(n);
+     section.hidden=true;body.appendChild(section);
+    });
+    function buildSeason(n){
+     const section=body.querySelector('.plex-season-block[data-season="'+n+'"]');if(!section)return;
+     const rowsHost=document.createElement('div');rowsHost.className='plex-episode-list';
+     grouped.get(n).sort((a,b)=>(Number(a.index)||0)-(Number(b.index)||0)).forEach(ep=>{
+      const row=document.createElement('div');row.className='plex-episode-row plex-episode-expandable'+(String(ep.ratingKey||'')===currentKey?' is-current':'');row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-expanded','false');
+      const thumbWrap=document.createElement('span');thumbWrap.className='plex-episode-thumb-wrap';thumbWrap.appendChild(plexDetailImage(ep,true));const thumbPlay=document.createElement('button');thumbPlay.type='button';thumbPlay.className='plex-episode-thumb-play';thumbPlay.title='Play episode';thumbPlay.setAttribute('aria-label','Play '+(ep.title||'episode'));thumbPlay.textContent='▶';thumbPlay.addEventListener('click',event=>{event.stopPropagation();playPlexItem(ep);});thumbWrap.appendChild(thumbPlay);row.appendChild(thumbWrap);const copy=document.createElement('span');copy.className='plex-episode-copy';
+      const epTitle=document.createElement('strong');epTitle.textContent=String(ep.index||0)+' · '+(ep.title||'Untitled episode');copy.appendChild(epTitle);
+      const epMeta=document.createElement('small');epMeta.textContent=[ep.duration?Math.round(Number(ep.duration)/60000)+' min':'',ep.summary||''].filter(Boolean).join(' · ');copy.appendChild(epMeta);row.appendChild(copy);
+      const state=plexWatchedState(ep),badge=document.createElement('span');badge.className='plex-episode-state '+state.className;badge.textContent=state.label;row.appendChild(badge);const expanded=document.createElement('div');expanded.className='plex-episode-expanded';expanded.hidden=true;const synopsis=document.createElement('p');synopsis.textContent=ep.summary||'No episode description available.';expanded.appendChild(synopsis);row.appendChild(expanded);const toggle=()=>{expanded.hidden=!expanded.hidden;row.setAttribute('aria-expanded',String(!expanded.hidden));};row.addEventListener('click',event=>{if(!event.target.closest('button'))toggle();});row.addEventListener('keydown',event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggle();}});rowsHost.appendChild(row);
+     });section.appendChild(rowsHost);
+    }
+    panel.append(tabs,body);activate(grouped.has(currentSeason)?currentSeason:[...grouped.keys()].sort((a,b)=>a-b).pop());
+   }
   }
   screen.insertAdjacentElement('afterend',panel);
  }
