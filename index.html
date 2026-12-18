@@ -4117,7 +4117,13 @@ function partySyncTick(){
   else partySetReadout(amount<PARTY_IN_SYNC?'In sync · paused':partyFormatDrift(drift)+' · paused','Both paused.');
   return;
  }
- if(!localPlaying){partyResetCorrectionRate();partySetReadout(local.state===2?'Paused · host playing':'Buffering…',local.state===2?'The host is playing. Press Sync Now to catch up.':'Your player is loading.');return;}
+ if(!localPlaying){
+  partyResetCorrectionRate();
+  /* A missed Play broadcast must not leave a guest paused indefinitely. If the host is playing,
+     re-apply the current host snapshot as soon as the local player is not actively buffering. */
+  if(local.state!==3&&!partyApplyingRemote){partyApplyPlayback({...position,type:'control',control:'play'});partySetReadout('Starting playback…','The host is playing. Starting your player automatically.');return;}
+  partySetReadout(local.state===2?'Paused · host playing':'Buffering…',local.state===2?'Starting playback to match the host.':'Your player is loading.');return;
+ }
  const label=amount<PARTY_IN_SYNC?'In sync':partyFormatDrift(drift);
  if(!partyAutoSyncEnabled||busy){partyResetCorrectionRate();partySetReadout(label,partyAutoSyncEnabled?'Applying the last sync…':'Auto-sync is off. Press Sync Now to line up with the host.');return;}
  /* Large drift: seek, but only after it has held for two readings, and not again until the last seek has settled. */
@@ -4312,6 +4318,7 @@ function partyHandleMessage(payload){
  if(['snapshot','tick','play','pause'].includes(payload.type)){partyApplyPlayback(payload);if(payload.force&&!partyIsHost)partyFlashReadout('Synced','Lined up with the host.');}
 }
 let ytLastState=null,ytBufferStartTime=0,ytBufferStartedAt=0,ytBufferStartFraction=0,ytBufferSampleTimer=null;
+let ytBufferWasPaused=false;
 /* Long tasks distinguish app-thread stalls from YouTube buffer starvation. */
 if(window.PerformanceObserver&&PerformanceObserver.supportedEntryTypes?.includes('longtask')){
  try{new PerformanceObserver(list=>{
@@ -4346,6 +4353,7 @@ function onYouTubeStateChange(event){
     covering the frame then made a playing video look stuck. */
  window.bryckySetPlayerLoading?.(false);
  if(state===3){
+  ytBufferWasPaused=previous===2||previous===5||previous===-1||previous===0;
   try{ytBufferStartTime=ytPlayer.getCurrentTime()||0;}catch(ignore){}
   ytBufferStartedAt=performance.now();
   const diagnostic=ytPlaybackDiagnostics(state);
@@ -4369,7 +4377,8 @@ function onYouTubeStateChange(event){
  if(state===1){
   /* Coming out of a stall is not a new play. Only re-broadcast when the playhead jumped (a seek),
      otherwise two viewers keep re-seeking each other after every hiccup. */
-  if(previous===3){let now=ytBufferStartTime;try{now=ytPlayer.getCurrentTime()||0;}catch(ignore){}if(Math.abs(now-ytBufferStartTime)<2)return;}
+  if(previous===3&&!ytBufferWasPaused){let now=ytBufferStartTime;try{now=ytPlayer.getCurrentTime()||0;}catch(ignore){}if(Math.abs(now-ytBufferStartTime)<2)return;}
+  ytBufferWasPaused=false;
   partySendControl('play');
  }
  else if(state===2)partySendControl('pause');
