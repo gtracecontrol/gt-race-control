@@ -4583,8 +4583,8 @@ applyPreferences();
  /* Text subtitles are delivered as a separate track and drawn by the browser, so Plex does not have to burn them into the video (a burn forces a full video re-encode). Image subtitles (PGS/VobSub) cannot be sent that way and still burn. If the text track cannot be fetched, the stream restarts once with burned-in subtitles, which is the old behaviour. */
  const plexTextSubtitleCodecs=['srt','subrip','ass','ssa','mov_text','webvtt','vtt','text'];
  const plexSubtitleBurnIds=new Set();
- function plexEmbeddedSidecarFailures(){try{return Number(localStorage.getItem('brycky-plex-embedded-sidecar-failures'))||0;}catch(ignore){return 0;}}
- function notePlexEmbeddedSidecar(ok){try{if(ok)localStorage.removeItem('brycky-plex-embedded-sidecar-failures');else localStorage.setItem('brycky-plex-embedded-sidecar-failures',String(plexEmbeddedSidecarFailures()+1));}catch(ignore){}}
+ function plexEmbeddedSidecarFailures(){try{return Number(localStorage.getItem('brycky-plex-embedded-sidecar-failures-v2'))||0;}catch(ignore){return 0;}}
+ function notePlexEmbeddedSidecar(ok){try{if(ok)localStorage.removeItem('brycky-plex-embedded-sidecar-failures-v2');else localStorage.setItem('brycky-plex-embedded-sidecar-failures-v2',String(plexEmbeddedSidecarFailures()+1));}catch(ignore){}}
  /* Parsed cues for the last loaded track, kept for the tab's life so restarts and refreshes reuse them instead of asking Plex again. */
  const plexCueCache=new Map();
  function plexCueCacheKey(track){return String(selectedPlexItem?.ratingKey||itemKey(selectedPlexItem)||'')+':'+String(track?.id||'');}
@@ -4656,7 +4656,8 @@ applyPreferences();
   let buffer='',mode='',format=null;const seen=new Set();
   const emit=list=>{const fresh=list.filter(cue=>{const key=cue.start+'|'+cue.text;if(seen.has(key))return false;seen.add(key);return true;});if(fresh.length)onCues(fresh);};
   const assLine=line=>{
-   if(/^Format:/i.test(line)&&!format){format=line.slice(7).split(',').map(name=>name.trim().toLowerCase());return null;}
+   /* Only the [Events] Format line names Start/End/Text; the [V4+ Styles] section has its own Format line that must be ignored. */
+   if(/^Format:/i.test(line)){const names=line.slice(7).split(',').map(name=>name.trim().toLowerCase());if(names.includes('start')&&names.includes('text'))format=names;return null;}
    if(!/^Dialogue:/i.test(line))return null;
    const fields=format||['layer','start','end','style','name','marginl','marginr','marginv','effect','text'];
    const parts=line.slice(9).split(','),textAt=fields.indexOf('text');
