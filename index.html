@@ -1819,6 +1819,13 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 #video .plex-scrub-controls button svg{display:block;flex:none;width:18px;height:18px}
 #video .plex-scrub-controls .plex-scrub-range{touch-action:pan-y}
 
+
+/* Keep the video fullscreen control enabled and visible before fullscreen */
+#video .video-fullscreen-trigger{display:inline-flex!important;align-items:center!important;justify-content:center!important;position:absolute!important;right:10px!important;top:10px!important;bottom:auto!important;z-index:2147482500!important;width:42px!important;height:38px!important;padding:0!important;border:1px solid #697383!important;border-radius:5px!important;background:rgba(12,15,21,.88)!important;color:#fff!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;cursor:pointer!important}
+#video .video-fullscreen-trigger span{display:block!important;font-size:24px!important;line-height:1!important}
+#video .video-fullscreen-trigger:disabled{opacity:.45!important;cursor:not-allowed!important}
+#video:fullscreen .video-fullscreen-trigger,#video:-webkit-full-screen .video-fullscreen-trigger{right:14px!important;top:auto!important;bottom:14px!important}
+
 </style></head>
 <body>
 <header>
@@ -2651,7 +2658,7 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  const avatars=document.getElementById('fullscreenIslandAvatars'),xp=document.getElementById('fullscreenIslandXp'),bonus=document.getElementById('fullscreenIslandBonus');
  const playbackButton=document.getElementById('fullscreenIslandPlayback'),playbackToggle=document.getElementById('playbackSettingsToggle'),playbackPanel=document.getElementById('playbackSettingsPanel');
  const playbackHome=playbackPanel?.parentNode||null,playbackHomeNext=playbackPanel?.nextSibling||null;
- async function toggleVideoFullscreen(){try{if(document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface)await document.exitFullscreen();else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();}catch(error){setPlayerStatus('Video-only fullscreen is not supported by this browser.');}}
+ async function toggleVideoFullscreen(){try{if(document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();else setPlayerStatus('Video-only fullscreen is not supported by this browser.');}catch(error){setPlayerStatus('Unable to enter video fullscreen. '+(error?.message||'Check browser fullscreen permissions.'));}}
  trigger.addEventListener('click',toggleVideoFullscreen);fullscreenIslandButton.addEventListener('click',toggleVideoFullscreen);
  function sync(){
   const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;
