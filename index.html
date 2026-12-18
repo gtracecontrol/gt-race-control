@@ -4284,7 +4284,8 @@ function partySyncTick(){
 }
 /* Host view: the furthest-out guest, from their 2s reports, compared with the host's own playhead. */
 function partyHostReadout(local,others){
- if(!others){partySetReadout('Host · alone','You are the host. Invite friends to start syncing.');return;}
+ const leadLabel=partySyncAuthorityId===partyHostId?'Host':'You';
+ if(!others){partySetReadout(leadLabel+' · alone','You are the current sync lead. Invite someone to watch together.');return;}
  const now=performance.now(),members=partyMembers();let worst=null;
  members.forEach(member=>{
   if(member.user_id===partyUser.id)return;
@@ -4292,13 +4293,13 @@ function partyHostReadout(local,others){
   const drift=partyHostNow(position)-(Number(local.time)||0);
   if(!worst||Math.abs(drift)>Math.abs(worst.drift))worst={drift,name:member.name,state:position.state};
  });
- if(!worst){partySetReadout('Host','Waiting for guests to report their position.');return;}
+ if(!worst){partySetReadout(leadLabel,'Waiting for viewers to report their position.');return;}
  const samePlaybackState=(local.state===1)===(worst.state===1);
  if(Math.abs(worst.drift)<PARTY_IN_SYNC&&samePlaybackState){
   const paused=local.state!==1;
-  partySetReadout(paused?'Host · all in sync · paused':'Host · all in sync',paused?'Both players are paused at the same position. Press Play when ready.':'Everyone is within '+PARTY_IN_SYNC+'s of you.');
- }else if(!samePlaybackState)partySetReadout('Host · syncing','Matching play/pause state with '+worst.name+'.');
- else partySetReadout('Host · '+worst.name+' '+partyFormatDrift(worst.drift),'Guests correct themselves automatically. Sync Now snaps everyone to you.');
+  partySetReadout(paused?leadLabel+' · all in sync · paused':leadLabel+' · all in sync',paused?'Everyone is paused at the same position. Press Play when ready.':'Everyone is within '+PARTY_IN_SYNC+'s of the current sync lead.');
+ }else if(!samePlaybackState)partySetReadout(leadLabel+' · syncing','Matching play/pause state with '+worst.name+'.');
+ else partySetReadout(leadLabel+' · '+worst.name+' '+partyFormatDrift(worst.drift),'Other viewers are correcting to the current sync lead.');
 }
 let partySeekSample=null,partyLastSeekBroadcast=0;
 function partyStartPositionMonitor(){
@@ -4427,6 +4428,8 @@ function partyApplyPlayback(payload){
    then the present member with the lowest id. Exactly one viewer answers, and never one still rejoining. */
 function partySyncResponder(requesterId){
  const ids=partyMembers().map(member=>member.user_id).filter(id=>id&&id!==requesterId);
+ /* Sync requests go to the viewer who most recently changed playback, not automatically the room host. */
+ if(partySyncAuthorityId&&partySyncAuthorityId!==requesterId&&ids.includes(partySyncAuthorityId))return partySyncAuthorityId;
  if(partyHostId&&partyHostId!==requesterId&&ids.includes(partyHostId))return partyHostId;
  return ids.sort()[0]||'';
 }
