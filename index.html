@@ -3460,7 +3460,7 @@ const PARTY_CONFIG=window.GTWC_PARTY_CONFIG||{};
 let partyClient=null,partyUser=null,partyChannel=null,partyRoomCode='',partyIsHost=false,partyHostId='',partyApplyingRemote=false,partySyncTimer=null,partyLastSnapshot=null;
 // The host publishes one authoritative roster so every viewer uses the same member count and XP multiplier.
 let partySharedRoster=[];
-let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,partyUserIntentAt=0,partyFullscreenGraceUntil=0,partyPauseIntentUntil=0;
+let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,partyUserIntentAt=0,partyFullscreenGraceUntil=0,partyPauseIntentUntil=0,partyGuestSeekGraceUntil=0;
 ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{partyUserIntentAt=performance.now();},{capture:true,passive:true}));
 /* Sync engine state. Drift is always measured against the host. Small drift is closed by nudging the playback
    speed (inaudible, no rebuffer); only drift over 2s seeks, and the seek aims ahead by the time this viewer's
@@ -4191,6 +4191,10 @@ function partySyncTick(){
    const jump=Math.abs((Number(local.time)||0)-expected);
    if(jump>0.35&&now-partyLastSeekBroadcast>300){
     partyLastSeekBroadcast=now;
+    /* A guest seek is first applied by the host, then confirmed by the next host position
+       heartbeat. Ignore the old playhead during that round trip so auto-correction cannot
+       yank the guest back to the pre-seek timestamp. */
+    if(!partyIsHost)partyGuestSeekGraceUntil=now+3000;
     partySendControl('seek');
    }
   }
@@ -4222,6 +4226,13 @@ function partySyncTick(){
   if(local.state===1)partySetReadout('Host is paused','The host is paused. Sync Now to match.');
   else partySetReadout(amount<PARTY_IN_SYNC?'In sync · paused':partyFormatDrift(drift)+' · paused','Both paused.');
   return;
+ }
+ /* Let the host process a guest scrub and publish its new playhead before drift correction
+    resumes. Release early once the host position confirms the seek; otherwise cap the grace
+    period so a lost seek message cannot leave the guest permanently unsynchronized. */
+ if(!partyIsHost&&now<partyGuestSeekGraceUntil){
+  if(amount<1.25)partyGuestSeekGraceUntil=0;
+  else {partyResetCorrectionRate();partyOverCount=0;partySetReadout('Applying seek…','Waiting for the host to confirm your new playback position.');return;}
  }
  if(!localPlaying){
   partyResetCorrectionRate();
@@ -4288,7 +4299,7 @@ let partySeekSample=null,partyLastSeekBroadcast=0;
 function partyStartPositionMonitor(){
  if(partyPositionTimer)clearInterval(partyPositionTimer);
  partyRemotePosition=null;partyGuestPositions={};partyOverCount=0;partyLastPositionSent=0;partyLastPingAt=0;
- partySeekSample=null;partyLastSeekBroadcast=0;
+ partySeekSample=null;partyLastSeekBroadcast=0;partyGuestSeekGraceUntil=0;
  partyPositionTimer=setInterval(partySyncTick,250);
 }
 function partyUpdateSyncReadout(){partySyncTick();}
