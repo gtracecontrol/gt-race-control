@@ -4204,7 +4204,7 @@ function partySyncTick(){
    }
   }
   partySeekSample={key:sampleKey,time:Number(local.time)||0,state:local.state,rate:Number(local.rate)||1,at:now};
- }else partySeekSample=null;
+ }else if(local.state!==3)partySeekSample=null;
  /* Report our position: the host every second (the timing reference), guests every 2s (for the host's readout). */
  if(others&&hasTitle&&!partyRejoining&&now-partyLastPositionSent>=(isAuthority?950:1950)){
   partyLastPositionSent=now;
