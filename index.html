@@ -4491,14 +4491,24 @@ applyPreferences();
     const play=document.createElement('button');play.type='button';play.className='plex-home-card-play';play.title='Play now';play.setAttribute('aria-label','Play '+(item.title||'media'));play.addEventListener('click',event=>{event.stopPropagation();if(item.type==='show')playPlexShowNext(item);else playPlexItem(item);});card.appendChild(play);const copy=document.createElement('span');copy.className='plex-home-card-copy';const name=document.createElement('button');name.type='button';name.className='plex-series-title-link';name.textContent=item.type==='episode'&&item.grandparentTitle?item.grandparentTitle:(item.title||'Untitled');name.title='View all seasons and episodes';name.addEventListener('click',event=>{event.stopPropagation();showPlexDetail(item.type==='episode'?{type:'show',title:item.grandparentTitle,ratingKey:item.grandparentRatingKey,key:item.grandparentKey,thumb:item.grandparentThumb,year:item.grandparentYear,librarySectionID:item.librarySectionID}:item);});copy.appendChild(name);if(item.type==='episode'){const episodeName=document.createElement('span');episodeName.className='plex-home-episode-title';const seasonNumber=Number(item.parentIndex)||0,episodeNumber=Number(item.index)||0;episodeName.textContent='S'+String(seasonNumber).padStart(2,'0')+'E'+String(episodeNumber).padStart(2,'0')+' · '+(item.title||'Episode');copy.appendChild(episodeName);}const meta=document.createElement('small');meta.textContent=[item.type==='episode'?item.parentTitle:'',item.year,item.type==='episode'?'NEXT EPISODE':item.type==='movie'?'MOVIE':item.type==='show'?'TV SHOW':item.type?.toUpperCase()].filter(Boolean).join(' · ');copy.appendChild(meta);card.appendChild(copy);
     const duration=Number(item.duration)||0,offset=Number(item.viewOffset)||0;if(duration>0&&offset>0){const track=document.createElement('i');track.className='plex-home-progress';const fill=document.createElement('b');fill.style.width=Math.min(100,offset/duration*100)+'%';track.appendChild(fill);card.appendChild(track);}card.addEventListener('click',()=>selectPlexItem(item));card.addEventListener('keydown',event=>{if(event.target===card&&(event.key==='Enter'||event.key===' ')){event.preventDefault();selectPlexItem(item);}});rail.appendChild(card);});section.appendChild(rail);host.appendChild(section);});
  }
- /* Continue Watching is the shows this profile watched most recently, newest first, one card per show, whether or not an episode
-    was left part way. Plex's own hub only lists partly watched episodes, so it is replaced with each TV section's shows sorted by
-    lastViewedAt (per account, unlike the server-wide watch history). */
+ /* Continue Watching is episode-based: for each recently watched show, use Plex On Deck.
+    Plex returns the unfinished episode when one exists, otherwise the next unwatched episode.
+    This keeps one card per show while allowing completed episodes to advance automatically. */
  async function plexRecentlyWatchedShows(){
   const sections=libraries.filter(section=>String(section.type||'').toLowerCase()==='show');
   const lists=await Promise.all(sections.map(section=>plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?type=2&sort=lastViewedAt:desc&lastViewedAt>>=1&X-Plex-Container-Start=0&X-Plex-Container-Size=24',connection.server,connection.token,12000).then(rows).catch(error=>{console.warn('Could not load recently watched shows:',section.title,error);return null;})));
   if(lists.length&&lists.every(list=>list===null))return null;
-  return lists.flat().filter(item=>item&&Number(item.lastViewedAt)>0).sort((a,b)=>Number(b.lastViewedAt)-Number(a.lastViewedAt)).slice(0,24);
+  const shows=lists.flat().filter(item=>item&&Number(item.lastViewedAt)>0).sort((a,b)=>Number(b.lastViewedAt)-Number(a.lastViewedAt)).slice(0,24);
+  const episodes=await Promise.all(shows.map(async show=>{
+   try{
+    const data=await plexRequest('/library/metadata/'+encodeURIComponent(show.ratingKey)+'?includeOnDeck=1',connection.server,connection.token,12000);
+    const meta=rows(data)[0]||{},episode=plexItemArray(meta.OnDeck?.Metadata||meta.onDeck?.metadata)[0];
+    if(!episode)return null;
+    return {...episode,type:'episode',grandparentTitle:episode.grandparentTitle||show.title,grandparentRatingKey:episode.grandparentRatingKey||show.ratingKey,grandparentKey:episode.grandparentKey||show.key,grandparentThumb:episode.grandparentThumb||show.thumb,grandparentYear:episode.grandparentYear||show.year,lastViewedAt:Number(show.lastViewedAt)||Number(episode.lastViewedAt)||0};
+   }catch(error){console.warn('Could not find next episode for:',show.title,error);return null;}
+  }));
+  const seen=new Set();
+  return episodes.filter(item=>item&&item.ratingKey&&!seen.has(String(item.ratingKey))&&seen.add(String(item.ratingKey))).slice(0,24);
  }
  async function loadPlexHome(){
   try{
