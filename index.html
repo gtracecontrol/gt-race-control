@@ -2940,6 +2940,19 @@ applyPreferences();
  function activate(tab){
   const isYoutube=tab==='youtube';
   const isPlex=tab==='plex';
+  // GT Race Control and YouTube share the same mounted YouTube player.
+  // When leaving that player for Plex, pause it without broadcasting a
+  // party-wide pause to anyone else in the room.
+  if(isPlex&&ytPlayer&&playerReady){
+   try{
+    if(ytPlayer.getPlayerState()===1){
+     const wasApplyingRemote=partyApplyingRemote;
+     partyApplyingRemote=true;
+     ytPlayer.pauseVideo();
+     setTimeout(()=>{partyApplyingRemote=wasApplyingRemote;},600);
+    }
+   }catch(ignore){}
+  }
   tabs.forEach(button=>{
    const active=button.dataset.tab===tab;
    button.classList.toggle('selected',active);
