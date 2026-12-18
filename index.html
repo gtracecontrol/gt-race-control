@@ -4089,8 +4089,24 @@ function partySyncTick(){
  if(!partyChannel||!partyUser){partyResetCorrectionRate();partySetReadout('Not in a party','Join a Watch Party to compare playback.');return;}
  const local=partyCurrentSnapshot(),others=partyMembers().length>1;
  const hasTitle=local.source==='plex'?!!local.plexKey:!!local.videoId;
- /* Report our position: the host every second (the timing reference), guests every 2s (for the host's readout). */
  const now=performance.now();
+ /* Detect a real timeline jump (including dragging while paused) and broadcast it immediately.
+    Remote corrections and player buffering are excluded to prevent seek echo loops. */
+ const sampleKey=local.source+':'+(local.source==='plex'?local.plexKey:local.videoId);
+ if(hasTitle&&(local.state===1||local.state===2)&&!partyApplyingRemote&&!partyRejoining){
+  const previous=partySeekSample;
+  if(previous&&previous.key===sampleKey){
+   const elapsed=Math.max(0,(now-previous.at)/1000)*(Number(previous.rate)||1);
+   const expected=previous.time+(previous.state===1?elapsed:0);
+   const jump=Math.abs((Number(local.time)||0)-expected);
+   if(jump>1.2&&now-partyLastSeekBroadcast>650){
+    partyLastSeekBroadcast=now;
+    partySendControl('seek');
+   }
+  }
+  partySeekSample={key:sampleKey,time:Number(local.time)||0,state:local.state,rate:Number(local.rate)||1,at:now};
+ }else partySeekSample=null;
+ /* Report our position: the host every second (the timing reference), guests every 2s (for the host's readout). */
  if(others&&hasTitle&&!partyRejoining&&now-partyLastPositionSent>=(partyIsHost?950:1950)){
   partyLastPositionSent=now;
   partyChannel.send({type:'broadcast',event:'party',payload:{...local,type:'position',actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
@@ -4166,10 +4182,12 @@ function partyHostReadout(local,others){
  if(Math.abs(worst.drift)<PARTY_IN_SYNC)partySetReadout('Host · all in sync','Everyone is within '+PARTY_IN_SYNC+'s of you.');
  else partySetReadout('Host · '+worst.name+' '+partyFormatDrift(worst.drift),'Guests correct themselves automatically. Sync Now snaps everyone to you.');
 }
+let partySeekSample=null,partyLastSeekBroadcast=0;
 function partyStartPositionMonitor(){
  if(partyPositionTimer)clearInterval(partyPositionTimer);
  partyRemotePosition=null;partyGuestPositions={};partyOverCount=0;partyLastPositionSent=0;partyLastPingAt=0;
- partyPositionTimer=setInterval(partySyncTick,500);
+ partySeekSample=null;partyLastSeekBroadcast=0;
+ partyPositionTimer=setInterval(partySyncTick,250);
 }
 function partyUpdateSyncReadout(){partySyncTick();}
 function partyCurrentSnapshot(){
