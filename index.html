@@ -1602,6 +1602,14 @@ body.plex-mode .broadcast-screen .video{aspect-ratio:16/9;min-height:0}
 .plex-browser{gap:8px}.plex-browser-head{padding:4px 0;gap:10px}.plex-browser-head .plex-title{font-size:clamp(21px,2.5vw,29px);margin:2px 0}
 .plex-library-toolbar{padding:7px 10px;gap:7px}.plex-media-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding:7px 0}.plex-media-card{max-width:none}.plex-media-copy{padding:5px 6px;gap:2px}.plex-media-copy strong{font-size:10px;line-height:1.22}.plex-media-copy small{font-size:8px}
 @media(max-width:1200px){.plex-media-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}@media(max-width:900px){.plex-media-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}@media(max-width:680px){.plex-media-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.plex-content{padding:0 8px!important}}@media(max-width:440px){.plex-media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Plex home, fixed library viewport, vivid connected state, and Watch Party layout */
+#plexConnectionState[style*="0, 255"]{color:#00ff65!important;border-color:#00ff55!important;background:rgba(0,255,65,.22)!important;box-shadow:0 0 14px rgba(0,255,65,.3),inset 0 0 9px rgba(0,255,65,.12)}
+.plex-status[style*="rgb(0, 255, 101)"]{color:#00ff65!important;border-top-color:rgba(0,255,70,.7)!important;text-shadow:0 0 8px rgba(0,255,70,.24)}
+.plex-home-area{margin:8px 0 16px;padding:12px 14px;background:linear-gradient(150deg,#171a20,#101216);border:1px solid #343943;border-top:2px solid var(--gt-red)}
+.plex-home-heading,.plex-home-row-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.plex-home-heading strong{font-size:11px;letter-spacing:.16em}.plex-home-heading span,.plex-home-row-heading small{font-size:8px;color:#89929f;letter-spacing:.1em}.plex-home-rows{display:grid;gap:15px;margin-top:12px}.plex-home-row{min-width:0}.plex-home-row-heading{margin-bottom:7px}.plex-home-row-heading strong{font-size:11px;color:#f0f2f5}.plex-home-rail{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:thin;scrollbar-color:#59616d #171a20}.plex-home-card{position:relative;flex:0 0 112px;min-width:0;display:flex;flex-direction:column;gap:5px;padding:0!important;background:#0d0f13!important;border:1px solid #303640!important;text-align:left;overflow:hidden}.plex-home-card img,.plex-home-placeholder{display:block;width:100%;aspect-ratio:2/2.85;object-fit:cover;background:#20242b}.plex-home-placeholder{display:grid;place-items:center;color:#777;font-size:24px;font-weight:900}.plex-home-card-copy{display:grid;gap:3px;padding:4px 6px 7px}.plex-home-card-copy strong{font-size:9px;line-height:1.25;color:#e7eaf0;white-space:normal}.plex-home-card-copy small{font-size:7px;color:#8e97a4;line-height:1.2}.plex-home-progress{height:3px;display:block;background:#4a4e55;margin:0 6px 6px}.plex-home-progress b{display:block;height:100%;background:var(--gt-red)}
+.plex-library-area{height:540px;min-height:540px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #303640;background:#101318}.plex-library-tabs,.plex-library-toolbar{flex:0 0 auto}.plex-library-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#69727f #15191f;padding:0 8px 10px}.plex-media-grid{overflow:visible;max-height:none;align-content:start}.plex-load-more{margin:8px auto 5px}.plex-library-scroll::-webkit-scrollbar,.plex-home-rail::-webkit-scrollbar{width:10px;height:8px}.plex-library-scroll::-webkit-scrollbar-track,.plex-home-rail::-webkit-scrollbar-track{background:#15191f}.plex-library-scroll::-webkit-scrollbar-thumb,.plex-home-rail::-webkit-scrollbar-thumb{background:#59616d;border:2px solid #15191f;border-radius:8px}
+.party-dialog{width:min(100%,520px);max-height:min(88vh,780px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:#59616d #111318}.party-dialog .party-intro{margin:3px 0 8px}.party-dialog .party-actions{order:1;margin-top:2px;padding:10px;background:#191c23;border:1px solid #303640}.party-dialog .party-room{order:2;margin-top:2px;padding:10px;background:#15191f;border:1px solid #303640}.party-dialog .party-feedback{order:3;margin-top:2px}.party-dialog .party-social{order:4;margin-top:5px}.party-dialog .party-config-note{order:5}.party-kick-button{margin-left:auto;padding:5px 8px!important;border:1px solid #71383b!important;background:#291719!important;color:#ff9b9b!important;font-size:8px!important;font-weight:900;letter-spacing:.08em}.party-kick-button:hover{background:#542024!important;border-color:#ff5b62!important}
+@media(max-width:680px){.plex-library-area{height:58vh;min-height:390px}.plex-home-card{flex-basis:96px}.plex-home-area{padding:9px}.party-dialog{width:min(100%,96vw);max-height:90vh}.party-dialog .party-social{max-height:36vh;overflow:auto}}
 </style></head>
 <body>
 <header>
@@ -1641,8 +1649,8 @@ body.plex-mode .broadcast-screen .video{aspect-ratio:16/9;min-height:0}
 <div class="settings-section"><h3>APPEARANCE</h3><div class="settings-field"><label for="settingsTheme">Theme</label><select id="settingsTheme"><option value="dark">Dark - GT default</option><option value="midnight">Midnight blue</option><option value="charcoal">Charcoal</option><option value="light">Light</option></select></div><div class="settings-field"><label>Color package</label><div class="settings-gradient-grid" id="settingsGradients"><button type="button" class="settings-gradient-choice" data-gradient-choice="gt-classic" aria-pressed="true"><span class="settings-gradient-preview" style="--ga:var(--gt-red);--gb:var(--gt-red-hot);--gc:var(--gt-orange)"></span><span>GT Classic</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="sunset" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#ea580c;--gb:#f97316;--gc:#ec4899"></span><span>Sunset</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="ocean" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#075985;--gb:#0284c7;--gc:#22d3ee"></span><span>Ocean</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="arctic" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#1d4ed8;--gb:#38bdf8;--gc:#a5f3fc"></span><span>Arctic Blue</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="neon" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#7e22ce;--gb:#db2777;--gc:#22d3ee"></span><span>Neon Nights</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="violet" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#5b21b6;--gb:#8b5cf6;--gc:#f0abfc"></span><span>Royal Violet</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="emerald" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#065f46;--gb:#10b981;--gc:#a3e635"></span><span>Emerald</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="lime" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#3f6212;--gb:#84cc16;--gc:#facc15"></span><span>Electric Lime</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="gold" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#92400e;--gb:#d97706;--gc:#fde68a"></span><span>Championship Gold</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="crimson" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#881337;--gb:#e11d48;--gc:#fb7185"></span><span>Crimson</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="copper" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#7c2d12;--gb:#ea580c;--gc:#fbbf24"></span><span>Copperhead</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="retro" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#0f766e;--gb:#2dd4bf;--gc:#f59e0b"></span><span>Retro Wave</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="icefire" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#0e7490;--gb:#06b6d4;--gc:#fb7185"></span><span>Ice & Fire</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="graphite" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#475569;--gb:#94a3b8;--gc:#f8fafc"></span><span>Graphite</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="candy" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#be185d;--gb:#f472b6;--gc:#818cf8"></span><span>Candy Pop</span></button><button type="button" class="settings-gradient-choice" data-gradient-choice="racinggreen" aria-pressed="false"><span class="settings-gradient-preview" style="--ga:#064e3b;--gb:#15803d;--gc:#d4af37"></span><span>Racing Green</span></button></div></div></div>
 <div class="settings-section"><h3>VIDEO LIBRARY</h3><div class="settings-field"><label for="settingsSort">Default sorting</label><select id="settingsSort"><option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option><option value="views-desc">Most viewed first</option><option value="views-asc">Least viewed first</option><option value="duration-asc">Shortest duration first</option><option value="duration-desc">Longest duration first</option></select></div></div><div class="settings-feedback" id="settingsFeedback" role="status"></div><button type="button" class="settings-save" id="settingsSave">SAVE PREFERENCES</button><div class="settings-note">Saved in this browser and, when signed in, your account profile.</div></section></div><div class="party-backdrop" id="partyBackdrop" hidden>
  <section class="party-dialog" role="dialog" aria-modal="true" aria-labelledby="partyDialogTitle">
-  <div class="party-dialog-head"><div><span class="party-kicker">GT RACE CONTROL</span><h2 id="partyDialogTitle">Watch Party</h2></div><button type="button" class="party-close" id="partyCloseButton" aria-label="Close">×</button></div>
-  <p class="party-intro">Watch the same broadcast together. The host controls playback for everyone.</p>
+  <div class="party-dialog-head"><div><span class="party-kicker">BRYCKY WATCH PARTY</span><h2 id="partyDialogTitle">Watch Party</h2></div><button type="button" class="party-close" id="partyCloseButton" aria-label="Close">×</button></div>
+  <p class="party-intro">Watch GT, YouTube, or Plex together. Everyone can control playback, while the host chooses what plays.</p>
   <section class="party-social" id="partySocial" hidden>
    <div class="party-social-heading"><strong>FRIENDS</strong><span id="partyFriendsCount">0 friends</span></div>
    <div class="party-username-setup" id="partyUsernameSetup" hidden>
@@ -1725,10 +1733,11 @@ body.plex-mode .broadcast-screen .video{aspect-ratio:16/9;min-height:0}
     </form>
     <div class="plex-status" id="plexStatus" role="status">Connect your Plex Media Server to load your libraries.</div>
    </section>
+   <section class="plex-home-area" id="plexHomeArea" hidden aria-label="Plex Home"><div class="plex-home-heading"><strong>HOME</strong><span>CONTINUE WATCHING AND RECENTLY ADDED</span></div><div id="plexHomeRows" class="plex-home-rows"></div></section>
    <section class="plex-library-area" id="plexLibraryArea" hidden>
     <nav class="plex-library-tabs" id="plexLibraryTabs" aria-label="Plex libraries"></nav>
     <div class="plex-library-toolbar"><div class="plex-library-toolbar-title"><button type="button" id="plexBrowseBack" hidden>← BACK</button><strong id="plexLibraryTitle">YOUR LIBRARY</strong></div><input id="plexLibrarySearch" type="search" placeholder="Search this library..." aria-label="Search Plex library"><span id="plexLibraryCount"></span></div>
-    <div class="plex-media-grid" id="plexMediaGrid"></div><button type="button" class="plex-load-more" id="plexLoadMore" hidden>LOAD MORE TITLES</button>
+    <div class="plex-library-scroll" id="plexLibraryScroll"><div class="plex-media-grid" id="plexMediaGrid"></div><button type="button" class="plex-load-more" id="plexLoadMore" hidden>LOAD MORE TITLES</button></div>
    </section>
    <div class="plex-empty-state" id="plexEmptyState"><div class="plex-empty-mark">P</div><strong>YOUR LIBRARY, INSIDE BRYCKY</strong><span>Connect your Plex server above to browse movies and shows.</span></div>
    <div class="plex-footnote">Choose a title to open it in Plex Web. Start Watch Together from Plex itself so your separate Plex accounts, shared-library permissions, and synced playback stay native to Plex.</div>
@@ -1740,7 +1749,7 @@ body.plex-mode .broadcast-screen .video{aspect-ratio:16/9;min-height:0}
    <button type="button" class="party-pill" id="partyOpenButton"><i></i><span id="partyPillText">WATCH PARTY</span></button>
    <span class="xp-earning-indicator" id="xpEarningIndicator" role="status" aria-live="polite" hidden><i></i> EARNING XP</span><span class="xp-party-bonus-indicator" id="xpPartyBonusIndicator" role="status" aria-live="polite" title="Extra XP earned while watching together" hidden><i></i> WATCH PARTY BONUS · 1.5X</span>
    <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
-   <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div><button type="button" class="plex-watch-together-button" id="plexWatchTogetherButton" hidden>SHARE TO WATCH PARTY</button>
+   <div class="party-emote-wrap"><button type="button" class="party-emote-button" id="partyEmoteToggle" aria-label="Send a reaction" title="Send a reaction" disabled>☺ REACT</button><div class="party-emote-picker" id="partyEmotePicker" hidden><button type="button" data-emote="🎉" aria-label="Party">🎉</button><button type="button" data-emote="❤️" aria-label="Heart">❤️</button><button type="button" data-emote="😂" aria-label="Laugh">😂</button><button type="button" data-emote="🔥" aria-label="Fire">🔥</button><button type="button" data-emote="🏎️" aria-label="Race car">🏎️</button></div></div>
    <div class="broadcast-view-controls"><button type="button" class="center-view-button" id="centerViewButton" title="Scroll to the broadcast and driver directory">CENTER PLAYER</button><button type="button" id="fullscreenDashboard" title="Enter dashboard fullscreen">FULLSCREEN</button></div>
   </div></div>
   <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
@@ -2413,6 +2422,7 @@ loadArchiveVideos();
 const PARTY_MAX_MEMBERS=4;
 const PARTY_CONFIG=window.GTWC_PARTY_CONFIG||{};
 let partyClient=null,partyUser=null,partyChannel=null,partyRoomCode='',partyIsHost=false,partyHostId='',partyApplyingRemote=false,partySyncTimer=null,partyLastSnapshot=null;
+const partyKickedUserIds=new Set();
 const partyEl=id=>document.getElementById(id);
 function partyFeedback(message){partyEl('partyFeedback').textContent=message;}
 function partyName(user){const m=user?.user_metadata||{};return m.full_name||m.name||user?.email?.split('@')[0]||'Guest';}
@@ -2480,7 +2490,7 @@ function renderWatchXp(){
 async function awardWatchXpMinute(){
  if(xpAwardBusy||!partyClient||!partyUser||Date.now()-xpLastAwardAttempt<5000)return;
  xpAwardBusy=true;xpLastAwardAttempt=Date.now();
- try{let videoTitle=window.bryckyPlexState?.title||'YouTube video';try{videoTitle=ytPlayer?.getVideoData?.()?.title||videoTitle;}catch(ignore){}
+ try{const plexVideo=document.getElementById('plexVideoPlayer');const activeTab=document.querySelector('.app-tab.selected')?.dataset.tab||'gt';let videoTitle=plexVideo?(window.bryckyPlexState?.title||'Plex video'):(activeTab==='gt'?'GT Race Control':'YouTube');try{if(!plexVideo)videoTitle=ytPlayer?.getVideoData?.()?.title||videoTitle;}catch(ignore){}
   const roomMembers=partyChannel?partyMembers().length:0;
   const multiplier=roomMembers>0?1.5+(0.5*roomMembers):1;
   const {data,error}=await partyClient.rpc('gtwc_award_watch_minute',{p_video_title:videoTitle,p_multiplier:multiplier});if(error)throw error;
@@ -2493,7 +2503,7 @@ function watchXpTick(){
  const indicator=partyEl('xpEarningIndicator');
  let earning=false;const plexVideo=document.getElementById('plexVideoPlayer');
  if(partyUser&&partyClient&&plexVideo)earning=!plexVideo.paused&&!plexVideo.ended;
- else if(partyUser&&partyClient&&playerReady&&ytPlayer&&pendingVideoId!=='gtworld-live'){try{earning=ytPlayer.getPlayerState()===1;}catch(ignore){}}
+ else if(partyUser&&partyClient&&playerReady&&ytPlayer){try{earning=ytPlayer.getPlayerState()===1;}catch(ignore){}}
 
  if(indicator)indicator.hidden=!earning;
  const partyIndicator=partyEl('xpPartyBonusIndicator');
@@ -2502,8 +2512,7 @@ function watchXpTick(){
  if(partyIndicator){partyIndicator.hidden=!(earning&&activeMembers>0);partyIndicator.innerHTML='<i></i> WATCH PARTY BONUS · '+multiplier.toFixed(1)+'X';partyIndicator.title='You are earning '+multiplier.toFixed(1)+'x XP because '+activeMembers+' '+(activeMembers===1?'person is':'people are')+' in this Watch Party.';}
  if(!earning)return;
  xpWatchAccumulatorMs+=delta;
- // Normal cadence: after 20 lifetime watched minutes, roll once per hour
- // of active YouTube playback, with a 10% chance of a mystery bonus.
+ // Cinnamoroll eligibility is shared across GT replay, YouTube, and Plex playback.
  if(partyProfile&&partyProfile.cinnamoroll_enabled!==false&&Number(partyProfile.watch_minutes)>=20){
   xpFlybyEligibleMs+=delta;
   if(xpFlybyEligibleMs>=3600000){
@@ -2591,7 +2600,7 @@ async function loadXpLog(){
  log.innerHTML='<div class="xp-log-empty">Loading XP activity...</div>';
  const {data,error}=await partyClient.rpc('gtwc_get_xp_log');
  if(error){log.innerHTML='<div class="xp-log-empty">XP history unavailable. Run the latest watch-xp.sql update in Supabase.</div>';return;}
- if(!data?.length){log.innerHTML='<div class="xp-log-empty">No XP earned yet. Watch a YouTube video to get started.</div>';return;}
+ if(!data?.length){log.innerHTML='<div class="xp-log-empty">No XP earned yet. Start watching GT, YouTube, or Plex to get started.</div>';return;}
  log.replaceChildren();
  data.forEach(entry=>{
   const isCinnamoroll=entry.reason==='cinnamoroll_bonus';
@@ -2764,6 +2773,7 @@ function partyRenderMembers(){
   if(member.avatar){const img=document.createElement('img');img.src=member.avatar;img.alt='';img.referrerPolicy='no-referrer';row.appendChild(img);}else{const fallback=document.createElement('div');fallback.className='party-member-fallback';fallback.textContent=partyInitials(member.name);row.appendChild(fallback);}
   const name=document.createElement('span');name.textContent=member.name;row.appendChild(name);
   if(member.isHost){const role=document.createElement('small');role.textContent='HOST';row.appendChild(role);}
+  else if(partyIsHost&&member.user_id!==partyUser?.id){const kick=document.createElement('button');kick.type='button';kick.className='party-kick-button';kick.textContent='REMOVE';kick.title='Remove '+member.name+' from this Watch Party';kick.addEventListener('click',()=>{if(!partyChannel||!partyIsHost)return;partyKickedUserIds.add(member.user_id);partySend({type:'kick',targetUserId:member.user_id,targetName:member.name});partyFeedback(member.name+' was removed from the party.');});row.appendChild(kick);}
   partyEl('partyMembers').appendChild(row);
  });
  partyEl('partyRoomStatus').textContent=members.length+' of '+PARTY_MAX_MEMBERS+' people in this party';
@@ -2822,6 +2832,7 @@ function partyApplyPlayback(payload){
 }
 function partyHandleMessage(payload){
  if(!payload)return;
+ if(payload.type==='kick'&&payload.hostId===partyHostId&&payload.targetUserId===partyUser?.id){partyFeedback('The host removed you from this Watch Party.');partyLeave(false);return;}
  if(payload.type==='sync-request'&&partyIsHost){partySend(partyCurrentSnapshot());return;}
  if(payload.type==='video'&&payload.hostId===partyHostId&&!partyIsHost){
   partyLastSnapshot=payload.source==='plex'?{...payload}:{...payload,state:0,time:0};
@@ -2853,6 +2864,7 @@ async function partyStartRoom(code,isHost){
   return;
  }
  if(partyChannel)await partyLeave(false);
+ if(isHost)partyKickedUserIds.clear();
  partyRoomCode=code;partyIsHost=isHost;partyHostId=isHost?partyUser.id:'';
  partyEl('partyEmoteToggle').disabled=false;partyEl('partyEmotePicker').hidden=true;
  partyEl('partyRoomCode').textContent=code;
@@ -2869,6 +2881,7 @@ async function partyStartRoom(code,isHost){
  partyChannel.subscribe(async status=>{
   if(status!=='SUBSCRIBED'){if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')partyFeedback('Could not connect to this room. Check the code and try again.');return;}
   const current=partyMembers();
+  if(!isHost&&partyKickedUserIds.has(partyUser.id)){partyFeedback('The host removed you from this room. Ask them for a new room if you want to rejoin.');await partyLeave(false);return;}
   if(isHost&&current.length>=PARTY_MAX_MEMBERS){partyFeedback('This room is full.');await partyLeave();return;}
   if(!isHost&&current.length>=PARTY_MAX_MEMBERS){partyFeedback('This room is full.');await partyLeave();return;}
   const {error}=await partyChannel.track({user_id:partyUser.id,name:partyProfile.username,avatar:partyAvatar(partyUser),isHost});
@@ -2902,6 +2915,10 @@ async function partyLeave(resetFeedback=true){
  partyEl('partyEmoteToggle').disabled=true;partyEl('partyEmotePicker').hidden=true;
  if(resetFeedback)partyFeedback('You left the party.');
 }
+const partyDialog=partyEl('partyBackdrop').querySelector('.party-dialog');
+partyDialog.insertBefore(partyEl('partyActions'),partyEl('partySocial'));
+partyDialog.insertBefore(partyEl('partyRoom'),partyEl('partySocial'));
+partyDialog.insertBefore(partyEl('partyFeedback'),partyEl('partySocial'));
 partyEl('partyOpenButton').addEventListener('click',partyOpen);
  document.getElementById('globalPartyOpenButton').addEventListener('click',partyOpen);
 partyEl('partyEmoteToggle').addEventListener('click',()=>{if(!partyChannel)return;partyEl('partyEmotePicker').hidden=!partyEl('partyEmotePicker').hidden;});
@@ -3020,7 +3037,7 @@ applyPreferences();
  let connection=null,libraries=[],activeSection=null,serverIdentity=null,signInRun=0;
  function clientId(){try{let id=localStorage.getItem(idKey);if(!id){id='brycky-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2));localStorage.setItem(idKey,id);}return id;}catch(ignore){return 'brycky-secret-club';}}
  function identity(){return {'X-Plex-Client-Identifier':clientId(),'X-Plex-Product':'Brycky Secret Club','X-Plex-Version':'1.1.0','X-Plex-Platform':'Web','X-Plex-Device-Name':'Brycky'};}
- function setStatus(message,isError=false,isConnected=false){$('plexStatus').textContent=message;$('plexStatus').style.color=isError?'#ff8790':isConnected?'#9bd779':'#e5aa61';$('plexStatus').style.borderTopColor=isConnected?'rgba(145,207,104,.35)':'#292d35';}
+ function setStatus(message,isError=false,isConnected=false){$('plexStatus').textContent=message;$('plexStatus').style.color=isError?'#ff8790':isConnected?'#00ff65':'#e5aa61';$('plexStatus').style.borderTopColor=isConnected?'rgba(0,255,85,.65)':'#292d35';}
  async function fetchPlexAccount(token){
   try{const url=new URL('https://plex.tv/api/v2/user');url.searchParams.set('X-Plex-Token',token);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));const response=await fetchWithTimeout(url,{},8000);if(!response.ok)return null;return await response.json();}catch(ignore){return null;}
  }
@@ -3066,6 +3083,14 @@ applyPreferences();
   });
  }
  function imageUrl(path){if(!path)return '';const url=plexUrl(connection.server,'/photo/:/transcode',connection.token);url.searchParams.set('url',path);url.searchParams.set('width','420');url.searchParams.set('height','630');return url.toString();}
+ function plexHubItems(hub){return Array.isArray(hub?.Metadata)?hub.Metadata:Array.isArray(hub?.metadata)?hub.metadata:Array.isArray(hub?.Directory)?hub.Directory:[];}
+ function renderPlexHome(hubs){
+  const host=$('plexHomeRows');host.replaceChildren();const useful=(hubs||[]).filter(hub=>plexHubItems(hub).length).slice(0,8);
+  if(!useful.length){$('plexHomeArea').hidden=true;return;}$('plexHomeArea').hidden=false;
+  useful.forEach(hub=>{const section=document.createElement('section');section.className='plex-home-row';const heading=document.createElement('div');heading.className='plex-home-row-heading';const title=document.createElement('strong');title.textContent=hub.title||hub.title1||hub.hubIdentifier||'YOUR MEDIA';heading.appendChild(title);const count=document.createElement('small');count.textContent=plexHubItems(hub).length+' TITLES';heading.appendChild(count);section.appendChild(heading);const rail=document.createElement('div');rail.className='plex-home-rail';
+   plexHubItems(hub).slice(0,18).forEach(item=>{const card=document.createElement('button');card.type='button';card.className='plex-home-card';card.title=item.title||'Play';const art=imageUrl(item.thumb||item.parentThumb||item.grandparentThumb);if(art){const img=document.createElement('img');img.src=art;img.alt='';img.loading='lazy';card.appendChild(img);}else{const empty=document.createElement('span');empty.className='plex-home-placeholder';empty.textContent='P';card.appendChild(empty);}const copy=document.createElement('span');copy.className='plex-home-card-copy';const name=document.createElement('strong');name.textContent=item.title||'Untitled';copy.appendChild(name);const meta=document.createElement('small');meta.textContent=[item.grandparentTitle,item.year,item.type==='episode'?'EPISODE':item.type==='movie'?'MOVIE':item.type?.toUpperCase()].filter(Boolean).join(' · ');copy.appendChild(meta);card.appendChild(copy);const duration=Number(item.duration)||0,offset=Number(item.viewOffset)||0;if(duration>0&&offset>0){const track=document.createElement('i');track.className='plex-home-progress';const fill=document.createElement('b');fill.style.width=Math.min(100,offset/duration*100)+'%';track.appendChild(fill);card.appendChild(track);}card.addEventListener('click',()=>selectPlexItem(item));rail.appendChild(card);});section.appendChild(rail);host.appendChild(section);});
+ }
+ async function loadPlexHome(){try{let data;try{data=await plexRequest('/hubs/home?count=18',connection.server,connection.token,15000);}catch(first){data=await plexRequest('/hubs?count=18',connection.server,connection.token,15000);}const c=container(data);const hubs=Array.isArray(c.Hub)?c.Hub:Array.isArray(c.hub)?c.hub:[];renderPlexHome(hubs);}catch(error){console.warn('Plex Home hubs are unavailable:',error);$('plexHomeArea').hidden=true;}}
  function openInPlex(item){
   const machine=serverIdentity?.machineIdentifier;
   const key=item?.key||((item?.ratingKey)?'/library/metadata/'+item.ratingKey:'');
@@ -3130,12 +3155,9 @@ applyPreferences();
    if(ytPlayer&&typeof ytPlayer.destroy==='function'){try{ytPlayer.destroy();}catch(ignore){}}
    ytPlayer=null;playerReady=false;pendingVideoId='';
    stopPlexPlayback();
-   host.innerHTML='<video id="plexVideoPlayer" controls autoplay playsinline preload="metadata"></video>';
+   host.innerHTML='<video id="plexVideoPlayer" controls playsinline preload="metadata"></video>';
    const video=$('plexVideoPlayer');
    setVideoTitle(full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video'));
-   $('plexWatchTogetherButton').hidden=false;
-   $('plexWatchTogetherButton').disabled=false;
-   $('plexWatchTogetherButton').title='Share this title with everyone in your active Brycky Watch Party';
    const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
    stream.searchParams.set('path',key||itemKey(full));
    stream.searchParams.set('mediaIndex','0');stream.searchParams.set('partIndex','0');
@@ -3154,7 +3176,7 @@ applyPreferences();
     }});
     plexHls.on(Hls.Events.ERROR,(event,data)=>{if(data?.fatal)setStatus('Plex stream error: '+(data.details||data.type||'Unable to load media')+'.',true);});
     plexHls.loadSource(stream.toString());plexHls.attachMedia(video);
-    plexHls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().catch(()=>setStatus('Press play to start the Plex video.')));
+    plexHls.on(Hls.Events.MANIFEST_PARSED,()=>{if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));else video.pause();});
    }else{
     const media=full.Media?.[0],part=media?.Part?.[0];
     if(!part?.key)throw new Error('This browser does not support HLS playback and Plex did not provide a direct media file.');
@@ -3177,14 +3199,7 @@ applyPreferences();
  $('plexBrowseBack').addEventListener('click',()=>{
   const previous=browseStack.pop();if(!previous)return;allItems=previous.items;$('plexLibraryTitle').textContent=previous.title;$('plexLibrarySearch').value='';visibleCount=16;renderItems();
  });
- $('plexWatchTogetherButton').addEventListener('click',()=>{
-  if(!selectedPlexItem){setStatus('Select a movie or episode first.',true);return;}
-  if(!partyChannel||!partyUser){setStatus('Join a Brycky Watch Party first, then select this title to share it.',true);return;}
-  if(!partyIsHost){setStatus('Only the Watch Party host can choose the shared title. Ask the host to select this Plex item.',true);return;}
-  const key=itemKey(selectedPlexItem);if(!key){setStatus('This Plex item does not have a shareable library key.',true);return;}
-  partySend({type:'video',source:'plex',plexKey:key,serverId:serverIdentity?.machineIdentifier||'',title:selectedPlexItem.title||'Plex video',time:0,state:1});
-  setStatus('Plex title shared with your Brycky Watch Party.');
- });
+ 
  async function connect(tokenValue,hintValue){
   const token=String(tokenValue||'').trim(),hint=normalizeServer(hintValue);
   if(!token)throw new Error('Sign in with Plex, or paste your Plex token.');
@@ -3217,7 +3232,8 @@ applyPreferences();
   const sections=await plexRequest('/library/sections');
   libraries=rows(sections).filter(item=>item.key);
   if(!libraries.length)throw new Error('Connected to Plex, but no accessible libraries were found for this account.');
-  saveConnection(token,hint,plexAccountName(plexAccount));$('plexConnectionState').textContent='CONNECTED · '+plexAccountName(plexAccount);$('plexConnectionState').style.color='#b7e99b';$('plexConnectionState').style.borderColor='rgba(145,207,104,.55)';$('plexConnectionState').style.background='rgba(75,125,48,.16)';$('plexConnectionState').style.borderLeftColor='#91cf68';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Signed in to Plex as '+plexAccountName(plexAccount)+'. Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.',false,true);
+  saveConnection(token,hint,plexAccountName(plexAccount));$('plexConnectionState').textContent='CONNECTED · '+plexAccountName(plexAccount);$('plexConnectionState').style.color='#00ff65';$('plexConnectionState').style.borderColor='rgba(0,255,85,.85)';$('plexConnectionState').style.background='rgba(0,255,70,.2)';$('plexConnectionState').style.borderLeftColor='#00ff55';$('plexConnectionState').style.boxShadow='0 0 12px rgba(0,255,70,.28),inset 0 0 10px rgba(0,255,70,.1)';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Signed in to Plex as '+plexAccountName(plexAccount)+'. Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.',false,true);
+  await loadPlexHome();
   await loadSection(libraries[0]);
  }
  async function signInWithPlex(){
@@ -3283,7 +3299,7 @@ applyPreferences();
   headerStatus.hidden=isYoutube||isPlex;
   broadcast.classList.toggle('youtube-mode',isYoutube);
   const sourceChip=broadcast.querySelector('.broadcast-heading>.chip');if(sourceChip)sourceChip.textContent=isPlex?'PLEX':'YOUTUBE';
-  document.getElementById('plexWatchTogetherButton').hidden=!isPlex;
+  
   if(previousTab==='plex'&&!isPlex&&lastYouTubeVideoId)loadYouTubeVideo(lastYouTubeVideoId,{broadcast:false});
   document.body.classList.toggle('plex-mode',isPlex);
   document.title=isYoutube?'YouTube | Brycky Secret Club':isPlex?'Plex | Brycky Secret Club':'GT Race Control | Brycky Secret Club';
