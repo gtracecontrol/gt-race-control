@@ -9,6 +9,7 @@ alter table public.gtwc_profiles
   add column if not exists last_cinnamoroll_bonus_at timestamptz,
   add column if not exists last_test_flyby_at timestamptz,
   add column if not exists cinnamoroll_collection jsonb not null default '[]'::jsonb,
+  add column if not exists cinnamoroll_collection_found jsonb not null default '{}'::jsonb,
   add column if not exists cinnamoroll_collection_month date not null default date_trunc('month',now())::date,
   add column if not exists cinnamoroll_collection_reset_version integer not null default 0,
   add column if not exists is_admin boolean not null default false;
@@ -39,6 +40,7 @@ begin
   if auth.uid() is null then return; end if;
   update public.gtwc_profiles
      set cinnamoroll_collection='[]'::jsonb,
+         cinnamoroll_collection_found='{}'::jsonb,
          cinnamoroll_collection_month=date_trunc('month',now())::date,
          cinnamoroll_collection_reset_version=1
    where user_id=auth.uid()
@@ -49,12 +51,12 @@ $$;
 
 drop function if exists public.gtwc_get_my_profile();
 create function public.gtwc_get_my_profile()
-returns table(username text,display_name text,avatar_url text,watch_xp bigint,watch_minutes bigint,cinnamoroll_enabled boolean,last_cinnamoroll_bonus_at timestamptz,is_admin boolean,cinnamoroll_collection jsonb,last_test_flyby_at timestamptz)
+returns table(username text,display_name text,avatar_url text,watch_xp bigint,watch_minutes bigint,cinnamoroll_enabled boolean,last_cinnamoroll_bonus_at timestamptz,is_admin boolean,cinnamoroll_collection jsonb,cinnamoroll_collection_found jsonb,last_test_flyby_at timestamptz)
 language plpgsql security definer set search_path=public as $$
 begin
   perform public.gtwc_maintain_monthly_cinnamoroll_collection();
   return query
-  select p.username,p.display_name,p.avatar_url,p.watch_xp,p.watch_minutes,p.cinnamoroll_enabled,p.last_cinnamoroll_bonus_at,p.is_admin,p.cinnamoroll_collection,p.last_test_flyby_at
+  select p.username,p.display_name,p.avatar_url,p.watch_xp,p.watch_minutes,p.cinnamoroll_enabled,p.last_cinnamoroll_bonus_at,p.is_admin,p.cinnamoroll_collection,p.cinnamoroll_collection_found,p.last_test_flyby_at
   from public.gtwc_profiles p where p.user_id=auth.uid();
 end;
 $$;
@@ -105,6 +107,10 @@ begin
     into already_owned from public.gtwc_profiles where user_id=auth.uid();
   update public.gtwc_profiles
      set watch_xp=watch_xp+500,last_test_flyby_at=null,
+         cinnamoroll_collection_found=case
+           when coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
+             then coalesce(cinnamoroll_collection_found,'{}'::jsonb)
+           else coalesce(cinnamoroll_collection_found,'{}'::jsonb) || jsonb_build_object(p_collectible_id,now()) end,
          cinnamoroll_collection=case when coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
            then coalesce(cinnamoroll_collection,'[]'::jsonb)
            else coalesce(cinnamoroll_collection,'[]'::jsonb) || jsonb_build_array(p_collectible_id) end
@@ -114,6 +120,7 @@ begin
   values(auth.uid(),500,'test_flyby','Cinnamoroll test fly-by');
   return jsonb_build_object('awarded',true,'new_collectible',not coalesce(already_owned,false),
     'collectible_id',p_collectible_id,'cinnamoroll_collection',current_profile.cinnamoroll_collection,
+    'cinnamoroll_collection_found',current_profile.cinnamoroll_collection_found,
     'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes,
     'last_cinnamoroll_bonus_at',current_profile.last_cinnamoroll_bonus_at,
     'last_test_flyby_at',current_profile.last_test_flyby_at);
@@ -155,6 +162,10 @@ begin
     into already_owned from public.gtwc_profiles where user_id=auth.uid();
   update public.gtwc_profiles
      set watch_xp=watch_xp+500,last_cinnamoroll_bonus_at=now(),
+         cinnamoroll_collection_found=case
+           when coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
+             then coalesce(cinnamoroll_collection_found,'{}'::jsonb)
+           else coalesce(cinnamoroll_collection_found,'{}'::jsonb) || jsonb_build_object(p_collectible_id,now()) end,
          cinnamoroll_collection=case when coalesce(cinnamoroll_collection,'[]'::jsonb) @> jsonb_build_array(p_collectible_id)
            then coalesce(cinnamoroll_collection,'[]'::jsonb)
            else coalesce(cinnamoroll_collection,'[]'::jsonb) || jsonb_build_array(p_collectible_id) end
@@ -163,21 +174,32 @@ begin
   returning * into current_profile;
   if not found then return jsonb_build_object('awarded',false,'reason','cooldown_or_disabled'); end if;
   insert into public.gtwc_xp_activity(user_id,xp_delta,reason,source_title)
-  values(auth.uid(),500,'cinnamoroll_bonus','Cinnamoroll fly-by bonus');
+  values(auth.uid(),500,'cinnamoroll_bonus','Cinnamoroll · '||case p_collectible_id
+    when 'classic' then 'Happy Hop' when 'cupcake' then 'Cake Break'
+    when 'carousel' then 'Balloon Ride' when 'swing' then 'Sky Pilot'
+    when 'witch' then 'Little Wizard' when 'teacup' then 'Teacup Friends'
+    when 'flower' then 'Flower Day' when 'icecream' then 'Ice Cream Treat'
+    when 'strawberry' then 'Berry Dive' else 'Sticker' end);
   return jsonb_build_object('awarded',true,'new_collectible',not coalesce(already_owned,false),
     'collectible_id',p_collectible_id,'cinnamoroll_collection',current_profile.cinnamoroll_collection,
+    'cinnamoroll_collection_found',current_profile.cinnamoroll_collection_found,
     'watch_xp',current_profile.watch_xp,'watch_minutes',current_profile.watch_minutes,
     'last_cinnamoroll_bonus_at',current_profile.last_cinnamoroll_bonus_at);
 end;
 $$;
 
-create or replace function public.gtwc_admin_reset_my_xp()
+drop function if exists public.gtwc_reset_my_progress();
+create function public.gtwc_reset_my_progress()
 returns boolean language plpgsql security definer set search_path=public as $$
 begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
-  update public.gtwc_profiles set watch_xp=0,watch_minutes=0,last_watch_xp_at=null,last_cinnamoroll_bonus_at=null
-   where user_id=auth.uid() and is_admin=true;
-  if not found then raise exception 'Admin access is required.'; end if;
+  update public.gtwc_profiles
+     set watch_xp=0,watch_minutes=0,last_watch_xp_at=null,
+         last_cinnamoroll_bonus_at=null,last_test_flyby_at=null,
+         cinnamoroll_collection='[]'::jsonb,cinnamoroll_collection_found='{}'::jsonb
+   where user_id=auth.uid();
+  if not found then raise exception 'Your profile is not ready yet.'; end if;
+  delete from public.gtwc_xp_activity where user_id=auth.uid();
   return true;
 end;
 $$;
@@ -188,7 +210,7 @@ revoke all on function public.gtwc_maintain_monthly_cinnamoroll_collection() fro
 revoke all on function public.gtwc_get_xp_log() from public;
 revoke all on function public.gtwc_set_cinnamoroll_enabled(boolean) from public;
 revoke all on function public.gtwc_claim_cinnamoroll_bonus(text) from public;
-revoke all on function public.gtwc_admin_reset_my_xp() from public;
+revoke all on function public.gtwc_reset_my_progress() from public;
 grant execute on function public.gtwc_get_my_profile() to authenticated;
 grant execute on function public.gtwc_award_watch_minute(text,numeric) to authenticated;
 grant execute on function public.gtwc_maintain_monthly_cinnamoroll_collection() to authenticated;
@@ -197,11 +219,10 @@ grant execute on function public.gtwc_set_cinnamoroll_enabled(boolean) to authen
 grant execute on function public.gtwc_claim_cinnamoroll_bonus(text) to authenticated;
 revoke all on function public.gtwc_claim_test_flyby(text) from public;
 grant execute on function public.gtwc_claim_test_flyby(text) to authenticated;
-grant execute on function public.gtwc_admin_reset_my_xp() to authenticated;
+grant execute on function public.gtwc_reset_my_progress() to authenticated;
 
 -- Collection discoveries reset automatically at the start of each calendar month.
 -- The first profile refresh after this migration also wipes the existing collection once.
 -- XP, watch minutes, and level are never reset by the collection maintenance function.
 --
--- To enable the admin XP reset control for your account, set is_admin=true
--- for your profile row in the Supabase SQL Editor.
+-- Users can reset their own XP, watch minutes, collection, and activity from account settings.
