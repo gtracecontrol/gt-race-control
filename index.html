@@ -3011,7 +3011,11 @@ applyPreferences();
  let connection=null,libraries=[],activeSection=null,serverIdentity=null,signInRun=0;
  function clientId(){try{let id=localStorage.getItem(idKey);if(!id){id='brycky-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2));localStorage.setItem(idKey,id);}return id;}catch(ignore){return 'brycky-secret-club';}}
  function identity(){return {'X-Plex-Client-Identifier':clientId(),'X-Plex-Product':'Brycky Secret Club','X-Plex-Version':'1.1.0','X-Plex-Platform':'Web','X-Plex-Device-Name':'Brycky'};}
- function setStatus(message,isError=false){$('plexStatus').textContent=message;$('plexStatus').style.color=isError?'#ff8790':'#e5aa61';}
+ function setStatus(message,isError=false,isConnected=false){$('plexStatus').textContent=message;$('plexStatus').style.color=isError?'#ff8790':isConnected?'#9bd779':'#e5aa61';$('plexStatus').style.borderTopColor=isConnected?'rgba(145,207,104,.35)':'#292d35';}
+ async function fetchPlexAccount(token){
+  try{const url=new URL('https://plex.tv/api/v2/user');url.searchParams.set('X-Plex-Token',token);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));const response=await fetchWithTimeout(url,{},8000);if(!response.ok)return null;return await response.json();}catch(ignore){return null;}
+ }
+ function plexAccountName(account){return account?.username||account?.title||account?.email||account?.friendlyName||'Plex account';}
  function normalizeServer(value){return String(value||'').trim().replace(/\/+$/,'');}
  function plexUrl(base,path,token){const url=new URL(base+path);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));if(token)url.searchParams.set('X-Plex-Token',token);return url;}
  async function fetchWithTimeout(url,options={},ms=8000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(url,{...options,headers:{Accept:'application/json'},signal:controller.signal});}finally{clearTimeout(timer);}}
@@ -3151,7 +3155,7 @@ applyPreferences();
   activeSection=section;browseStack=[];allItems=[];visibleCount=8;$('plexLibrarySearch').value='';
   renderLibraries();$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;
   $('plexLibraryTitle').textContent=(section.title||'LIBRARY').toUpperCase();$('plexLibraryCount').textContent='LOADING';$('plexMediaGrid').replaceChildren();setStatus('Loading '+section.title+'…');
-  try{const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc',connection.server,connection.token,30000);allItems=rows(data);renderItems();setStatus('Connected. Select a movie to play it here, or open a show to browse episodes.');}
+  try{const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc',connection.server,connection.token,30000);allItems=rows(data);renderItems();setStatus($('plexConnectionState').textContent+'. Select a movie to play it here, or open a show to browse episodes.',false,true);}
   catch(error){setStatus('Could not load this library: '+error.message,true);}
  }
  $('plexLibrarySearch').addEventListener('input',()=>{visibleCount=8;renderItems();});
@@ -3190,12 +3194,13 @@ applyPreferences();
   for(const probe of probes){const result=await probe;if(result.data){winner=result;break;}lastError=result.error;}
   if(!winner)throw new Error('Found '+(device?.name?'"'+device.name+'"':'your Plex server')+' but could not reach it from this browser ('+(lastError?.message||'no response')+'). Check that the server is on and Remote Access is enabled in Plex settings.');
   connection={server:winner.candidate.uri,token:winner.candidate.token};
+  const plexAccount=await fetchPlexAccount(token);
   const c=container(winner.data);
   serverIdentity={machineIdentifier:c.machineIdentifier||c.machineidentifier||device?.clientIdentifier||null};
   const sections=await plexRequest('/library/sections');
   libraries=rows(sections).filter(item=>item.key);
   if(!libraries.length)throw new Error('Connected to Plex, but no accessible libraries were found for this account.');
-  saveConnection(token,hint);$('plexConnectionState').textContent='CONNECTED';$('plexConnectionState').style.borderLeftColor='#91cf68';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.');
+  saveConnection(token,hint);$('plexConnectionState').textContent='CONNECTED · '+plexAccountName(plexAccount);$('plexConnectionState').style.color='#b7e99b';$('plexConnectionState').style.borderColor='rgba(145,207,104,.55)';$('plexConnectionState').style.background='rgba(75,125,48,.16)';$('plexConnectionState').style.borderLeftColor='#91cf68';$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();setStatus('Signed in to Plex as '+plexAccountName(plexAccount)+'. Connected to '+(c.friendlyName||c.friendlyname||device?.name||'your Plex server')+'. Choose a library to browse.',false,true);
   await loadSection(libraries[0]);
  }
  async function signInWithPlex(){
