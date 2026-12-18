@@ -4857,7 +4857,10 @@ applyPreferences();
   overlay.style.lineHeight='1.28';
   overlay.style.webkitTextStroke='0';
   overlay.style.textShadow='0 1px 1px #000, 1px 0 1px #000, -1px 0 1px #000, 0 -1px 1px #000, 0 2px 4px rgba(0,0,0,.95)';
-  const time=video.currentTime+(plexCueExternal?plexCueBase:0)-plexSubtitleOffset;
+  /* Once Normalize loudness or Boost dialog routes the sound through Web Audio, the browser no longer
+     lines currentTime up with what you hear, so speech lags by the output latency (large on Bluetooth). */
+  const audioLag=plexAudioGraph?.video===video&&plexAudioCtx?(plexAudioCtx.outputLatency||0)+(plexAudioCtx.baseLatency||0):0;
+  const time=video.currentTime+(plexCueExternal?plexCueBase:0)-plexSubtitleOffset-audioLag;
   const active=plexCues.filter(c=>time>=c.start&&time<c.end);
   const key=[position,color,size,active.map(c=>c.start+'|'+c.end+'|'+c.text).join('\n')].join('|');
   if(plexCueKey!==key){
