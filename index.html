@@ -4322,7 +4322,7 @@ applyPreferences();
    const cues=parsePlexVtt(vtt);
    if(!cues.length)throw new Error('subtitle file had no readable cues');
    plexCues=cues;plexCueExternal=source==='file';plexSubtitleStatus=plexTrackLabel(track,'Subtitles')+' · '+cues.length+' lines';
-   applyPlexCueStyle();renderPlexCues();
+   applyPlexCueStyle();renderPlexCues();watchPlexCues(video);
   }catch(error){
    if(run!==plexSubtitleRun)return;
    console.warn('Plex subtitle track unavailable; burning subtitles into the video instead:',error);
