@@ -1571,7 +1571,7 @@ body[data-theme="light"] .plex-features{background:#f6f7f9}
 .plex-load-more{display:block;margin:0 auto 14px;min-width:190px;font-size:10px;letter-spacing:.1em}
 .plex-load-more[hidden]{display:none}
 .plex-watch-together-button{display:none;background:#281719;border:1px solid #85423b;color:#ffd8d3;font-size:9px;font-weight:850;letter-spacing:.06em;padding:7px 10px}
-body.plex-mode .plex-watch-together-button{display:inline-flex}
+body.plex-mode .plex-watch-together-button{display:inline-flex}body.plex-mode .plex-watch-together-button[hidden]{display:none!important}
 body.plex-mode .player-search-tools,body.plex-mode .broadcast-party-header>.party-pill,body.plex-mode .broadcast-party-header>.xp-earning-indicator,body.plex-mode .broadcast-party-header>.xp-party-bonus-indicator,body.plex-mode .broadcast-party-header>.party-presence,body.plex-mode .broadcast-party-header>.party-emote-wrap{display:none!important}
 body.plex-mode .broadcast-heading>.chip{display:none}
 body.plex-mode .broadcast-panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -1787,7 +1787,7 @@ body.plex-mode #driverSidebar{display:none!important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
 <script>
-let ytPlayer=null,pendingVideoId='',playerReady=false;
+let ytPlayer=null,pendingVideoId='',playerReady=false,lastYouTubeVideoId='';
 const PLAYER_VOLUME_KEY='brycky-youtube-volume-v1';
 function readSavedPlayerVolume(){try{const saved=localStorage.getItem(PLAYER_VOLUME_KEY);if(saved===null)return 10;const n=Number(saved);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):10;}catch(ignore){return 10;}}
 function savePlayerVolume(){if(!playerReady||!ytPlayer||typeof ytPlayer.getVolume!=='function')return;try{localStorage.setItem(PLAYER_VOLUME_KEY,String(ytPlayer.getVolume()));}catch(ignore){}}
@@ -1814,7 +1814,7 @@ function parseYouTubeVideoId(value){
 function loadYouTubeVideo(value,{broadcast=true}={}){
  const videoId=parseYouTubeVideoId(value);
  if(!videoId){setPlayerStatus('Enter a valid YouTube video link or video ID.');return false;}
- pendingVideoId=videoId;
+ pendingVideoId=videoId;lastYouTubeVideoId=videoId;
  const host=document.getElementById('videoPlayerHost');
  if(!host)return false;
  if(!ytPlayer){
@@ -3255,7 +3255,9 @@ applyPreferences();
  const plex=document.getElementById('plexContent');
  const broadcast=document.getElementById('broadcastLayout');
  const headerStatus=document.getElementById('headerStatus');
+ let activeTab='gt';
  function activate(tab){
+  const previousTab=activeTab;activeTab=tab;
   const isYoutube=tab==='youtube';
   const isPlex=tab==='plex';
   tabs.forEach(button=>{
@@ -3274,6 +3276,7 @@ applyPreferences();
   broadcast.classList.toggle('youtube-mode',isYoutube);
   const sourceChip=broadcast.querySelector('.broadcast-heading>.chip');if(sourceChip)sourceChip.textContent=isPlex?'PLEX':'YOUTUBE';
   document.getElementById('plexWatchTogetherButton').hidden=!isPlex;
+  if(previousTab==='plex'&&!isPlex&&lastYouTubeVideoId)loadYouTubeVideo(lastYouTubeVideoId,{broadcast:false});
   document.body.classList.toggle('plex-mode',isPlex);
   document.title=isYoutube?'YouTube | Brycky Secret Club':isPlex?'Plex | Brycky Secret Club':'GT Race Control | Brycky Secret Club';
   try{sessionStorage.setItem('brycky-active-tab',tab);}catch(ignore){}
