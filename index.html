@@ -1660,6 +1660,7 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
 .fullscreen-island-picker[hidden]{display:none!important}
 .fullscreen-island-picker button{padding:5px 6px;font-size:17px}
 .fullscreen-island-react-wrap>button{font-size:17px;line-height:1}
+.fullscreen-party-island .playback-settings-panel{position:absolute;top:calc(100% + 9px);right:0;left:auto;width:min(290px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto}
 
 .playback-settings-panel{position:absolute;z-index:35;right:12px;top:54px;width:min(290px,calc(100% - 24px));padding:12px;background:rgba(15,18,24,.98);border:1px solid #454c58;border-radius:8px;box-shadow:0 14px 38px #000b;color:#f4f5f7}
 .playback-settings-panel[hidden]{display:none!important}
@@ -1850,7 +1851,7 @@ body.plex-mode #broadcastLayout .broadcast-screen .video{
     </div>
     <div id="noPlaybackSettings" class="playback-settings-note">Start a video to access its playback settings.</div>
    </div>
-  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div><div class="fullscreen-party-island" id="fullscreenPartyIsland" hidden><div class="fullscreen-island-drag" id="fullscreenIslandDrag" title="Drag to move"><span class="fullscreen-island-grip">⠿</span><div class="fullscreen-island-avatars" id="fullscreenIslandAvatars"></div></div><button type="button" id="fullscreenIslandParty" title="Open Watch Party">PARTY</button><button type="button" id="fullscreenIslandFullscreen" title="Exit video fullscreen" aria-label="Exit video fullscreen">⛶</button><span class="fullscreen-island-xp" id="fullscreenIslandXp" hidden>EARNING XP</span><span class="fullscreen-island-bonus" id="fullscreenIslandBonus" hidden></span><div class="fullscreen-island-react-wrap"><button type="button" id="fullscreenIslandReact">☺</button><div class="fullscreen-island-picker" id="fullscreenIslandPicker" hidden><button type="button" data-island-emote="🎉">🎉</button><button type="button" data-island-emote="❤️">❤️</button><button type="button" data-island-emote="😂">😂</button><button type="button" data-island-emote="🔥">🔥</button><button type="button" data-island-emote="🏎️">🏎️</button></div></div></div><button type="button" class="video-fullscreen-trigger" id="videoOnlyFullscreen" title="Fullscreen video only">⛶ VIDEO</button></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
+  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer"><div><b>NO BROADCAST LOADED</b><br>Paste a YouTube race link above or select GTWORLD LIVE.</div></div></div><div class="fullscreen-party-island" id="fullscreenPartyIsland" hidden><div class="fullscreen-island-drag" id="fullscreenIslandDrag" title="Drag to move"><span class="fullscreen-island-grip">⠿</span><div class="fullscreen-island-avatars" id="fullscreenIslandAvatars"></div></div><button type="button" id="fullscreenIslandParty" title="Open Watch Party">PARTY</button><button type="button" id="fullscreenIslandPlayback" title="Playback settings" aria-label="Playback settings" aria-expanded="false">⚙</button><button type="button" id="fullscreenIslandFullscreen" title="Exit video fullscreen" aria-label="Exit video fullscreen">⛶</button><span class="fullscreen-island-xp" id="fullscreenIslandXp" hidden>EARNING XP</span><span class="fullscreen-island-bonus" id="fullscreenIslandBonus" hidden></span><div class="fullscreen-island-react-wrap"><button type="button" id="fullscreenIslandReact">☺</button><div class="fullscreen-island-picker" id="fullscreenIslandPicker" hidden><button type="button" data-island-emote="🎉">🎉</button><button type="button" data-island-emote="❤️">❤️</button><button type="button" data-island-emote="😂">😂</button><button type="button" data-island-emote="🔥">🔥</button><button type="button" data-island-emote="🏎️">🏎️</button></div></div></div><button type="button" class="video-fullscreen-trigger" id="videoOnlyFullscreen" title="Fullscreen video only">⛶ VIDEO</button></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
 <aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
@@ -2519,11 +2520,14 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  const flybyHome=flyby?.parentNode||null,flybyHomeNext=flyby?.nextSibling||null;
  const partyButton=document.getElementById('fullscreenIslandParty'),fullscreenIslandButton=document.getElementById('fullscreenIslandFullscreen'),reactButton=document.getElementById('fullscreenIslandReact'),picker=document.getElementById('fullscreenIslandPicker');
  const avatars=document.getElementById('fullscreenIslandAvatars'),xp=document.getElementById('fullscreenIslandXp'),bonus=document.getElementById('fullscreenIslandBonus');
+ const playbackButton=document.getElementById('fullscreenIslandPlayback'),playbackToggle=document.getElementById('playbackSettingsToggle'),playbackPanel=document.getElementById('playbackSettingsPanel');
+ const playbackHome=playbackPanel?.parentNode||null,playbackHomeNext=playbackPanel?.nextSibling||null;
  async function toggleVideoFullscreen(){try{if(document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface)await document.exitFullscreen();else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();}catch(error){setPlayerStatus('Video-only fullscreen is not supported by this browser.');}}
  trigger.addEventListener('click',toggleVideoFullscreen);fullscreenIslandButton.addEventListener('click',toggleVideoFullscreen);
  function sync(){
   const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;
   island.hidden=!active;trigger.hidden=active;fullscreenIslandButton.title=active?'Exit video fullscreen':'Enter video fullscreen';
+  if(playbackPanel&&playbackHome){if(active&&playbackPanel.parentNode!==island)island.appendChild(playbackPanel);else if(!active&&playbackPanel.parentNode===island){playbackPanel.hidden=true;playbackToggle?.setAttribute('aria-expanded','false');playbackButton?.setAttribute('aria-expanded','false');if(playbackHomeNext&&playbackHomeNext.parentNode===playbackHome)playbackHome.insertBefore(playbackPanel,playbackHomeNext);else playbackHome.appendChild(playbackPanel);}}
   if(flyby){
    if(active&&flyby.parentNode!==videoSurface)videoSurface.appendChild(flyby);
    else if(!active&&flyby.parentNode===videoSurface&&flybyHome){
@@ -2544,6 +2548,7 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
   reactButton.disabled=document.getElementById('partyEmoteToggle')?.disabled!==false;
  }
  partyButton.addEventListener('click',()=>document.getElementById('partyOpenButton')?.click());
+ playbackButton?.addEventListener('click',()=>{if(!playbackPanel||!playbackToggle)return;playbackPanel.hidden=!playbackPanel.hidden;playbackToggle.setAttribute('aria-expanded',String(!playbackPanel.hidden));playbackButton.setAttribute('aria-expanded',String(!playbackPanel.hidden));if(!playbackPanel.hidden)playbackToggle.click();});
  reactButton.addEventListener('click',()=>{picker.hidden=!picker.hidden;});
  picker.querySelectorAll('[data-island-emote]').forEach(button=>button.addEventListener('click',()=>{const original=document.querySelector('#partyEmotePicker [data-emote="'+button.dataset.islandEmote+'"]');if(original&&!original.disabled)original.click();picker.hidden=true;}));
  const drag=document.getElementById('fullscreenIslandDrag');let dragging=false,startX=0,startY=0,left=0,top=0;
@@ -3611,8 +3616,8 @@ applyPreferences();
    store('youtube-captions',value);
   }catch(error){$('noPlaybackSettings').hidden=false;$('noPlaybackSettings').textContent='This video does not expose the selected caption option.';}
  }
- toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)refresh();});
- $('playbackSettingsClose').addEventListener('click',()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');});
+ toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));document.getElementById('fullscreenIslandPlayback')?.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)refresh();});
+ $('playbackSettingsClose').addEventListener('click',()=>{panel.hidden=true;toggle.setAttribute('aria-expanded','false');document.getElementById('fullscreenIslandPlayback')?.setAttribute('aria-expanded','false');});
  $('youtubeCaptionSetting').value=saved('youtube-captions','off');
  $('youtubeCaptionSetting').addEventListener('change',event=>setYoutubeCaptions(event.target.value));
  $('youtubeSpeedSetting').addEventListener('change',event=>{const rate=Number(event.target.value);if(ytPlayer&&Number.isFinite(rate)){ytPlayer.setPlaybackRate(rate);store('youtube-speed',rate);}});
@@ -3625,8 +3630,8 @@ applyPreferences();
   if(!changed){event.target.value=saved('plex-quality','auto');}
  });
  window.addEventListener('bryckytrackschange',()=>{if(!panel.hidden&&activePlex())fillTracks();});
- document.addEventListener('click',event=>{if(panel.hidden)return;if(!panel.contains(event.target)&&!toggle.contains(event.target)){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}});
+ document.addEventListener('click',event=>{if(panel.hidden)return;const islandToggle=document.getElementById('fullscreenIslandPlayback');if(!panel.contains(event.target)&&!toggle.contains(event.target)&&!islandToggle?.contains(event.target)){panel.hidden=true;toggle.setAttribute('aria-expanded','false');islandToggle?.setAttribute('aria-expanded','false');}});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){panel.hidden=true;toggle.setAttribute('aria-expanded','false');document.getElementById('fullscreenIslandPlayback')?.setAttribute('aria-expanded','false');}});
  const playerHost=$('videoPlayerHost');
  playerHost?.addEventListener('loadedmetadata',()=>{const video=document.getElementById('plexVideoPlayer');if(video){const rate=Number(saved('plex-speed','1'));if(Number.isFinite(rate))video.playbackRate=rate;window.dispatchEvent(new Event('bryckytrackschange'));}});
  const ytReadyObserver=new MutationObserver(()=>{if(!panel.hidden)refresh();});
