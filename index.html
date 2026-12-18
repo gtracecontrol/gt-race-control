@@ -3460,7 +3460,7 @@ const PARTY_CONFIG=window.GTWC_PARTY_CONFIG||{};
 let partyClient=null,partyUser=null,partyChannel=null,partyRoomCode='',partyIsHost=false,partyHostId='',partyApplyingRemote=false,partySyncTimer=null,partyLastSnapshot=null;
 // The host publishes one authoritative roster so every viewer uses the same member count and XP multiplier.
 let partySharedRoster=[];
-let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,partyUserIntentAt=0,partyFullscreenGraceUntil=0,partyPauseIntentUntil=0,partyGuestSeekGraceUntil=0;
+let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,partyUserIntentAt=0,partyFullscreenGraceUntil=0,partyPauseIntentUntil=0,partyGuestSeekGraceUntil=0,partySyncAuthorityId='';
 ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{partyUserIntentAt=performance.now();},{capture:true,passive:true}));
 /* Sync engine state. Drift is always measured against the host. Small drift is closed by nudging the playback
    speed (inaudible, no rebuffer); only drift over 2s seeks, and the seek aims ahead by the time this viewer's
@@ -4075,6 +4075,9 @@ function partySendControl(type){
   return;
  }
  const snapshot=partyCurrentSnapshot();
+ /* The person making the latest playback adjustment becomes the room's timing authority. */
+ partySyncAuthorityId=partyUser.id;
+ partyRemotePosition={...snapshot,actorId:partyUser.id,_rx:performance.now()};
  if(type==='pause')partyPauseIntentUntil=performance.now()+4000;
  else if(type==='play')partyPauseIntentUntil=0;
  partyDebugLog('broadcast-tx-control',{control:type,source:snapshot.source,state:snapshot.state,videoId:snapshot.videoId||null});
@@ -4178,6 +4181,8 @@ function partyLocalPlaying(source){
 function partySyncTick(){
  if(!partyChannel||!partyUser){partyResetCorrectionRate();partySetReadout('Not in a party','Join a Watch Party to compare playback.');return;}
  const local=partyCurrentSnapshot(),others=partyMembers().length>1;
+ if(!partySyncAuthorityId)partySyncAuthorityId=partyHostId||partyUser.id;
+ const isAuthority=partySyncAuthorityId===partyUser.id;
  const hasTitle=local.source==='plex'?!!local.plexKey:!!local.videoId;
  const now=performance.now();
  /* Detect a real timeline jump (including dragging while paused) and broadcast it immediately.
@@ -4201,13 +4206,13 @@ function partySyncTick(){
   partySeekSample={key:sampleKey,time:Number(local.time)||0,state:local.state,rate:Number(local.rate)||1,at:now};
  }else partySeekSample=null;
  /* Report our position: the host every second (the timing reference), guests every 2s (for the host's readout). */
- if(others&&hasTitle&&!partyRejoining&&now-partyLastPositionSent>=(partyIsHost?950:1950)){
+ if(others&&hasTitle&&!partyRejoining&&now-partyLastPositionSent>=(isAuthority?950:1950)){
   partyLastPositionSent=now;
   partyBroadcast({...local,type:'position',actorId:partyUser.id,hostId:partyHostId,at:Date.now()});
  }
- if(partyIsHost&&others&&now-partyLastPingAt>15000)partyLastPingAt=now;
- else if(!partyIsHost&&others&&partyHostId&&now-partyLastPingAt>15000){partyLastPingAt=now;partyPingSent={id:Math.random().toString(36).slice(2),at:now};partyBroadcast({type:'ping',id:partyPingSent.id,from:partyUser.id,to:partyHostId});}
- if(partyIsHost){partyResetCorrectionRate();partyHostReadout(local,others);return;}
+ if(isAuthority&&others&&now-partyLastPingAt>15000)partyLastPingAt=now;
+ else if(!isAuthority&&others&&partySyncAuthorityId&&now-partyLastPingAt>15000){partyLastPingAt=now;partyPingSent={id:Math.random().toString(36).slice(2),at:now};partyBroadcast({type:'ping',id:partyPingSent.id,from:partyUser.id,to:partyHostId});}
+ if(isAuthority){partyResetCorrectionRate();partyHostReadout(local,others);return;}
  if(now<partyFullscreenGraceUntil){partyResetCorrectionRate();partySetReadout('Fullscreen settling','Playback sync will resume shortly.');return;}
  const position=partyRemotePosition;
  if(!others){partyResetCorrectionRate();partySetReadout('Waiting for another viewer','Nobody else is in the room yet.');return;}
@@ -4230,7 +4235,7 @@ function partySyncTick(){
  /* Let the host process a guest scrub and publish its new playhead before drift correction
     resumes. Release early once the host position confirms the seek; otherwise cap the grace
     period so a lost seek message cannot leave the guest permanently unsynchronized. */
- if(!partyIsHost&&now<partyGuestSeekGraceUntil){
+ if(!isAuthority&&now<partyGuestSeekGraceUntil){
   if(amount<1.25)partyGuestSeekGraceUntil=0;
   else {partyResetCorrectionRate();partyOverCount=0;partySetReadout('Applying seek…','Waiting for the host to confirm your new playback position.');return;}
  }
@@ -4298,7 +4303,7 @@ function partyHostReadout(local,others){
 let partySeekSample=null,partyLastSeekBroadcast=0;
 function partyStartPositionMonitor(){
  if(partyPositionTimer)clearInterval(partyPositionTimer);
- partyRemotePosition=null;partyGuestPositions={};partyOverCount=0;partyLastPositionSent=0;partyLastPingAt=0;
+ partyRemotePosition=null;partyGuestPositions={};partySyncAuthorityId=partyHostId||partyUser?.id||'';partyOverCount=0;partyLastPositionSent=0;partyLastPingAt=0;
  partySeekSample=null;partyLastSeekBroadcast=0;partyGuestSeekGraceUntil=0;
  partyPositionTimer=setInterval(partySyncTick,250);
 }
@@ -4452,6 +4457,7 @@ function partyHandleMessage(payload){
  }
  if(payload.type==='recovery'){
   partyLastSnapshot=payload;
+  if(payload.actorId){partySyncAuthorityId=payload.actorId;partyRemotePosition={...payload,_rx:performance.now()};}
   partyApplyPlayback(payload);
   return;
  }
@@ -4478,9 +4484,9 @@ function partyHandleMessage(payload){
   return;
  }
  if(payload.type==='position'&&payload.actorId&&payload.actorId!==partyUser?.id){
-  /* The host is the single timing authority. Guests never chase one another's playheads. */
-  if(!partyIsHost&&partyHostId&&payload.actorId===partyHostId)partyRemotePosition=payload;
-  else if(partyIsHost)partyGuestPositions[payload.actorId]=payload;
+  /* Only the viewer who made the latest playback adjustment is authoritative. */
+  if(payload.actorId===partySyncAuthorityId)partyRemotePosition=payload;
+  else if(partySyncAuthorityId===partyUser?.id)partyGuestPositions[payload.actorId]=payload;
   return;
  }
  if(payload.type==='ping'){if(partyChannel&&payload.from)partyBroadcast({type:'pong',id:payload.id,to:payload.from});return;}
@@ -4488,7 +4494,12 @@ function partyHandleMessage(payload){
   if(partyPingSent&&payload.id===partyPingSent.id){const oneWay=(performance.now()-partyPingSent.at)/2000;partyPingSent=null;if(oneWay>0&&oneWay<1)partyLatency=Math.min(0.5,Math.max(0.02,partyLatency*0.5+oneWay*0.5));}
   return;
  }
- if(payload.type==='control'&&payload.actorId&&payload.actorId!==partyUser?.id){partyApplyPlayback(payload);return;}
+ if(payload.type==='control'&&payload.actorId&&payload.actorId!==partyUser?.id){
+  partySyncAuthorityId=payload.actorId;
+  partyRemotePosition={...payload,_rx:performance.now()};
+  partyGuestSeekGraceUntil=0;
+  partyApplyPlayback(payload);return;
+ }
  if(payload.type==='emote'&&typeof payload.emoji==='string'&&['🎉','❤️','😂','🔥','🏎️'].includes(payload.emoji)){partyShowEmote(payload.emoji);return;}
  if(['snapshot','tick','play','pause'].includes(payload.type)){partyApplyPlayback(payload);if(payload.force&&!partyIsHost)partyFlashReadout('Synced','Lined up with the host.');}
 }
