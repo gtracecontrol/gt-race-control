@@ -4022,16 +4022,26 @@ applyPreferences();
   if(plexTimelineTimer){clearInterval(plexTimelineTimer);plexTimelineTimer=null;}
  }
  async function plexRequest(path,base=connection.server,token=connection.token,ms=8000){
-  const response=await fetchWithTimeout(plexUrl(base,path,token),{},ms);
-  if(!response.ok)throw new Error(response.status===401?'Plex rejected this sign in. Sign in with Plex again.':'Plex server returned HTTP '+response.status+'.');
-  const text=await response.text();
-  try{return JSON.parse(text);}catch(ignore){}
-  const xml=new DOMParser().parseFromString(text,'application/xml');
-  if(xml.querySelector('parsererror'))throw new Error('Plex returned an unreadable response.');
-  const root=xml.documentElement;
-  const attrs={};for(const attr of root.attributes)attrs[attr.name]=attr.value;
-  const nodes=[...root.children].map(node=>{const item={};for(const attr of node.attributes)item[attr.name]=attr.value;return item;});
-  return {MediaContainer:{...attrs,Directory:nodes,Metadata:nodes}};
+  /* Keep the timeout active until the response body has been fully read. fetchWithTimeout
+     only covers response headers, which can leave playback stuck on "Preparing…" when
+     Plex stalls while streaming the metadata body. */
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);
+  try{
+   let response;
+   try{response=await fetch(plexUrl(base,path,token),{headers:{Accept:'application/json'},signal:controller.signal});}
+   catch(error){if(error.name==='AbortError')throw new Error('Plex metadata request timed out. Check the server connection and try again.');throw error;}
+   if(!response.ok)throw new Error(response.status===401?'Plex rejected this sign in. Sign in with Plex again.':'Plex server returned HTTP '+response.status+'.');
+   let text;
+   try{text=await response.text();}
+   catch(error){if(error.name==='AbortError')throw new Error('Plex metadata response timed out while downloading. Check the server connection and try again.');throw error;}
+   try{return JSON.parse(text);}catch(ignore){}
+   const xml=new DOMParser().parseFromString(text,'application/xml');
+   if(xml.querySelector('parsererror'))throw new Error('Plex returned an unreadable response.');
+   const root=xml.documentElement;
+   const attrs={};for(const attr of root.attributes)attrs[attr.name]=attr.value;
+   const nodes=[...root.children].map(node=>{const item={};for(const attr of node.attributes)item[attr.name]=attr.value;return item;});
+   return {MediaContainer:{...attrs,Directory:nodes,Metadata:nodes}};
+  }finally{clearTimeout(timer);}
  }
  function container(data){return data?.MediaContainer||data?.mediaContainer||data||{};}
  function plexItemArray(value){if(Array.isArray(value))return value;if(value&&typeof value==='object')return [value];return [];}
