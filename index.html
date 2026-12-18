@@ -2190,6 +2190,27 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
   }
 }
 
+/* Native YouTube discovery feed, styled to match Brycky. */
+.youtube-home-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 16px}
+.youtube-home-categories{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:2px 0;min-width:0}
+.youtube-home-category,.youtube-home-refresh{flex:0 0 auto;padding:8px 13px;border:1px solid #343b46;border-radius:5px;background:#191d24;color:#dfe3e9;font-size:10px;font-weight:750;cursor:pointer}
+.youtube-home-category:hover,.youtube-home-refresh:hover{border-color:var(--gt-red);background:#242932}
+.youtube-home-category.is-active{border-color:var(--gt-red);background:#32191d;color:#fff}
+.youtube-home-feed-status{min-height:22px;margin:4px 0 12px;color:#9ba3af;font-size:11px}
+.youtube-home-feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:22px 15px}
+.youtube-home-card{min-width:0;cursor:pointer;outline:none}
+.youtube-home-card:focus-visible .youtube-home-thumb{border-color:var(--gt-red);box-shadow:0 0 0 2px #da291c55}
+.youtube-home-thumb{position:relative;aspect-ratio:16/9;overflow:hidden;border:1px solid #303640;border-radius:6px;background:#11151b}
+.youtube-home-thumb img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .2s ease}
+.youtube-home-card:hover .youtube-home-thumb img{transform:scale(1.025)}
+.youtube-home-duration{position:absolute;right:7px;bottom:7px;padding:3px 5px;border-radius:3px;background:#080a0ddd;color:white;font-size:10px;font-weight:800}
+.youtube-home-card-copy{display:flex;gap:10px;padding:10px 2px 0}
+.youtube-home-channel-avatar{width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:#272d37;object-fit:cover}
+.youtube-home-card-text{min-width:0;display:flex;flex-direction:column;gap:5px}
+.youtube-home-card-text strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#f0f2f5;font-size:12px;line-height:1.4;font-weight:750}
+.youtube-home-card-text small{color:#929aa6;font-size:10px;line-height:1.4}
+.youtube-home-empty{grid-column:1/-1;padding:35px 12px;border:1px dashed #3b424e;border-radius:6px;color:#aeb5c0;text-align:center;font-size:12px}
+@media(max-width:700px){.youtube-home-toolbar{align-items:flex-start}.youtube-home-categories{gap:5px}.youtube-home-category{padding:7px 10px;font-size:9px}.youtube-home-feed{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px 10px}.youtube-home-card-copy{gap:7px}.youtube-home-channel-avatar{width:27px;height:27px;flex-basis:27px}.youtube-home-card-text strong{font-size:11px}.youtube-home-card-text small{font-size:9px}.youtube-home-refresh{padding:7px 9px;font-size:9px}}
 </style>
 <style>
 /* Plex playback settings remain available from the bottom playback bar only. */
@@ -2348,10 +2369,20 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
    <div><div class="eyebrow">WATCH TOGETHER</div><h1>YouTube Home</h1></div>
    <a class="youtube-home-open" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">OPEN YOUTUBE ↗</a>
   </div>
-  <div class="youtube-home-frame-wrap">
-   <iframe id="youtubeHomeFrame" class="youtube-home-frame" src="https://www.youtube.com/" title="YouTube Home" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div class="youtube-home-toolbar">
+   <div class="youtube-home-categories" role="group" aria-label="Browse YouTube categories">
+    <button type="button" class="youtube-home-category is-active" data-youtube-category="">For you</button>
+    <button type="button" class="youtube-home-category" data-youtube-category="10">Music</button>
+    <button type="button" class="youtube-home-category" data-youtube-category="20">Gaming</button>
+    <button type="button" class="youtube-home-category" data-youtube-category="17">Sports</button>
+    <button type="button" class="youtube-home-category" data-youtube-category="24">Entertainment</button>
+    <button type="button" class="youtube-home-category" data-youtube-category="28">Technology</button>
+   </div>
+   <button type="button" class="youtube-home-refresh" id="youtubeHomeRefresh">↻ REFRESH</button>
   </div>
-  <p class="youtube-home-note">If YouTube blocks the embedded homepage or asks you to sign in repeatedly, use Open YouTube. The browser may not allow YouTube sign-in inside an embedded page.</p>
+  <div class="youtube-home-feed-status" id="youtubeHomeFeedStatus" role="status" aria-live="polite">Loading videos...</div>
+  <div class="youtube-home-feed" id="youtubeHomeFeed"></div>
+  <p class="youtube-home-note">Discovery is based on popular YouTube videos in the selected category and region. It is not your private Google recommendation history. Use Open YouTube for your personalized account feed.</p>
   <div class="youtube-search-status" id="youtubeSearchStatus" role="status"></div>
   <div class="youtube-search-results" id="youtubeSearchResults"></div>
  </section>
@@ -3788,6 +3819,61 @@ partyEl('xpTestFlyby').addEventListener('click',()=>{if(!partyClient||!partyUser
  partyEl('settingsCinnamorollEnabled').addEventListener('change',async e=>{if(!partyClient||!partyUser)return;const {error}=await partyClient.rpc('gtwc_set_cinnamoroll_enabled',{enabled:e.target.checked});if(error){e.target.checked=!e.target.checked;partyEl('settingsFeedback').textContent='Could not save bonus setting: '+error.message;return;}partyProfile={...(partyProfile||{}),cinnamoroll_enabled:e.target.checked};partyEl('settingsFeedback').textContent='Cinnamoroll bonus setting saved.';});
 partyEl('xpAdminReset').addEventListener('click',async()=>{if(!partyClient||!partyUser)return;if(!confirm('Reset all your XP, watched minutes, Cinnamoroll stickers, and XP activity? This cannot be undone.'))return;const {data,error}=await partyClient.rpc('gtwc_reset_my_progress');if(error||!data){partyEl('settingsFeedback').textContent='Progress reset failed: '+(error?.message||'Please run the latest watch-xp.sql update.');return;}partyProfile={...partyProfile,watch_xp:0,watch_minutes:0,last_watch_xp_at:null,last_cinnamoroll_bonus_at:null,cinnamoroll_collection:[],cinnamoroll_collection_found:{}};xpWatchAccumulatorMs=0;xpFlybyEligibleMs=0;renderWatchXp();renderCinnamorollCollection();loadXpLog();partyEl('settingsFeedback').textContent='Your XP, watch time, sticker collection, and activity have been reset.';});
 applyPreferences();
+
+/* YouTube Home discovery feed. This uses the public popular-video chart, not an embedded YouTube page. */
+(function initYouTubeHomeFeed(){
+ const feed=document.getElementById('youtubeHomeFeed');
+ if(!feed)return;
+ const status=document.getElementById('youtubeHomeFeedStatus');
+ const refresh=document.getElementById('youtubeHomeRefresh');
+ const categoryButtons=[...document.querySelectorAll('[data-youtube-category]')];
+ let activeCategory='',loadedCategory='',loading=false;
+ const durationLabel=seconds=>{
+  if(seconds==null)return '';
+  const n=Math.max(0,Number(seconds)||0),h=Math.floor(n/3600),m=Math.floor((n%3600)/60),s=n%60;
+  return h?[h,m,s].map((v,i)=>i===0?String(v):String(v).padStart(2,'0')).join(':'):[m,s].map(v=>String(v).padStart(2,'0')).join(':');
+ };
+ const viewsLabel=value=>value==null?'':new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(value)+' views';
+ async function load(force=false){
+  if(loading)return;
+  if(!force&&loadedCategory===activeCategory&&feed.children.length)return;
+  loading=true;refresh.disabled=true;status.textContent='Finding popular videos...';
+  if(!feed.children.length)feed.innerHTML='';
+  try{
+   const response=await fetch('/api/youtube-home'+(activeCategory?'?category='+encodeURIComponent(activeCategory):''),{headers:{Accept:'application/json'},cache:force?'reload':'default'});
+   const payload=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(payload.error||'YouTube discovery could not load.');
+   feed.innerHTML='';
+   (payload.videos||[]).forEach(video=>{
+    const card=document.createElement('article');card.className='youtube-home-card';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Play '+(video.title||'video'));
+    const thumb=document.createElement('div');thumb.className='youtube-home-thumb';
+    const image=document.createElement('img');image.src=video.thumbnail||'';image.alt='';image.loading='lazy';thumb.appendChild(image);
+    const duration=document.createElement('span');duration.className='youtube-home-duration';duration.textContent=durationLabel(video.duration);if(!duration.textContent)duration.hidden=true;thumb.appendChild(duration);card.appendChild(thumb);
+    const copy=document.createElement('div');copy.className='youtube-home-card-copy';
+    const avatar=document.createElement('img');avatar.className='youtube-home-channel-avatar';avatar.src='https://www.google.com/s2/favicons?domain=youtube.com&sz=64';avatar.alt='';copy.appendChild(avatar);
+    const text=document.createElement('div');text.className='youtube-home-card-text';
+    const title=document.createElement('strong');title.textContent=video.title||'Untitled video';text.appendChild(title);
+    const channel=document.createElement('small');channel.textContent=video.channelTitle||'YouTube';text.appendChild(channel);
+    const meta=document.createElement('small');meta.textContent=[viewsLabel(video.viewCount),video.publishedAt?new Date(video.publishedAt).toLocaleDateString():null].filter(Boolean).join(' · ');if(meta.textContent)text.appendChild(meta);
+    copy.appendChild(text);card.appendChild(copy);
+    const play=()=>{if(video.id)loadYouTubeVideo(video.id);};
+    card.addEventListener('click',play);card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();play();}});
+    feed.appendChild(card);
+   });
+   loadedCategory=activeCategory;
+   status.textContent=feed.children.length?'Popular videos in '+(activeCategory?categoryButtons.find(button=>button.dataset.youtubeCategory===activeCategory)?.textContent||'this category':'the United States')+'.':'No popular videos were returned for this category.';
+   if(!feed.children.length)feed.innerHTML='<div class="youtube-home-empty">No videos are available in this category right now. Try another category.</div>';
+  }catch(error){status.textContent=error.message||'YouTube discovery could not load.';if(!feed.children.length)feed.innerHTML='<div class="youtube-home-empty">Could not connect to YouTube. Use Refresh to try again.</div>';}
+  finally{loading=false;refresh.disabled=false;}
+ }
+ categoryButtons.forEach(button=>button.addEventListener('click',()=>{
+  if(activeCategory===button.dataset.youtubeCategory)return;
+  activeCategory=button.dataset.youtubeCategory;categoryButtons.forEach(item=>item.classList.toggle('is-active',item===button));loadedCategory='';feed.innerHTML='';load();
+ }));
+ refresh.addEventListener('click',()=>{loadedCategory='';load(true);});
+ document.getElementById('tabYoutube')?.addEventListener('click',()=>load());
+ if(!document.getElementById('youtubeContent').hidden)load();
+})();
 
 /* YouTube search returns videos and channels together from the same query. */
 (function initYouTubeSearch(){
