@@ -1848,6 +1848,77 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 .plex-home-card.plex-home-episode .plex-home-card-copy small{font-size:10px!important}
 @media(max-width:600px){.plex-home-card.plex-home-episode{flex-basis:190px;min-width:190px}.plex-home-rail:has(.plex-home-episode){grid-auto-columns:190px}}
 
+
+/* Plex playback polish: larger time readouts and a clean custom volume slider. */
+#video .plex-scrub-controls .plex-scrub-current,
+#video .plex-scrub-controls .plex-scrub-duration{
+ font-size:13px!important;
+ font-weight:700!important;
+ letter-spacing:.015em;
+ line-height:1;
+}
+#video .plex-scrub-controls .plex-scrub-volume{
+ -webkit-appearance:none!important;
+ appearance:none!important;
+ display:block;
+ flex:0 0 76px!important;
+ width:76px!important;
+ height:14px!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ outline:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ accent-color:transparent!important;
+ cursor:pointer;
+}
+#video .plex-scrub-controls .plex-scrub-volume::-webkit-slider-runnable-track{
+ height:4px;
+ border:0;
+ border-radius:999px;
+ background:linear-gradient(to right,#f4f5f7 0%,#f4f5f7 var(--volume-level,100%),#646a73 var(--volume-level,100%),#646a73 100%);
+ box-shadow:none;
+}
+#video .plex-scrub-controls .plex-scrub-volume::-webkit-slider-thumb{
+ -webkit-appearance:none;
+ appearance:none;
+ width:11px;
+ height:11px;
+ margin-top:-3.5px;
+ border:1px solid #fff;
+ border-radius:50%;
+ background:#f4f5f7;
+ box-shadow:0 1px 3px #0009;
+}
+#video .plex-scrub-controls .plex-scrub-volume::-moz-range-track{
+ height:4px;
+ border:0;
+ border-radius:999px;
+ background:#646a73;
+ box-shadow:none;
+}
+#video .plex-scrub-controls .plex-scrub-volume::-moz-range-progress{
+ height:4px;
+ border-radius:999px;
+ background:#f4f5f7;
+}
+#video .plex-scrub-controls .plex-scrub-volume::-moz-range-thumb{
+ width:10px;
+ height:10px;
+ border:1px solid #fff;
+ border-radius:50%;
+ background:#f4f5f7;
+ box-shadow:0 1px 3px #0009;
+}
+#video .plex-scrub-controls .plex-scrub-volume:focus{outline:none!important;box-shadow:none!important}
+@media(max-width:600px){
+ #video .plex-scrub-controls .plex-scrub-current,
+ #video .plex-scrub-controls .plex-scrub-duration{font-size:12px!important}
+ #video .plex-scrub-controls .plex-scrub-volume{flex-basis:48px!important;width:48px!important}
+}
+
 </style></head>
 <body>
 <header>
@@ -1880,6 +1951,7 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
  <div class="settings-note" style="margin-top:9px" id="xpWatchStats">0 minutes watched · 0 XP earned</div>
  <label class="xp-setting-row"><span><strong>Mystery XP bonus chance</strong><small>After 20 minutes watched, there is a 10% chance each hour of active GT, YouTube, or Plex playback. Click Cinnamoroll for 500 XP.</small></span><input type="checkbox" id="settingsCinnamorollEnabled" checked></label>
  <div class="xp-log-heading"><strong>XP ACTIVITY</strong><button type="button" id="xpLogRefresh">REFRESH</button></div>
+ <button type="button" class="xp-test-flyby" id="xpTestFlyby">TEST FLY-BY · NO XP</button>
  <div class="xp-log" id="xpLog" aria-live="polite"><div class="xp-log-empty">Sign in to view your XP activity.</div></div>
  <div class="xp-collection" id="xpCollection"><div class="xp-collection-head"><strong>COLLECTION</strong><span id="xpCollectionCount">0 / 9 found · RESETS MONTHLY</span></div><div class="xp-collection-grid" id="xpCollectionGrid"></div></div>
  <button type="button" class="xp-admin-reset" id="xpAdminReset">RESET MY PROGRESS</button>
@@ -2854,7 +2926,7 @@ function showFlybyXpPopup(x,y,collectibleName,isNew){
  }
  document.body.appendChild(popup);setTimeout(()=>popup.remove(),1450);
 }
-function showCinnamorollFlyby(){
+function showCinnamorollFlyby({testMode=false}={}){
  if(xpFlybyActive)return;
  const flyby=partyEl('cinnamorollFlyby');if(!flyby||!partyClient||!partyUser)return;
  xpFlybyActive=true;
@@ -2881,6 +2953,7 @@ function showCinnamorollFlyby(){
   flyby.classList.remove('flyby-click-bounce');void flyby.offsetWidth;flyby.classList.add('flyby-click-bounce');
   claimed=true;flyby.disabled=true;flyby.style.animationPlayState='paused';
   const finish=()=>{clearTimeout(timer);hide();};
+  if(testMode){notice('Fly-by test complete. No XP was awarded.');finish();return;}
   try{
    const {data,error}=await partyClient.rpc('gtwc_claim_cinnamoroll_bonus',{p_collectible_id:collectible.id});
    if(error)throw error;
@@ -3283,6 +3356,7 @@ partyEl('settingsGradients').querySelectorAll('[data-gradient-choice]').forEach(
 partyEl('settingsSave').addEventListener('click',async()=>{const b=partyEl('settingsSave');b.disabled=true;try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(userPreferences));if(partyClient&&partyUser){const {data,error}=await partyClient.auth.updateUser({data:{...(partyUser.user_metadata||{}),brycky_preferences:userPreferences}});if(error)throw error;if(data?.user)partyUser=data.user;}partyEl('settingsFeedback').textContent='Preferences saved.';}catch(error){partyEl('settingsFeedback').textContent='Saved on this browser. Account sync unavailable: '+error.message;}finally{b.disabled=false;}});
 partyEl('settingsUsernameForm').addEventListener('submit',async e=>{e.preventDefault();if(!partyUser||!partyClient)return;const username=partyEl('settingsUsername').value.trim().replace(/^@/,'').toLowerCase(),b=partyEl('settingsUsernameSave');b.disabled=true;const {error}=await partyClient.rpc('gtwc_set_username',{requested_username:username});if(error){partyEl('settingsFeedback').textContent=error.message;b.disabled=false;return;}partyEl('settingsFeedback').textContent='Username updated to @'+username+'.';await partyRefreshSocial();partyEl('settingsAccountLabel').textContent='Signed in as @'+username;b.disabled=false;});
 partyEl('xpLogRefresh').addEventListener('click',loadXpLog);
+partyEl('xpTestFlyby').addEventListener('click',()=>{if(!partyClient||!partyUser){partyEl('settingsFeedback').textContent='Sign in to test the Cinnamoroll fly-by.';return;}showCinnamorollFlyby({testMode:true});});
  partyEl('settingsCinnamorollEnabled').addEventListener('change',async e=>{if(!partyClient||!partyUser)return;const {error}=await partyClient.rpc('gtwc_set_cinnamoroll_enabled',{enabled:e.target.checked});if(error){e.target.checked=!e.target.checked;partyEl('settingsFeedback').textContent='Could not save bonus setting: '+error.message;return;}partyProfile={...(partyProfile||{}),cinnamoroll_enabled:e.target.checked};partyEl('settingsFeedback').textContent='Cinnamoroll bonus setting saved.';});
 partyEl('xpAdminReset').addEventListener('click',async()=>{if(!partyClient||!partyUser)return;if(!confirm('Reset all your XP, watched minutes, Cinnamoroll stickers, and XP activity? This cannot be undone.'))return;const {data,error}=await partyClient.rpc('gtwc_reset_my_progress');if(error||!data){partyEl('settingsFeedback').textContent='Progress reset failed: '+(error?.message||'Please run the latest watch-xp.sql update.');return;}partyProfile={...partyProfile,watch_xp:0,watch_minutes:0,last_watch_xp_at:null,last_cinnamoroll_bonus_at:null,cinnamoroll_collection:[],cinnamoroll_collection_found:{}};xpWatchAccumulatorMs=0;xpFlybyEligibleMs=0;renderWatchXp();renderCinnamorollCollection();loadXpLog();partyEl('settingsFeedback').textContent='Your XP, watch time, sticker collection, and activity have been reset.';});
 applyPreferences();
@@ -3801,7 +3875,7 @@ applyPreferences();
    const scrubRange=scrub.querySelector('.plex-scrub-range'),previewWrap=scrub.querySelector('.plex-scrub-preview-image-wrap'),previewImage=scrub.querySelector('img'),previewTime=scrub.querySelector('.plex-scrub-preview-time'),playButton=scrub.querySelector('.plex-scrub-play'),muteButton=scrub.querySelector('.plex-scrub-mute'),volumeRange=scrub.querySelector('.plex-scrub-volume');
    const playIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>',pauseIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',soundIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a5 5 0 010 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',mutedIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
    playButton.addEventListener('click',()=>{if(video.paused)video.play().catch(error=>setStatus('Could not start Plex playback: '+error.message,true));else video.pause();});
-   const syncTransport=()=>{playButton.innerHTML=video.paused?playIcon:pauseIcon;playButton.setAttribute('aria-label',video.paused?'Play':'Pause');playButton.title=video.paused?'Play':'Pause';muteButton.innerHTML=(video.muted||video.volume===0)?mutedIcon:soundIcon;muteButton.setAttribute('aria-label',(video.muted||video.volume===0)?'Unmute':'Mute');muteButton.title=(video.muted||video.volume===0)?'Unmute':'Mute';volumeRange.value=String(video.muted?0:video.volume);};
+   const syncTransport=()=>{playButton.innerHTML=video.paused?playIcon:pauseIcon;playButton.setAttribute('aria-label',video.paused?'Play':'Pause');playButton.title=video.paused?'Play':'Pause';muteButton.innerHTML=(video.muted||video.volume===0)?mutedIcon:soundIcon;muteButton.setAttribute('aria-label',(video.muted||video.volume===0)?'Unmute':'Mute');muteButton.title=(video.muted||video.volume===0)?'Unmute':'Mute';volumeRange.value=String(video.muted?0:video.volume);volumeRange.style.setProperty('--volume-level',(Number(volumeRange.value)*100)+'%');};
    video.addEventListener('play',syncTransport);video.addEventListener('pause',syncTransport);video.addEventListener('volumechange',syncTransport);
    muteButton.addEventListener('click',()=>{video.muted=!video.muted;syncTransport();});
    volumeRange.addEventListener('input',()=>{video.volume=Number(volumeRange.value);video.muted=video.volume===0;});
