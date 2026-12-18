@@ -2465,7 +2465,8 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  if(!videoSurface||!trigger||!island)return;
  const partyButton=document.getElementById('fullscreenIslandParty'),fullscreenIslandButton=document.getElementById('fullscreenIslandFullscreen'),reactButton=document.getElementById('fullscreenIslandReact'),picker=document.getElementById('fullscreenIslandPicker');
  const avatars=document.getElementById('fullscreenIslandAvatars'),xp=document.getElementById('fullscreenIslandXp'),bonus=document.getElementById('fullscreenIslandBonus');
- async function toggleVideoFullscreen(){try{if(document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface)await document.exitFullscreen();else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();}catch(error){setPlayerStatus('Video-only fullscreen is not supported by this browser.');}}\n trigger.addEventListener('click',toggleVideoFullscreen);fullscreenIslandButton.addEventListener('click',toggleVideoFullscreen);
+ async function toggleVideoFullscreen(){try{if(document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface)await document.exitFullscreen();else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();}catch(error){setPlayerStatus('Video-only fullscreen is not supported by this browser.');}}
+ trigger.addEventListener('click',toggleVideoFullscreen);fullscreenIslandButton.addEventListener('click',toggleVideoFullscreen);
  function sync(){
   const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;
   island.hidden=!active;trigger.hidden=active;fullscreenIslandButton.title=active?'Exit video fullscreen':'Enter video fullscreen';
