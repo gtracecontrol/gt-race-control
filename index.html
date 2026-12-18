@@ -4066,7 +4066,14 @@ function partySend(payload){
 }
 let partyMuteControlUntil=0;
 function partySendControl(type){
- if(!partyChannel||partyChannel.state!=='joined'||!partyUser||partyApplyingRemote||partyRejoining||Date.now()<partyMuteControlUntil)return;
+ if(!partyChannel||partyChannel.state!=='joined'||!partyUser||partyRejoining)return;
+ /* A real local click/key action must win over the short remote-apply echo guard. Without this,
+    pausing during a remote seek/playback settle window silently drops the pause for everyone. */
+ const localIntent=performance.now()-partyUserIntentAt<1200;
+ if((partyApplyingRemote&&!localIntent)||(Date.now()<partyMuteControlUntil&&!localIntent)){
+  partyDebugLog('control-suppressed',{control:type,reason:partyApplyingRemote?'remote-apply':'mute-window',localIntent});
+  return;
+ }
  const snapshot=partyCurrentSnapshot();
  partyDebugLog('broadcast-tx-control',{control:type,source:snapshot.source,state:snapshot.state,videoId:snapshot.videoId||null});
  partyBroadcast({...snapshot,type:'control',control:type,actorId:partyUser.id,hostId:partyHostId,at:Date.now()});
