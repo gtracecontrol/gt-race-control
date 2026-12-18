@@ -3239,19 +3239,38 @@ applyPreferences();
   else window.open('https://app.plex.tv/desktop','_blank','noopener');
  }
  let allItems=[],visibleCount=16,browseStack=[],selectedPlexItem=null,plexHls=null;
+ let plexSelectedAudioId=null,plexSelectedSubtitleId=null,plexPlaybackAutoplay=true;
+ function plexPartStreams(){
+  const part=selectedPlexItem?.Media?.[0]?.Part?.[0];
+  return Array.isArray(part?.Stream)?part.Stream:[];
+ }
+ function plexTrackLabel(track,fallback){
+  const parts=[track.displayTitle||track.title||track.languageCode||track.language,track.codec?.toUpperCase(),track.channels?track.channels+'ch':null].filter(Boolean);
+  return parts.join(' · ')||fallback;
+ }
  window.bryckyGetPlexTracks=function(){
-  const video=$('plexVideoPlayer');
-  const subtitleTracks=plexHls?.subtitleTracks?.length?plexHls.subtitleTracks:(video?.textTracks?Array.from(video.textTracks):[]);
-  const audioTracks=plexHls?.audioTracks?.length?plexHls.audioTracks:(video?.audioTracks?Array.from(video.audioTracks):[]);
-  return {subtitles:subtitleTracks.map((track,index)=>({index,label:track.name||track.label||track.lang||('Subtitle '+(index+1)),language:track.lang||''})),audio:audioTracks.map((track,index)=>({index,label:track.name||track.label||track.lang||('Audio '+(index+1)),language:track.lang||''}))};
+  const streams=plexPartStreams();
+  const subtitles=streams.filter(track=>String(track.streamType)==='3').map((track,index)=>({index,id:track.id,label:plexTrackLabel(track,'Subtitle '+(index+1)),language:track.languageCode||track.language||''}));
+  const audio=streams.filter(track=>String(track.streamType)==='2').map((track,index)=>({index,id:track.id,label:plexTrackLabel(track,'Audio '+(index+1)),language:track.languageCode||track.language||''}));
+  return {subtitles,audio};
  };
+ function restartPlexWithTrackOptions(){
+  const video=$('plexVideoPlayer');if(!video||!selectedPlexItem)return false;
+  const offset=Number.isFinite(video.currentTime)?video.currentTime:0;
+  const wasPlaying=!video.paused&&!video.ended;
+  plexPlaybackAutoplay=wasPlaying;
+  startPlexStream(offset,wasPlaying);
+  return true;
+ }
  window.bryckySetPlexSubtitleTrack=function(index){
-  const video=$('plexVideoPlayer');if(plexHls){plexHls.subtitleTrack=Number(index);return true;}
-  if(video?.textTracks){Array.from(video.textTracks).forEach((track,i)=>{track.mode=Number(index)===i?'showing':'disabled';});return true;}return false;
+  const tracks=window.bryckyGetPlexTracks().subtitles;
+  plexSelectedSubtitleId=Number(index)<0?null:(tracks[Number(index)]?.id??null);
+  return restartPlexWithTrackOptions();
  };
  window.bryckySetPlexAudioTrack=function(index){
-  const video=$('plexVideoPlayer');if(plexHls){plexHls.audioTrack=Number(index);return true;}
-  if(video?.audioTracks){Array.from(video.audioTracks).forEach((track,i)=>{track.enabled=Number(index)===i;});return true;}return false;
+  const tracks=window.bryckyGetPlexTracks().audio;
+  plexSelectedAudioId=Number(index)<0?null:(tracks[Number(index)]?.id??null);
+  return restartPlexWithTrackOptions();
  };
  window.bryckyGetPlexQualityLevels=function(){return plexHls?.levels?.map((level,index)=>({index,height:level.height||0,bitrate:level.bitrate||0}))||[];};
  window.bryckySetPlexQualityLevel=function(index){if(!plexHls)return false;plexHls.currentLevel=Number(index);return true;};
@@ -3295,6 +3314,37 @@ applyPreferences();
  function stopPlexPlayback(){
   if(plexHls){try{plexHls.destroy();}catch(ignore){}plexHls=null;}
  }
+ function startPlexStream(offset=0,autoplay=true){
+  const video=$('plexVideoPlayer');if(!video||!connection||!selectedPlexItem)return;
+  stopPlexPlayback();
+  const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
+  stream.searchParams.set('path',itemKey(selectedPlexItem));
+  stream.searchParams.set('mediaIndex','0');stream.searchParams.set('partIndex','0');
+  stream.searchParams.set('protocol','hls');stream.searchParams.set('fastSeek','1');
+  stream.searchParams.set('directPlay','0');stream.searchParams.set('directStream','1');
+  stream.searchParams.set('session',clientId());stream.searchParams.set('subtitleSize','100');
+  stream.searchParams.set('offset',String(Math.max(0,Math.round(offset*1000))));
+  if(plexSelectedAudioId!==null)stream.searchParams.set('audioStreamID',String(plexSelectedAudioId));
+  if(plexSelectedSubtitleId!==null)stream.searchParams.set('subtitleStreamID',String(plexSelectedSubtitleId));
+  else stream.searchParams.set('subtitles','none');
+  if(video.canPlayType('application/vnd.apple.mpegurl')){
+   video.src=stream.toString();
+   if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));
+  }else if(window.Hls&&window.Hls.isSupported()){
+   plexHls=new Hls({enableWorker:true,lowLatencyMode:false,xhrSetup:(xhr,url)=>{
+    try{const target=new URL(url,connection.server);if(target.origin===new URL(connection.server).origin){target.searchParams.set('X-Plex-Token',connection.token);Object.entries(identity()).forEach(([name,value])=>target.searchParams.set(name,value));xhr.open('GET',target.toString(),true);}}
+    catch(ignore){}
+   }});
+   plexHls.on(Hls.Events.ERROR,(event,data)=>{if(data?.fatal)setStatus('Plex stream error: '+(data.details||data.type||'Unable to load media')+'.',true);});
+   plexHls.loadSource(stream.toString());plexHls.attachMedia(video);
+   plexHls.on(Hls.Events.MANIFEST_PARSED,()=>{window.dispatchEvent(new Event('bryckytrackschange'));if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));else video.pause();});
+  }else{
+   const part=selectedPlexItem.Media?.[0]?.Part?.[0];
+   if(!part?.key)throw new Error('This browser does not support HLS playback and Plex did not provide a direct media file.');
+   video.src=plexUrl(connection.server,part.key,connection.token).toString();
+   if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));
+  }
+ }
  async function selectPlexItem(item){
   if(item.type==='show'||item.type==='season'||item.type==='artist'||item.type==='album'){
    try{await loadChildren(item);}catch(error){setStatus(error.message,true);}return;
@@ -3308,6 +3358,9 @@ applyPreferences();
    const key=itemKey(item);let full=item;
    if(key){const detail=await plexRequest(key);full=rows(detail)[0]||item;}
    selectedPlexItem=full;
+   const initialStreams=plexPartStreams();
+   plexSelectedAudioId=initialStreams.find(track=>String(track.streamType)==='2'&&track.selected)?.id??null;
+   plexSelectedSubtitleId=initialStreams.find(track=>String(track.streamType)==='3'&&track.selected)?.id??null;
    const shareKey=itemKey(full)||key;
    window.bryckyPlexState={key:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video')};
    const host=$('videoPlayerHost');
@@ -3317,31 +3370,10 @@ applyPreferences();
    host.innerHTML='<video id="plexVideoPlayer" controls playsinline preload="metadata"></video>';
    const video=$('plexVideoPlayer');
    setVideoTitle(full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video'));
-   const stream=plexUrl(connection.server,'/video/:/transcode/universal/start.m3u8',connection.token);
-   stream.searchParams.set('path',key||itemKey(full));
-   stream.searchParams.set('mediaIndex','0');stream.searchParams.set('partIndex','0');
-   stream.searchParams.set('protocol','hls');stream.searchParams.set('fastSeek','1');
-   stream.searchParams.set('directPlay','0');stream.searchParams.set('directStream','1');
-   stream.searchParams.set('session',clientId());stream.searchParams.set('subtitleSize','100');
    video.addEventListener('playing',()=>setStatus('Playing from your Plex server in Brycky.'),{once:true});
    ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(partyChannel&&!partyApplyingRemote)partySendControl(eventName==='seeked'?'seek':eventName);}));
    video.addEventListener('error',()=>setStatus('Plex could not play this stream in the browser. Try another title or open it in Plex Web.',true),{once:true});
-   if(video.canPlayType('application/vnd.apple.mpegurl')){
-    video.src=stream.toString();
-   }else if(window.Hls&&window.Hls.isSupported()){
-    plexHls=new Hls({enableWorker:true,lowLatencyMode:false,xhrSetup:(xhr,url)=>{
-     try{const target=new URL(url,connection.server);if(target.origin===new URL(connection.server).origin){target.searchParams.set('X-Plex-Token',connection.token);Object.entries(identity()).forEach(([name,value])=>target.searchParams.set(name,value));xhr.open('GET',target.toString(),true);}}
-     catch(ignore){}
-    }});
-    plexHls.on(Hls.Events.ERROR,(event,data)=>{if(data?.fatal)setStatus('Plex stream error: '+(data.details||data.type||'Unable to load media')+'.',true);});
-    plexHls.loadSource(stream.toString());plexHls.attachMedia(video);
-    plexHls.on(Hls.Events.MANIFEST_PARSED,()=>{window.dispatchEvent(new Event('bryckytrackschange'));if(autoplay)video.play().catch(()=>setStatus('Press play to start the Plex video.'));else video.pause();});
-   }else{
-    const media=full.Media?.[0],part=media?.Part?.[0];
-    if(!part?.key)throw new Error('This browser does not support HLS playback and Plex did not provide a direct media file.');
-    video.src=plexUrl(connection.server,part.key,connection.token).toString();
-   }
-   if(autoplay)video.play().catch(()=>setStatus('Video is ready. Press play to start.'));
+   startPlexStream(0,autoplay);
    if(broadcast&&partyChannel&&partyIsHost&&shareKey)partySend({type:'video',source:'plex',plexKey:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:window.bryckyPlexState.title,time:0,state:autoplay?1:0});
    $('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(error){setStatus('Could not start Plex playback: '+error.message,true);}
@@ -3465,7 +3497,7 @@ applyPreferences();
   tracks.audio.forEach(track=>audio.add(new Option(track.label,track.index)));
   if([...sub.options].some(option=>option.value===subValue))sub.value=subValue;
   if([...audio.options].some(option=>option.value===audioValue))audio.value=audioValue;
-  $('plexTrackNote').textContent=tracks.subtitles.length||tracks.audio.length?'Choose an available track. Choices affect only your playback.':'No alternate tracks were exposed by this stream. If the title has tracks in Plex, they may require a different stream format.';
+  $('plexTrackNote').textContent=tracks.subtitles.length||tracks.audio.length?'Tracks loaded from Plex metadata. Changing a track restarts your stream at the current position.':'Plex metadata did not report alternate audio or subtitle streams for this item.';
  }
  function refresh(){
   const plex=activePlex(),youtube=!plex&&(!!ytPlayer||!!pendingVideoId);
