@@ -4652,12 +4652,11 @@ applyPreferences();
    const attempt=()=>{if(!isCurrent())return;video.play().catch(error=>{if(isCurrent())setStatus('Plex is ready, but the browser blocked playback. Press Play to start. ('+error.message+')');});};
    if(video.readyState>=1)attempt();else video.addEventListener('loadedmetadata',attempt,{once:true});
   };
-  if(video.canPlayType('application/vnd.apple.mpegurl')){
-   if(plexAudioEffectsOn())video.crossOrigin='anonymous';
-   video.src=stream.toString();
-   video.load();
-   playWhenReady();
-  }else if(window.Hls&&window.Hls.isSupported()){
+  /* Prefer hls.js whenever Media Source Extensions are available. Some Chromium
+     builds report a non-empty canPlayType() for HLS despite not reliably playing
+     Plex's generated playlist natively. Native HLS is the fallback for Safari-like
+     browsers where hls.js/MSE is unavailable. */
+  if(window.Hls&&window.Hls.isSupported()){
    const hls=new Hls({enableWorker:true,lowLatencyMode:false,xhrSetup:(xhr,url)=>{
     try{const target=new URL(url,connection.server);if(target.origin===new URL(connection.server).origin){target.searchParams.set('X-Plex-Token',connection.token);Object.entries(identity()).forEach(([name,value])=>target.searchParams.set(name,value));xhr.open('GET',target.toString(),true);}}
     catch(ignore){}
@@ -4676,6 +4675,11 @@ applyPreferences();
     if(autoplay)playWhenReady();
    });
    hls.loadSource(stream.toString());hls.attachMedia(video);
+  }else if(video.canPlayType('application/vnd.apple.mpegurl')){
+   if(plexAudioEffectsOn())video.crossOrigin='anonymous';
+   video.src=stream.toString();
+   video.load();
+   playWhenReady();
   }else{
    const part=selectedPlexItem.Media?.[0]?.Part?.[0];
    if(!part?.key)throw new Error('This browser does not support HLS playback and Plex did not provide a direct media file.');
