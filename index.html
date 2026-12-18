@@ -2560,6 +2560,7 @@ header .header-account{
 <script src="party-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+<div id="bryckyGlobalLoader" role="status" aria-live="polite" aria-label="Loading"><span class="brycky-spinner" aria-hidden="true"></span><span>LOADING</span></div>
 <script>
 let ytPlayer=null,pendingVideoId='',playerReady=false,lastYouTubeVideoId='';
 /* The single player belongs to the tab that loaded it. On any other tab it is paused and hidden, and it comes back paused when you return. */
@@ -5392,6 +5393,24 @@ applyPreferences();
    if(!pending){clearTimeout(showTimer);hide();}
   });
  };
+ /* Native Plex video streams do not necessarily pass through fetch, so watch media events too. */
+ const host=document.getElementById('videoPlayerHost');
+ if(host){
+  const bindMedia=video=>{
+   if(video.dataset.bryckyLoadingBound)return;
+   video.dataset.bryckyLoadingBound='1';
+   video.addEventListener('loadstart',()=>window.bryckySetPlayerLoading?.(true,'LOADING VIDEO'));
+   video.addEventListener('waiting',()=>window.bryckySetPlayerLoading?.(true,'BUFFERING'));
+   video.addEventListener('stalled',()=>window.bryckySetPlayerLoading?.(true,'BUFFERING'));
+   ['playing','canplay','seeked','ended','error'].forEach(name=>video.addEventListener(name,()=>window.bryckySetPlayerLoading?.(false)));
+  };
+  host.querySelectorAll('video').forEach(bindMedia);
+  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+   if(node.nodeType!==1)return;
+   if(node.matches?.('video'))bindMedia(node);
+   node.querySelectorAll?.('video').forEach(bindMedia);
+  }))).observe(host,{childList:true,subtree:true});
+ }
 })();
 /* Show a centered spinner while the selected video is preparing or buffering. */
 (()=>{
@@ -5404,7 +5423,6 @@ applyPreferences();
  };
 })();
 </script>
-<div id="bryckyGlobalLoader" role="status" aria-live="polite" aria-label="Loading"><span class="brycky-spinner" aria-hidden="true"></span><span>LOADING</span></div>
 </body></html>
 
 
