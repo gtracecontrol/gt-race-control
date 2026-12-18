@@ -3400,7 +3400,7 @@ applyPreferences();
   activeSection=section;browseStack=[];allItems=[];visibleCount=16;$('plexLibrarySearch').value='';
   renderLibraries();$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;
   $('plexLibraryTitle').textContent=(section.title||'LIBRARY').toUpperCase();$('plexLibraryCount').textContent='LOADING';$('plexMediaGrid').replaceChildren();setStatus('Loading '+section.title+'…');
-  try{const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc',connection.server,connection.token,30000);allItems=rows(data);renderItems();setStatus($('plexConnectionState').textContent+'. Select a movie to play it here, or open a show to browse episodes.',false,true);}
+  try{const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc',connection.server,connection.token,30000);allItems=rows(data);renderItems();setStatus('',false,true);}
   catch(error){setStatus('Could not load this library: '+error.message,true);}
  }
  $('plexLibrarySearch').addEventListener('input',()=>{visibleCount=16;renderItems();});
@@ -3437,7 +3437,7 @@ applyPreferences();
   connection={server:winner.candidate.uri,token:winner.candidate.token};
   const plexAccount=await fetchPlexAccount(token);
   const accountName=plexAccountName(plexAccount);
-  $('plexConnectionState').textContent='CONNECTED · '+accountName;
+  $('plexConnectionState').textContent='CONNECTED';
   $('plexConnectionState').style.color='#00ff65';$('plexConnectionState').style.borderColor='rgba(0,255,85,.85)';$('plexConnectionState').style.background='rgba(0,255,70,.2)';$('plexConnectionState').style.borderLeftColor='#00ff55';$('plexConnectionState').style.boxShadow='0 0 12px rgba(0,255,70,.28),inset 0 0 10px rgba(0,255,70,.1)';
   $('plexSignInButton').hidden=true;$('plexSignOutButton').hidden=false;
   const c=container(winner.data);
