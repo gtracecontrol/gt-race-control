@@ -1205,8 +1205,8 @@ html::-webkit-scrollbar-thumb{background:#626873!important;border:2px solid #101
 #youtubeContent .youtube-search-results::-webkit-scrollbar-thumb{background:#626873!important;border-radius:999px!important}
 
 /* Only show the XP activity hint while a signed-in user is actively earning watch time. */
-.xp-earning-indicator,.xp-party-bonus-indicator{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:5px 8px;border:1px solid #75ff32;background:linear-gradient(135deg,#18320b,#10200b);color:#caff9d;border-radius:3px;font-size:9px;font-weight:950;letter-spacing:.1em;white-space:nowrap;box-shadow:0 0 10px #78ff322b,inset 0 0 10px #78ff3212;text-shadow:0 0 8px #8cff5366}
-.xp-earning-indicator i,.xp-party-bonus-indicator i{width:7px;height:7px;border-radius:50%;background:#8dff35;box-shadow:0 0 5px #8dff35,0 0 12px #8dff35;display:inline-block;animation:xpEarnPulse 1.2s ease-in-out infinite}
+.xp-earning-indicator,.xp-party-bonus-indicator{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:5px 8px;border:1px solid #42c96b;background:linear-gradient(135deg,#173522,#12291c);color:#a9edbd;border-radius:3px;font-size:9px;font-weight:950;letter-spacing:.1em;white-space:nowrap;box-shadow:0 0 7px #42c96b18,inset 0 0 8px #42c96b0d;text-shadow:none}
+.xp-earning-indicator i,.xp-party-bonus-indicator i{width:7px;height:7px;border-radius:50%;background:#55d982;box-shadow:0 0 4px #55d982;display:inline-block;animation:xpEarnPulse 1.2s ease-in-out infinite}
 .xp-party-bonus-indicator{border-color:#43d9ff;background:linear-gradient(135deg,#102a34,#101e2a);color:#a7efff;box-shadow:0 0 10px #43d9ff2b,inset 0 0 10px #43d9ff12;text-shadow:0 0 8px #43d9ff66}
 .xp-party-bonus-indicator i{background:#43d9ff;box-shadow:0 0 5px #43d9ff,0 0 12px #43d9ff}
 .xp-earning-indicator[hidden],.xp-party-bonus-indicator[hidden]{display:none!important}
@@ -3164,6 +3164,23 @@ applyPreferences();
  function normalizeServer(value){return String(value||'').trim().replace(/\/+$/,'');}
  function plexUrl(base,path,token){const url=new URL(base+path);Object.entries(identity()).forEach(([key,value])=>url.searchParams.set(key,value));if(token)url.searchParams.set('X-Plex-Token',token);return url;}
  async function fetchWithTimeout(url,options={},ms=8000){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),ms);try{return await fetch(url,{...options,headers:{Accept:'application/json'},signal:controller.signal});}finally{clearTimeout(timer);}}
+ function reportPlexTimeline(state){
+  const video=$('plexVideoPlayer');
+  if(!video||!connection||!selectedPlexItem)return;
+  try{
+   const url=plexUrl(connection.server,'/:/timeline',connection.token);
+   url.searchParams.set('ratingKey',String(selectedPlexItem.ratingKey||''));
+   url.searchParams.set('key',itemKey(selectedPlexItem));
+   url.searchParams.set('state',state);
+   url.searchParams.set('time',String(Math.max(0,Math.round((video.currentTime||0)*1000))));
+   const duration=Number.isFinite(video.duration)?video.duration:Number(selectedPlexItem.duration||0)/1000;
+   if(duration>0)url.searchParams.set('duration',String(Math.round(duration*1000)));
+   fetchWithTimeout(url,{},5000).catch(()=>{});
+  }catch(ignore){}
+ }
+ function stopPlexTimeline(){
+  if(plexTimelineTimer){clearInterval(plexTimelineTimer);plexTimelineTimer=null;}
+ }
  async function plexRequest(path,base=connection.server,token=connection.token,ms=8000){
   const response=await fetchWithTimeout(plexUrl(base,path,token),{},ms);
   if(!response.ok)throw new Error(response.status===401?'Plex rejected this sign in. Sign in with Plex again.':'Plex server returned HTTP '+response.status+'.');
@@ -3240,6 +3257,7 @@ applyPreferences();
  }
  let allItems=[],visibleCount=16,browseStack=[],selectedPlexItem=null,plexHls=null;
  let plexSelectedAudioId=null,plexSelectedSubtitleId=null,plexPlaybackAutoplay=true;
+ let plexTimelineTimer=null;
  let plexSelectedQuality=(()=>{try{return localStorage.getItem('brycky-playback-plex-quality')||'auto';}catch(ignore){return 'auto';}})();
  const plexQualityPresets={
   auto:{resolution:'1920x1080',bitrate:20000,quality:100},
@@ -3375,10 +3393,13 @@ applyPreferences();
    setStatus('Preparing '+(item.title||'your video')+'…');
    const key=itemKey(item);let full=item;
    if(key){const detail=await plexRequest(key);full=rows(detail)[0]||item;}
+   if(selectedPlexItem&&$('plexVideoPlayer')){reportPlexTimeline('stopped');stopPlexTimeline();}
    selectedPlexItem=full;
    const initialStreams=plexPartStreams();
    plexSelectedAudioId=initialStreams.find(track=>String(track.streamType)==='2'&&track.selected)?.id??null;
-   plexSelectedSubtitleId=initialStreams.find(track=>String(track.streamType)==='3'&&track.selected)?.id??null;
+   const availableSubtitles=initialStreams.filter(track=>String(track.streamType)==='3');
+   const defaultSubtitle=availableSubtitles.find(track=>track.selected||track.default)||availableSubtitles.find(track=>/^en(?:-|$)/i.test(track.languageCode||track.language||''))||availableSubtitles[0];
+   plexSelectedSubtitleId=defaultSubtitle?.id??null;
    const shareKey=itemKey(full)||key;
    window.bryckyPlexState={key:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video')};
    const host=$('videoPlayerHost');
@@ -3389,6 +3410,10 @@ applyPreferences();
    const video=$('plexVideoPlayer');
    setVideoTitle(full.grandparentTitle?full.grandparentTitle+' · '+(full.title||'Episode'):(full.title||'Plex video'));
    video.addEventListener('playing',()=>setStatus('Playing from your Plex server in Brycky.'),{once:true});
+   video.addEventListener('play',()=>{reportPlexTimeline('playing');stopPlexTimeline();plexTimelineTimer=setInterval(()=>{if(video&&!video.paused&&!video.ended)reportPlexTimeline('playing');},10000);});
+   video.addEventListener('pause',()=>{reportPlexTimeline(video.ended?'stopped':'paused');stopPlexTimeline();});
+   video.addEventListener('ended',()=>{reportPlexTimeline('stopped');stopPlexTimeline();});
+   video.addEventListener('seeked',()=>reportPlexTimeline(video.paused?'paused':'playing'));
    ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(partyChannel&&!partyApplyingRemote)partySendControl(eventName==='seeked'?'seek':eventName);}));
    video.addEventListener('error',()=>setStatus('Plex could not play this stream in the browser. Try another title or open it in Plex Web.',true),{once:true});
    startPlexStream(0,autoplay);
