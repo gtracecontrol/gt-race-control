@@ -4967,6 +4967,11 @@ applyPreferences();
    const attempt=()=>{if(!isCurrent())return;video.play().catch(error=>{if(isCurrent())setStatus('Plex is ready, but the browser blocked playback. Press Play to start. ('+error.message+')');});};
    if(video.readyState>=1)attempt();else video.addEventListener('loadedmetadata',attempt,{once:true});
   };
+  /* Ask Plex for a playback decision on this session before requesting the playlist, as Plex's own players do.
+     Without it, Plex answers start.m3u8 with HTTP 400 for an episode this browser stopped earlier, which is what broke
+     resuming after a refresh and clicking the same episode again until a different one had been played. */
+  const decision=new URL(stream);decision.pathname=decision.pathname.replace(/start\.m3u8$/,'decision');
+  const decided=fetchWithTimeout(decision,{},8000).then(response=>response.text()).catch(error=>console.warn('Plex playback decision failed; requesting the stream anyway:',error));
   /* Prefer hls.js whenever Media Source Extensions are available. Some Chromium
      builds report a non-empty canPlayType() for HLS despite not reliably playing
      Plex's generated playlist natively. Native HLS is the fallback for Safari-like
@@ -4990,12 +4995,11 @@ applyPreferences();
     window.dispatchEvent(new Event('bryckytrackschange'));
     if(autoplay)playWhenReady();
    });
-   hls.loadSource(stream.toString());hls.attachMedia(video);
+   hls.attachMedia(video);
+   decided.then(()=>{if(isCurrent()&&plexHls===hls)hls.loadSource(stream.toString());});
   }else if(video.canPlayType('application/vnd.apple.mpegurl')){
    if(plexAudioEffectsOn())video.crossOrigin='anonymous';
-   video.src=stream.toString();
-   video.load();
-   playWhenReady();
+   decided.then(()=>{if(!isCurrent())return;video.src=stream.toString();video.load();playWhenReady();});
   }else{
    const part=selectedPlexItem.Media?.[0]?.Part?.[0];
    if(!part?.key)throw new Error('This browser does not support HLS playback and Plex did not provide a direct media file.');
