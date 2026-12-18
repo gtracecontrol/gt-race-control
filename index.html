@@ -1811,6 +1811,14 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 #video:fullscreen .plex-scrub-preview,#video:-webkit-full-screen .plex-scrub-preview{position:absolute!important;bottom:0!important;left:0!important;right:0!important}
 @media(max-width:600px){.plex-scrub-preview{padding:22px 52px 8px 8px!important}.plex-scrub-controls{gap:6px}.plex-scrub-controls button{flex-basis:28px;width:28px;height:28px}.plex-scrub-controls .plex-scrub-current,.plex-scrub-controls .plex-scrub-duration{font-size:9px}.plex-scrub-volume{width:48px;flex-basis:48px}.video-fullscreen-trigger{width:38px!important;height:36px!important;right:7px!important;bottom:8px!important}}
 
+
+/* Align custom controls as a true overlay within the player frame */
+#video{position:relative!important;overflow:hidden}
+#video .plex-scrub-preview{position:absolute!important;left:0!important;right:0!important;bottom:0!important;z-index:2147482000!important;width:100%!important;pointer-events:auto!important;box-sizing:border-box!important}
+#video .plex-scrub-controls button{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;line-height:1!important;color:#fff!important}
+#video .plex-scrub-controls button svg{display:block;flex:none;width:18px;height:18px}
+#video .plex-scrub-controls .plex-scrub-range{touch-action:pan-y}
+
 </style></head>
 <body>
 <header>
@@ -3760,8 +3768,9 @@ applyPreferences();
    const scrub=document.createElement('div');scrub.className='plex-scrub-preview';scrub.innerHTML='<div class="plex-scrub-preview-image-wrap" hidden><img alt="Seek preview"><span class="plex-scrub-preview-time">0:00</span></div><div class="plex-scrub-controls"><button type="button" class="plex-scrub-play" aria-label="Play" title="Play">▶</button><span class="plex-scrub-current">0:00</span><input class="plex-scrub-range" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub video timeline"><span class="plex-scrub-duration">--:--</span><button type="button" class="plex-scrub-mute" aria-label="Mute" title="Mute">🔊</button><input class="plex-scrub-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume"></div>';
    const videoSurface=$('video');videoSurface.appendChild(scrub);
    const scrubRange=scrub.querySelector('.plex-scrub-range'),previewWrap=scrub.querySelector('.plex-scrub-preview-image-wrap'),previewImage=scrub.querySelector('img'),previewTime=scrub.querySelector('.plex-scrub-preview-time'),playButton=scrub.querySelector('.plex-scrub-play'),muteButton=scrub.querySelector('.plex-scrub-mute'),volumeRange=scrub.querySelector('.plex-scrub-volume');
-   playButton.addEventListener('click',()=>{if(video.paused)video.play().catch(()=>{});else video.pause();});
-   const syncTransport=()=>{playButton.textContent=video.paused?'▶':'Ⅱ';playButton.setAttribute('aria-label',video.paused?'Play':'Pause');playButton.title=video.paused?'Play':'Pause';muteButton.textContent=(video.muted||video.volume===0)?'🔇':'🔊';muteButton.setAttribute('aria-label',(video.muted||video.volume===0)?'Unmute':'Mute');volumeRange.value=String(video.muted?0:video.volume);};
+   const playIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>',pauseIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',soundIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9a5 5 0 010 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',mutedIcon='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+   playButton.addEventListener('click',()=>{if(video.paused)video.play().catch(error=>setStatus('Could not start Plex playback: '+error.message,true));else video.pause();});
+   const syncTransport=()=>{playButton.innerHTML=video.paused?playIcon:pauseIcon;playButton.setAttribute('aria-label',video.paused?'Play':'Pause');playButton.title=video.paused?'Play':'Pause';muteButton.innerHTML=(video.muted||video.volume===0)?mutedIcon:soundIcon;muteButton.setAttribute('aria-label',(video.muted||video.volume===0)?'Unmute':'Mute');muteButton.title=(video.muted||video.volume===0)?'Unmute':'Mute';volumeRange.value=String(video.muted?0:video.volume);};
    video.addEventListener('play',syncTransport);video.addEventListener('pause',syncTransport);video.addEventListener('volumechange',syncTransport);
    muteButton.addEventListener('click',()=>{video.muted=!video.muted;syncTransport();});
    volumeRange.addEventListener('input',()=>{video.volume=Number(volumeRange.value);video.muted=video.volume===0;});
