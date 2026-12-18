@@ -2705,7 +2705,9 @@ function onYouTubeIframeAPIReady(){
  if(!pendingVideoId&&!lastYouTubeVideoId)return;
  if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';
  const player=ytPlayer=new YT.Player('videoPlayer',{
-  host:'https://www.youtube-nocookie.com',
+  /* youtube.com, not youtube-nocookie.com: the nocookie player never sees the viewer's YouTube sign-in,
+     so Premium members still get pre-roll ads and a cold-start stream instead of what youtube.com plays. */
+  host:'https://www.youtube.com',
   playerVars:{playsinline:1,rel:0,fs:0,origin:window.location.origin,enablejsapi:1,cc_load_policy:0,cc_lang_pref:'en'},
   events:{onReady:()=>{
     player.__bryckyReady=true;
@@ -3506,7 +3508,7 @@ function watchXpTick(){
  const partyIndicator=partyEl('xpPartyBonusIndicator');
  const activeMembers=partyChannel?partyMembers().length:0;
  const multiplier=activeMembers>0?1.5+(0.5*activeMembers):1;
- if(partyIndicator){partyIndicator.hidden=!(earning&&activeMembers>0);partyIndicator.innerHTML='<i></i> WATCH PARTY BONUS · '+multiplier.toFixed(1)+'X';partyIndicator.title='You are earning '+multiplier.toFixed(1)+'x XP because '+activeMembers+' '+(activeMembers===1?'person is':'people are')+' in this Watch Party.';}
+ if(partyIndicator){partyIndicator.hidden=!(earning&&activeMembers>0);const label=multiplier.toFixed(1)+'X';if(partyIndicator.dataset.label!==label){partyIndicator.dataset.label=label;partyIndicator.innerHTML='<i></i> WATCH PARTY BONUS · '+label;partyIndicator.title='You are earning '+multiplier.toFixed(1)+'x XP because '+activeMembers+' '+(activeMembers===1?'person is':'people are')+' in this Watch Party.';}}
  if(!earning)return;
  xpWatchAccumulatorMs+=delta;
  // Cinnamoroll eligibility is shared across GT replay, YouTube, and Plex playback.
@@ -3843,9 +3845,12 @@ function partyApplyPlayback(payload){
  }
  if(!payload.videoId)return;
  if(payload.videoId!==pendingVideoId){pendingVideoId=payload.videoId;loadYouTubeVideo(payload.videoId,{broadcast:false});return;}
- if(!ytPlayer)return;partyApplyingRemote=true;
- try{const current=ytPlayer.getCurrentTime()||0,target=Number(payload.time)||0;if(Math.abs(current-target)>1.4)ytPlayer.seekTo(target,true);if(payload.state===1&&ytPlayer.getPlayerState()!==1)ytPlayer.playVideo();else if(payload.state===2&&ytPlayer.getPlayerState()!==2)ytPlayer.pauseVideo();}catch(ignore){}
- setTimeout(()=>{partyApplyingRemote=false;},500);
+ if(!ytPlayer)return;
+ try{const current=ytPlayer.getCurrentTime()||0,target=Number(payload.time)||0,state=ytPlayer.getPlayerState();
+  if(Math.abs(current-target)>1.4){partyHoldRemote(4000);ytPlayer.seekTo(target,true);}
+  if(payload.state===1&&state!==1){partyHoldRemote(4000);ytPlayer.playVideo();}
+  else if(payload.state===2&&state!==2){partyHoldRemote(4000);ytPlayer.pauseVideo();}}catch(ignore){}
+
 }
 function partyHandleMessage(payload){
  if(!payload)return;
@@ -3859,15 +3864,31 @@ function partyHandleMessage(payload){
  if(payload.type==='emote'&&typeof payload.emoji==='string'&&['🎉','❤️','😂','🔥','🏎️'].includes(payload.emoji)){partyShowEmote(payload.emoji);return;}
  if(['snapshot','tick','play','pause'].includes(payload.type))partyApplyPlayback(payload);
 }
+let ytLastState=null,ytBufferStartTime=0;
 function onYouTubeStateChange(event){
  if(event?.target&&ytPlayer&&event.target!==ytPlayer)return;
  xpLastTick=Date.now();
- if(event.data===-1||event.data===3)window.bryckySetPlayerLoading?.(true,'LOADING VIDEO');
- else window.bryckySetPlayerLoading?.(false);
- if(!partyChannel||partyApplyingRemote)return;
- if(event.data===1)partySendControl('play');
- else if(event.data===2)partySendControl('pause');
+ const state=event.data,previous=ytLastState;ytLastState=state;
+ /* Brycky's loader only bridges the gap until the iframe reports in. After that YouTube draws its own
+    buffering spinner, and -1 also means an ad is playing or the video is waiting for a click, so
+    covering the frame then made a playing video look stuck. */
+ window.bryckySetPlayerLoading?.(false);
+ if(state===3){try{ytBufferStartTime=ytPlayer.getCurrentTime()||0;}catch(ignore){}}
+ if(partyApplyingRemote){if(state===1||state===2)partySettleRemote();return;}
+ if(!partyChannel)return;
+ if(state===1){
+  /* Coming out of a stall is not a new play. Only re-broadcast when the playhead jumped (a seek),
+     otherwise two viewers keep re-seeking each other after every hiccup. */
+  if(previous===3){let now=ytBufferStartTime;try{now=ytPlayer.getCurrentTime()||0;}catch(ignore){}if(Math.abs(now-ytBufferStartTime)<2)return;}
+  partySendControl('play');
+ }
+ else if(state===2)partySendControl('pause');
 }
+/* Ignore our own state changes while a remote command lands: a seek can buffer for seconds,
+   and echoing it back makes everyone seek again. */
+let partySettleTimer=null;
+function partyHoldRemote(maxMs){partyApplyingRemote=true;clearTimeout(partySettleTimer);partySettleTimer=setTimeout(partySettleRemote,maxMs);}
+function partySettleRemote(){clearTimeout(partySettleTimer);partySettleTimer=setTimeout(()=>{partySettleTimer=null;partyApplyingRemote=false;},250);}
 async function partyStartRoom(code,isHost){
  if(!partyClient){partyFeedback('Realtime service is not configured yet.');return;}
  if(!partyUser){partyFeedback('Sign in with Google first.');return;}
