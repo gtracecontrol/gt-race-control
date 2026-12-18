@@ -212,7 +212,7 @@ begin
   if auth.uid() is null then raise exception 'Sign in first.'; end if;
   update public.gtwc_profiles
      set watch_xp=0,watch_minutes=0,last_watch_xp_at=null,
-         last_cinnamoroll_bonus_at=null,last_test_flyby_at=null,
+         last_cinnamoroll_bonus_at=null,last_test_flyby_at=null,equipped_cinnamoroll=null,
          cinnamoroll_collection='[]'::jsonb,cinnamoroll_collection_found='{}'::jsonb
    where user_id=auth.uid();
   if not found then raise exception 'Your profile is not ready yet.'; end if;
