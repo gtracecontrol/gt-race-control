@@ -2228,6 +2228,18 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 #broadcastLayout.youtube-mode .player-search-tools .player-border-search{width:100%;height:34px;margin:0}
 @media(max-width:760px){#broadcastLayout.youtube-mode .player-search-tools{flex:1 1 100%;width:100%;min-width:0}}
 
+
+/* Consistent loading feedback without shifting the app layout. */
+#bryckyGlobalLoader{position:fixed;right:16px;bottom:16px;z-index:99999;display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #3b414c;border-radius:999px;background:rgba(15,18,24,.94);color:#eef1f5;font-size:10px;font-weight:750;letter-spacing:.07em;box-shadow:0 8px 28px rgba(0,0,0,.38);opacity:0;visibility:hidden;transform:translateY(5px);transition:opacity .16s ease,transform .16s ease,visibility .16s}
+#bryckyGlobalLoader.is-visible{opacity:1;visibility:visible;transform:translateY(0)}
+.brycky-spinner{width:15px;height:15px;flex:0 0 15px;border:2px solid rgba(255,255,255,.22);border-top-color:var(--red,#ff414d);border-right-color:var(--red,#ff414d);border-radius:50%;animation:bryckySpin .72s linear infinite}
+@keyframes bryckySpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.brycky-spinner{animation-duration:1.8s}}
+#videoPlayerHost{position:relative}
+#bryckyPlayerLoader{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(0,0,0,.48);color:#fff;font-size:11px;font-weight:750;letter-spacing:.08em;pointer-events:none}
+#bryckyPlayerLoader[hidden]{display:none}
+#bryckyPlayerLoader .brycky-spinner{width:24px;height:24px;flex-basis:24px;border-width:3px}
+
 </style>
 <style>
 /* Plex playback settings remain available from the bottom playback bar only. */
@@ -2463,7 +2475,7 @@ header .header-account #partySignInButton{
     </div>
     <div id="noPlaybackSettings" class="playback-settings-note">Start a video to access its playback settings.</div>
    </div>
-  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer" aria-label="Video player"></div></div><div class="fullscreen-party-island" id="fullscreenPartyIsland" hidden><div class="fullscreen-island-drag" id="fullscreenIslandDrag" title="Drag to move"><span class="fullscreen-island-grip">⠿</span><div class="fullscreen-island-avatars" id="fullscreenIslandAvatars"></div></div><button type="button" id="fullscreenIslandParty" title="Open Watch Party">PARTY</button><span class="fullscreen-island-xp" id="fullscreenIslandXp" hidden>EARNING XP</span><span class="fullscreen-island-bonus" id="fullscreenIslandBonus" hidden></span><div class="fullscreen-island-react-wrap"><button type="button" id="fullscreenIslandReact">☺</button><div class="fullscreen-island-picker" id="fullscreenIslandPicker" hidden><button type="button" data-island-emote="🎉">🎉</button><button type="button" data-island-emote="❤️">❤️</button><button type="button" data-island-emote="😂">😂</button><button type="button" data-island-emote="🔥">🔥</button><button type="button" data-island-emote="🏎️">🏎️</button></div></div></div><button type="button" class="video-fullscreen-trigger" id="videoOnlyFullscreen" title="Enter video fullscreen" aria-label="Enter video fullscreen"><span aria-hidden="true">⛶</span></button></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
+  <div class="broadcast-screen"><div class="video" id="video"><div id="videoPlayerHost"><div id="videoPlayer" aria-label="Video player"></div><div id="bryckyPlayerLoader" hidden role="status" aria-live="polite"><span class="brycky-spinner" aria-hidden="true"></span><span>LOADING VIDEO</span></div></div><div class="fullscreen-party-island" id="fullscreenPartyIsland" hidden><div class="fullscreen-island-drag" id="fullscreenIslandDrag" title="Drag to move"><span class="fullscreen-island-grip">⠿</span><div class="fullscreen-island-avatars" id="fullscreenIslandAvatars"></div></div><button type="button" id="fullscreenIslandParty" title="Open Watch Party">PARTY</button><span class="fullscreen-island-xp" id="fullscreenIslandXp" hidden>EARNING XP</span><span class="fullscreen-island-bonus" id="fullscreenIslandBonus" hidden></span><div class="fullscreen-island-react-wrap"><button type="button" id="fullscreenIslandReact">☺</button><div class="fullscreen-island-picker" id="fullscreenIslandPicker" hidden><button type="button" data-island-emote="🎉">🎉</button><button type="button" data-island-emote="❤️">❤️</button><button type="button" data-island-emote="😂">😂</button><button type="button" data-island-emote="🔥">🔥</button><button type="button" data-island-emote="🏎️">🏎️</button></div></div></div><button type="button" class="video-fullscreen-trigger" id="videoOnlyFullscreen" title="Enter video fullscreen" aria-label="Enter video fullscreen"><span aria-hidden="true">⛶</span></button></div><div class="party-emote-layer" id="partyEmoteLayer" aria-live="off"></div></div>
   <div class="hint" id="playerStatus">Ready for a YouTube video.</div>
  </section>
 <aside class="driver-sidebar" id="driverSidebar">  <section class="panel data-panel" id="driverDirectory">
@@ -2559,6 +2571,7 @@ header .header-account #partySignInButton{
 <script src="party-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
+<div id="bryckyGlobalLoader" role="status" aria-live="polite" aria-label="Loading"><span class="brycky-spinner" aria-hidden="true"></span><span>LOADING</span></div>
 <script>
 let ytPlayer=null,pendingVideoId='',playerReady=false,lastYouTubeVideoId='';
 /* The single player belongs to the tab that loaded it. On any other tab it is paused and hidden, and it comes back paused when you return. */
@@ -2609,6 +2622,7 @@ function loadYouTubeVideo(value,{broadcast=true}={}){
  document.getElementById('youtubeTabUrl').value='https://www.youtube.com/watch?v='+videoId;
  const open=document.getElementById('openYoutube');open.href='https://www.youtube.com/watch?v='+videoId;open.hidden=false;
  setVideoTitle('Loading YouTube video...');
+ window.bryckySetPlayerLoading?.(true,'LOADING VIDEO');
  setPlayerStatus('Loading YouTube video...');
  setActiveEntryListForVideo(videoId).then(()=>identifyEventFromVideo(videoId));
  if(broadcast&&partyChannel&&partyIsHost)partySend({type:'video',videoId,hostId:partyUser.id});
@@ -2624,9 +2638,9 @@ function onYouTubeIframeAPIReady(){
  ytPlayer=new YT.Player('videoPlayer',{
   host:'https://www.youtube-nocookie.com',
   playerVars:{playsinline:1,rel:0,fs:0,origin:window.location.origin,enablejsapi:1,cc_load_policy:0,cc_lang_pref:'en'},
-  events:{onReady:()=>{playerReady=true;restorePlayerVolume();window.bryckyApplyYouTubePrefs?.();setPlayerStatus('YouTube player ready.');if(pendingVideoId)ytPlayer.loadVideoById(pendingVideoId);},
+  events:{onReady:()=>{playerReady=true;window.bryckySetPlayerLoading?.(false);restorePlayerVolume();window.bryckyApplyYouTubePrefs?.();setPlayerStatus('YouTube player ready.');if(pendingVideoId)ytPlayer.loadVideoById(pendingVideoId);},
    onStateChange:onYouTubeStateChange,
-   onError:e=>{const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'The player could not load this video.'));}}
+   onError:e=>{window.bryckySetPlayerLoading?.(false);const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'The player could not load this video.'));}}
  });
 }
 window.onYouTubeIframeAPIReady=onYouTubeIframeAPIReady;
@@ -3773,6 +3787,8 @@ function partyHandleMessage(payload){
 }
 function onYouTubeStateChange(event){
  xpLastTick=Date.now();
+ if(event.data===-1||event.data===3)window.bryckySetPlayerLoading?.(true,'LOADING VIDEO');
+ else window.bryckySetPlayerLoading?.(false);
  if(!partyChannel||partyApplyingRemote)return;
  if(event.data===1)partySendControl('play');
  else if(event.data===2)partySendControl('pause');
@@ -5368,6 +5384,55 @@ applyPreferences();
 
 ;
 
+
+/* One shared network indicator covers searches, data requests, library loads and refreshes. */
+(()=>{
+ const indicator=document.getElementById('bryckyGlobalLoader');
+ if(!indicator||window.__bryckyFetchLoaderInstalled)return;
+ window.__bryckyFetchLoaderInstalled=true;
+ const nativeFetch=window.fetch.bind(window);
+ let pending=0,showTimer=null;
+ const show=()=>indicator.classList.add('is-visible');
+ const hide=()=>indicator.classList.remove('is-visible');
+ window.fetch=(...args)=>{
+  pending++;
+  if(pending===1)showTimer=setTimeout(()=>{if(pending>0)show();},180);
+  let request;
+  try{request=nativeFetch(...args);}catch(error){pending=Math.max(0,pending-1);if(!pending){clearTimeout(showTimer);hide();}throw error;}
+  return Promise.resolve(request).finally(()=>{
+   pending=Math.max(0,pending-1);
+   if(!pending){clearTimeout(showTimer);hide();}
+  });
+ };
+ /* Native Plex video streams do not necessarily pass through fetch, so watch media events too. */
+ const host=document.getElementById('videoPlayerHost');
+ if(host){
+  const bindMedia=video=>{
+   if(video.dataset.bryckyLoadingBound)return;
+   video.dataset.bryckyLoadingBound='1';
+   video.addEventListener('loadstart',()=>window.bryckySetPlayerLoading?.(true,'LOADING VIDEO'));
+   video.addEventListener('waiting',()=>window.bryckySetPlayerLoading?.(true,'BUFFERING'));
+   video.addEventListener('stalled',()=>window.bryckySetPlayerLoading?.(true,'BUFFERING'));
+   ['playing','canplay','seeked','ended','error'].forEach(name=>video.addEventListener(name,()=>window.bryckySetPlayerLoading?.(false)));
+  };
+  host.querySelectorAll('video').forEach(bindMedia);
+  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+   if(node.nodeType!==1)return;
+   if(node.matches?.('video'))bindMedia(node);
+   node.querySelectorAll?.('video').forEach(bindMedia);
+  }))).observe(host,{childList:true,subtree:true});
+ }
+})();
+/* Show a centered spinner while the selected video is preparing or buffering. */
+(()=>{
+ const loader=document.getElementById('bryckyPlayerLoader');
+ if(!loader)return;
+ window.bryckySetPlayerLoading=(loading,label)=>{
+  loader.hidden=!loading;
+  const caption=loader.querySelector('span:last-child');
+  if(caption&&label)caption.textContent=label;
+ };
+})();
 </script>
 </body></html>
 
