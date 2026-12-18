@@ -3381,20 +3381,27 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  async function toggleVideoFullscreen(){try{if(document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();else setPlayerStatus('Video-only fullscreen is not supported by this browser.');}catch(error){setPlayerStatus('Unable to enter video fullscreen. '+(error?.message||'Check browser fullscreen permissions.'));}}
  trigger.addEventListener('click',toggleVideoFullscreen);
  document.addEventListener('keydown',event=>{const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;if(!active||event.code!=='Space'||event.repeat)return;const target=event.target;if(target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName)))return;const video=document.getElementById('plexVideoPlayer');if(!video)return;event.preventDefault();if(video.paused)video.play().catch(()=>{});else video.pause();});
+ let fullscreenSyncFrame=0;
  function sync(){
-  const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;
-  island.hidden=!active;trigger.hidden=false;trigger.setAttribute('aria-label',active?'Exit video fullscreen':'Enter video fullscreen');trigger.title=active?'Exit video fullscreen':'Enter video fullscreen';
-  if(playbackPanel&&playbackHome){if(active&&playbackPanel.parentNode!==videoSurface)videoSurface.appendChild(playbackPanel);else if(!active&&playbackPanel.parentNode===videoSurface){playbackPanel.hidden=true;playbackToggle?.setAttribute('aria-expanded','false');document.querySelector('.plex-scrub-settings')?.setAttribute('aria-expanded','false');if(playbackHomeNext&&playbackHomeNext.parentNode===playbackHome)playbackHome.insertBefore(playbackPanel,playbackHomeNext);else playbackHome.appendChild(playbackPanel);}}
-  if(flyby){
-   // Moving a node restarts its CSS animations, so capture progress and restore it after the move.
-   const moveFlyby=move=>{const progress=new Map(flyby.getAnimations().map(a=>[a.animationName,a.currentTime]));move();if(!progress.size)return;flyby.getAnimations().forEach(a=>{const t=progress.get(a.animationName);if(t!=null)a.currentTime=t;});};
-   if(active&&flyby.parentNode!==videoSurface)moveFlyby(()=>videoSurface.appendChild(flyby));
-   else if(!active&&flyby.parentNode===videoSurface&&flybyHome)moveFlyby(()=>{
-    if(flybyHomeNext&&flybyHomeNext.parentNode===flybyHome)flybyHome.insertBefore(flyby,flybyHomeNext);
-    else flybyHome.appendChild(flyby);
-   });
-  }
-  if(active){renderAvatars();syncStatus();}
+  // Both fullscreen event names can fire in some browsers. Coalesce them so
+  // DOM moves and party UI updates happen once, after the browser's transition.
+  if(fullscreenSyncFrame)return;
+  fullscreenSyncFrame=requestAnimationFrame(()=>{
+   fullscreenSyncFrame=0;
+   const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;
+   island.hidden=!active;trigger.hidden=false;trigger.setAttribute('aria-label',active?'Exit video fullscreen':'Enter video fullscreen');trigger.title=active?'Exit video fullscreen':'Enter video fullscreen';
+   if(playbackPanel&&playbackHome){if(active&&playbackPanel.parentNode!==videoSurface)videoSurface.appendChild(playbackPanel);else if(!active&&playbackPanel.parentNode===videoSurface){playbackPanel.hidden=true;playbackToggle?.setAttribute('aria-expanded','false');document.querySelector('.plex-scrub-settings')?.setAttribute('aria-expanded','false');if(playbackHomeNext&&playbackHomeNext.parentNode===playbackHome)playbackHome.insertBefore(playbackPanel,playbackHomeNext);else playbackHome.appendChild(playbackPanel);}}
+   // Avoid getAnimations()/currentTime reads during the fullscreen transition.
+   // A direct move is enough; the decorative flyby can safely restart.
+   if(flyby){
+    if(active&&flyby.parentNode!==videoSurface)videoSurface.appendChild(flyby);
+    else if(!active&&flyby.parentNode===videoSurface&&flybyHome){
+     if(flybyHomeNext&&flybyHomeNext.parentNode===flybyHome)flybyHome.insertBefore(flyby,flybyHomeNext);
+     else flybyHome.appendChild(flyby);
+    }
+   }
+   if(active){renderAvatars();syncStatus();}
+  });
  }
  document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
  function renderAvatars(){const source=document.getElementById('partyAvatars');avatars.replaceChildren();if(source)source.querySelectorAll('.party-avatar').forEach(node=>avatars.appendChild(node.cloneNode(true)));}
