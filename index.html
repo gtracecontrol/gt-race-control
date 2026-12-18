@@ -1849,7 +1849,7 @@ function loadYouTubeVideo(value,{broadcast=true}={}){
  return true;
 }
 function onYouTubeIframeAPIReady(){
- if(ytPlayer||pendingVideoId==='gtworld-live'||!window.YT||!YT.Player)return;
+ if(ytPlayer||!window.YT||!YT.Player)return;
  const host=document.getElementById('videoPlayerHost');if(!host)return;
  if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';
  ytPlayer=new YT.Player('videoPlayer',{
@@ -3095,12 +3095,12 @@ applyPreferences();
    button.addEventListener('click',()=>loadSection(section));nav.appendChild(button);
   });
  }
- function imageUrl(path){if(!path)return '';const url=plexUrl(connection.server,'/photo/:/transcode',connection.token);url.searchParams.set('url',path);url.searchParams.set('width','420');url.searchParams.set('height','630');return url.toString();}
+ function imageUrl(path,width=420,height=630){if(!path)return '';const url=plexUrl(connection.server,'/photo/:/transcode',connection.token);url.searchParams.set('url',path);url.searchParams.set('width',String(width));url.searchParams.set('height',String(height));return url.toString();}
  function plexHubItems(hub){return Array.isArray(hub?.Metadata)?hub.Metadata:Array.isArray(hub?.metadata)?hub.metadata:Array.isArray(hub?.Directory)?hub.Directory:[];}
  function renderPlexHome(hubs,extraRows=[]){
   const host=$('plexHomeRows');host.replaceChildren();
   const normalized=(hubs||[]).filter(hub=>plexHubItems(hub).length);
-  const priority=hub=>{const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();return label.includes('continue watching')?0:label.includes('on deck')?1:label.includes('recently')?2:3;};
+  const priority=hub=>{const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();return label.includes('continue')||label.includes('watching')?0:label.includes('on deck')?1:label.includes('recently')?2:3;};
   normalized.sort((a,b)=>priority(a)-priority(b));
   const combined=[...normalized,...extraRows.filter(row=>row.items?.length).map(row=>({title:row.title,Metadata:row.items}))];
   const seen=new Set();const useful=combined.filter(hub=>{const label=String(hub.title||hub.title1||hub.hubIdentifier||'').toLowerCase();const items=plexHubItems(hub);const signature=label+'|'+items.map(item=>item.ratingKey||item.key).join(',');if(seen.has(signature))return false;seen.add(signature);return true;}).slice(0,10);
@@ -3108,7 +3108,7 @@ applyPreferences();
   useful.forEach(hub=>{const section=document.createElement('section');section.className='plex-home-row';const heading=document.createElement('div');heading.className='plex-home-row-heading';const title=document.createElement('strong');title.textContent=hub.title||hub.title1||hub.hubIdentifier||'YOUR MEDIA';heading.appendChild(title);const count=document.createElement('small');count.textContent=plexHubItems(hub).length+' TITLES';heading.appendChild(count);section.appendChild(heading);const rail=document.createElement('div');rail.className='plex-home-rail';
    plexHubItems(hub).slice(0,24).forEach(item=>{const card=document.createElement('button');card.type='button';card.className='plex-home-card'+(item.type==='episode'?' plex-home-episode':'');card.title=item.title||'Play';
     const episodeArt=item.type==='episode'?(item.thumb||item.art||''):'';
-    const art=imageUrl(episodeArt||item.thumb||item.parentThumb||item.grandparentThumb);
+    const art=imageUrl(episodeArt||item.thumb||item.parentThumb||item.grandparentThumb,420,item.type==='episode'?236:630);
     if(art){const img=document.createElement('img');img.src=art;img.alt='';img.loading='lazy';img.onerror=()=>{if(item.grandparentThumb&&img.src!==imageUrl(item.grandparentThumb))img.src=imageUrl(item.grandparentThumb);else img.remove();};card.appendChild(img);}else{const empty=document.createElement('span');empty.className='plex-home-placeholder';empty.textContent='P';card.appendChild(empty);}
     const copy=document.createElement('span');copy.className='plex-home-card-copy';const name=document.createElement('strong');name.textContent=item.type==='episode'&&item.grandparentTitle?item.grandparentTitle+' · '+(item.title||'Episode'):(item.title||'Untitled');copy.appendChild(name);const meta=document.createElement('small');meta.textContent=[item.type==='episode'?item.parentTitle:'',item.year,item.type==='episode'?'NEXT EPISODE':item.type==='movie'?'MOVIE':item.type?.toUpperCase()].filter(Boolean).join(' · ');copy.appendChild(meta);card.appendChild(copy);
     const duration=Number(item.duration)||0,offset=Number(item.viewOffset)||0;if(duration>0&&offset>0){const track=document.createElement('i');track.className='plex-home-progress';const fill=document.createElement('b');fill.style.width=Math.min(100,offset/duration*100)+'%';track.appendChild(fill);card.appendChild(track);}card.addEventListener('click',()=>selectPlexItem(item));rail.appendChild(card);});section.appendChild(rail);host.appendChild(section);});
