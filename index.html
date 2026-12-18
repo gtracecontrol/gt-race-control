@@ -2256,6 +2256,14 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 #bryckyPlayerLoader[hidden]{display:none}
 #bryckyPlayerLoader .brycky-spinner{width:24px;height:24px;flex-basis:24px;border-width:3px}
 
+
+/* Watch Party fullscreen refinements: keep reactions above the video, below the island,
+   and avoid promoting the island to an extra GPU compositing layer. */
+#video .party-emote-layer{z-index:2147482998!important;overflow:hidden;pointer-events:none}
+#video .party-flying-emote{animation:partyEmoteFloat 2.6s ease-out forwards!important;will-change:transform,opacity}
+.fullscreen-party-island{transform:none!important;isolation:auto!important}
+.fullscreen-island-picker{top:calc(100% + 8px)!important;bottom:auto!important;z-index:2147483001}
+
 </style>
 <style>
 /* Plex playback settings remain available from the bottom playback bar only. */
