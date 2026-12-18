@@ -4241,12 +4241,31 @@ applyPreferences();
   const audio=streams.filter(track=>String(track.streamType)==='2').map((track,index)=>({index,id:track.id,label:plexTrackLabel(track,'Audio '+(index+1)),language:track.languageCode||track.language||''}));
   return {subtitles,audio};
  };
- function restartPlexWithTrackOptions(){
+ function plexTrackSnapshot(){return {audio:plexSelectedAudioId,subtitle:plexSelectedSubtitleId,quality:plexSelectedQuality};}
+ let plexRestartWatchdog=0;
+ /* Restart the Plex stream for a Plex-side change (quality, audio track, subtitle track or burn-in) at the same spot and play state.
+    previous: the settings that were playing fine. If the new stream shows no frame within 20 s, Brycky goes back to them instead of leaving a black screen. */
+ function restartPlexWithTrackOptions(previous){
   const video=$('plexVideoPlayer');if(!video||!selectedPlexItem)return false;
-  const offset=Number.isFinite(video.currentTime)?video.currentTime:0;
+  /* A restarted Plex stream can number its clock from zero, so add the detected stream start to get the real position. */
+  const offset=Math.max(0,(Number.isFinite(video.currentTime)?video.currentTime:0)+(plexCueBase||0));
   const wasPlaying=!video.paused&&!video.ended;
   plexPlaybackAutoplay=wasPlaying;
+  clearTimeout(plexRestartWatchdog);
   startPlexStream(offset,wasPlaying);
+  if(previous){
+   const ready=wasPlaying?'playing':'loadeddata',started=()=>clearTimeout(plexRestartWatchdog);
+   video.addEventListener(ready,started,{once:true});
+   plexRestartWatchdog=setTimeout(()=>{
+    video.removeEventListener(ready,started);
+    if($('plexVideoPlayer')!==video||video.readyState>=2)return;
+    plexSelectedAudioId=previous.audio;plexSelectedSubtitleId=previous.subtitle;plexSelectedQuality=previous.quality;
+    try{localStorage.setItem('brycky-playback-plex-quality',plexSelectedQuality);}catch(ignore){}
+    setStatus('Plex could not start the stream with that change, so Brycky went back to your previous settings.',true);
+    window.dispatchEvent(new Event('bryckytrackschange'));
+    startPlexStream(offset,wasPlaying);
+   },20000);
+  }
   return true;
  }
  /* Subtitle preference, remembered across episodes: 'off', or a language key such as 'en'. Unset means English on. */
@@ -4268,23 +4287,23 @@ applyPreferences();
   return best(subtitles.filter(track=>plexSubtitleLanguage(track)===pref))||best(subtitles.filter(track=>!plexSubtitleForced(track)))||subtitles[0];
  }
  window.bryckySetPlexSubtitleTrack=function(index){
-  const tracks=window.bryckyGetPlexTracks().subtitles;
+  const tracks=window.bryckyGetPlexTracks().subtitles,previous=plexTrackSnapshot();
   plexSelectedSubtitleId=Number(index)<0?null:(tracks[Number(index)]?.id??null);plexSubtitleStatus='';
   const chosen=plexSelectedSubtitleTrack();
   try{localStorage.setItem(plexSubtitlePrefKey,chosen?(plexSubtitleLanguage(chosen)||'en'):'off');}catch(ignore){}
-  return restartPlexWithTrackOptions();
+  return restartPlexWithTrackOptions(previous);
  };
  window.bryckySetPlexAudioTrack=function(index){
-  const tracks=window.bryckyGetPlexTracks().audio;
+  const tracks=window.bryckyGetPlexTracks().audio,previous=plexTrackSnapshot();
   plexSelectedAudioId=Number(index)<0?null:(tracks[Number(index)]?.id??null);
-  return restartPlexWithTrackOptions();
+  return restartPlexWithTrackOptions(previous);
  };
  window.bryckyGetPlexQualityLevels=function(){return Object.keys(plexQualityPresets).map(value=>({value,label:value==='auto'?'Auto (Original)':value==='4k'?'4K / 2160p':value+'p'}));};
  window.bryckySetPlexQualityLevel=function(value){
   if(!plexQualityPresets[String(value)])return false;
-  plexSelectedQuality=String(value);
+  const previous=plexTrackSnapshot();plexSelectedQuality=String(value);
   try{localStorage.setItem('brycky-playback-plex-quality',plexSelectedQuality);}catch(ignore){}
-  return restartPlexWithTrackOptions();
+  return restartPlexWithTrackOptions(previous);
  };
 
 
@@ -4593,7 +4612,7 @@ applyPreferences();
    console.warn('Plex subtitle track unavailable; burning subtitles into the video instead:',error);
    plexSubtitleStatus='Text track failed ('+(error?.message||error)+'), Plex is burning them in';
    plexSubtitleBurnIds.add(track.id);
-   restartPlexWithTrackOptions();
+   restartPlexWithTrackOptions({...plexTrackSnapshot(),subtitle:null});
   }
  }
  /* Playback preferences, saved per browser under the same keys the settings panel reads. */
@@ -4678,7 +4697,7 @@ applyPreferences();
  /* What the subtitle pipeline is doing right now, shown in the settings panel and handy from the console. */
  window.bryckySubtitleStatus=function(){const mode=plexSubtitleMode();return mode==='none'?'Off':mode==='burn'&&!plexCues.length?(plexSubtitleStatus.startsWith('Text track failed')?plexSubtitleStatus:'Burned into the video by Plex (image subtitles)'):plexCues.length?plexSubtitleStatus:'Loading subtitles…';};
  window.bryckySetPlexSubtitleOffset=function(seconds){plexSubtitleOffset=Math.max(-30,Math.min(30,Number(seconds)||0));applyPlexSubtitleOffset();return plexSubtitleMode()==='sidecar';};
- window.bryckyPlexSubtitleStyleChanged=function(sizeChanged){applyPlexCueStyle();if(plexSubtitleMode()==='sidecar'){plexNativeCueMapKey='';renderPlexCues();}if(sizeChanged&&plexSubtitleMode()==='burn')restartPlexWithTrackOptions();};
+ window.bryckyPlexSubtitleStyleChanged=function(sizeChanged){applyPlexCueStyle();if(plexSubtitleMode()==='sidecar'){plexNativeCueMapKey='';renderPlexCues();}/* Never restart the stream for styling: burned-in (image) subtitles pick up the new size the next time the stream starts. */if(sizeChanged&&plexSubtitleMode()==='burn')setStatus('Subtitle size saved. Burned-in subtitles use it the next time the video starts.');};
  /* Normalize loudness (compressor + makeup gain) and Boost dialog (cut rumble, lift the 1-4 kHz voice band), built only once one is turned on. */
  let plexAudioCtx=null,plexAudioGraph=null;
  function plexAudioEffectsOn(){return plexPref('normalize','0')==='1'||plexPref('dialog','0')==='1';}
