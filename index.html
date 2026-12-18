@@ -3653,6 +3653,29 @@ applyPreferences();
  const $=id=>document.getElementById(id);
  const storageKey='brycky-plex-connection-v2',idKey='brycky-plex-client-id';
  let connection=null,libraries=[],activeSection=null,serverIdentity=null,signInRun=0,plexOwnerToken='';
+ /* What's on screen (library, open show, season, playing item and spot, scroll) is kept per browser tab, so a refresh puts it all back instead of dropping to Home. */
+ const viewKey='brycky-plex-view-v1';
+ let viewState=(()=>{try{return JSON.parse(sessionStorage.getItem(viewKey)||'null')||{};}catch(ignore){return {};}})(),viewRestored=false,wentHome=false;
+ function saveView(patch){viewState={...viewState,...patch};try{sessionStorage.setItem(viewKey,JSON.stringify(viewState));}catch(ignore){}}
+ function slimPlexItem(item){const out={};['ratingKey','key','type','title','parentIndex','index','grandparentRatingKey','grandparentKey','grandparentTitle','grandparentThumb','grandparentYear','librarySectionID','thumb','year'].forEach(name=>{if(item?.[name]!=null&&item[name]!=='')out[name]=item[name];});return out;}
+ function plexTabActive(){try{return sessionStorage.getItem('brycky-active-tab')==='plex';}catch(ignore){return false;}}
+ if(plexTabActive()&&(viewState.playing||viewState.detail||viewState.scrollY)&&'scrollRestoration' in history)history.scrollRestoration='manual';
+ window.addEventListener('pagehide',()=>{const video=document.getElementById('plexVideoPlayer');const patch={scrollY:Math.round(window.scrollY)};if(video&&viewState.playing&&Number.isFinite(video.currentTime)&&video.currentTime>0)patch.playing={...viewState.playing,time:video.currentTime,wasPlaying:!video.paused&&!video.ended};saveView(patch);});
+ document.addEventListener('click',event=>{
+  const target=event.target instanceof Element?event.target:null;if(!target)return;
+  const seasonTab=target.closest('#plexDetailView .plex-season-tab');
+  if(seasonTab&&viewState.detail)saveView({detail:{...viewState.detail,parentIndex:Number(seasonTab.dataset.season)||0}});
+  if(target.closest('#plexDetailView .plex-detail-back:not(.plex-detail-back-show),#plexGlobalSearchClear'))saveView({detail:null});
+ },true);
+ async function restorePlexView(){
+  if(viewRestored)return;viewRestored=true;
+  if(!plexTabActive())return;
+  const {playing,detail,scrollY}=viewState;
+  if(playing?.ratingKey||playing?.key)await playPlexItem(playing,{broadcast:false,autoplay:!!playing.wasPlaying,startAt:Number(playing.time)||0});
+  if(wentHome)return;
+  if(detail?.ratingKey||detail?.key)await showPlexDetail(detail);
+  if(scrollY>0&&!wentHome)requestAnimationFrame(()=>window.scrollTo(0,scrollY));
+ }
  function clientId(){try{let id=localStorage.getItem(idKey);if(!id){id='brycky-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(16).slice(2));localStorage.setItem(idKey,id);}return id;}catch(ignore){return 'brycky-secret-club';}}
  function identity(){return {'X-Plex-Client-Identifier':clientId(),'X-Plex-Product':'Brycky Secret Club','X-Plex-Version':'1.1.0','X-Plex-Platform':'Web','X-Plex-Device-Name':'Brycky'};}
  function setStatus(message,isError=false,isConnected=false){$('plexStatus').textContent=message;$('plexStatus').style.color=isError?'#ff8790':isConnected?'#00ff65':'#e5aa61';$('plexStatus').style.borderTopColor=isConnected?'rgba(0,255,85,.65)':'#292d35';}
@@ -3968,7 +3991,7 @@ applyPreferences();
  async function showPlexDetail(item){
   const detail=$('plexDetailView'),homeRows=$('plexHomeRows'),globalResults=$('plexGlobalResults'),plexContent=$('plexContent'),homeArea=$('plexHomeArea');
   if(!plexContent.classList.contains('plex-detail-mode'))plexDetailOrigin=globalResults.hidden?'home':'search';
-  setStatus('Loading '+(item.title||'title')+' details…');
+  setStatus('Loading '+(item.title||'title')+' details…');saveView({detail:slimPlexItem(item)});
   const ratingKey=String(item.ratingKey||'').trim();
   const cleanKey=value=>{const key=String(value||'').split('?')[0].split('#')[0];return key.endsWith('/')?key.slice(0,-1):key;};
   const showKey=cleanKey(ratingKey?'/library/metadata/'+ratingKey:itemKey(item));
@@ -4333,7 +4356,7 @@ applyPreferences();
   screen.insertAdjacentElement('afterend',panel);
   plexHideDuplicateShow();
  }
- async function playPlexItem(item,{broadcast=true,autoplay=true}={}){
+ async function playPlexItem(item,{broadcast=true,autoplay=true,startAt=0}={}){
   if(!connection){setStatus('Connect to Plex before starting playback.',true);return;}
   try{
    setStatus('Preparing '+(item.title||'your video')+'…');
@@ -4412,14 +4435,18 @@ applyPreferences();
    video.addEventListener('seeked',()=>reportPlexTimeline(video.paused?'paused':'playing'));
    ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(partyChannel&&!partyApplyingRemote)partySendControl(eventName==='seeked'?'seek':eventName);}));
    video.addEventListener('error',()=>setStatus('Plex could not play this stream in the browser. Try another title or open it in Plex Web.',true),{once:true});
-   startPlexStream(0,autoplay);
+   saveView({playing:{...slimPlexItem(full),time:startAt,wasPlaying:autoplay}});
+   let lastViewSave=0;
+   video.addEventListener('timeupdate',()=>{const now=Date.now();if(now-lastViewSave<5000||!Number.isFinite(video.currentTime)||video.currentTime<=0)return;lastViewSave=now;saveView({playing:{...viewState.playing,time:video.currentTime,wasPlaying:!video.paused}});});
+   ['pause','play'].forEach(name=>video.addEventListener(name,()=>{if(Number.isFinite(video.currentTime)&&video.currentTime>0)saveView({playing:{...viewState.playing,time:video.currentTime,wasPlaying:!video.paused&&!video.ended}});}));
+   startPlexStream(startAt,autoplay);
    renderPlexNowPlayingDetails(full).catch(error=>console.warn('Could not render Plex now-playing details:',error));
-   if(broadcast&&partyChannel&&partyIsHost&&shareKey)partySend({type:'video',source:'plex',plexKey:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:window.bryckyPlexState.title,time:0,state:autoplay?1:0});
-   $('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});
+   if(broadcast&&partyChannel&&partyIsHost&&shareKey)partySend({type:'video',source:'plex',plexKey:shareKey,serverId:serverIdentity?.machineIdentifier||'',title:window.bryckyPlexState.title,time:startAt,state:autoplay?1:0});
+   if(!startAt)$('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(error){setStatus('Could not start Plex playback: '+error.message,true);}
  }
  async function loadSection(section){
-  activeSection=section;browseStack=[];allItems=[];visibleCount=16;$('plexLibrarySearch').value='';
+  activeSection=section;saveView({section:String(section.key)});browseStack=[];allItems=[];visibleCount=16;$('plexLibrarySearch').value='';
   renderLibraries();$('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;
   $('plexLibraryTitle').textContent=(section.title||'LIBRARY').toUpperCase();$('plexLibraryCount').textContent='LOADING';$('plexMediaGrid').replaceChildren();setStatus('Loading '+section.title+'…');
   try{const data=await plexRequest('/library/sections/'+encodeURIComponent(section.key)+'/all?sort=titleSort:asc',connection.server,connection.token,30000);allItems=rows(data);renderItems();setStatus('',false,true);}
@@ -4445,6 +4472,18 @@ applyPreferences();
  globalSearchForm.addEventListener('submit',event=>{event.preventDefault();clearTimeout(plexGlobalSearchTimer);searchWholeLibrary(globalSearchInput.value);});
  globalSearchInput.addEventListener('input',()=>{clearTimeout(plexGlobalSearchTimer);const query=globalSearchInput.value,requestId=++plexGlobalSearchSequence;if(!query.trim()){globalResults.hidden=true;setGlobalSearchStatus('');$('plexHomeArea').hidden=false;$('plexHomeRows').hidden=false;$('plexGlobalSearchButton').disabled=false;$('plexGlobalSearchButton').textContent='SEARCH LIBRARY';return;}globalResults.hidden=true;setGlobalSearchStatus('Searching as you type…');plexGlobalSearchTimer=setTimeout(()=>searchWholeLibrary(query,requestId),300);});
  $('plexGlobalSearchClear').addEventListener('click',()=>{clearTimeout(plexGlobalSearchTimer);plexGlobalSearchSequence++;globalSearchInput.value='';globalResults.hidden=true;setGlobalSearchStatus('');$('plexGlobalSearchButton').disabled=false;$('plexGlobalSearchButton').textContent='SEARCH LIBRARY';$('plexHomeArea').hidden=false;$('plexHomeRows').hidden=false;$('plexDetailView').hidden=true;$('plexContent').classList.remove('plex-detail-mode');if($('plexDetailView').parentElement!==$('plexHomeArea'))$('plexHomeArea').appendChild($('plexDetailView'));globalSearchInput.focus();});
+ /* Clicking the Plex tab while already on it goes back to Plex Home. Whatever is playing keeps playing. */
+ window.bryckyPlexGoHome=function(){
+  wentHome=true;
+  const detail=$('plexDetailView'),homeArea=$('plexHomeArea'),plexContent=$('plexContent');
+  clearTimeout(plexGlobalSearchTimer);plexGlobalSearchSequence++;globalSearchInput.value='';globalResults.hidden=true;setGlobalSearchStatus('');
+  $('plexGlobalSearchButton').disabled=false;$('plexGlobalSearchButton').textContent='SEARCH LIBRARY';
+  detail.hidden=true;plexContent.classList.remove('plex-detail-mode');if(detail.parentElement!==homeArea)homeArea.appendChild(detail);
+  if(connection)homeArea.hidden=false;$('plexHomeRows').hidden=false;const heading=homeArea.querySelector('.plex-home-heading');if(heading)heading.hidden=false;
+  if(browseStack.length){const first=browseStack[0];browseStack=[];allItems=first.items;$('plexLibraryTitle').textContent=first.title;$('plexLibrarySearch').value='';visibleCount=16;renderItems();}
+  saveView({detail:null,scrollY:0});
+  window.scrollTo({top:0,behavior:'smooth'});
+ };
  $('plexLibrarySearch').addEventListener('input',()=>{visibleCount=16;renderItems();});
  $('plexLoadMore').addEventListener('click',()=>{visibleCount+=16;renderItems();});
  $('plexBrowseBack').addEventListener('click',()=>{
@@ -4540,7 +4579,8 @@ applyPreferences();
   if(!libraries.length)throw new Error('Connected to Plex, but no accessible libraries were found for this account.');
   $('plexLibraryArea').hidden=false;$('plexEmptyState').hidden=true;renderLibraries();
   // Home rows, profiles and the first library are independent, so load them together.
-  const loads=Promise.all([loadPlexHome(),loadSection(libraries[0]),accountPromise.then(account=>{
+  const savedSection=!viewRestored&&libraries.find(section=>String(section.key)===String(viewState.section));
+  const loads=Promise.all([loadPlexHome(),loadSection(savedSection||libraries[0]),accountPromise.then(account=>{
    const accountName=account?plexAccountName(account):(saved.serverFor===token&&saved.accountName)||'Plex account';
    const sameSignIn=saved.token===token,profile=pendingProfile||(sameSignIn&&saved.profileId?{id:saved.profileId,name:saved.profileName}:null);pendingProfile=null;
    saveConnection(token,hint,accountName,plexOwnerToken,{server:connection.server,serverToken:connection.token,serverFor:token,serverName,machineIdentifier:serverIdentity.machineIdentifier,profileId:profile?.id||'',profileName:profile?.name||'',profiles:saved.profiles||[]});
@@ -4550,6 +4590,7 @@ applyPreferences();
   // Fill in the server name and id from plex.tv for next time if the saved address answered first.
   if(cached&&!device)discovery.then(found=>{if(found.device&&connection?.server===winner.candidate.uri){const current=readSaved();if(current.serverFor===token){current.serverName=found.device.name||current.serverName;current.machineIdentifier=found.device.clientIdentifier||current.machineIdentifier;serverIdentity={machineIdentifier:current.machineIdentifier};try{localStorage.setItem(storageKey,JSON.stringify(current));}catch(ignore){}}}}).catch(()=>{});
   await loads;
+  await restorePlexView();
  }
  async function signInWithPlex(){
   const run=++signInRun;
@@ -4579,7 +4620,7 @@ applyPreferences();
  form.addEventListener('submit',event=>event.preventDefault());
  $('plexSignInButton').addEventListener('click',signInWithPlex);
  $('plexSignOutButton').addEventListener('click',()=>{
-  signInRun++;try{localStorage.removeItem(storageKey);}catch(ignore){}
+  signInRun++;try{localStorage.removeItem(storageKey);sessionStorage.removeItem(viewKey);}catch(ignore){}viewState={};
   stopPlexPlayback();const plexVideo=document.getElementById('plexVideoPlayer');if(plexVideo){plexVideo.pause();plexVideo.removeAttribute('src');plexVideo.load();plexVideo.remove();}
   selectedPlexItem=null;window.bryckyPlexState=null;
   connection=null;plexOwnerToken='';libraries=[];activeSection=null;serverIdentity=null;allItems=[];browseStack=[];$('plexProfileWrap').hidden=true;
@@ -4687,6 +4728,7 @@ applyPreferences();
  let activeTab='gt';
  function activate(tab){
   const previousTab=activeTab;activeTab=tab;
+  if(previousTab==='plex'&&tab==='plex'){window.bryckyPlexGoHome?.();return;}
   const isYoutube=tab==='youtube';
   const isPlex=tab==='plex';
   tabs.forEach(button=>{
