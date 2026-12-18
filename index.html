@@ -2548,7 +2548,7 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
   reactButton.disabled=document.getElementById('partyEmoteToggle')?.disabled!==false;
  }
  partyButton.addEventListener('click',()=>document.getElementById('partyOpenButton')?.click());
- playbackButton?.addEventListener('click',()=>{if(!playbackPanel||!playbackToggle)return;playbackPanel.hidden=!playbackPanel.hidden;playbackToggle.setAttribute('aria-expanded',String(!playbackPanel.hidden));playbackButton.setAttribute('aria-expanded',String(!playbackPanel.hidden));if(!playbackPanel.hidden)playbackToggle.click();});
+ playbackButton?.addEventListener('click',()=>{if(!playbackPanel||!playbackToggle)return;playbackToggle.click();playbackButton.setAttribute('aria-expanded',String(!playbackPanel.hidden));});
  reactButton.addEventListener('click',()=>{picker.hidden=!picker.hidden;});
  picker.querySelectorAll('[data-island-emote]').forEach(button=>button.addEventListener('click',()=>{const original=document.querySelector('#partyEmotePicker [data-emote="'+button.dataset.islandEmote+'"]');if(original&&!original.disabled)original.click();picker.hidden=true;}));
  const drag=document.getElementById('fullscreenIslandDrag');let dragging=false,startX=0,startY=0,left=0,top=0;
