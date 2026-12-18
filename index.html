@@ -503,9 +503,9 @@ main{width:100%;max-width:none;margin:0;padding:12px clamp(6px,0.8vw,14px);box-s
 .youtube-tab-note{margin-top:10px;color:#9299a4;font-size:10px;line-height:1.55}
 #broadcastLayout.youtube-mode{grid-template-columns:minmax(0,1fr)}
 /* Until something is picked, the player collapses to its top bar; it grows in when a video starts. */
-body.player-empty .broadcast-screen,body.player-collapsed .broadcast-screen,body.player-away .broadcast-screen{display:none!important}
-body.player-empty #playerCollapseToggle,body.player-away #playerCollapseToggle{display:none}
-body:not(.plex-mode) #plexNowPlayingDetails,body.player-away #plexNowPlayingDetails,body.player-collapsed #plexNowPlayingDetails{display:none!important}
+body.player-empty .broadcast-screen,body.player-collapsed .broadcast-screen{display:none!important}
+body.player-empty #playerCollapseToggle{display:none}
+body:not(.plex-mode) #plexNowPlayingDetails,body.player-collapsed #plexNowPlayingDetails{display:none!important}
 #playerCollapseToggle{white-space:nowrap;align-self:center;background:#17191f;border:1px solid #454b56;color:#dce1e8;padding:6px 9px;font-size:8px;line-height:1.2;font-weight:850;letter-spacing:.06em;cursor:pointer}
 #playerCollapseToggle:hover{border-color:var(--gt-red);color:#fff;background:#211416}
 .broadcast-screen.player-revealing{overflow:hidden;animation:brycky-player-reveal .38s cubic-bezier(.2,.7,.2,1) both}
@@ -2600,16 +2600,56 @@ header .header-account #partySignInButton{
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
 <div id="bryckyGlobalLoader" role="status" aria-live="polite" aria-label="Loading"><span class="brycky-spinner" aria-hidden="true"></span><span>LOADING</span></div>
 <script>
-let ytPlayer=null,pendingVideoId='',playerReady=false,lastYouTubeVideoId='';
-/* The single player belongs to the tab that loaded it. On any other tab it is paused and hidden, and it comes back paused when you return. */
-let playerOwnerTab='';
+let ytPlayer=null,pendingVideoId='',playerReady=false,lastYouTubeVideoId='',pendingCue=null;
+/* Each tab (GT, YouTube, Plex) has its own player. All three render through the one player frame
+   (#broadcastPanel), so layout, controls, Theater, Center and Collapse are identical by construction.
+   Switching tabs pauses the outgoing tab's media and parks it in a hidden slot; the incoming tab's media
+   moves back into the frame, still paused at the same spot. moveBefore keeps the YouTube iframe alive;
+   browsers without it re-cue the YouTube video at the saved time instead. */
 function currentAppTab(){return document.querySelector('.app-tab.selected')?.dataset.tab||'gt';}
-function syncPlayerToTab(){
- const away=!!playerOwnerTab&&playerOwnerTab!==currentAppTab();
- if(away&&!document.body.classList.contains('player-away'))window.bryckyPauseAllPlayers?.();
- if(document.body.classList.contains('player-away')!==away){document.body.classList.toggle('player-away',away);setVideoTitle(currentVideoTitle);}
+function ensureAppTab(tab){if(currentAppTab()!==tab)window.bryckyActivateTab?.(tab);}
+const canMovePreserving=typeof Element!=='undefined'&&'moveBefore' in Element.prototype;
+function movePreserving(parent,node,ref=null){
+ if(node.parentNode===parent&&node.nextSibling===ref)return;
+ if(canMovePreserving&&node.isConnected&&parent.isConnected){try{parent.moveBefore(node,ref);return;}catch(ignore){}}
+ parent.insertBefore(node,ref);
 }
-function claimPlayer(tab){if(currentAppTab()!==tab)window.bryckyActivateTab?.(tab);playerOwnerTab=tab;syncPlayerToTab();}
+const playerSlots={gt:{},youtube:{},plex:{}};
+function playerParking(tab){
+ let lot=document.getElementById('playerParking');
+ if(!lot){lot=document.createElement('div');lot.id='playerParking';lot.hidden=true;lot.setAttribute('aria-hidden','true');document.body.appendChild(lot);}
+ let bay=lot.querySelector(`[data-tab="${tab}"]`);
+ if(!bay){bay=document.createElement('div');bay.dataset.tab=tab;lot.appendChild(bay);}
+ return bay;
+}
+function swapPlayerSlot(from,to){
+ if(from===to||!playerSlots[from]||!playerSlots[to])return;
+ const host=document.getElementById('videoPlayerHost'),surface=document.getElementById('video');if(!host||!surface)return;
+ /* Only the visible tab's player plays. */
+ window.bryckyPauseAllPlayers?.();
+ if(from==='plex')window.bryckyPlexPark?.();
+ const out=playerSlots[from],bay=playerParking(from);
+ out.title=currentVideoTitle;out.last=lastYouTubeVideoId;out.ready=playerReady;out.yt=ytPlayer;
+ if(ytPlayer)ytPlayer.__bryckyPending=pendingVideoId;
+ if(ytPlayer&&!canMovePreserving){
+  /* Moving an iframe without moveBefore reloads it, so remember the spot and rebuild on return. */
+  let videoId=pendingVideoId||lastYouTubeVideoId,time=0;
+  try{videoId=ytPlayer.getVideoData?.()?.video_id||videoId;time=ytPlayer.getCurrentTime?.()||0;}catch(ignore){}
+  try{ytPlayer.destroy();}catch(ignore){}
+  out.yt=null;out.ready=false;out.resume=videoId?{videoId,time}:null;host.replaceChildren();
+ }
+ [...host.childNodes].forEach(node=>movePreserving(bay,node));
+ surface.querySelectorAll(':scope>.plex-scrub-preview,:scope>.plex-cue-overlay').forEach(node=>{node.dataset.parkedSurface='1';movePreserving(bay,node);});
+ bay.querySelectorAll('#videoPlayer,#plexVideoPlayer').forEach(node=>{node.dataset.parkedId=node.id;node.id=node.id+'-parked-'+from;});
+ const back=playerSlots[to],returning=playerParking(to);
+ returning.querySelectorAll('[data-parked-id]').forEach(node=>{node.id=node.dataset.parkedId;delete node.dataset.parkedId;});
+ [...returning.childNodes].forEach(node=>{if(node.dataset?.parkedSurface){delete node.dataset.parkedSurface;movePreserving(surface,node);}else movePreserving(host,node);});
+ ytPlayer=back.yt||null;playerReady=!!(ytPlayer&&ytPlayer.__bryckyReady);pendingVideoId=ytPlayer?.__bryckyPending||'';lastYouTubeVideoId=back.last||'';
+ setVideoTitle(back.title||'');
+ if(back.resume&&!ytPlayer){pendingVideoId=back.resume.videoId;pendingCue={videoId:back.resume.videoId,startSeconds:back.resume.time};back.resume=null;host.innerHTML='<div id="videoPlayer"></div>';onYouTubeIframeAPIReady();}
+ window.bryckySetPlayerLoading?.(false);
+ if(to==='plex')window.bryckyPlexUnpark?.();
+}
 const PLAYER_VOLUME_KEY='brycky-youtube-volume-v1';
 function readSavedPlayerVolume(){try{const saved=localStorage.getItem(PLAYER_VOLUME_KEY);if(saved===null)return 10;const n=Number(saved);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):10;}catch(ignore){return 10;}}
 function savePlayerVolume(){if(!playerReady||!ytPlayer||typeof ytPlayer.getVolume!=='function')return;try{localStorage.setItem(PLAYER_VOLUME_KEY,String(ytPlayer.getVolume()));}catch(ignore){}}
@@ -2618,7 +2658,7 @@ setInterval(savePlayerVolume,750);window.addEventListener('pagehide',savePlayerV
 const playerStatus=document.getElementById('playerStatus');
 function setPlayerStatus(message){playerStatus.textContent=message;}
 let currentVideoTitle='';
-function setVideoTitle(title){currentVideoTitle=title||'';const value=(!document.body.classList.contains('player-away')&&title)||'No video selected';['videoTitle','broadcastVideoTitle'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent=value;el.title=value;}})}
+function setVideoTitle(title){currentVideoTitle=title||'';const value=title||'No video selected';['videoTitle','broadcastVideoTitle'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent=value;el.title=value;}})}
 function parseYouTubeVideoId(value){
  const text=String(value||'').trim();
  if(/^[a-zA-Z0-9_-]{11}$/.test(text))return text;
@@ -2637,7 +2677,8 @@ function parseYouTubeVideoId(value){
 function loadYouTubeVideo(value,{broadcast=true}={}){
  const videoId=parseYouTubeVideoId(value);
  if(!videoId){setPlayerStatus('Enter a valid YouTube video link or video ID.');return false;}
- pendingVideoId=videoId;lastYouTubeVideoId=videoId;window.bryckyExpandPlayer?.();window.bryckyClearPlexChrome?.();claimPlayer(currentAppTab()==='plex'?'youtube':currentAppTab());
+ if(currentAppTab()==='plex')ensureAppTab('youtube');
+ pendingVideoId=videoId;lastYouTubeVideoId=videoId;pendingCue=null;window.bryckyExpandPlayer?.();
  const host=document.getElementById('videoPlayerHost');
  if(!host)return false;
  if(!ytPlayer){
@@ -2651,7 +2692,8 @@ function loadYouTubeVideo(value,{broadcast=true}={}){
  setVideoTitle('Loading YouTube video...');
  window.bryckySetPlayerLoading?.(true,'LOADING VIDEO');
  setPlayerStatus('Loading YouTube video...');
- setActiveEntryListForVideo(videoId).then(()=>identifyEventFromVideo(videoId));
+ /* Only a race video loaded on the GT tab drives the GT event and driver directory. */
+ if(currentAppTab()==='gt')setActiveEntryListForVideo(videoId).then(()=>identifyEventFromVideo(videoId));
  if(broadcast&&partyChannel&&partyIsHost)partySend({type:'video',videoId,hostId:partyUser.id});
  document.getElementById('broadcastPanel').scrollIntoView({behavior:'smooth',block:'start'});
  return true;
@@ -2662,10 +2704,15 @@ function onYouTubeIframeAPIReady(){
  // Wait until the user selects a video so an empty iframe never displays YouTube branding.
  if(!pendingVideoId&&!lastYouTubeVideoId)return;
  if(!document.getElementById('videoPlayer'))host.innerHTML='<div id="videoPlayer"></div>';
- ytPlayer=new YT.Player('videoPlayer',{
+ const player=ytPlayer=new YT.Player('videoPlayer',{
   host:'https://www.youtube-nocookie.com',
   playerVars:{playsinline:1,rel:0,fs:0,origin:window.location.origin,enablejsapi:1,cc_load_policy:0,cc_lang_pref:'en'},
-  events:{onReady:()=>{playerReady=true;window.bryckySetPlayerLoading?.(false);restorePlayerVolume();window.bryckyApplyYouTubePrefs?.();setPlayerStatus('YouTube player ready.');if(pendingVideoId)ytPlayer.loadVideoById(pendingVideoId);},
+  events:{onReady:()=>{
+    player.__bryckyReady=true;
+    /* This tab's player may have been parked before it finished loading: cue its video quietly. */
+    if(player!==ytPlayer){if(player.__bryckyPending)try{player.cueVideoById(player.__bryckyPending);}catch(ignore){}return;}
+    playerReady=true;window.bryckySetPlayerLoading?.(false);restorePlayerVolume();window.bryckyApplyYouTubePrefs?.();setPlayerStatus('YouTube player ready.');
+    if(pendingCue&&pendingCue.videoId===pendingVideoId){ytPlayer.cueVideoById(pendingCue);pendingCue=null;}else if(pendingVideoId)ytPlayer.loadVideoById(pendingVideoId);},
    onStateChange:onYouTubeStateChange,
    onError:e=>{window.bryckySetPlayerLoading?.(false);const errors={2:'Invalid video ID',5:'HTML5 playback error',100:'Video unavailable or private',101:'Owner disabled embedding',150:'Owner disabled embedding',153:'YouTube did not receive a valid referrer'};setPlayerStatus('YouTube error '+e.data+': '+(errors[e.data]||'The player could not load this video.'));}}
  });
@@ -3813,6 +3860,7 @@ function partyHandleMessage(payload){
  if(['snapshot','tick','play','pause'].includes(payload.type))partyApplyPlayback(payload);
 }
 function onYouTubeStateChange(event){
+ if(event?.target&&ytPlayer&&event.target!==ytPlayer)return;
  xpLastTick=Date.now();
  if(event.data===-1||event.data===3)window.bryckySetPlayerLoading?.(true,'LOADING VIDEO');
  else window.bryckySetPlayerLoading?.(false);
@@ -4115,6 +4163,8 @@ applyPreferences();
  function stopPlexTimeline(){
   if(plexTimelineTimer){clearInterval(plexTimelineTimer);plexTimelineTimer=null;}
  }
+ /* Leaving the Plex tab: tell the Plex server the episode is paused now, before the video is parked out of the frame. */
+ window.bryckyPlexPark=()=>{if($('plexVideoPlayer')){reportPlexTimeline('paused');stopPlexTimeline();}};
  async function plexRequest(path,base=connection.server,token=connection.token,ms=8000){
   /* Keep the timeout active until the response body has been fully read. fetchWithTimeout
      only covers response headers, which can leave playback stuck on "Preparing…" when
@@ -4905,7 +4955,7 @@ applyPreferences();
   /* A refresh can restore the last episode while the user is already choosing another one. Plex metadata requests are asynchronous, so an older restore must never replace a newer manual selection. */
   const playbackRequest=++plexPlaybackRequest;
   if(!keepCollapsed)window.bryckyExpandPlayer?.();
-  claimPlayer('plex');
+  ensureAppTab('plex');
   if(!connection){setStatus('Connect to Plex before starting playback.',true);return;}
   /* Persist the selected media before the metadata round-trip. A refresh during
      "Preparing…" must still have enough information to rebuild a fresh stream. */
@@ -5413,11 +5463,11 @@ applyPreferences();
   headerStatus.hidden=isYoutube||isPlex;
   broadcast.classList.toggle('youtube-mode',isYoutube);
   const sourceChip=broadcast.querySelector('.broadcast-heading>.chip');if(sourceChip)sourceChip.textContent=isPlex?'PLEX':'YOUTUBE';
-  
-  syncPlayerToTab();
+  swapPlayerSlot(previousTab,tab);
   document.body.classList.toggle('plex-mode',isPlex);
   document.title=isYoutube?'YouTube | Brycky Secret Club':isPlex?'Plex | Brycky Secret Club':'GT Race Control | Brycky Secret Club';
   try{sessionStorage.setItem('brycky-active-tab',tab);}catch(ignore){}
+  window.dispatchEvent(new CustomEvent('bryckytabchange',{detail:{tab,previousTab}}));
  }
  window.bryckyActivateTab=activate;
  favoriteButtons.forEach(button=>button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();window.bryckySetFavoriteTab(button.dataset.favoriteTab,true);}));
@@ -5462,10 +5512,12 @@ applyPreferences();
   const bindMedia=video=>{
    if(video.dataset.bryckyLoadingBound)return;
    video.dataset.bryckyLoadingBound='1';
-   video.addEventListener('loadstart',()=>window.bryckySetPlayerLoading?.(true,'LOADING VIDEO'));
-   video.addEventListener('waiting',()=>window.bryckySetPlayerLoading?.(true,'BUFFERING'));
-   video.addEventListener('stalled',()=>window.bryckySetPlayerLoading?.(true,'BUFFERING'));
-   ['playing','canplay','seeked','ended','error'].forEach(name=>video.addEventListener(name,()=>window.bryckySetPlayerLoading?.(false)));
+   /* A parked tab's video can still fire media events; only the visible player drives the spinner. */
+   const setLoading=(loading,label)=>{if(video.closest('#videoPlayerHost'))window.bryckySetPlayerLoading?.(loading,label);};
+   video.addEventListener('loadstart',()=>setLoading(true,'LOADING VIDEO'));
+   video.addEventListener('waiting',()=>setLoading(true,'BUFFERING'));
+   video.addEventListener('stalled',()=>setLoading(true,'BUFFERING'));
+   ['playing','canplay','seeked','ended','error'].forEach(name=>video.addEventListener(name,()=>setLoading(false)));
   };
   host.querySelectorAll('video').forEach(bindMedia);
   new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
