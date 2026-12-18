@@ -25,7 +25,7 @@ export default {
       if (request.method !== "GET") return json({ error: "Use GET to load YouTube discovery." }, 405);
       if (!env.YOUTUBE_API_KEY) return json({ error: "YouTube discovery is not configured. Add the YOUTUBE_API_KEY secret to the brycky Cloudflare Worker." }, 503);
       const category = (url.searchParams.get("category") || "").trim();
-      if (category && !/^\\d{1,3}$/.test(category)) return json({ error: "Invalid YouTube category." }, 400);
+      if (category && !/^\d{1,3}$/.test(category)) return json({ error: "Invalid YouTube category." }, 400);
       try {
         const params = new URLSearchParams({
           part: "snippet",
