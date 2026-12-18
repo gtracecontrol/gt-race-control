@@ -1986,6 +1986,17 @@ body.plex-mode #video:has(#plexVideoPlayer){height:clamp(420px,62vw,760px)!impor
 }
 #video .plex-scrub-controls button:hover{opacity:.72}
 
+/* Play button: centred over the poster, larger; whole poster plays */
+.plex-home-card-play{position:absolute!important;top:0!important;left:0!important;right:auto!important;transform:none!important;width:100%!important;height:auto!important;aspect-ratio:2/3;display:grid!important;place-items:center;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;font-size:0!important;opacity:0;visibility:hidden;cursor:pointer}
+.plex-home-card:hover .plex-home-card-play,.plex-home-card:focus-within .plex-home-card-play,.plex-home-card-play:focus-visible{opacity:1!important;visibility:visible!important}
+.plex-home-card-play:before{content:"\25B6";display:grid;place-items:center;width:clamp(60px,34%,96px);aspect-ratio:1;border-radius:50%;background:rgba(8,10,14,.78);border:2px solid #fff;color:#fff;font-size:clamp(24px,2.4vw,38px);padding-left:.12em;box-shadow:0 6px 22px #000a;transition:background .15s ease,transform .15s ease}
+.plex-home-card-play:hover:before,.plex-home-card-play:focus-visible:before{background:var(--gt-red);border-color:var(--gt-red);transform:scale(1.08)}
+@media(hover:none){.plex-home-card-play{opacity:1!important;visibility:visible!important}}
+.plex-detail-toolbar{justify-content:flex-start!important;gap:12px!important}
+.plex-detail-toolbar .plex-detail-kicker{margin-left:auto}
+.plex-detail-home{font-size:12px!important;padding:10px 16px!important;background:linear-gradient(180deg,#e23a40,#a71f27)!important;border:1px solid #ff686d!important;color:#fff!important;font-weight:900;letter-spacing:.1em}
+.plex-detail-home:hover{filter:brightness(1.12)}
+.plex-detail-back{font-size:12px!important;padding:10px 16px!important}
 </style></head>
 <body>
 <header>
@@ -3763,7 +3774,9 @@ applyPreferences();
    back.textContent='← BACK TO '+(plexDetailOrigin==='search'?'SEARCH':'HOME');
    back.addEventListener('click',()=>{detail.hidden=true;plexContent.classList.remove('plex-detail-mode');const hasSearch=plexDetailOrigin==='search'&&!globalSearchInput.value.trim();homeArea.hidden=plexDetailOrigin==='search'&&!hasSearch;homeRows.hidden=false;globalResults.hidden=plexDetailOrigin==='home'||hasSearch;if(hasSearch){globalSearchInput.value='';setGlobalSearchStatus('');}if(detail.parentElement!==homeArea)homeArea.appendChild(detail);const heading=homeArea.querySelector('.plex-home-heading');if(heading)heading.hidden=false;});
   }
-  toolbar.appendChild(back);const label=document.createElement('span');label.className='plex-detail-kicker';label.textContent=type==='episode'?'EPISODE DETAILS':'PLEX LIBRARY';toolbar.appendChild(label);detail.appendChild(toolbar);
+  toolbar.appendChild(back);
+  if(type!=='episode'){const homeBtn=document.createElement('button');homeBtn.type='button';homeBtn.className='plex-detail-back plex-detail-home';homeBtn.textContent='⌂ HOME';homeBtn.title='Back to Plex Home';homeBtn.addEventListener('click',()=>{detail.hidden=true;plexContent.classList.remove('plex-detail-mode');plexGlobalSearchSequence++;globalSearchInput.value='';globalResults.hidden=true;setGlobalSearchStatus('');homeArea.hidden=false;homeRows.hidden=false;if(detail.parentElement!==homeArea)homeArea.appendChild(detail);const heading=homeArea.querySelector('.plex-home-heading');if(heading)heading.hidden=false;plexContent.scrollIntoView({behavior:'smooth',block:'start'});});toolbar.appendChild(homeBtn);}
+  const label=document.createElement('span');label.className='plex-detail-kicker';label.textContent=type==='episode'?'EPISODE DETAILS':'PLEX LIBRARY';toolbar.appendChild(label);detail.appendChild(toolbar);
   detail.appendChild(plexDetailHero(full,isShow?'show':'episode'));
   if(isShow){
    const list=document.createElement('div');list.className='plex-season-list';detail.appendChild(list);
@@ -3942,7 +3955,8 @@ applyPreferences();
  }
  async function selectPlexItem(item){
   try{
-   if(item.type==='show'||item.type==='episode'){await showPlexDetail(item);return;}
+   if(item.type==='episode'){await playPlexItem(item);return;}
+   if(item.type==='show'){await showPlexDetail(item);return;}
    if(item.type==='season'||item.type==='artist'||item.type==='album'){await loadChildren(item);return;}
    await playPlexItem(item);
   }catch(error){setStatus('Could not open this Plex title: '+error.message,true);}
@@ -3970,29 +3984,6 @@ applyPreferences();
    const current=document.createElement('div');current.className='plex-current-episode';
    const currentTitle=document.createElement('strong');currentTitle.textContent='CURRENT EPISODE  ·  '+String(item.parentIndex||1)+' × '+String(item.index||1)+'  ·  '+(item.title||'Untitled episode');current.appendChild(currentTitle);
    const currentDescription=document.createElement('p');currentDescription.textContent=item.summary||'';current.appendChild(currentDescription);panel.appendChild(current);
-   let episodes=[];
-   const showKey=item.grandparentRatingKey?'/library/metadata/'+item.grandparentRatingKey:'';
-   if(showKey){try{const data=await plexRequest(showKey+'/allLeaves?includeGuids=1',connection.server,connection.token,25000);episodes=plexEntries(data).filter(ep=>String(ep.type).toLowerCase()==='episode');}catch(error){console.warn('Could not load season episodes for now-playing details:',error);}}
-   if(episodes.length){
-    const grouped=new Map();episodes.forEach(ep=>{const n=Number(ep.parentIndex)||0;if(!grouped.has(n))grouped.set(n,[]);grouped.get(n).push(ep);});
-    const tabs=document.createElement('div');tabs.className='plex-season-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Show seasons');
-    const body=document.createElement('div');body.className='plex-season-panels';
-    const currentSeason=Number(item.parentIndex)||1;
-    const activate=n=>{tabs.querySelectorAll('button').forEach(tab=>{const active=Number(tab.dataset.season)===n;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',String(active));});body.querySelectorAll('.plex-season-block').forEach(section=>section.hidden=Number(section.dataset.season)!==n);};
-    [...grouped.keys()].sort((a,b)=>a-b).forEach(n=>{
-     const tab=document.createElement('button');tab.type='button';tab.className='plex-season-tab';tab.dataset.season=String(n);tab.setAttribute('role','tab');tab.textContent=n===0?'SPECIALS':'SEASON '+n;tab.addEventListener('click',()=>activate(n));tabs.appendChild(tab);
-     const section=document.createElement('section');section.className='plex-season-block';section.dataset.season=String(n);
-     const rowsHost=document.createElement('div');rowsHost.className='plex-episode-list';
-     grouped.get(n).sort((a,b)=>(Number(a.index)||0)-(Number(b.index)||0)).forEach(ep=>{
-      const row=document.createElement('div');row.className='plex-episode-row plex-episode-expandable';row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-expanded','false');
-      const thumbWrap=document.createElement('span');thumbWrap.className='plex-episode-thumb-wrap';thumbWrap.appendChild(plexDetailImage(ep,true));const thumbPlay=document.createElement('button');thumbPlay.type='button';thumbPlay.className='plex-episode-thumb-play';thumbPlay.title='Play episode';thumbPlay.setAttribute('aria-label','Play '+(ep.title||'episode'));thumbPlay.textContent='▶';thumbPlay.addEventListener('click',event=>{event.stopPropagation();playPlexItem(ep);});thumbWrap.appendChild(thumbPlay);row.appendChild(thumbWrap);const copy=document.createElement('span');copy.className='plex-episode-copy';
-      const epTitle=document.createElement('strong');epTitle.textContent=String(ep.index||0)+' · '+(ep.title||'Untitled episode');copy.appendChild(epTitle);
-      const epMeta=document.createElement('small');epMeta.textContent=[ep.duration?Math.round(Number(ep.duration)/60000)+' min':'',ep.summary||''].filter(Boolean).join(' · ');copy.appendChild(epMeta);row.appendChild(copy);
-      const state=plexWatchedState(ep),badge=document.createElement('span');badge.className='plex-episode-state '+state.className;badge.textContent=state.label;row.appendChild(badge);const expanded=document.createElement('div');expanded.className='plex-episode-expanded';expanded.hidden=true;const synopsis=document.createElement('p');synopsis.textContent=ep.summary||'No episode description available.';expanded.appendChild(synopsis);row.appendChild(expanded);const toggle=()=>{expanded.hidden=!expanded.hidden;row.setAttribute('aria-expanded',String(!expanded.hidden));};row.addEventListener('click',event=>{if(!event.target.closest('button'))toggle();});row.addEventListener('keydown',event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggle();}});rowsHost.appendChild(row);
-     });section.appendChild(rowsHost);body.appendChild(section);
-    });
-    panel.append(tabs,body);activate(grouped.has(currentSeason)?currentSeason:[...grouped.keys()].sort((a,b)=>a-b).pop());
-   }
   }
   screen.insertAdjacentElement('afterend',panel);
  }
