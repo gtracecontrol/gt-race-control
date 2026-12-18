@@ -3380,7 +3380,17 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  async function toggleVideoFullscreen(){try{if(document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface){if(document.exitFullscreen)await document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();}else if(videoSurface.requestFullscreen)await videoSurface.requestFullscreen();else if(videoSurface.webkitRequestFullscreen)videoSurface.webkitRequestFullscreen();else setPlayerStatus('Video-only fullscreen is not supported by this browser.');}catch(error){setPlayerStatus('Unable to enter video fullscreen. '+(error?.message||'Check browser fullscreen permissions.'));}}
  trigger.addEventListener('click',toggleVideoFullscreen);
  document.addEventListener('keydown',event=>{const active=document.fullscreenElement===videoSurface||document.webkitFullscreenElement===videoSurface;if(!active||event.code!=='Space'||event.repeat)return;const target=event.target;if(target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName)))return;const video=document.getElementById('plexVideoPlayer');if(!video)return;event.preventDefault();if(video.paused)video.play().catch(()=>{});else video.pause();});
- let fullscreenSyncFrame=0;
+ let fullscreenSyncFrame=0,fullscreenUiFrame=0;
+ const fullscreenUiObserver=new MutationObserver(()=>{
+  if(island.hidden||fullscreenUiFrame)return;
+  fullscreenUiFrame=requestAnimationFrame(()=>{fullscreenUiFrame=0;if(!island.hidden){renderAvatars();syncStatus();}});
+ });
+ const observeFullscreenUi=(id,options)=>{const node=document.getElementById(id);if(node)fullscreenUiObserver.observe(node,options);};
+ observeFullscreenUi('partyAvatars',{childList:true,subtree:true});
+ observeFullscreenUi('partyPillText',{childList:true,characterData:true,subtree:true});
+ observeFullscreenUi('xpEarningIndicator',{attributes:true,attributeFilter:['hidden']});
+ observeFullscreenUi('xpPartyBonusIndicator',{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});
+ observeFullscreenUi('partyEmoteToggle',{attributes:true,attributeFilter:['disabled']});
  function sync(){
   // Both fullscreen event names can fire in some browsers. Coalesce them so
   // DOM moves and party UI updates happen once, after the browser's transition.
@@ -3399,7 +3409,10 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
      else flybyHome.appendChild(flyby);
     }
    }
-   if(active){renderAvatars();syncStatus();}
+   if(active){
+    renderAvatars();syncStatus();
+    if(partyChannel){partyFullscreenGraceUntil=performance.now()+10000;partyResetCorrectionRate();}
+   }
   });
  }
  document.addEventListener('fullscreenchange',sync);document.addEventListener('webkitfullscreenchange',sync);
@@ -3419,7 +3432,7 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  drag.addEventListener('pointerdown',event=>{if(event.target.closest('button'))return;dragging=true;const rect=island.getBoundingClientRect();startX=event.clientX;startY=event.clientY;left=rect.left;top=rect.top;island.style.right='auto';island.style.bottom='auto';drag.setPointerCapture(event.pointerId);event.preventDefault();});
  drag.addEventListener('pointermove',event=>{if(!dragging)return;const x=Math.max(0,Math.min(innerWidth-island.offsetWidth,left+event.clientX-startX));const y=Math.max(0,Math.min(innerHeight-island.offsetHeight,top+event.clientY-startY));island.style.left=x+'px';island.style.top=y+'px';});
  const stop=()=>{dragging=false;};drag.addEventListener('pointerup',stop);drag.addEventListener('pointercancel',stop);
- window.setInterval(()=>{if(!island.hidden){renderAvatars();syncStatus();}},1000);
+ syncStatus();
 })();
 
 const centerViewButton=document.getElementById('centerViewButton');
@@ -3442,7 +3455,7 @@ loadArchiveVideos();
 const PARTY_MAX_MEMBERS=4;
 const PARTY_CONFIG=window.GTWC_PARTY_CONFIG||{};
 let partyClient=null,partyUser=null,partyChannel=null,partyRoomCode='',partyIsHost=false,partyHostId='',partyApplyingRemote=false,partySyncTimer=null,partyLastSnapshot=null;
-let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,partyUserIntentAt=0;
+let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,partyUserIntentAt=0,partyFullscreenGraceUntil=0;
 ['pointerdown','keydown'].forEach(type=>document.addEventListener(type,()=>{partyUserIntentAt=performance.now();},{capture:true,passive:true}));
 /* Sync engine state. Drift is always measured against the host. Small drift is closed by nudging the playback
    speed (inaudible, no rebuffer); only drift over 2s seeks, and the seek aims ahead by the time this viewer's
@@ -4084,6 +4097,7 @@ function partySyncTick(){
  if(partyIsHost&&others&&now-partyLastPingAt>15000)partyLastPingAt=now;
  else if(!partyIsHost&&others&&partyHostId&&now-partyLastPingAt>15000){partyLastPingAt=now;partyPingSent={id:Math.random().toString(36).slice(2),at:now};partyChannel.send({type:'broadcast',event:'party',payload:{type:'ping',id:partyPingSent.id,from:partyUser.id,to:partyHostId}});}
  if(partyIsHost){partyResetCorrectionRate();partyHostReadout(local,others);return;}
+ if(now<partyFullscreenGraceUntil){partyResetCorrectionRate();partySetReadout('Fullscreen settling','Playback sync will resume shortly.');return;}
  const position=partyRemotePosition;
  if(!others){partyResetCorrectionRate();partySetReadout('Waiting for another viewer','Nobody else is in the room yet.');return;}
  if(!position||now-position._rx>6000){partyResetCorrectionRate();partySetReadout('Measuring…','Waiting for the host\u2019s playback position.');return;}
@@ -5337,7 +5351,7 @@ applyPreferences();
  const plexCueSizes={tiny:.021,small:.027,normal:.034,large:.043,huge:.055};
  const plexBurnSizes={tiny:50,small:65,normal:85,large:110,huge:140};
  const plexCueColors={white:'#ffffff',yellow:'#ffe14d',cyan:'#5ff3ff',green:'#7dff7a'};
- let plexSubtitleOffset=0,plexCueResize=null;
+ let plexSubtitleOffset=0,plexCueResize=null,plexCueStyleText='',plexCueStyleFrame=0;
  function plexCueOverlay(){
   let el=document.querySelector('#video .plex-cue-overlay');
   if(!el){el=document.createElement('div');el.className='plex-cue-overlay';el.hidden=true;$('video')?.appendChild(el);}
@@ -5345,12 +5359,20 @@ applyPreferences();
  }
  function applyPlexCueStyle(){
   const video=$('plexVideoPlayer');if(!video)return;
-  const color=plexCueColors[plexPref('subtitle-color','white')]||plexCueColors.white;
-  const size=Math.max(11,Math.round((video.clientHeight||360)*(plexCueSizes[plexPref('subtitle-size','normal')]||plexCueSizes.normal)));
-  let style=document.getElementById('bryckyPlexNativeCueStyle');
-  if(!style){style=document.createElement('style');style.id='bryckyPlexNativeCueStyle';document.head.appendChild(style);}
-  style.textContent='#plexVideoPlayer::cue{color:'+color+';font-size:'+size+'px;text-shadow:0 1px 3px #000,0 0 5px #000;background-color:rgba(0,0,0,.12)}';
-  if(video&&window.ResizeObserver&&plexCueResize?.video!==video){plexCueResize?.observer.disconnect();const observer=new ResizeObserver(()=>applyPlexCueStyle());observer.observe(video);plexCueResize={video,observer};}
+  if(plexCueStyleFrame)return;
+  plexCueStyleFrame=requestAnimationFrame(()=>{
+   plexCueStyleFrame=0;
+   const current=$('plexVideoPlayer');if(!current)return;
+   const color=plexCueColors[plexPref('subtitle-color','white')]||plexCueColors.white;
+   const size=Math.max(11,Math.round((current.clientHeight||360)*(plexCueSizes[plexPref('subtitle-size','normal')]||plexCueSizes.normal)));
+   const next='#plexVideoPlayer::cue{color:'+color+';font-size:'+size+'px;text-shadow:0 1px 3px #000,0 0 5px #000;background-color:rgba(0,0,0,.12)}';
+   if(next!==plexCueStyleText){
+    let style=document.getElementById('bryckyPlexNativeCueStyle');
+    if(!style){style=document.createElement('style');style.id='bryckyPlexNativeCueStyle';document.head.appendChild(style);}
+    style.textContent=next;plexCueStyleText=next;
+   }
+   if(window.ResizeObserver&&plexCueResize?.video!==current){plexCueResize?.observer.disconnect();const observer=new ResizeObserver(()=>applyPlexCueStyle());observer.observe(current);plexCueResize={video:current,observer};}
+  });
  }
  function plexVttTime(value){const m=/^(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/.exec(String(value).trim());return m?(Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3])+Number(m[4].padEnd(3,'0'))/1000):NaN;}
  function parsePlexVtt(vtt){
