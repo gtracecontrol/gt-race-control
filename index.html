@@ -2253,11 +2253,12 @@ body.plex-mode #playbackSettingsToggle{display:none!important;}
 .plex-episode-copy .plex-episode-title-toggle{font-size:clamp(15px,1.1vw,18px)!important;font-weight:800;line-height:1.3;color:#fff}
 .plex-episode-title-toggle:hover,.plex-episode-title-toggle:focus-visible{color:#ff777c;text-decoration:underline;text-underline-offset:3px}
 
-/* Equipped profile companion: double its previous 40px display size and keep it snug to the username. */
-.header-account .party-account-username{display:flex;align-items:center;gap:0;}
-.header-account .party-account-username strong{flex:0 1 auto;}
-.header-account .party-account-companion{width:80px;height:80px;flex:0 0 80px;margin-left:0;object-fit:contain;}
-@media(max-width:480px){.header-account .party-account-companion{width:80px;height:80px;flex-basis:80px;}}
+/* Equipped profile companion: a more compact 60px size keeps it visible without crowding the account header. */
+.header-account .party-account-username{display:flex;align-items:center;gap:0;min-width:0;}
+.header-account .party-account-username strong{flex:0 1 auto;min-width:0;}
+.header-account .party-account-companion{display:block;width:60px;height:60px;flex:0 0 60px;margin:0;object-fit:contain;visibility:visible;}
+.header-account .party-account-companion[hidden]{display:none!important;}
+@media(max-width:480px){.header-account .party-account-companion{width:60px;height:60px;flex-basis:60px;}}
 </style>
 </head>
 <body class="player-empty">
