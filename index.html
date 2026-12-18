@@ -3468,6 +3468,36 @@ function partyResetCorrectionRate(){
    rejoining, this viewer sends nothing (its player just restarted) until it has taken the room's playback. */
 const PARTY_SESSION_KEY='brycky-watch-party-v1',PARTY_SESSION_MAX_AGE=12*3600*1000;
 let partyRejoining=false,partyRejoinTimer=null,partyRejoinAttempted=false,partyRejoinRetry=null;
+let partyRoomReconnectTimer=null,partyRoomReconnectDelay=0,partyRoomReconnectInFlight=false;
+function partyScheduleRoomReconnect(channel,status){
+ if(!channel||partyChannel!==channel||partyRoomReconnectTimer||partyRoomReconnectInFlight||!partyRoomCode||!partyUser)return;
+ const code=partyRoomCode,isHost=partyIsHost,userId=partyUser.id;
+ partyRoomReconnectDelay=Math.min(15000,partyRoomReconnectDelay?partyRoomReconnectDelay*2:1000);
+ const delay=partyRoomReconnectDelay;
+ partyDebugLog('room-reconnect-scheduled',{status,delay,channelState:channel.state});
+ partyFeedback('Watch Party connection lost. Reconnecting...');
+ partyRoomReconnectTimer=setTimeout(async()=>{
+  partyRoomReconnectTimer=null;
+  if(partyChannel!==channel||partyUser?.id!==userId)return;
+  if(document.hidden){partyScheduleRoomReconnect(channel,'tab-hidden');return;}
+  if(channel.state==='joined'){partyRoomReconnectDelay=0;return;}
+  partyRoomReconnectInFlight=true;
+  try{
+   partyDebugLog('room-reconnect-start',{status,channelState:channel.state});
+   await partyLeave(false);
+   if(partyUser?.id===userId)await partyStartRoom(code,isHost,{rejoin:true});
+  }catch(error){partyDebugLog('room-reconnect-error',{message:error?.message||String(error)});}
+  finally{partyRoomReconnectInFlight=false;}
+ },delay);
+}
+function partyBroadcast(payload){
+ if(!partyChannel||partyChannel.state!=='joined'){
+  partyDebugLog('broadcast-skipped-channel-not-joined',{type:payload?.type||'unknown',channelState:partyChannel?.state||'none'});
+  return false;
+ }
+ try{partyChannel.send({type:'broadcast',event:'party',payload});return true;}
+ catch(error){partyDebugLog('broadcast-send-error',{type:payload?.type||'unknown',message:error?.message||String(error)});return false;}
+}
 function partySaveSession(){try{if(partyRoomCode&&partyUser)sessionStorage.setItem(PARTY_SESSION_KEY,JSON.stringify({code:partyRoomCode,isHost:partyIsHost,userId:partyUser.id,savedAt:Date.now()}));}catch(ignore){}}
 function partyClearSession(){try{sessionStorage.removeItem(PARTY_SESSION_KEY);}catch(ignore){}}
 function partyReadSession(){try{const saved=JSON.parse(sessionStorage.getItem(PARTY_SESSION_KEY)||'null');if(saved&&/^[A-Z0-9]{6}$/.test(saved.code||'')&&Date.now()-(Number(saved.savedAt)||0)<PARTY_SESSION_MAX_AGE)return saved;}catch(ignore){}return null;}
@@ -3976,7 +4006,7 @@ function partyRenderMembers(){
  const members=partyMembers();
  if(partyIsHost&&partyChannel){
   members.filter(member=>partyKickedUserIds.has(member.user_id)).forEach(member=>partySend({type:'kick',targetUserId:member.user_id,targetName:member.name}));
-  partyChannel.send({type:'broadcast',event:'party',payload:{type:'roster',members:members.map(({user_id,name,avatar,companion,isHost})=>({user_id,name,avatar,companion,isHost})),hostId:partyUser.id,at:Date.now()}});
+  partyBroadcast({type:'roster',members:members.map(({user_id,name,avatar,companion,isHost})=>({user_id,name,avatar,companion,isHost})),hostId:partyUser.id,at:Date.now()});
  }
  const host=members.find(member=>member.isHost);
  if(host)partyHostId=host.user_id;
@@ -4005,14 +4035,14 @@ function partySend(payload){
  if(!partyChannel||!partyIsHost)return;
  /* A host that just refreshed has a stale player: it must not push its video or position until it has resynced. */
  if(partyRejoining&&payload?.type!=='kick')return;
- partyChannel.send({type:'broadcast',event:'party',payload:{...payload,hostId:partyUser.id,at:Date.now()}});
+ partyBroadcast({...payload,hostId:partyUser.id,at:Date.now()});
 }
 let partyMuteControlUntil=0;
 function partySendControl(type){
- if(!partyChannel||!partyUser||partyApplyingRemote||partyRejoining||Date.now()<partyMuteControlUntil)return;
+ if(!partyChannel||partyChannel.state!=='joined'||!partyUser||partyApplyingRemote||partyRejoining||Date.now()<partyMuteControlUntil)return;
  const snapshot=partyCurrentSnapshot();
  partyDebugLog('broadcast-tx-control',{control:type,source:snapshot.source,state:snapshot.state,videoId:snapshot.videoId||null});
- partyChannel.send({type:'broadcast',event:'party',payload:{...snapshot,type:'control',control:type,actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
+ partyBroadcast({...snapshot,type:'control',control:type,actorId:partyUser.id,hostId:partyHostId,at:Date.now()});
 }
 
 function partyShowEmote(emoji){
@@ -4040,7 +4070,7 @@ function partyShowEmote(emoji){
 function partySendEmote(emoji){
  if(!partyChannel||!partyUser)return;
  partyShowEmote(emoji);
- partyChannel.send({type:'broadcast',event:'party',payload:{type:'emote',emoji,hostId:partyUser.id,at:Date.now()}});
+ partyBroadcast({type:'emote',emoji,hostId:partyUser.id,at:Date.now()});
 }
 /* YouTube's iframe API answers getCurrentTime from a value it refreshes a few times a second, so a bare reading
    can be up to ~0.25s old. Extrapolate from when it was refreshed while playing. */
@@ -4133,10 +4163,10 @@ function partySyncTick(){
  /* Report our position: the host every second (the timing reference), guests every 2s (for the host's readout). */
  if(others&&hasTitle&&!partyRejoining&&now-partyLastPositionSent>=(partyIsHost?950:1950)){
   partyLastPositionSent=now;
-  partyChannel.send({type:'broadcast',event:'party',payload:{...local,type:'position',actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
+  partyBroadcast({...local,type:'position',actorId:partyUser.id,hostId:partyHostId,at:Date.now()});
  }
  if(partyIsHost&&others&&now-partyLastPingAt>15000)partyLastPingAt=now;
- else if(!partyIsHost&&others&&partyHostId&&now-partyLastPingAt>15000){partyLastPingAt=now;partyPingSent={id:Math.random().toString(36).slice(2),at:now};partyChannel.send({type:'broadcast',event:'party',payload:{type:'ping',id:partyPingSent.id,from:partyUser.id,to:partyHostId}});}
+ else if(!partyIsHost&&others&&partyHostId&&now-partyLastPingAt>15000){partyLastPingAt=now;partyPingSent={id:Math.random().toString(36).slice(2),at:now};partyBroadcast({type:'ping',id:partyPingSent.id,from:partyUser.id,to:partyHostId});}
  if(partyIsHost){partyResetCorrectionRate();partyHostReadout(local,others);return;}
  if(now<partyFullscreenGraceUntil){partyResetCorrectionRate();partySetReadout('Fullscreen settling','Playback sync will resume shortly.');return;}
  const position=partyRemotePosition;
@@ -4336,7 +4366,7 @@ function partySyncResponder(requesterId){
 }
 function partyRequestSync(force=false){
  if(!partyChannel||!partyUser)return;
- partyChannel.send({type:'broadcast',event:'party',payload:{type:'sync-request',hostId:partyHostId,from:partyUser.id,rejoin:partyRejoining,force:!!force,at:Date.now()}});
+ partyBroadcast({type:'sync-request',hostId:partyHostId,from:partyUser.id,rejoin:partyRejoining,force:!!force,at:Date.now()});
 }
 function partyHandleMessage(payload){
  if(!payload)return;
@@ -4349,7 +4379,7 @@ function partyHandleMessage(payload){
   if(payload.from===partyUser.id||partySyncResponder(payload.from)!==partyUser.id)return;
   const snapshot=partyCurrentSnapshot();
   if(snapshot.source!=='plex'&&!snapshot.videoId)return;
-  partyChannel.send({type:'broadcast',event:'party',payload:{...snapshot,type:'snapshot',to:payload.from,force:!!payload.force,actorId:partyUser.id,hostId:partyHostId,at:Date.now()}});
+  partyBroadcast({...snapshot,type:'snapshot',to:payload.from,force:!!payload.force,actorId:partyUser.id,hostId:partyHostId,at:Date.now()});
   return;
  }
  if(payload.type==='roster'&&!partyIsHost&&Array.isArray(payload.members)&&payload.hostId&&payload.members.some(member=>member.user_id===payload.hostId&&member.isHost)){
@@ -4370,7 +4400,7 @@ function partyHandleMessage(payload){
   else if(partyIsHost)partyGuestPositions[payload.actorId]=payload;
   return;
  }
- if(payload.type==='ping'){if(partyChannel&&payload.from)partyChannel.send({type:'broadcast',event:'party',payload:{type:'pong',id:payload.id,to:payload.from}});return;}
+ if(payload.type==='ping'){if(partyChannel&&payload.from)partyBroadcast({type:'pong',id:payload.id,to:payload.from});return;}
  if(payload.type==='pong'){
   if(partyPingSent&&payload.id===partyPingSent.id){const oneWay=(performance.now()-partyPingSent.at)/2000;partyPingSent=null;if(oneWay>0&&oneWay<1)partyLatency=Math.min(0.5,Math.max(0.02,partyLatency*0.5+oneWay*0.5));}
   return;
@@ -4491,7 +4521,7 @@ async function partyStartRoom(code,isHost,{rejoin=false}={}){
  partyChannel.subscribe(async status=>{
   if(partyChannel!==roomChannel)return;
   partyDebugLog('channel-status',{status,presence:partyDebugPresence(roomChannel)});
-  if(status!=='SUBSCRIBED'){if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')partyFeedback(rejoin?'Reconnecting to the party...':'Could not connect to this room. Check the code and try again.');return;}
+  if(status!=='SUBSCRIBED'){if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')partyScheduleRoomReconnect(roomChannel,status);return;} partyRoomReconnectDelay=0; clearTimeout(partyRoomReconnectTimer);partyRoomReconnectTimer=null;
   if(roomChannel.__bryckyTracked){
    /* The socket dropped and came back: show up in the room again and, as a guest, catch up with the host. */
    try{await roomChannel.track({user_id:partyUser.id,name:partyProfile.username,avatar:partyAvatar(partyUser),isHost:partyIsHost,companion:partyProfile?.equipped_cinnamoroll||null});}catch(ignore){}
@@ -4549,7 +4579,7 @@ function partyLeave(resetFeedback=true){
   if(partySyncTimer){clearInterval(partySyncTimer);partySyncTimer=null;}
   if(partyPositionTimer){clearInterval(partyPositionTimer);partyPositionTimer=null;}
   partyRemotePosition=null;partyGuestPositions={};partyPendingLeadCheck=null;partyResetCorrectionRate();
-  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;
+  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;clearTimeout(partyRoomReconnectTimer);partyRoomReconnectTimer=null;
   partyClearSession();
   /* removeChannel, not unsubscribe: supabase-js reuses a still-registered channel for the same topic, so
      rejoining the same room later would get the dead one back. */
