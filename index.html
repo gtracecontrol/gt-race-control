@@ -4216,10 +4216,16 @@ function partySeekThreshold(payload){
 }
 function partyApplyPlayback(payload){
  if(!partyChannel||!payload)return;partyLastSnapshot=payload;
- /* Apply source routing to snapshots too, not just new-video announcements. This covers guests
-    rejoining a room or switching tabs while the host is already watching another source. */
- if(payload.source==='plex')ensureAppTab('plex');
- else if(payload.videoId)ensureAppTab(payload.source==='gt'?'gt':'youtube');
+ /* Only an explicit Play action may change the other viewer's tab or load a different source.
+    Selection announcements, pauses, seeks, snapshots, and reconnect sync stay in the background. */
+ const explicitPlay=payload.type==='control'&&payload.control==='play'&&payload.state===1;
+ const localSnapshot=partyCurrentSnapshot();
+ const alreadyOnThisTitle=partySameTitle(localSnapshot,payload);
+ if(!explicitPlay&&!alreadyOnThisTitle)return;
+ if(explicitPlay&&!alreadyOnThisTitle){
+  if(payload.source==='plex')ensureAppTab('plex');
+  else if(payload.videoId)ensureAppTab(payload.source==='gt'?'gt':'youtube');
+ }
  const threshold=partySeekThreshold(payload);
  if(payload.source==='plex'){
   if(!payload.plexKey)return;
@@ -4297,10 +4303,9 @@ function partyHandleMessage(payload){
  }
  if(payload.type==='kick'&&payload.hostId===partyHostId&&payload.targetUserId===partyUser?.id){partyFeedback('The host removed you from this Watch Party.');partyLeave(false);return;}
  if(payload.type==='video'&&payload.hostId===partyHostId&&!partyIsHost){
-  partyLastSnapshot=payload.source==='plex'?{...payload}:{...payload,state:0,time:0};
-  if(payload.source==='plex')ensureAppTab('plex');
-  else ensureAppTab(payload.source==='gt'?'gt':'youtube');
-  partyApplyPlayback(partyLastSnapshot);return;
+  /* Remember the host's selection, but do not load it or move tabs until an actual Play control arrives. */
+  partyLastSnapshot=payload.source==='plex'?{...payload,state:0,time:Number(payload.time)||0}:{...payload,state:2,time:0};
+  return;
  }
  if(payload.type==='position'&&payload.actorId&&payload.actorId!==partyUser?.id){
   /* The host is the single timing authority. Guests never chase one another's playheads. */
