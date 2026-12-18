@@ -1634,6 +1634,29 @@ body.plex-mode .broadcast-heading>.broadcast-party-header{display:flex!important
 /* Plex Home always uses portrait poster artwork, never episode frame grabs. */
 .plex-home-card.plex-home-episode img{aspect-ratio:2/2.85!important;object-fit:cover!important}
 .plex-home-card.plex-home-episode{flex-basis:112px!important}
+
+/* Keep the Plex cinema player the same width as the YouTube player. */
+body.plex-mode #broadcastLayout{
+  width:calc(100% - 12px)!important;
+  max-width:1580px!important;
+  margin:18px auto 28px!important;
+  padding:0!important;
+  box-sizing:border-box!important;
+}
+body.plex-mode #broadcastLayout .broadcast-panel{
+  width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;
+}
+body.plex-mode #broadcastLayout .broadcast-screen,
+body.plex-mode #broadcastLayout .broadcast-screen .video{
+  width:100%!important;min-width:0!important;box-sizing:border-box!important;
+}
+body.plex-mode #broadcastLayout .broadcast-screen .video{
+  aspect-ratio:16/9!important;height:auto!important;min-height:0!important;max-height:none!important;
+}
+@media(max-width:700px){
+  body.plex-mode #broadcastLayout{width:calc(100% - 12px)!important;margin:8px auto 20px!important}
+}
+
 </style></head>
 <body>
 <header>
