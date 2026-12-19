@@ -1712,6 +1712,8 @@ video::cue{font-size:55%!important;line-height:1.12!important}#plexVideoPlayer::
 .fullscreen-island-xp{color:#8cf0a2;font-weight:900;font-size:9px;white-space:nowrap}
 .fullscreen-island-bonus{color:#69cfff;font-weight:900;font-size:9px;white-space:nowrap}
 .fullscreen-island-sync-status{max-width:130px;overflow:hidden;text-overflow:ellipsis;color:#d4dae3;font-size:9px;font-weight:850;letter-spacing:.04em;white-space:nowrap}
+.fullscreen-island-sync-status.is-confirmed-synced{color:#8cf0a2}
+#partyDesyncValue.is-confirmed-synced{color:#54d98b}
 #fullscreenIslandSync{border-color:#4b647f;background:#172638;color:#b9dcff}
 .fullscreen-island-react-wrap{position:relative}
 .fullscreen-island-picker{position:absolute;right:0;bottom:calc(100% + 8px);display:flex;gap:4px;padding:6px;border:1px solid #4b515e;border-radius:10px;background:#10141c}
@@ -3499,6 +3501,8 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
   const inParty=document.getElementById('partyRoom')?.hidden===false;
   const status=inParty?(readout?.textContent?.trim()||'SYNCING'):'NOT IN A PARTY';
   if(syncStatusLabel.textContent!==status)syncStatusLabel.textContent=status;
+  const confirmedSynced=/all in sync|^in sync(?:\s*[·-]\s*paused)?$/i.test(status);
+  syncStatusLabel.classList.toggle('is-confirmed-synced',confirmedSynced);
   const title=detail?.textContent||status;if(syncStatusLabel.title!==title)syncStatusLabel.title=title;
   const syncDisabled=!inParty||document.getElementById('partySyncNow')?.disabled===true;
   if(syncButton.disabled!==syncDisabled)syncButton.disabled=syncDisabled;
@@ -4364,6 +4368,8 @@ function partySetReadout(text,title){
  const value=partyEl('partyDesyncValue'),detail=partyEl('partyDesyncDetail');if(!value)return;
  if(partyReadoutFlash&&performance.now()<partyReadoutFlash.until){text=partyReadoutFlash.text;title=partyReadoutFlash.title||title;}
  if(value.textContent!==text)value.textContent=text;
+ const confirmedSynced=/all in sync|^in sync(?:\s*[·-]\s*paused)?$/i.test(String(text||''));
+ value.classList.toggle('is-confirmed-synced',confirmedSynced);
  if(title!=null){if(detail&&detail.textContent!==title)detail.textContent=title;if(value.title!==title)value.title=title;}
 }
 function partyFlashReadout(text,title,ms=2500){partyReadoutFlash={text,title,until:performance.now()+ms};partySetReadout(text,title);}
