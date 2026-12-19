@@ -6329,7 +6329,9 @@ applyPreferences();
  let plexPtsShift=0,plexStreamSettling=false,plexSettleTimer=0;
  function plexMediaTime(video){return (Number.isFinite(video?.currentTime)?video.currentTime:0)+plexPtsShift;}
  /* Watch parties exchange media time, not player time: each viewer's hls.js clock can be offset differently. */
- window.bryckyPlexMediaTime=video=>plexMediaTime(video)+(plexCueBase||0);window.bryckyPlexPtsShift=()=>plexPtsShift+(plexCueBase||0);
+ /* While a restarted stream is still heading to its start point, report that point, not the 0 its clock reads, so the
+    watch party and the sync indicators don't see a jump to 0 (it showed as "drifted to +1184s"). */
+ window.bryckyPlexMediaTime=video=>{const hold=plexDisplayHold,raw=plexMediaTime(video)+(plexCueBase||0);if(hold&&performance.now()<hold.until&&Math.abs((Number(video?.currentTime)||0)-hold.time)>=15)return hold.time;return raw;};window.bryckyPlexPtsShift=()=>plexPtsShift+(plexCueBase||0);
  /* True while a (re)started stream has not yet found its clock (PTS shift) and shown a frame: its time is not trustworthy, so watch parties neither read nor broadcast it. */
  window.bryckyPlexSettling=()=>plexStreamSettling;
  let plexSubtitleRun=0,plexCueBase=0,plexCueExternal=false,plexCues=[],plexCueKey='',plexCueFrame=0,plexSubtitleStatus='Off',plexNativeCueTrack=null,plexNativeCueVideo=null,plexNativeCueMapKey='';
