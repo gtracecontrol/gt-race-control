@@ -4147,11 +4147,12 @@ function partySendControl(type){
  /* A real local click/key action must win over the short remote-apply echo guard. Without this,
     pausing during a remote seek/playback settle window silently drops the pause for everyone. */
  const localIntent=performance.now()-partyUserIntentAt<1200;
- if((partyApplyingRemote&&!localIntent)||(Date.now()<partyMuteControlUntil&&!localIntent)){
+ const snapshot=partyCurrentSnapshot();
+ const remoteStateChanged=partyApplyingRemote&&partyRemoteExpectedState!==null&&snapshot.state!==partyRemoteExpectedState;
+ if((partyApplyingRemote&&!localIntent&&!remoteStateChanged)||(Date.now()<partyMuteControlUntil&&!localIntent)){
   partyDebugLog('control-suppressed',{control:type,reason:partyApplyingRemote?'remote-apply':'mute-window',localIntent});
   return;
  }
- const snapshot=partyCurrentSnapshot();
  /* Ignore only the state change we explicitly asked the player to make. A different observed state is a fresh local action, even while a seek/remote settle window is active. */
  if(partyApplyingRemote&&partyRemoteExpectedState!==null&&snapshot.state===partyRemoteExpectedState){partyDebugLog('control-suppressed',{control:type,reason:'expected-remote-state',state:snapshot.state});return;}
  if(partyApplyingRemote&&partyRemoteExpectedState!==null&&snapshot.state!==partyRemoteExpectedState){partyApplyingRemote=false;clearTimeout(partySettleTimer);partySettleTimer=null;partyRemoteExpectedState=null;}
