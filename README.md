@@ -44,3 +44,17 @@ GitHub Pages deploys automatically on pushes to `main`. No API keys or secrets a
 ## Watch Party
 
 The dashboard includes a lightweight Watch Party interface with room codes, Google profile avatars, a four-person limit, and host-led YouTube playback synchronization. It requires a Supabase project and Google sign-in provider. Follow [WATCH_PARTY_SETUP.md](WATCH_PARTY_SETUP.md) and populate `party-config.js` before creating rooms.
+
+## DTM video library (feature branch)
+
+DTM is being added as a separate championship option inside the GT Race Control library. The DTM archive uses the official DTM YouTube channel and the existing shared Brycky player, playback synchronization, and Watch Party controls.
+
+- Starter archive: `dtm-video-library.json`
+- Official channel: https://www.youtube.com/@DTM
+- Archive refresh script: `scripts/sync_dtm_video_library.py`
+- The DTM library is grouped by season, event/circuit, and session type (races, qualifying/practice, and highlights).
+- To refresh the archive locally, set `YOUTUBE_API_KEY` to a YouTube Data API v3 key and run `python scripts/sync_dtm_video_library.py`.
+- The static-site build copies `dtm-video-library.json` into the deployed asset directory through `scripts/build_site.py`.
+
+The DTM integration is intentionally isolated on `feature/dtm-racing-library`. Do not merge it into `main` until the owner has tested and approved it. The DTM sync script is separate from the production GTWC sync workflow and does not push to `main`.
+
