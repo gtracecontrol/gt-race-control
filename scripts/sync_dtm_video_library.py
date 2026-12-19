@@ -37,6 +37,7 @@ def classify(title):
     # interviews, short-form clips, eSports, team radio, or behind-the-scenes features.
     excluded = (
         "behind the grid", "behind the scenes", "team radio", "interview",
+        "press conference", "press-conference", "media conference",
         "podcast", "esports", "e-sports", "teaser", "shorts"
     )
     if any(word in value for word in excluded):
