@@ -2741,11 +2741,13 @@ function swapPlayerSlot(from,to){
  if(to==='plex')window.bryckyPlexUnpark?.();
 }
 const PLAYER_VOLUME_KEY='brycky-youtube-volume-v1';
+const PLAYER_MUTED_KEY='brycky-youtube-muted-v1';
 function readSavedPlayerVolume(){try{const saved=localStorage.getItem(PLAYER_VOLUME_KEY);if(saved===null)return 10;const n=Number(saved);return Number.isFinite(n)?Math.max(0,Math.min(100,n)):10;}catch(ignore){return 10;}}
-function savePlayerVolume(){if(!playerReady||!ytPlayer||typeof ytPlayer.getVolume!=='function')return;try{localStorage.setItem(PLAYER_VOLUME_KEY,String(ytPlayer.getVolume()));}catch(ignore){}}
-function restorePlayerVolume(){if(!playerReady||!ytPlayer||typeof ytPlayer.setVolume!=='function')return;try{ytPlayer.setVolume(readSavedPlayerVolume());}catch(ignore){}}
-/* Persist volume on player state changes and page exit. Polling the cross-origin iframe every 750ms
-   adds needless postMessage traffic while a video is decoding. */
+function readSavedPlayerMuted(){try{return localStorage.getItem(PLAYER_MUTED_KEY)==='1';}catch(ignore){return false;}}
+function savePlayerVolume(){if(!playerReady||!ytPlayer||typeof ytPlayer.getVolume!=='function')return;try{localStorage.setItem(PLAYER_VOLUME_KEY,String(ytPlayer.getVolume()));if(typeof ytPlayer.isMuted==='function')localStorage.setItem(PLAYER_MUTED_KEY,ytPlayer.isMuted()?'1':'0');}catch(ignore){}}
+function restorePlayerVolume(){if(!playerReady||!ytPlayer||typeof ytPlayer.setVolume!=='function')return;try{ytPlayer.setVolume(readSavedPlayerVolume());if(readSavedPlayerMuted())ytPlayer.mute();else ytPlayer.unMute();}catch(ignore){}}
+/* Capture the viewer's local audio preference before replacing a video, then reapply it
+   once the new video reports playback. Audio remains local and is never sent to the party. */
 window.addEventListener('pagehide',savePlayerVolume);window.addEventListener('beforeunload',savePlayerVolume);
 const playerStatus=document.getElementById('playerStatus');
 function setPlayerStatus(message){playerStatus.textContent=message;}
@@ -2778,7 +2780,7 @@ function loadYouTubeVideo(value,{broadcast=true,start=0}={}){
   host.innerHTML='<div id="videoPlayer"></div>';
   if(window.YT&&YT.Player)onYouTubeIframeAPIReady();
  }else if(playerReady&&typeof ytPlayer.loadVideoById==='function'){
-  try{ytPlayer.loadVideoById(pendingStartSeconds>1?{videoId,startSeconds:pendingStartSeconds}:videoId);pendingStartSeconds=0;}catch(error){setPlayerStatus('Could not load this video: '+error.message);return false;}
+  try{savePlayerVolume();ytPlayer.loadVideoById(pendingStartSeconds>1?{videoId,startSeconds:pendingStartSeconds}:videoId);pendingStartSeconds=0;}catch(error){setPlayerStatus('Could not load this video: '+error.message);return false;}
  }
  document.getElementById('youtubeTabUrl').value='https://www.youtube.com/watch?v='+videoId;
  const open=document.getElementById('openYoutube');open.href='https://www.youtube.com/watch?v='+videoId;open.hidden=false;
@@ -4864,7 +4866,7 @@ function onYouTubeStateChange(event){
  if(event?.target&&ytPlayer&&event.target!==ytPlayer)return;
  xpLastTick=Date.now();
  const state=event.data,previous=ytLastState;ytLastState=state;
- if(state===1)pauseOtherPlayback(currentAppTab(),event?.target||ytPlayer);
+ if(state===1){pauseOtherPlayback(currentAppTab(),event?.target||ytPlayer);if(previous!==1)restorePlayerVolume();}
  /* Brycky's loader only bridges the gap until the iframe reports in. After that YouTube draws its own
     buffering spinner, and -1 also means an ad is playing or the video is waiting for a click, so
     covering the frame then made a playing video look stuck. */
