@@ -6524,10 +6524,11 @@ applyPreferences();
    scrub.querySelector('.plex-scrub-forward').addEventListener('click',()=>seekBy(10));
 
    /* Volume runs 0-300%. Up to 100% it is the element's own volume; past that the element stays at 1 and a Web Audio gain boosts it. */
-   const PLEX_VOLUME_KEY='brycky-plex-volume-v2',OLD_VOLUME_KEY='brycky-gt-volume-v1';
+   const PLEX_VOLUME_KEY='brycky-plex-volume-v2',PLEX_MUTED_KEY='brycky-plex-muted-v1',OLD_VOLUME_KEY='brycky-gt-volume-v1';
    const readSavedVolume=()=>{try{const saved=localStorage.getItem(PLEX_VOLUME_KEY)??localStorage.getItem(OLD_VOLUME_KEY);if(saved===null)return 0.1;const n=Number(saved);return Number.isFinite(n)?Math.max(0,Math.min(PLEX_MAX_VOLUME,n)):0.1;}catch(ignore){return 0.1;}};
+   const readSavedMuted=()=>{try{return localStorage.getItem(PLEX_MUTED_KEY)==='1';}catch(ignore){return false;}};
    let volumeLevel=readSavedVolume(),volumeSaveTimer=0;
-   const saveVolume=()=>{clearTimeout(volumeSaveTimer);volumeSaveTimer=setTimeout(()=>{try{localStorage.setItem(PLEX_VOLUME_KEY,String(volumeLevel));}catch(ignore){}},250);};
+   const saveVolume=()=>{clearTimeout(volumeSaveTimer);volumeSaveTimer=setTimeout(()=>{try{localStorage.setItem(PLEX_VOLUME_KEY,String(volumeLevel));localStorage.setItem(PLEX_MUTED_KEY,video.muted?'1':'0');}catch(ignore){}},250);};
    const applyVolume=level=>{volumeLevel=Math.max(0,Math.min(PLEX_MAX_VOLUME,level));video.volume=Math.min(1,volumeLevel);window.bryckySetPlexBoost?.(volumeLevel);};
    const paintVolume=()=>{
     const level=video.muted?0:volumeLevel,pct=Math.round(level*100),edge=100/PLEX_MAX_VOLUME,white=Math.min(level,1)*edge,end=level*edge;
@@ -6537,12 +6538,12 @@ applyPreferences();
      :`linear-gradient(to right,#f4f5f7 0 ${white}%,#646a73 ${white}% ${edge}%,#4a4f57 ${edge}%)`);
     const label=pct+'%'+(level>1?' (boosted)':'');volumeRange.setAttribute('aria-valuetext',label);volumeRange.title='Volume '+label;
    };
-   applyVolume(volumeLevel);
+   applyVolume(volumeLevel);video.muted=readSavedMuted();
    const syncTransport=()=>{playButton.innerHTML=video.paused?playIcon:pauseIcon;playButton.setAttribute('aria-label',video.paused?'Play':'Pause');playButton.title=video.paused?'Play':'Pause';muteButton.innerHTML=(video.muted||volumeLevel===0)?mutedIcon:soundIcon;muteButton.setAttribute('aria-label',(video.muted||volumeLevel===0)?'Unmute':'Mute');muteButton.title=(video.muted||volumeLevel===0)?'Unmute':'Mute';paintVolume();};
    video.addEventListener('play',syncTransport);video.addEventListener('pause',syncTransport);
    /* Something else (keyboard, browser media controls) can set the element's volume below 1; follow it so the slider stays honest. */
    video.addEventListener('volumechange',()=>{if(video.volume<1&&Math.abs(video.volume-Math.min(1,volumeLevel))>0.001){volumeLevel=video.volume;window.bryckySetPlexBoost?.(1);saveVolume();}syncTransport();});
-   muteButton.addEventListener('click',()=>{if(!video.muted&&volumeLevel===0){applyVolume(0.5);saveVolume();}else video.muted=!video.muted;syncTransport();});
+   muteButton.addEventListener('click',()=>{if(!video.muted&&volumeLevel===0){applyVolume(0.5);video.muted=false;}else video.muted=!video.muted;saveVolume();syncTransport();});
    volumeRange.addEventListener('input',()=>{let level=Number(volumeRange.value);if(Math.abs(level-1)<0.04)level=1;/* small detent at 100% */applyVolume(level);video.muted=level===0;saveVolume();syncTransport();});
    syncTransport();
    let bifPartId=null,bifAvailable=false,previewRequest=0,lastPreviewSecond=-1;
