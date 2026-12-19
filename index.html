@@ -931,6 +931,10 @@ html.page-scrolling::-webkit-scrollbar-thumb{background:#626873;border:2px solid
  justify-content:space-between!important;
  align-items:center!important;
 }
+#broadcastLayout.youtube-mode .youtube-search-home{flex:0 0 auto;height:34px;padding:0 12px;border:1px solid #3a414d;border-radius:999px;background:#20242b;color:#dce1e8;font-size:10px;font-weight:800;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
+#broadcastLayout.youtube-mode .youtube-search-home:hover{border-color:var(--gt-red);color:#fff}
+#youtubeContent .youtube-home-heading,#youtubeContent .youtube-home-toolbar,#youtubeContent .youtube-home-feed-status,#youtubeContent .youtube-home-feed,#youtubeContent .youtube-home-note{display:none!important}
+#youtubeContent .youtube-search-status,#youtubeContent .youtube-search-results{display:block}
 #broadcastLayout.youtube-mode .broadcast-heading .player-search-tools{
  position:absolute!important;
  left:50%!important;
@@ -2563,7 +2567,7 @@ header .header-account #partySignInButton{
  </div>
  <div id="broadcastHome"></div><div class="broadcast-layout" id="broadcastLayout">
  <section class="panel broadcast-panel" id="broadcastPanel">
-  <div class="head broadcast-heading"><div class="player-search-tools"><form class="youtube-nav-search player-border-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos and channels" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form></div><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span><div class="party-header broadcast-party-header">
+  <div class="head broadcast-heading"><div class="player-search-tools"><button type="button" class="youtube-search-home" id="youtubeSearchHome" title="Back to YouTube home" aria-label="Back to YouTube home">⌂ HOME</button><form class="youtube-nav-search player-border-search" id="youtubeSearchForm" role="search" aria-label="Search YouTube"><input id="youtubeSearchInput" type="search" placeholder="Search YouTube..." aria-label="Search YouTube videos and channels" maxlength="100"><button type="submit" id="youtubeSearchButton" aria-label="Search YouTube">⌕</button></form></div><strong id="broadcastVideoTitle">No video selected</strong><span class="chip">YOUTUBE</span><div class="party-header broadcast-party-header">
    <button type="button" class="party-pill" id="partyOpenButton"><i></i><span id="partyPillText">WATCH PARTY</span></button>
    <span class="xp-earning-indicator" id="xpEarningIndicator" role="status" aria-live="polite" hidden><i></i> EARNING XP</span><span class="xp-party-bonus-indicator" id="xpPartyBonusIndicator" role="status" aria-live="polite" title="Extra XP earned while watching together" hidden><i></i> WATCH PARTY BONUS · 1.5X</span>
    <div class="party-presence" id="partyPresence" hidden><span id="partyCount">0/4</span><div id="partyAvatars"></div></div>
@@ -5227,13 +5231,12 @@ applyPreferences();
  const status=document.getElementById('youtubeSearchStatus');
  const results=document.getElementById('youtubeSearchResults');
  const youtubeContent=document.getElementById('youtubeContent');
- document.addEventListener('click',event=>{
-  const insideSearch=form.contains(event.target);
-  const insideResults=results.contains(event.target);
-  if(!insideSearch)input.blur();
-  if(!insideSearch&&!insideResults)youtubeContent.classList.add('search-dismissed');
+ const homeButton=document.getElementById('youtubeSearchHome');
+ homeButton?.addEventListener('click',()=>{
+  input.value='';results.replaceChildren();status.textContent='';
+  youtubeContent.classList.remove('search-dismissed');
+  input.blur();
  });
- input.addEventListener('focus',()=>youtubeContent.classList.remove('search-dismissed'));
  form.addEventListener('submit',async event=>{
   event.preventDefault();
   document.getElementById('tabYoutube').click();
