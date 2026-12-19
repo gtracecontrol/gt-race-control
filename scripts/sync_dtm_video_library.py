@@ -7,7 +7,7 @@ and is intentionally separate from the production GTWC archive workflow.
 import json
 import os
 import re
-import sys
+from html import unescape
 from datetime import datetime
 from pathlib import Path
 
@@ -33,13 +33,42 @@ def api_get(endpoint, key, **params):
 
 def classify(title):
     value = title.lower()
-    if any(word in value for word in ("highlight", "season review", "season recap", "recap")):
+    # Keep the archive focused on actual sessions and race coverage, not documentaries,
+    # interviews, short-form clips, eSports, team radio, or behind-the-scenes features.
+    excluded = (
+        "behind the grid", "behind the scenes", "team radio", "interview",
+        "podcast", "esports", "e-sports", "teaser", "shorts"
+    )
+    if any(word in value for word in excluded):
+        return None
+    if any(word in value for word in (
+        "highlight", "season review", "season recap", "recap",
+        "best of crashes", "best of overtakes", "best of the champion",
+        "best of season"
+    )):
         return "highlights"
     if any(word in value for word in ("qualifying", "practice", "superpole", "warm-up", "warm up")):
         return "qualifying"
     if any(word in value for word in ("race", "re-live", "relive", "replay", "rennen")):
         return "full"
     return None
+
+
+def acceptable_duration(video):
+    duration = video.get("duration")
+    if duration is None:
+        return True
+    try:
+        seconds = int(duration)
+    except (TypeError, ValueError):
+        return False
+    if video.get("type") == "full":
+        return seconds >= 1800
+    if video.get("type") == "qualifying":
+        return seconds >= 600
+    if video.get("type") == "highlights":
+        return seconds >= 90
+    return False
 
 
 def circuit_from_title(title, kind):
@@ -89,7 +118,7 @@ def main():
             )
             for item in payload.get("items", []):
                 snippet = item.get("snippet", {})
-                title = snippet.get("title", "").strip()
+                title = unescape(snippet.get("title", "").strip())
                 video_id = item.get("id", {}).get("videoId")
                 kind = classify(title)
                 if not video_id or not kind or not re.search(r"\b" + str(season) + r"\b", title):
@@ -139,9 +168,12 @@ def main():
                 if video.get(field) is None and cached.get(field) is not None:
                     video[field] = cached[field]
 
-    # Keep previously indexed official videos if search temporarily omits them.
+    # Keep previously indexed official videos if search temporarily omits them,
+    # but do not carry forward short clips or editorial content rejected by the classifier.
     for video_id, video in previous.items():
-        found.setdefault(video_id, video)
+        if classify(video.get("title", "")) is not None and acceptable_duration(video):
+            found.setdefault(video_id, video)
+    found = {video_id: video for video_id, video in found.items() if acceptable_duration(video)}
     output = {
         "generatedAt": datetime.now().astimezone().isoformat(timespec="seconds"),
         "source": "Official DTM YouTube channel",
