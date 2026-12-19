@@ -3965,21 +3965,39 @@ function partySocialAvatar(name,url){
 }
 /* Coalesce refreshes: presence syncs, DB changes and the poll can all ask at once; run one at a time, plus one follow-up. */
 let partySocialRefreshing=null,partySocialRefreshAgain=false;
+let partyProfileRetryTimer=null,partyProfileRetryCount=0;
 function partyRefreshSocial(){
  if(partySocialRefreshing){partySocialRefreshAgain=true;return partySocialRefreshing;}
- partySocialRefreshing=partyRefreshSocialNow().catch(error=>console.warn('Friends refresh failed',error)).finally(()=>{partySocialRefreshing=null;if(partySocialRefreshAgain){partySocialRefreshAgain=false;partyRefreshSocial();}});
+ const requestedUserId=partyUser?.id||'';
+ partySocialRefreshing=Promise.race([
+  partyRefreshSocialNow(requestedUserId),
+  new Promise((_,reject)=>setTimeout(()=>reject(new Error('Profile request timed out.')),12000))
+ ]).catch(error=>{
+  console.warn('Friends/profile refresh failed',error);
+  if(requestedUserId&&partyUser?.id===requestedUserId){
+   partyEl('partyAccountName').textContent='Profile unavailable · retrying';
+   if(partyProfileRetryTimer)clearTimeout(partyProfileRetryTimer);
+   const delay=Math.min(15000,2000*Math.pow(2,Math.min(partyProfileRetryCount++,3)));
+   partyProfileRetryTimer=setTimeout(()=>{partyProfileRetryTimer=null;if(partyUser?.id===requestedUserId)partyRefreshSocial();},delay);
+  }
+ }).finally(()=>{
+  partySocialRefreshing=null;
+  if(partySocialRefreshAgain){partySocialRefreshAgain=false;partyRefreshSocial();}
+ });
  return partySocialRefreshing;
 }
-async function partyRefreshSocialNow(){
- if(!partyClient||!partyUser)return;
+async function partyRefreshSocialNow(requestedUserId=partyUser?.id||''){
+ if(!partyClient||!partyUser||partyUser.id!==requestedUserId)return;
  const [profileResult,friendsResult,requestsResult,invitesResult]=await Promise.all([
   partyClient.rpc('gtwc_get_my_profile'),
   partyClient.rpc('gtwc_list_friends'),
   partyClient.rpc('gtwc_list_incoming_friend_requests'),
   partyClient.rpc('gtwc_list_incoming_party_invites')
  ]);
- if(profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error){const err=profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error;partySocialMessage('Could not refresh Friends: '+err.message);return;}
+ if(!partyUser||partyUser.id!==requestedUserId)return;
+ if(profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error){const err=profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error;throw err;}
  const nextProfile=profileResult.data?.[0]||null;
+ partyProfileRetryCount=0;if(partyProfileRetryTimer){clearTimeout(partyProfileRetryTimer);partyProfileRetryTimer=null;}
  const nextFriends=friendsResult.data||[],nextRequests=requestsResult.data||[],nextInvites=invitesResult.data||[];
  const inviteCount=nextInvites.length;['partyOpenButton','globalPartyOpenButton'].forEach(id=>{const button=document.getElementById(id);if(!button)return;let bubble=button.querySelector('.party-invite-count');if(!bubble){bubble=document.createElement('span');bubble.className='party-invite-count';button.appendChild(bubble);}bubble.textContent=inviteCount?String(inviteCount):'';bubble.hidden=!inviteCount;});
  const ids=new Set(nextInvites.map(inv=>String(inv.id||inv.room_code||'')));const fresh=nextInvites.filter(inv=>{const id=String(inv.id||inv.room_code||'');return id&&!partyKnownInviteIds.has(id);});if(fresh.length&&partyInviteInitialized){const inv=fresh[0],toast=document.getElementById('partyInviteToast')||document.createElement('div');toast.id='partyInviteToast';toast.className='party-invite-toast';toast.setAttribute('role','status');toast.replaceChildren();const heading=document.createElement('strong');heading.textContent='WATCH PARTY INVITE';const copy=document.createElement('span');copy.textContent='@'+(inv.username||'A friend')+' invited you to join.';const action=document.createElement('button');action.type='button';action.textContent='VIEW INVITE';action.addEventListener('click',()=>{partyOpen();toast.classList.remove('visible');});toast.append(heading,copy,action);document.body.appendChild(toast);toast.classList.add('visible');clearTimeout(partyInviteToastTimer);partyInviteToastTimer=setTimeout(()=>toast.classList.remove('visible'),6500);}partyKnownInviteIds=ids;partyInviteInitialized=true;
