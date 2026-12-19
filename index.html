@@ -3845,13 +3845,12 @@ function watchXpTick(){
  if(partyIndicator){partyIndicator.hidden=!(earning&&activeMembers>0);const label=multiplier.toFixed(1)+'X';if(partyIndicator.dataset.label!==label){partyIndicator.dataset.label=label;partyIndicator.innerHTML='<i></i> WATCH PARTY BONUS · '+label;partyIndicator.title='You are earning '+multiplier.toFixed(1)+'x XP because '+activeMembers+' '+(activeMembers===1?'person is':'people are')+' in this Watch Party.';}}
  if(!earning)return;
  xpWatchAccumulatorMs+=delta;
- // Cinnamoroll eligibility is shared across GT replay, YouTube, and Plex playback.
- if(partyProfile&&partyProfile.cinnamoroll_enabled!==false&&Number(partyProfile.watch_minutes)>=20){
-  xpFlybyEligibleMs+=delta;
-  if(xpFlybyEligibleMs>=1800000){
-   xpFlybyEligibleMs-=1800000;
-   if(Math.random()<0.20)maybeShowCinnamorollFlyby();
-  }
+ // Cinnamoroll flyby chance is spread across active watch time, so a successful
+ // 30-minute window can trigger at any point rather than only at its boundary.
+ // This per-tick hazard gives exactly 20% cumulative odds over 30 eligible minutes.
+ if(partyProfile&&partyProfile.cinnamoroll_enabled!==false&&Number(partyProfile.watch_minutes)>=20&&!xpFlybyActive){
+  const tickChance=1-Math.pow(0.80,delta/1800000);
+  if(Math.random()<tickChance)maybeShowCinnamorollFlyby();
  }
  if(xpWatchAccumulatorMs>=60000)awardWatchXpMinute();
 }
