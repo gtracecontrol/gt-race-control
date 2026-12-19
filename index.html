@@ -2740,8 +2740,8 @@ header .header-account #partySignInButton{
   <div class="head library-heading" id="libraryHeading" role="button" tabindex="0" aria-expanded="false" aria-controls="libraryContents"><strong class="library-heading-title">LIBRARY <span class="library-chevron" aria-hidden="true">›</span></strong><div class="library-heading-actions"><span class="chip" id="libraryCount">SAVED VIDEO SHORTLIST</span></div></div><div id="libraryContents">
   <div class="library-tools">
    <input id="librarySearch" type="search" placeholder="Search saved videos by circuit, series, or title..." aria-label="Search saved video collection">
-   <select id="libraryType" aria-label="Filter video type"><option value="all">All saved videos</option><option value="full">Full races</option><option value="highlights">Highlights</option></select>
-   <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">GTWC Europe</option><option value="america">GTWC America</option><option value="asia">GTWC Asia</option><option value="australia">GTWC Australia</option><option value="gt4_europe">GT4 Europe</option><option value="gt4_america">GT4 America</option></select>
+   <select id="libraryType" aria-label="Filter video type"><option value="all">All saved videos</option><option value="full">Full races</option><option value="highlights">Highlights</option><option value="qualifying">Qualifying / Practice</option></select>
+   <select id="librarySeries" aria-label="Filter championship"><option value="all">All championships</option><option value="europe">GTWC Europe</option><option value="america">GTWC America</option><option value="asia">GTWC Asia</option><option value="australia">GTWC Australia</option><option value="gt4_europe">GT4 Europe</option><option value="gt4_america">GT4 America</option><option value="dtm">DTM</option></select>
    <select id="libraryDuration" aria-label="Filter by video duration"><option value="all">Any duration</option><option value="short">Under 30 min</option><option value="medium">30 min to 1 hour</option><option value="long">1 to 2 hours</option><option value="extra">Over 2 hours</option></select>
    <select id="libraryViews" aria-label="Filter by view count"><option value="all">Any views</option><option value="low">Under 10K views</option><option value="mid">10K to 50K views</option><option value="high">50K to 250K views</option><option value="viral">250K+ views</option></select>
    <select id="libraryOrder" aria-label="Sort library"><option value="desc">Newest first</option><option value="asc">Oldest first</option><option value="views-desc">Most viewed first</option><option value="views-asc">Least viewed first</option><option value="duration-asc">Shortest duration first</option><option value="duration-desc">Longest duration first</option></select>
@@ -2984,7 +2984,15 @@ async function identifyEventFromVideo(videoId){
  else setVideoTitle('YouTube video loaded');
  const title=videoTitle.toLocaleLowerCase();
  const video=VIDEO_LIBRARY.find(item=>item.id===videoId);
- const year=Number(String(video?.date||'').slice(0,4))||Number((title.match(/\b20\d{2}\b/)||[])[0]);
+ const year=Number(video?.season)||Number(String(video?.date||'').slice(0,4))||Number((title.match(/\b20\d{2}\b/)||[])[0]);
+ if(video?.series==='dtm'){
+  const eventName=video.event||video.circuit||'DTM event';
+  const eventDate=video.date||String(year||new Date().getFullYear())+'-01-01';
+  renderEvent({event:eventName,series:'DTM',country:video.country||'--',start:eventDate,end:eventDate,round:'DTM Season '+year,calendarUrl:'https://www.dtm.com/en/calendar'});
+  document.getElementById('eventState').textContent='DTM VIDEO MATCH';
+  setPlayerStatus('Identified '+eventName+' in the DTM '+year+' archive. DTM videos use the shared Brycky player and Watch Party controls.');
+  return;
+ }
  // A circuit-name match is valid only when the calendar event belongs to the same season.
  const isGt4=String(video?.series||'').startsWith('gt4_')||video?.championship==='GT4';
  const match=year&&!isGt4?window.GTWC_CALENDAR.find(event=>Number(String(event.start||'').slice(0,4))===year&&event.aliases.some(alias=>title.includes(alias.toLocaleLowerCase()))):null;
@@ -3321,6 +3329,23 @@ async function loadArchiveVideos(){
   const count=document.getElementById('libraryCount');if(count)count.title='Includes '+added+' archive-synced videos from the latest update.';
  }catch(error){console.warn('Official archive sync is not available yet.',error);}
 }
+async function loadDtmArchiveVideos(){
+ try{
+  const response=await fetch('./dtm-video-library.json?updated='+Date.now(),{cache:'no-store'});
+  if(!response.ok)return;
+  const payload=await response.json();let added=0;
+  (payload.videos||[]).forEach(video=>{
+   if(!video.id||video.series!=='dtm')return;
+   const existing=VIDEO_LIBRARY.find(item=>item.id===video.id);
+   if(existing){
+    ['duration','view_count'].forEach(field=>{if(video[field]!=null)existing[field]=video[field];});
+   }else{VIDEO_LIBRARY.push(video);added++;}
+  });
+  renderVideoLibrary();
+  const count=document.getElementById('libraryCount');
+  if(count)count.title='Includes '+added+' official DTM archive videos.';
+ }catch(error){console.warn('Official DTM video archive is not available yet.',error);}
+}
 function formatVideoDuration(seconds){
  if(!Number.isFinite(Number(seconds))||Number(seconds)<=0)return '';
  const total=Math.floor(Number(seconds)),hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),secs=total%60;
@@ -3334,9 +3359,92 @@ function formatVideoViews(count){
 }
 const libraryOpenYears=new Set();
 const libraryOpenCategories=new Set();
+const libraryOpenEvents=new Set();
 function librarySeriesLabel(series){
- const labels={europe:'GTWC EUROPE',america:'GTWC AMERICA',asia:'GTWC ASIA',australia:'GTWC AUSTRALIA',gt4_europe:'GT4 EUROPE',gt4_america:'GT4 AMERICA'};
+ const labels={europe:'GTWC EUROPE',america:'GTWC AMERICA',asia:'GTWC ASIA',australia:'GTWC AUSTRALIA',gt4_europe:'GT4 EUROPE',gt4_america:'GT4 AMERICA',dtm:'DTM'};
  return labels[series]||String(series||'').toUpperCase();
+}
+function renderDtmVideoLibrary(videos,order){
+ const grid=document.getElementById('libraryGrid');
+ grid.innerHTML='';grid.className='library-tree';
+ document.getElementById('libraryCount').textContent=videos.length+' DTM VIDEOS';
+ if(!videos.length){
+  const empty=document.createElement('div');empty.className='library-empty';
+  empty.textContent='No DTM videos match these filters yet. The DTM archive is sourced from the official DTM YouTube channel.';
+  grid.appendChild(empty);return;
+ }
+ const direction=order==='asc'?1:-1;
+ const viewSort=order==='views-desc'||order==='views-asc',viewDirection=order==='views-asc'?1:-1;
+ const durationSort=order==='duration-asc'||order==='duration-desc',durationDirection=order==='duration-asc'?1:-1;
+ const years=[...new Set(videos.map(v=>String(v.season||String(v.date||'').slice(0,4))))].sort((a,b)=>a.localeCompare(b)*(viewSort||durationSort?-1:direction));
+ years.forEach(year=>{
+  const yearSection=document.createElement('section');yearSection.className='library-year-group';
+  const yearKey='dtm|'+year;
+  const yearButton=document.createElement('button');yearButton.type='button';yearButton.className='library-year-toggle';
+  yearButton.setAttribute('aria-expanded',String(libraryOpenYears.has(yearKey)));
+  yearButton.innerHTML='<span>'+year+' DTM</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
+  const yearContent=document.createElement('div');yearContent.className='library-year-content';
+  if(libraryOpenYears.has(yearKey))yearSection.classList.add('is-expanded');
+  yearButton.addEventListener('click',()=>{
+   const open=yearSection.classList.toggle('is-expanded');yearButton.setAttribute('aria-expanded',String(open));
+   if(open)libraryOpenYears.add(yearKey);else libraryOpenYears.delete(yearKey);
+  });
+  yearSection.append(yearButton,yearContent);
+  const eventNames=[...new Set(videos.filter(v=>String(v.season||String(v.date||'').slice(0,4))===year).map(v=>v.event||v.circuit||'Other DTM'))].sort((a,b)=>a.localeCompare(b));
+  eventNames.forEach(eventName=>{
+   const eventVideos=videos.filter(v=>String(v.season||String(v.date||'').slice(0,4))===year&&(v.event||v.circuit||'Other DTM')===eventName);
+   const eventKey=yearKey+'|'+eventName;
+   const eventSection=document.createElement('section');eventSection.className='library-category-group';
+   const eventButton=document.createElement('button');eventButton.type='button';eventButton.className='library-category-toggle';
+   eventButton.setAttribute('aria-expanded',String(libraryOpenEvents.has(eventKey)));
+   eventButton.innerHTML='<span>'+eventName+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
+   const eventContent=document.createElement('div');eventContent.className='library-category-content';
+   if(libraryOpenEvents.has(eventKey))eventSection.classList.add('is-expanded');
+   eventButton.addEventListener('click',()=>{
+    const open=eventSection.classList.toggle('is-expanded');eventButton.setAttribute('aria-expanded',String(open));
+    if(open)libraryOpenEvents.add(eventKey);else libraryOpenEvents.delete(eventKey);
+   });
+   [{type:'full',label:'RACES'},{type:'qualifying',label:'QUALIFYING / PRACTICE'},{type:'highlights',label:'HIGHLIGHTS'}].forEach(group=>{
+    const items=eventVideos.filter(v=>v.type===group.type).sort((a,b)=>{
+     if(viewSort)return ((Number(a.view_count)||0)-(Number(b.view_count)||0))*viewDirection;
+     if(durationSort)return ((Number(a.duration)||0)-(Number(b.duration)||0))*durationDirection;
+     return String(a.date||'').localeCompare(String(b.date||''))*direction;
+    });
+    if(!items.length)return;
+    const categoryKey=eventKey+'|'+group.type;
+    const categorySection=document.createElement('section');categorySection.className='library-category-group';
+    const categoryButton=document.createElement('button');categoryButton.type='button';categoryButton.className='library-category-toggle';
+    categoryButton.setAttribute('aria-expanded',String(libraryOpenCategories.has(categoryKey)));
+    categoryButton.innerHTML='<span>'+group.label+'</span><span class="library-tree-chevron" aria-hidden="true">›</span>';
+    const categoryContent=document.createElement('div');categoryContent.className='library-category-content';
+    if(libraryOpenCategories.has(categoryKey))categorySection.classList.add('is-expanded');
+    categoryButton.addEventListener('click',()=>{
+     const open=categorySection.classList.toggle('is-expanded');categoryButton.setAttribute('aria-expanded',String(open));
+     if(open)libraryOpenCategories.add(categoryKey);else libraryOpenCategories.delete(categoryKey);
+    });
+    const cards=document.createElement('div');cards.className='library-grid';
+    items.forEach(video=>{
+     const card=document.createElement('article');card.className='library-card';
+     const thumb=document.createElement('div');thumb.className='library-thumb';
+     const image=document.createElement('img');image.loading='lazy';image.src='https://i.ytimg.com/vi/'+video.id+'/hqdefault.jpg';image.alt='';
+     const stats=document.createElement('div');stats.className='library-thumb-stats';
+     if(video.duration!=null){const pill=document.createElement('span');pill.className='library-stat-pill duration';pill.textContent=formatVideoDuration(video.duration);stats.appendChild(pill);}
+     if(video.view_count!=null){const pill=document.createElement('span');pill.className='library-stat-pill views';pill.textContent=formatVideoViews(video.view_count);stats.appendChild(pill);}
+     thumb.append(image,stats);
+     const meta=document.createElement('div');meta.className='library-meta';
+     const tag=document.createElement('span');tag.className='library-tag';tag.textContent=(video.session||group.label)+' · '+year;
+     const title=document.createElement('strong');title.textContent=video.title;
+     const details=document.createElement('small');details.textContent=(video.circuit||eventName)+' · DTM · '+(video.date||year);
+     const load=document.createElement('button');load.type='button';load.textContent='LOAD TO PLAYER';
+     load.addEventListener('click',()=>loadYouTubeVideo(video.id));
+     meta.append(tag,title,details,load);card.append(thumb,meta);cards.appendChild(card);
+    });
+    categoryContent.appendChild(cards);categorySection.append(categoryButton,categoryContent);eventContent.appendChild(categorySection);
+   });
+   eventSection.append(eventButton,eventContent);yearContent.appendChild(eventSection);
+  });
+  grid.appendChild(yearSection);
+ });
 }
 function renderVideoLibrary(){
  const search=(document.getElementById('librarySearch').value||'').trim().toLowerCase();
@@ -3353,6 +3461,7 @@ function renderVideoLibrary(){
    (views==='high'&&count>=50000&&count<250000)||(views==='viral'&&count>=250000)));
   return (type==='all'||v.type===type)&&(series==='all'||v.series===series)&&durationMatch&&viewsMatch&&(!search||(v.title+' '+v.circuit+' '+v.series+' '+v.date).toLowerCase().includes(search));
  });
+ if(series==='dtm'){renderDtmVideoLibrary(videos,order);return;}
  document.getElementById('libraryCount').textContent=videos.length+' OF '+VIDEO_LIBRARY.length+' ITEMS';
  const grid=document.getElementById('libraryGrid');grid.innerHTML='';grid.className='library-tree';
  const dateDirection=order==='asc'?1:-1;
@@ -3475,7 +3584,7 @@ function renderEvent(e){
  document.getElementById('topEventLocation').textContent=e.country||'--';
  document.getElementById('topEventDates').textContent=dateRange(e);
  document.getElementById('topEventRound').textContent=e.round||'--';
- document.getElementById('headerStatus').innerHTML='● GTWC RACE CONTROL <span style="color:#777">/</span> '+state;
+ document.getElementById('headerStatus').innerHTML='● '+(String(e.series||'').toUpperCase()==='DTM'?'DTM':'GTWC')+' RACE CONTROL <span style="color:#777">/</span> '+state;
  document.getElementById('eventState').textContent=state;
  setLinks('eventLinks',[['Official championship calendar',e.calendarUrl],['Official event and circuit information',e.calendarUrl]]);
  renderUpcoming();
@@ -3618,6 +3727,7 @@ renderUpcoming();
 renderDriverDirectory();
 renderVideoLibrary();
 loadArchiveVideos();
+loadDtmArchiveVideos();
 
 /* Watch Party: Supabase Realtime + Google account avatars. */
 const PARTY_MAX_MEMBERS=4;
