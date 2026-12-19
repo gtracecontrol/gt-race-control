@@ -933,7 +933,15 @@ html.page-scrolling::-webkit-scrollbar-thumb{background:#626873;border:2px solid
 }
 #broadcastLayout.youtube-mode .youtube-search-home{flex:0 0 auto;height:34px;padding:0 12px;border:1px solid #3a414d;border-radius:999px;background:#20242b;color:#dce1e8;font-size:10px;font-weight:800;letter-spacing:.04em;cursor:pointer;white-space:nowrap}
 #broadcastLayout.youtube-mode .youtube-search-home:hover{border-color:var(--gt-red);color:#fff}
-#youtubeContent .youtube-home-heading,#youtubeContent .youtube-home-toolbar,#youtubeContent .youtube-home-feed-status,#youtubeContent .youtube-home-feed,#youtubeContent .youtube-home-note{display:none!important}
+/* Keep the YouTube landing feed available. Search mode swaps it out only while results are active. */
+#youtubeContent.search-active .youtube-home-heading,
+#youtubeContent.search-active .youtube-home-toolbar,
+#youtubeContent.search-active .youtube-home-feed-status,
+#youtubeContent.search-active .youtube-home-feed,
+#youtubeContent.search-active .youtube-home-note{display:none!important}
+#youtubeContent:not(.search-active) .youtube-search-status,
+#youtubeContent:not(.search-active) .youtube-search-results,
+#youtubeContent:not(.search-active) .youtube-search-organize{display:none!important}
 #youtubeContent .youtube-search-status,#youtubeContent .youtube-search-results{display:block}
 #broadcastLayout.youtube-mode .broadcast-heading .player-search-tools{
  position:absolute!important;
@@ -2310,6 +2318,16 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 .party-sync-toast{position:fixed;z-index:2147483600;left:18px;bottom:18px;display:grid;gap:3px;max-width:min(320px,calc(100vw - 36px));padding:10px 13px;background:#171a20;border:1px solid #3a3d45;border-left:3px solid #ff5a4f;box-shadow:0 12px 36px #000b;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
 .party-sync-toast[data-level="green"]{border-left-color:#54d98b}.party-sync-toast.visible{opacity:1;transform:none}
 .party-sync-toast strong{font-size:10px;color:#f4f2ed}.party-sync-toast span{font-size:9px;color:#aeb4bd}.party-sync-toast span:empty{display:none}
+
+/* Organized YouTube search results */
+.youtube-search-organize{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:10px 0;border-bottom:1px solid #303640}
+.youtube-search-organize[hidden]{display:none!important}
+.youtube-search-kind{display:flex;gap:6px;flex-wrap:wrap}
+.youtube-search-kind button,.youtube-search-sort-label select{border:1px solid #39414c;border-radius:6px;background:#1b2028;color:#e8ebef;padding:8px 12px;font-size:10px;font-weight:750;cursor:pointer}
+.youtube-search-kind button.selected{background:#f1f2f4;color:#111;border-color:#f1f2f4}
+.youtube-search-sort-label{display:flex;align-items:center;gap:8px;color:#929aa6;font-size:9px;font-weight:800;letter-spacing:.06em}
+.youtube-search-sort-label select{font-size:11px;font-weight:600;letter-spacing:0}
+@media(max-width:600px){.youtube-search-organize{align-items:flex-start;flex-direction:column}.youtube-search-sort-label{width:100%;justify-content:space-between}.youtube-search-sort-label select{flex:1}}
 </style>
 <style>
 
@@ -2657,6 +2675,18 @@ header .header-account #partySignInButton{
   <div class="youtube-home-feed-status" id="youtubeHomeFeedStatus" role="status" aria-live="polite">Loading videos...</div>
   <div class="youtube-home-feed" id="youtubeHomeFeed"></div>
   <p class="youtube-home-note">MY YOUTUBE HOME opens YouTube itself in a new tab, using this browser profile. Sign in to Google there once if needed. YouTube will then show its own personalized recommendations. The feed below is optional public discovery, not a copy of your account homepage.</p>
+  <div class="youtube-search-organize" id="youtubeSearchOrganize" hidden>
+   <div class="youtube-search-kind" role="group" aria-label="Filter result type">
+    <button type="button" class="selected" data-search-kind="all">ALL</button>
+    <button type="button" data-search-kind="video">VIDEOS</button>
+    <button type="button" data-search-kind="channel">CHANNELS</button>
+   </div>
+   <label class="youtube-search-sort-label">SORT BY
+    <select id="youtubeSearchSort" aria-label="Sort YouTube results">
+     <option value="relevance">Relevance</option><option value="newest">Upload date</option><option value="views">Most viewed</option><option value="duration">Duration</option><option value="title">Title A to Z</option>
+    </select>
+   </label>
+  </div>
   <div class="youtube-search-status" id="youtubeSearchStatus" role="status"></div>
   <div class="youtube-search-results" id="youtubeSearchResults"></div>
  </section>
@@ -5625,58 +5655,66 @@ applyPreferences();
 
 /* YouTube search returns videos and channels together from the same query. */
 (function initYouTubeSearch(){
- const form=document.getElementById('youtubeSearchForm');
- if(!form)return;
- const input=document.getElementById('youtubeSearchInput');
- const button=document.getElementById('youtubeSearchButton');
- const status=document.getElementById('youtubeSearchStatus');
- const results=document.getElementById('youtubeSearchResults');
- const youtubeContent=document.getElementById('youtubeContent');
- const homeButton=document.getElementById('youtubeSearchHome');
+ const form=document.getElementById('youtubeSearchForm');if(!form)return;
+ const input=document.getElementById('youtubeSearchInput'),button=document.getElementById('youtubeSearchButton');
+ const status=document.getElementById('youtubeSearchStatus'),results=document.getElementById('youtubeSearchResults');
+ const organize=document.getElementById('youtubeSearchOrganize'),sort=document.getElementById('youtubeSearchSort');
+ const youtubeContent=document.getElementById('youtubeContent'),homeButton=document.getElementById('youtubeSearchHome');
+ let searchItems=[],activeKind='all',activeQuery='';
+ const render=()=>{
+  const items=searchItems.filter(item=>activeKind==='all'||item.resultType===activeKind);
+  const mode=sort?.value||'relevance';
+  items.sort((a,b)=>{
+   if(mode==='newest')return new Date(b.publishedAt||0)-new Date(a.publishedAt||0);
+   if(mode==='views')return Number(b.viewCount||0)-Number(a.viewCount||0);
+   if(mode==='duration')return (Number(b.durationSeconds)||0)-(Number(a.durationSeconds)||0);
+   if(mode==='title')return String(a.title||'').localeCompare(String(b.title||''));
+   return 0;
+  });
+  results.replaceChildren();
+  if(!items.length){status.textContent='No results match this filter.';return;}
+  status.textContent=items.length+' '+(activeKind==='all'?'results':activeKind+' results')+' for “'+activeQuery+'”.';
+  items.forEach(item=>{
+   const isChannel=item.resultType==='channel',card=document.createElement('article');
+   card.className='youtube-search-card'+(isChannel?' youtube-channel-card':'');card.tabIndex=0;card.setAttribute('role','button');
+   const image=document.createElement('img');image.src=item.thumbnail||'';image.alt='';image.loading='lazy';card.appendChild(image);
+   const copy=document.createElement('div');copy.className='youtube-search-card-copy';
+   const title=document.createElement('strong');title.textContent=item.title||'Untitled';copy.appendChild(title);
+   if(isChannel){
+    const label=document.createElement('small');label.textContent='YouTube channel';copy.appendChild(label);
+    if(item.description){const desc=document.createElement('small');desc.textContent=item.description;copy.appendChild(desc);}
+   }else{
+    const channel=document.createElement('a');channel.className='youtube-channel-link';channel.textContent=item.channelTitle||'YouTube';
+    channel.href=item.channelId?'https://www.youtube.com/channel/'+item.channelId:'https://www.youtube.com/results?search_query='+encodeURIComponent(item.channelTitle||'');
+    channel.target='_blank';channel.rel='noopener noreferrer';channel.addEventListener('click',event=>event.stopPropagation());copy.appendChild(channel);
+    const details=document.createElement('small');details.textContent=[item.publishedAt?new Date(item.publishedAt).toLocaleDateString():null,item.duration||null,item.viewCount!=null?new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(item.viewCount)+' views':null].filter(Boolean).join(' · ');copy.appendChild(details);
+   }
+   card.appendChild(copy);
+   const open=()=>{if(isChannel)window.open('https://www.youtube.com/channel/'+item.id,'_blank','noopener');else loadYouTubeVideo(item.id);};
+   card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+   results.appendChild(card);
+  });
+ };
+ document.querySelectorAll('[data-search-kind]').forEach(control=>control.addEventListener('click',()=>{
+  activeKind=control.dataset.searchKind;document.querySelectorAll('[data-search-kind]').forEach(x=>x.classList.toggle('selected',x===control));render();
+ }));
+ sort?.addEventListener('change',render);
  homeButton?.addEventListener('click',()=>{
-  input.value='';results.replaceChildren();status.textContent='';
-  youtubeContent.classList.remove('search-dismissed');
-  input.blur();
+  input.value='';searchItems=[];activeQuery='';results.replaceChildren();status.textContent='';
+  organize.hidden=true;youtubeContent.classList.remove('search-active','search-dismissed');input.blur();
  });
  form.addEventListener('submit',async event=>{
-  event.preventDefault();
-  document.getElementById('tabYoutube').click();
-  youtubeContent.classList.remove('search-dismissed');
-  const query=input.value.trim();
-  if(!query){status.textContent='Enter something to search for.';input.focus();return;}
-  button.disabled=true;button.textContent='…';
-  status.textContent='Searching YouTube videos and channels...';results.innerHTML='';
+  event.preventDefault();document.getElementById('tabYoutube').click();
+  const query=input.value.trim();if(!query){status.textContent='Enter something to search for.';input.focus();return;}
+  activeQuery=query;activeKind='all';document.querySelectorAll('[data-search-kind]').forEach(x=>x.classList.toggle('selected',x.dataset.searchKind==='all'));
+  youtubeContent.classList.add('search-active');youtubeContent.classList.remove('search-dismissed');
+  organize.hidden=true;button.disabled=true;button.textContent='…';status.textContent='Searching YouTube videos and channels...';results.replaceChildren();
   try{
    const response=await fetch('/api/youtube-search?q='+encodeURIComponent(query),{headers:{Accept:'application/json'}});
-   const payload=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(payload.error||'YouTube search is temporarily unavailable.');
-   const items=[
-    ...(Array.isArray(payload.videos)?payload.videos:[]).map(item=>({...item,resultType:'video'})),
-    ...(Array.isArray(payload.channels)?payload.channels:[]).map(item=>({...item,resultType:'channel'}))
-   ];
-   if(!items.length){status.textContent='No videos or channels found. Try a different search.';return;}
-   status.textContent=items.length+' results for “'+query+'” (videos and channels).';
-   items.forEach(item=>{
-    const isChannel=item.resultType==='channel';
-    const card=document.createElement('article');card.className='youtube-search-card'+(isChannel?' youtube-channel-card':'');card.tabIndex=0;card.setAttribute('role','button');
-    const image=document.createElement('img');image.src=item.thumbnail||'';image.alt='';image.loading='lazy';card.appendChild(image);
-    const copy=document.createElement('div');copy.className='youtube-search-card-copy';
-    const title=document.createElement('strong');title.textContent=item.title||'Untitled';copy.appendChild(title);
-    if(isChannel){
-     const label=document.createElement('small');label.textContent='YouTube channel';copy.appendChild(label);
-     if(item.description){const description=document.createElement('small');description.textContent=item.description;copy.appendChild(description);}
-    }else{
-     const channel=document.createElement('a');channel.className='youtube-channel-link';channel.textContent=item.channelTitle||'YouTube';channel.href=item.channelId?'https://www.youtube.com/channel/'+item.channelId:'https://www.youtube.com/results?search_query='+encodeURIComponent(item.channelTitle||'');channel.target='_blank';channel.rel='noopener noreferrer';channel.addEventListener('click',event=>event.stopPropagation());copy.appendChild(channel);
-     const details=document.createElement('small');details.textContent=[item.publishedAt?new Date(item.publishedAt).toLocaleDateString():null,item.duration||null,item.viewCount!=null?new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:1}).format(item.viewCount)+' views':null].filter(Boolean).join(' · ');copy.appendChild(details);
-    }
-    card.appendChild(copy);
-    const open=()=>{
-     if(isChannel){window.open('https://www.youtube.com/channel/'+item.id,'_blank','noopener');return;}
-     loadYouTubeVideo(item.id);
-    };
-    card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
-    results.appendChild(card);
-   });
+   const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload.error||'YouTube search is temporarily unavailable.');
+   searchItems=[...(Array.isArray(payload.videos)?payload.videos:[]).map(item=>({...item,resultType:'video'})),...(Array.isArray(payload.channels)?payload.channels:[]).map(item=>({...item,resultType:'channel'}))];
+   if(!searchItems.length){status.textContent='No videos or channels found. Try a different search.';return;}
+   if(sort)sort.value='relevance';organize.hidden=false;render();
   }catch(error){status.textContent=error.message||'Search failed. Please try again.';}
   finally{button.disabled=false;button.textContent='⌕';button.setAttribute('aria-label','Search YouTube');}
  });
