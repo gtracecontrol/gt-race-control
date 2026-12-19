@@ -3583,7 +3583,7 @@ let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,p
 /* Quiet correction: gaps people can't notice are left alone, normal drift is closed by a small speed change that
    nobody hears, and only a serious gap jumps (a jump re-buffers, which is the stutter people do notice).
    Plex takes any speed, so it can glide a long way; YouTube only takes 0.75x/1.25x, so it jumps sooner. */
-const PARTY_SEEK_DRIFT=2.0,PARTY_SEEK_DRIFT_BY_SOURCE={plex:6,youtube:3.5,gt:3.5},PARTY_NUDGE_START=0.4,PARTY_NUDGE_STOP=0.12,PARTY_IN_SYNC=0.15;
+const PARTY_SEEK_DRIFT=2.0,PARTY_SEEK_DRIFT_BY_SOURCE={plex:6,youtube:3.5,gt:3.5},PARTY_NUDGE_START=0.4,PARTY_NUDGE_START_YOUTUBE=0.6,PARTY_NUDGE_STOP=0.12,PARTY_IN_SYNC=0.15;
 let partyNudge={target:null,rate:1,active:false,coarse:false,triedFine:false},partyLatency=0.08,partyPingSent=null,partyLastPingAt=0;
 let partySeekLead={youtube:0.6,plex:1.0},partyPendingLeadCheck=null,partyLastCorrectionSeek=0,partyOverCount=0,partyGuestPositions={},partyReadoutFlash=null,partyLastPositionSent=0;
 /* Startup gets its own settle window. Avoid corrective seeks/rate changes while either player is establishing its playback clock. */
@@ -4607,7 +4607,8 @@ function partySyncTick(){
   partySetReadout(label,'Catching up with the host.');
  }else partyOverCount=0;
  /* Small drift: speed up or slow down a few percent until within 0.08s (hysteresis avoids flapping). */
- if(!partyNudge.active&&amount>PARTY_NUDGE_START)partyNudge.active=true;
+ /* YouTube only has 0.75x/1.25x and each speed switch can make the embed re-buffer, so it waits for a bigger gap. */
+ if(!partyNudge.active&&amount>(local.source==='plex'?PARTY_NUDGE_START:PARTY_NUDGE_START_YOUTUBE))partyNudge.active=true;
  if(partyNudge.active&&amount<PARTY_NUDGE_STOP){partyResetCorrectionRate();partySetReadout(label,'Lined up with the host.');return;}
  if(!partyNudge.active){partySetReadout(label,'Lined up with the host.');return;}
  const base=Number(position.rate)||1,direction=drift>0?-1:1;
@@ -5013,8 +5014,16 @@ function partyWaitForPlexVideo(key,timeoutMs){
    Small differences are left to the smooth correction in partySyncTick. */
 function partySeekThreshold(payload){
  if(payload.force||payload.type==='recovery')return 0.2;
- if(payload.type==='control')return payload.control==='seek'||payload.control==='pause'?0.15:payload.control==='play'?0.2:1.0;
- return 1.0;
+ if(payload.type==='control'&&(payload.control==='seek'||payload.control==='pause'))return 0.15;
+ const base=payload.type==='control'&&payload.control==='play'?0.2:1.0;
+ /* Already playing the same video: a "play" or snapshot from someone else (often sent as they come out of their own
+    buffering) must not seek us. Every YouTube/Plex seek re-buffers, which is the stall people see even with a full
+    buffer bar. Small gaps are glided out by the speed correction; only a serious gap is worth a jump. */
+ if(payload.state===1){
+  const local=partyCurrentSnapshot();
+  if(local.state===1&&partySameTitle(local,payload))return Math.max(base,PARTY_SEEK_DRIFT_BY_SOURCE[local.source]||PARTY_SEEK_DRIFT);
+ }
+ return base;
 }
 function partyApplyPlayback(payload){
  if(!partyChannel||!payload)return;partyLastSnapshot=payload;
