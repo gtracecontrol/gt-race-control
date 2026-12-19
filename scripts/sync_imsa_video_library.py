@@ -26,14 +26,14 @@ CIRCUITS = (
     "Road America", "Virginia International Raceway",
     "Indianapolis Motor Speedway", "Michelin Raceway Road Atlanta",
     "Circuit of The Americas", "Road Atlanta", "Laguna Seca",
-    "Watkins Glen", "Sebring", "Daytona", "Long Beach", "Detroit",
+    "Watkins Glen", "Sebring", "Daytona", "Long Beach", "Detroit", "CTMP", "Indy",
     "Mid-Ohio", "Mosport", "VIR", "Indianapolis"
 )
 EXCLUDED = (
     "win the weekend", "behind the scenes", "sights & sounds",
     "sights and sounds", "interview", "podcast", "press conference",
     "esports", "e-sports", "shop tour", "state of the sport",
-    "pilot challenge", "lamborghini super trofeo", "mustang challenge",
+    "pilot challenge", "vp racing sportscar challenge", "lamborghini super trofeo", "mustang challenge",
     "mazda mx-5", "porsche carrera cup", "historic sportscar",
 )
 
@@ -50,7 +50,7 @@ def classify(title):
         return None
     if not re.search(r"\b(weathertech|imsa)\b", value):
         return None
-    if any(term in value for term in ("highlight", "extended highlights", "race recap")):
+    if any(term in value for term in ("highlight", "extended highlights", "race recap", "season recap")):
         return "highlights"
     if any(term in value for term in ("qualifying", "practice", "warm-up", "warm up")):
         return "qualifying"
