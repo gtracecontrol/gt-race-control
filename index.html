@@ -4038,16 +4038,25 @@ function partyRefreshSocial(){
 }
 async function partyRefreshSocialNow(requestedUserId=partyUser?.id||''){
  if(!partyClient||!partyUser||partyUser.id!==requestedUserId)return;
- const [profileResult,friendsResult,requestsResult,invitesResult]=await Promise.all([
-  partyClient.rpc('gtwc_get_my_profile'),
+ // Load the profile independently so unrelated social endpoints cannot keep the username stuck.
+ const profileResult=await partyClient.rpc('gtwc_get_my_profile');
+ if(!partyUser||partyUser.id!==requestedUserId)return;
+ if(profileResult.error)throw profileResult.error;
+ const nextProfile=profileResult.data?.[0]||null;
+ partyProfile=nextProfile;
+ partyEl('partyAccountName').textContent=nextProfile?.username?'@'+nextProfile.username:'Choose username';
+ renderWatchXp();renderCinnamorollCollection();renderEquippedCinnamoroll();
+ partyProfileRetryCount=0;
+ if(partyProfileRetryTimer){clearTimeout(partyProfileRetryTimer);partyProfileRetryTimer=null;}
+ const socialResults=await Promise.allSettled([
   partyClient.rpc('gtwc_list_friends'),
   partyClient.rpc('gtwc_list_incoming_friend_requests'),
   partyClient.rpc('gtwc_list_incoming_party_invites')
  ]);
  if(!partyUser||partyUser.id!==requestedUserId)return;
- if(profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error){const err=profileResult.error||friendsResult.error||requestsResult.error||invitesResult.error;throw err;}
- const nextProfile=profileResult.data?.[0]||null;
- partyProfileRetryCount=0;if(partyProfileRetryTimer){clearTimeout(partyProfileRetryTimer);partyProfileRetryTimer=null;}
+ const [friendsResult,requestsResult,invitesResult]=socialResults.map(result=>result.status==='fulfilled'?result.value:{data:[],error:result.reason});
+ const socialErrors=[friendsResult,requestsResult,invitesResult].filter(result=>result.error);
+ if(socialErrors.length)console.warn('Some social profile data could not be refreshed:',socialErrors.map(result=>result.error));
  const nextFriends=friendsResult.data||[],nextRequests=requestsResult.data||[],nextInvites=invitesResult.data||[];
  const inviteCount=nextInvites.length;['partyOpenButton','globalPartyOpenButton'].forEach(id=>{const button=document.getElementById(id);if(!button)return;let bubble=button.querySelector('.party-invite-count');if(!bubble){bubble=document.createElement('span');bubble.className='party-invite-count';button.appendChild(bubble);}bubble.textContent=inviteCount?String(inviteCount):'';bubble.hidden=!inviteCount;});
  const ids=new Set(nextInvites.map(inv=>String(inv.id||inv.room_code||'')));const fresh=nextInvites.filter(inv=>{const id=String(inv.id||inv.room_code||'');return id&&!partyKnownInviteIds.has(id);});if(fresh.length&&partyInviteInitialized){const inv=fresh[0],toast=document.getElementById('partyInviteToast')||document.createElement('div');toast.id='partyInviteToast';toast.className='party-invite-toast';toast.setAttribute('role','status');toast.replaceChildren();const heading=document.createElement('strong');heading.textContent='WATCH PARTY INVITE';const copy=document.createElement('span');copy.textContent='@'+(inv.username||'A friend')+' invited you to join.';const action=document.createElement('button');action.type='button';action.textContent='VIEW INVITE';action.addEventListener('click',()=>{partyOpen();toast.classList.remove('visible');});toast.append(heading,copy,action);document.body.appendChild(toast);toast.classList.add('visible');clearTimeout(partyInviteToastTimer);partyInviteToastTimer=setTimeout(()=>toast.classList.remove('visible'),6500);}partyKnownInviteIds=ids;partyInviteInitialized=true;
