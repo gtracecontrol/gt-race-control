@@ -2328,6 +2328,26 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 .youtube-search-sort-label{display:flex;align-items:center;gap:8px;color:#929aa6;font-size:9px;font-weight:800;letter-spacing:.06em}
 .youtube-search-sort-label select{font-size:11px;font-weight:600;letter-spacing:0}
 @media(max-width:600px){.youtube-search-organize{align-items:flex-start;flex-direction:column}.youtube-search-sort-label{width:100%;justify-content:space-between}.youtube-search-sort-label select{flex:1}}
+
+/* YouTube search results are a responsive grid, not a vertically stacked list. */
+#youtubeContent.search-active .youtube-search-results{
+ display:grid!important;
+ grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;
+ align-items:start;
+ gap:18px 14px!important;
+ max-height:none!important;
+ height:auto!important;
+ overflow:visible!important;
+ padding:8px 2px 20px!important;
+}
+#youtubeContent.search-active .youtube-search-card{width:100%;min-width:0}
+#youtubeContent.search-active .youtube-search-card img{width:100%;aspect-ratio:16/9;height:auto;object-fit:cover}
+@media(max-width:900px){
+ #youtubeContent.search-active .youtube-search-results{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 10px!important}
+}
+@media(max-width:650px){
+ #youtubeContent.search-active .youtube-search-results{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px 9px!important}
+}
 </style>
 <style>
 
