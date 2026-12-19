@@ -5462,7 +5462,8 @@ function partyLeave(resetFeedback=true,internalReconnect=false){
  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;clearTimeout(partyRoomReconnectTimer);partyRoomReconnectTimer=null;
  if(!internalReconnect)partyClearSession();
  partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;partySharedRoster=[];partyPlexApplyRun++;
- partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;
+ /* A quick internal rebuild keeps the room on screen instead of flashing the Create/Join view. */
+ if(!internalReconnect){partyEl('partyRoom').hidden=true;partyEl('partyActions').hidden=false;}
  const syncTools=partyEl('partyRoom').querySelector('.player-border-sync');if(syncTools){syncTools.hidden=true;partyEl('partyRoom').insertBefore(syncTools,partyEl('partyHostNote'));}partyEl('partyPresence').hidden=true;partyEl('partyPillText').textContent='WATCH PARTY';partyEl('partyOpenButton').classList.remove('active');document.getElementById('globalPartyPillText').textContent='WATCH PARTY';document.getElementById('globalPartyOpenButton').classList.remove('active');
  partyEl('partyAvatars').innerHTML='';partyEl('partyMembers').innerHTML='';partyEl('partyCount').textContent='0/'+PARTY_MAX_MEMBERS;
  partyEl('partyEmoteToggle').disabled=true;partyEl('partyEmotePicker').hidden=true;
@@ -5471,10 +5472,15 @@ function partyLeave(resetFeedback=true,internalReconnect=false){
  if(channel){
   /* Give the "leaving" message a head start over the presence leave, so nobody pauses for it. */
   const client=partyClient;
-  setTimeout(()=>{
+  /* Rebuilding the same room: never send untrack/leave from the old channel. The room topic is the same, so a leave
+     the socket buffered while it was down (and an untrack) reaches the server after the new join and closes it or
+     removes our presence there. That was the "Connection dropped: CLOSED" loop every ~10s where everyone saw only
+     themselves. Drop the old channel locally instead; the server replaces it when the new join arrives. */
+  if(internalReconnect){try{channel.teardown?.();}catch(ignore){}try{client?.realtime?._remove?.(channel);}catch(ignore){}}
+  else setTimeout(()=>{
    try{Promise.resolve(channel.untrack()).catch(error=>partyDebugLog('leave-untrack-error',{message:error?.message||String(error)}));}catch(error){partyDebugLog('leave-untrack-error',{message:error?.message||String(error)});}
    try{Promise.resolve(client.removeChannel(channel)).then(status=>partyDebugLog('leave-channel-removed',{status})).catch(error=>partyDebugLog('leave-remove-error',{message:error?.message||String(error)}));}catch(error){partyDebugLog('leave-remove-error',{message:error?.message||String(error)});}
-  },internalReconnect?0:250);
+  },250);
  }
  partyMenuResync();
  partyLeavingPromise=Promise.resolve().finally(()=>{partyLeavingPromise=null;});
