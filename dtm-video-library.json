@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-19T08:31:57+00:00",
+  "generatedAt": "2026-12-19T08:32:31+00:00",
   "source": "Official DTM YouTube channel",
   "channelId": "UCwKq447rYMVI5dAQWMmFnfg",
   "channelUrl": "https://www.youtube.com/@DTM",
   "videos": [
     {
-      "id": "X1MCHg0QYsA",
-      "title": "All or Nothing: DTM 2026 Behind the Grid | HIGHLIGHTS (Part 2)",
+      "id": "_T3Lah63MDk",
+      "title": "Best of the Champion: Thomas Preining's Epic Moments | DTM 2026",
       "type": "highlights",
       "session": "Highlights",
       "series": "dtm",
@@ -14,29 +14,14 @@
       "circuit": "Other DTM",
       "event": "Other DTM",
       "season": 2026,
-      "date": "2026-12-11",
+      "date": "2026-11-12",
       "source": "official",
-      "duration": 3147,
-      "view_count": 3220
-    },
-    {
-      "id": "1ceKqY1PZVQ",
-      "title": "Alles oder nichts im Titelkampf: DTM 2026 Behind the Grid | HIGHLIGHTS (Teil 2)",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Other DTM",
-      "event": "Other DTM",
-      "season": 2026,
-      "date": "2026-12-11",
-      "source": "official",
-      "duration": 3147,
-      "view_count": 10852
+      "duration": 1446,
+      "view_count": 9676
     },
     {
       "id": "5Y6ajJfeR2U",
-      "title": "DTM 2026 Season Review: All Races, Battles &amp; Champions Crowning",
+      "title": "DTM 2026 Season Review: All Races, Battles & Champions Crowning",
       "type": "highlights",
       "session": "Season Review",
       "series": "dtm",
@@ -50,40 +35,25 @@
       "view_count": 12369
     },
     {
-      "id": "dQu9pRuLak8",
-      "title": "Best of Team Radio: Season Finale Race 2 | DTM Hockenheimring 2026",
-      "type": "full",
-      "session": "Race 2",
+      "id": "nLWzpJMOvLk",
+      "title": "Best of Crashes: Every crash in the season | DTM 2026",
+      "type": "highlights",
+      "session": "Highlights",
       "series": "dtm",
       "championship": "DTM",
-      "circuit": "Hockenheimring",
-      "event": "Hockenheimring",
+      "circuit": "Other DTM",
+      "event": "Other DTM",
       "season": 2026,
-      "date": "2026-10-21",
+      "date": "2026-10-22",
       "source": "official",
-      "duration": 138,
-      "view_count": 5889
-    },
-    {
-      "id": "IDLKHL9aZX4",
-      "title": "Best of Team Radio: Hockenheimring Race 1 | DTM Season Finale 2026",
-      "type": "full",
-      "session": "Race 1",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Hockenheimring",
-      "event": "Hockenheimring",
-      "season": 2026,
-      "date": "2026-10-16",
-      "source": "official",
-      "duration": 188,
-      "view_count": 4866
+      "duration": 412,
+      "view_count": 44031
     },
     {
       "id": "7Ynwn8WYTuM",
       "title": "Best of Overtakes: Hockenheimring Race 1 | DTM Season Finale 2026",
-      "type": "full",
-      "session": "Race 1",
+      "type": "highlights",
+      "session": "Highlights",
       "series": "dtm",
       "championship": "DTM",
       "circuit": "Hockenheimring",
@@ -122,26 +92,11 @@
       "date": "2026-10-11",
       "source": "official",
       "duration": 294,
-      "view_count": 41775
-    },
-    {
-      "id": "5Q32bQYN5PY",
-      "title": "Das ist die Titelentscheidung! | DTM Hockenheimring, Rennen 2 | Saisonfinale | DTM 2026",
-      "type": "full",
-      "session": "Rennen 2",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Hockenheimring",
-      "event": "Hockenheimring",
-      "season": 2026,
-      "date": "2026-10-11",
-      "source": "official",
-      "duration": 294,
-      "view_count": 42784
+      "view_count": 41777
     },
     {
       "id": "vjg7fUIO1oQ",
-      "title": "RE-LIVE: Champion&#39;s Press Conference 🎙️👑 | Season Finale | DTM Hockenheimring 2026",
+      "title": "RE-LIVE: Champion's Press Conference 🎙️👑 | Season Finale | DTM Hockenheimring 2026",
       "type": "full",
       "session": "Race Replay",
       "series": "dtm",
@@ -153,36 +108,6 @@
       "source": "official",
       "duration": 2234,
       "view_count": 12401
-    },
-    {
-      "id": "1fkT0t8_3OE",
-      "title": "Title Decider Postponed! Engstler Crash &amp; Engel&#39;s Mistake | DTM Hockenheim 2026 – Race 1",
-      "type": "full",
-      "session": "Race 1",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Hockenheim",
-      "event": "Hockenheim",
-      "season": 2026,
-      "date": "2026-10-10",
-      "source": "official",
-      "duration": 340,
-      "view_count": 38243
-    },
-    {
-      "id": "LhlDunw0mCc",
-      "title": "Titelentscheidung vertagt! Engstler-Chrash &amp; Patzer bei Engel | DTM Hockenheim 2026 – Rennen 1",
-      "type": "full",
-      "session": "Rennen 1",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Hockenheim",
-      "event": "Hockenheim",
-      "season": 2026,
-      "date": "2026-10-10",
-      "source": "official",
-      "duration": 340,
-      "view_count": 70005
     },
     {
       "id": "Kvp8FuEgVaY",
@@ -275,68 +200,8 @@
       "view_count": 65479
     },
     {
-      "id": "RH48Kn0mHBQ",
-      "title": "DTM Nürburgring 2026: Best of Team Radio | Race 2 🎧",
-      "type": "full",
-      "session": "Race 2",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Nürburgring",
-      "event": "Nürburgring",
-      "season": 2026,
-      "date": "2026-08-23",
-      "source": "official",
-      "duration": 114,
-      "view_count": 5340
-    },
-    {
-      "id": "IIiSvGyRNQk",
-      "title": "DTM Nürburgring 2026: Best Overtakes &amp; Wheel-to-Wheel Action | Race 2 🏎️",
-      "type": "full",
-      "session": "Race 2",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Nürburgring",
-      "event": "Nürburgring",
-      "season": 2026,
-      "date": "2026-08-22",
-      "source": "official",
-      "duration": 496,
-      "view_count": 4294
-    },
-    {
-      "id": "r4IjlLFrA4g",
-      "title": "DTM Nürburgring 2026: Best of Team Radio | Race 1",
-      "type": "full",
-      "session": "Race 1",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Nürburgring",
-      "event": "Nürburgring",
-      "season": 2026,
-      "date": "2026-08-21",
-      "source": "official",
-      "duration": 124,
-      "view_count": 1614
-    },
-    {
-      "id": "XANaKR5ntVg",
-      "title": "DTM Nürburgring 2026: Best Overtakes &amp; On-Track Battles | Race 1 🔄",
-      "type": "full",
-      "session": "Race 1",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Nürburgring",
-      "event": "Nürburgring",
-      "season": 2026,
-      "date": "2026-08-20",
-      "source": "official",
-      "duration": 160,
-      "view_count": 1802
-    },
-    {
       "id": "Ya7dHioyISY",
-      "title": "DTM Nürburgring 2026: Full Event Highlights &amp; Story",
+      "title": "DTM Nürburgring 2026: Full Event Highlights & Story",
       "type": "highlights",
       "session": "Highlights",
       "series": "dtm",
@@ -351,7 +216,7 @@
     },
     {
       "id": "uAykMLr9SSM",
-      "title": "DTM Nürburgring 2026: The Ultimate Weekend Story Recap! | All the Drama &amp; Magic!",
+      "title": "DTM Nürburgring 2026: The Ultimate Weekend Story Recap! | All the Drama & Magic!",
       "type": "highlights",
       "session": "Highlights",
       "series": "dtm",
@@ -366,7 +231,7 @@
     },
     {
       "id": "ls3JCywbcgo",
-      "title": "DTM Nürburgring 2026: Das ultimative Wochenend-Recap! | Story, Drama &amp; Highlights!",
+      "title": "DTM Nürburgring 2026: Das ultimative Wochenend-Recap! | Story, Drama & Highlights!",
       "type": "highlights",
       "session": "Highlights",
       "series": "dtm",
@@ -378,36 +243,6 @@
       "source": "official",
       "duration": 146,
       "view_count": 1641
-    },
-    {
-      "id": "GqpMg9-YFHg",
-      "title": "Re-Live: DTM eSports Championship 2026 Finale – Nürburgring 🏁🎮",
-      "type": "full",
-      "session": "Race Replay",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Nürburgring",
-      "event": "Nürburgring",
-      "season": 2026,
-      "date": "2026-08-17",
-      "source": "official",
-      "duration": 10711,
-      "view_count": 7896
-    },
-    {
-      "id": "kh-4RamMYpg",
-      "title": "Highlights Rennen 2 DTM Nürburgring 2026 –  🏆🏁 | DTM 2026",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Nürburgring",
-      "event": "Nürburgring",
-      "season": 2026,
-      "date": "2026-08-16",
-      "source": "official",
-      "duration": 68,
-      "view_count": 6624
     },
     {
       "id": "cnZ__Yi-Tps",
@@ -422,7 +257,7 @@
       "date": "2026-08-16",
       "source": "official",
       "duration": 333,
-      "view_count": 22041
+      "view_count": 22042
     },
     {
       "id": "XQik0crDeSQ",
@@ -437,7 +272,7 @@
       "date": "2026-08-16",
       "source": "official",
       "duration": 333,
-      "view_count": 65054
+      "view_count": 65056
     },
     {
       "id": "jYceoFDB2cM",
@@ -510,7 +345,7 @@
     },
     {
       "id": "ORM-2WGM9jE",
-      "title": "DTM 2025: FASTEST PIT STOPS | Precision &amp; Speed Highlights 🏎️💨",
+      "title": "DTM 2025: FASTEST PIT STOPS | Precision & Speed Highlights 🏎️💨",
       "type": "highlights",
       "session": "Highlights",
       "series": "dtm",
@@ -525,7 +360,7 @@
     },
     {
       "id": "XgJTeNMd_v0",
-      "title": "DTM 2025: FASTEST PIT STOPS | Precision &amp; Speed Highlights 🏎️💨",
+      "title": "DTM 2025: FASTEST PIT STOPS | Precision & Speed Highlights 🏎️💨",
       "type": "highlights",
       "session": "Highlights",
       "series": "dtm",
@@ -599,19 +434,19 @@
       "view_count": 10948
     },
     {
-      "id": "-UKCRG5Hrt4",
-      "title": "Overtakes That Made History! 🚀 | DTM Race 2 Hockenheim Finale 2025",
-      "type": "full",
-      "session": "Race 2",
+      "id": "rTsz96D5uc0",
+      "title": "The Ultimate Review of an Unforgettable Year! 🏆 | DTM 2025 Season Highlights",
+      "type": "highlights",
+      "session": "Highlights",
       "series": "dtm",
       "championship": "DTM",
-      "circuit": "Hockenheim",
-      "event": "Hockenheim",
+      "circuit": "Other DTM",
+      "event": "Other DTM",
       "season": 2025,
-      "date": "2025-10-10",
+      "date": "2025-11-22",
       "source": "official",
-      "duration": 179,
-      "view_count": 6094
+      "duration": 3184,
+      "view_count": 17982
     },
     {
       "id": "ss8BoDLdxpQ",
@@ -719,21 +554,6 @@
       "view_count": 25373
     },
     {
-      "id": "uOEkuFgGfJY",
-      "title": "DTM Press Conference LIVE 🎙️ After Race 1 | Hockenheim Finale 2025",
-      "type": "full",
-      "session": "Race 1",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Hockenheim",
-      "event": "Hockenheim",
-      "season": 2025,
-      "date": "2025-10-04",
-      "source": "official",
-      "duration": 1540,
-      "view_count": 2729
-    },
-    {
       "id": "RraEXQFqSs8",
       "title": "DTM Race 1 LIVE: The Showdown Begins! | Hockenheim Finale 2025",
       "type": "full",
@@ -746,7 +566,7 @@
       "date": "2025-10-04",
       "source": "official",
       "duration": 7326,
-      "view_count": 131947
+      "view_count": 131949
     },
     {
       "id": "Um3Tb2jtyV8",
@@ -794,36 +614,6 @@
       "view_count": 44468
     },
     {
-      "id": "1Qfnzl63ptc",
-      "title": "Who would have THAT? Audi right at the top | Red Bull Ring Race 2 Highlights | DTM 2025 #shorts",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Red Bull Ring",
-      "event": "Red Bull Ring",
-      "season": 2025,
-      "date": "2025-09-23",
-      "source": "official",
-      "duration": 136,
-      "view_count": 8121
-    },
-    {
-      "id": "qvo2FLlD4pM",
-      "title": "Red Bull Ring Race 2: Most Spectacular Passes 🤩 | DTM 2025",
-      "type": "full",
-      "session": "Race 2",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Red Bull Ring",
-      "event": "Red Bull Ring",
-      "season": 2025,
-      "date": "2025-09-17",
-      "source": "official",
-      "duration": 270,
-      "view_count": 7006
-    },
-    {
       "id": "mhi8NhK1kqg",
       "title": "Race 1 Overtaking Action! ⚡ | Red Bull Ring Highlights | DTM 2025",
       "type": "highlights",
@@ -836,7 +626,7 @@
       "date": "2025-09-16",
       "source": "official",
       "duration": 472,
-      "view_count": 25302
+      "view_count": 25301
     },
     {
       "id": "hTtHWq-zXyE",
@@ -869,21 +659,6 @@
       "view_count": 10364
     },
     {
-      "id": "oOzFFzjQ4Lo",
-      "title": "Wer hätte DAS gedacht? Audi ganz oben am Red Bull Ring! 😳 | Rennen 2 Highlights | DTM 2025 #shorts",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Red Bull Ring",
-      "event": "Red Bull Ring",
-      "season": 2025,
-      "date": "2025-09-14",
-      "source": "official",
-      "duration": 75,
-      "view_count": 14051
-    },
-    {
       "id": "l2AU7uLNOhM",
       "title": "LIVE: Race 2 from the Red Bull Ring | Who Will Take the Title? | DTM 2025",
       "type": "full",
@@ -914,21 +689,6 @@
       "view_count": 35148
     },
     {
-      "id": "CdkiP2LcF_s",
-      "title": "Finale Katastrophe für Aitken! 🤯 | Rennen 1 Highlights | DTM 2025 #shorts",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Other DTM",
-      "event": "Other DTM",
-      "season": 2025,
-      "date": "2025-09-13",
-      "source": "official",
-      "duration": 59,
-      "view_count": 19748
-    },
-    {
       "id": "CpWT6QTzlL8",
       "title": "Schockmoment am Red Bull Ring! 😳 | Rennen 1 Highlights | DTM 2025",
       "type": "highlights",
@@ -941,7 +701,7 @@
       "date": "2025-09-13",
       "source": "official",
       "duration": 290,
-      "view_count": 76592
+      "view_count": 76593
     },
     {
       "id": "9qzPTiesFsQ",
@@ -956,7 +716,7 @@
       "date": "2025-09-13",
       "source": "official",
       "duration": 6076,
-      "view_count": 67696
+      "view_count": 67697
     },
     {
       "id": "wZFAQA3qPbw",
@@ -1004,66 +764,6 @@
       "view_count": 34388
     },
     {
-      "id": "oe66jiGxPSE",
-      "title": "The most spectacular overtakes! Best of Passes Race 2 Sachsenring | DTM 2025",
-      "type": "full",
-      "session": "Race 2",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Sachsenring",
-      "event": "Sachsenring",
-      "season": 2025,
-      "date": "2025-09-04",
-      "source": "official",
-      "duration": 168,
-      "view_count": 2501
-    },
-    {
-      "id": "ECA-MX9ykkU",
-      "title": "Huge DRAMA in the last round! | DTM Sachsenring Race 1 2025 #dtm #dtm2025 #sachsenring",
-      "type": "full",
-      "session": "Race 1",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Sachsenring",
-      "event": "Sachsenring",
-      "season": 2025,
-      "date": "2025-08-27",
-      "source": "official",
-      "duration": 78,
-      "view_count": 16343
-    },
-    {
-      "id": "JcJepW_uKVk",
-      "title": "Güven shakes up the DTM title race | Highlights Race 2 Sachsenring | DTM 2025",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Sachsenring",
-      "event": "Sachsenring",
-      "season": 2025,
-      "date": "2025-08-25",
-      "source": "official",
-      "duration": 83,
-      "view_count": 8290
-    },
-    {
-      "id": "IBintDTeCXU",
-      "title": "DTM-Titelkampf am Sachsenring eskaliert! | Highlights Rennen 2 Sachsenring | DTM 2025",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Sachsenring",
-      "event": "Sachsenring",
-      "season": 2025,
-      "date": "2025-08-24",
-      "source": "official",
-      "duration": 83,
-      "view_count": 8519
-    },
-    {
       "id": "DH3PWM8NzTM",
       "title": "Die Favoriten patzen! 👀 | DTM-Titelkampf wieder offen | Highlights Rennen 2 Sachsenring | DTM 2025",
       "type": "highlights",
@@ -1091,37 +791,7 @@
       "date": "2025-08-24",
       "source": "official",
       "duration": 6166,
-      "view_count": 68208
-    },
-    {
-      "id": "I27OrdnHJ4o",
-      "title": "Legendary Finish! | DTM 2025 Sachsenring Race 1 Highlights",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Sachsenring",
-      "event": "Sachsenring",
-      "season": 2025,
-      "date": "2025-08-23",
-      "source": "official",
-      "duration": 66,
-      "view_count": 12216
-    },
-    {
-      "id": "nWDYL_cnhFs",
-      "title": "Finish für die Geschichtsbücher! | DTM 2025 Sachsenring Rennen 1 Highlights",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Sachsenring",
-      "event": "Sachsenring",
-      "season": 2025,
-      "date": "2025-08-23",
-      "source": "official",
-      "duration": 66,
-      "view_count": 15558
+      "view_count": 68209
     },
     {
       "id": "rXvKOque6a4",
@@ -1334,36 +1004,6 @@
       "view_count": 42652
     },
     {
-      "id": "cg_GFkXoFAg",
-      "title": "Massive Crash at Norisring – 4 Drivers Out in Race 2! 😨 | DTM 2025 #shorts",
-      "type": "full",
-      "session": "Race 2",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Norisring",
-      "event": "Norisring",
-      "season": 2025,
-      "date": "2025-07-13",
-      "source": "official",
-      "duration": 86,
-      "view_count": 14246
-    },
-    {
-      "id": "1j1axaXT7VM",
-      "title": "Norisring Race 1 Gone Wild 🤯 | Best of Passes Norisring | DTM 2025",
-      "type": "full",
-      "session": "Race 1",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Norisring",
-      "event": "Norisring",
-      "season": 2025,
-      "date": "2025-07-12",
-      "source": "official",
-      "duration": 260,
-      "view_count": 6859
-    },
-    {
       "id": "62fdWb2uOKo",
       "title": "Wildest Overtakes of Race 2! 😳🔥 | Highlights Norisring | DTM 2025",
       "type": "highlights",
@@ -1377,36 +1017,6 @@
       "source": "official",
       "duration": 143,
       "view_count": 2505
-    },
-    {
-      "id": "xUKlYtvuEw4",
-      "title": "Massive crash in Turn 1! 😳 | Highlights Race 2 Norisring | DTM 2025 #shorts",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Norisring",
-      "event": "Norisring",
-      "season": 2025,
-      "date": "2025-07-06",
-      "source": "official",
-      "duration": 62,
-      "view_count": 18698
-    },
-    {
-      "id": "q6I3dyiPuyg",
-      "title": "Massencrash in Kurve 1! 😳 | Highlights Rennen 2 Norisring | DTM 2025 # shorts",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Norisring",
-      "event": "Norisring",
-      "season": 2025,
-      "date": "2025-07-06",
-      "source": "official",
-      "duration": 61,
-      "view_count": 23191
     },
     {
       "id": "hf9AJ_xxQVI",
@@ -1452,36 +1062,6 @@
       "source": "official",
       "duration": 3861,
       "view_count": 49824
-    },
-    {
-      "id": "PFDt6el_dqo",
-      "title": "Epic debut for Pepper! 😳 | Race 1 Highlights Norisring | DTM 2025 #shorts",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Norisring",
-      "event": "Norisring",
-      "season": 2025,
-      "date": "2025-07-05",
-      "source": "official",
-      "duration": 63,
-      "view_count": 6817
-    },
-    {
-      "id": "zxzCq11GXEs",
-      "title": "Krasses Debüt von Pepper! 😳 | Highlights Rennen 1 Norisring | DTM 2025 #shorts",
-      "type": "highlights",
-      "session": "Highlights",
-      "series": "dtm",
-      "championship": "DTM",
-      "circuit": "Norisring",
-      "event": "Norisring",
-      "season": 2025,
-      "date": "2025-07-05",
-      "source": "official",
-      "duration": 63,
-      "view_count": 9509
     },
     {
       "id": "JDMaoTjLEc4",
