@@ -1,6 +1,12 @@
 name: Refresh DTM archive (feature branch only)
 
 on:
+  push:
+    branches:
+      - feature/dtm-racing-library
+    paths:
+      - "scripts/sync_dtm_video_library.py"
+      - ".github/workflows/sync-dtm-library.yml"
   workflow_dispatch:
 
 permissions:
