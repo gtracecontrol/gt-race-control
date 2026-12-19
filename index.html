@@ -3651,10 +3651,11 @@ function renderEventBriefing(e){
  const classSummary=Object.entries(classCounts).map(([name,count])=>name+' '+count).join(' · ');
  const replayVideo=VIDEO_LIBRARY.find(item=>item.id===pendingVideoId);
  const isDtmVideo=replayVideo?.series==='dtm';
+ const isImsaVideo=replayVideo?.series==='imsa';
  const formatRuntime=seconds=>{const n=Math.max(0,Number(seconds)||0),h=Math.floor(n/3600),m=Math.floor((n%3600)/60);return h?(h+'H '+String(m).padStart(2,'0')+'M'):(m+' MIN');};
  const replayDuration=replayVideo?.duration?formatRuntime(replayVideo.duration):'';
  const duration=replayDuration||e.raceDuration||(String(e.format||'').match(/\b\d+\s*hour/i)||[])[0]||'NOT LISTED';
- put('briefRace',isMonza2025?'Endurance Cup Main Race':(isDtmVideo?(replayVideo.session||'DTM session'):(e.raceName||e.session||e.format||'GT race')));
+ put('briefRace',isMonza2025?'Endurance Cup Main Race':((isDtmVideo||isImsaVideo)?(replayVideo.session||(isImsaVideo?'IMSA session':'DTM session')):(e.raceName||e.session||e.format||'GT race')));
  put('briefRaceSub',e.series||'GT World Challenge');
  put('briefDuration',isMonza2025?'3 HOURS':duration.toUpperCase());
  put('briefDurationSub',isMonza2025?'Scheduled race distance is time-based':'Official race duration where published');
