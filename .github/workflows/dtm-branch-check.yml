@@ -1,0 +1,63 @@
+name: DTM feature branch checks
+
+on:
+  push:
+    branches:
+      - feature/dtm-racing-library
+    paths:
+      - "index.html"
+      - "dtm-video-library.json"
+      - "scripts/build_site.py"
+      - "scripts/sync_dtm_video_library.py"
+      - ".github/workflows/dtm-branch-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate Python syntax
+        run: python -m py_compile scripts/build_site.py scripts/sync_dtm_video_library.py
+      - name: Validate DTM archive JSON
+        run: python -m json.tool dtm-video-library.json > /dev/null
+      - name: Build static site
+        run: python scripts/build_site.py
+      - name: Confirm DTM archive is included in build
+        run: test -s dist/dtm-video-library.json
+      - name: Check inline JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          import subprocess
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          blocks = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", html, re.I | re.S)
+          checked = 0
+          for index, source in enumerate(blocks, start=1):
+              if not source.strip():
+                  continue
+              subprocess.run(
+                  ["node", "--check", "-"],
+                  input=source,
+                  text=True,
+                  check=True,
+              )
+              checked += 1
+          if not checked:
+              raise SystemExit("No inline JavaScript blocks were found.")
+          print(f"Syntax checked {checked} inline JavaScript blocks.")
+          PY
