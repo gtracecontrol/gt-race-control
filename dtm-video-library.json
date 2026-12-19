@@ -1,0 +1,86 @@
+{
+  "generatedAt": "2026-12-19T00:00:00Z",
+  "source": "Official DTM YouTube channel",
+  "channelId": "UCwKq447rYMVI5dAQWMmFnfg",
+  "channelUrl": "https://www.youtube.com/@DTM",
+  "videos": [
+    {
+      "id": "jYceoFDB2cM",
+      "title": "RE-LIVE: DTM Oschersleben 2026 – RACE 1! The Saturday Showdown | DTM 2026",
+      "type": "full",
+      "session": "Race 1",
+      "series": "dtm",
+      "championship": "DTM",
+      "circuit": "Oschersleben",
+      "event": "Oschersleben",
+      "season": 2026,
+      "date": "2026-07-25",
+      "source": "official"
+    },
+    {
+      "id": "AT1zxKiPSGY",
+      "title": "Re-Live: DTM Lausitzring 2026 – RACE 2! The Grand Sunday Finale | DTM 2026",
+      "type": "full",
+      "session": "Race 2",
+      "series": "dtm",
+      "championship": "DTM",
+      "circuit": "Lausitzring",
+      "event": "Lausitzring",
+      "season": 2026,
+      "date": "2026-06-21",
+      "source": "official"
+    },
+    {
+      "id": "wyOFWYWqIOk",
+      "title": "Re-Live: DTM Norisring 2026 – RACE 2! The Grand Sunday Finale | DTM 2026",
+      "type": "full",
+      "session": "Race 2",
+      "series": "dtm",
+      "championship": "DTM",
+      "circuit": "Norisring",
+      "event": "Norisring",
+      "season": 2026,
+      "date": "2026-07-05",
+      "source": "official"
+    },
+    {
+      "id": "5Y6ajJfeR2U",
+      "title": "DTM 2026 Season Review: All Races, Battles & Champions Crowning",
+      "type": "highlights",
+      "session": "Season Review",
+      "series": "dtm",
+      "championship": "DTM",
+      "circuit": "Season Review",
+      "event": "Season Review",
+      "season": 2026,
+      "date": "2026-10-29",
+      "source": "official"
+    },
+    {
+      "id": "gRMnF3D1S3M",
+      "title": "Race 1 Oschersleben | Lights on, action! | DTM 2025",
+      "type": "full",
+      "session": "Race 1",
+      "series": "dtm",
+      "championship": "DTM",
+      "circuit": "Oschersleben",
+      "event": "Oschersleben",
+      "season": 2025,
+      "date": "2025-04-26",
+      "source": "official"
+    },
+    {
+      "id": "3i38rMyC1O8",
+      "title": "What a Start! Highlights Race 1 Lausitzring | DTM 2025",
+      "type": "highlights",
+      "session": "Race 1 Highlights",
+      "series": "dtm",
+      "championship": "DTM",
+      "circuit": "Lausitzring",
+      "event": "Lausitzring",
+      "season": 2025,
+      "date": "2025-05-24",
+      "source": "official"
+    }
+  ]
+}
