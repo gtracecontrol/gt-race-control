@@ -4303,9 +4303,17 @@ function partySyncTick(){
  if(!hostPlaying){
   partyResetCorrectionRate();
   if(position.state!==2){partySetReadout('Sync lead is loading…','The current sync lead\u2019s player is buffering.');return;}
-  if(local.state===1){partySetReadout('Sync lead is paused','The current sync lead is paused.');return;}
-  if(amount>=PARTY_IN_SYNC&&partyAutoSyncEnabled&&!busy&&now-partyLastCorrectionSeek>1500){partyHardSync(position,'auto-paused');partySetReadout(partyFormatDrift(drift)+' · paused','Aligning the paused playhead with the current sync lead.');return;}
-  partySetReadout(amount<PARTY_IN_SYNC?'In sync · paused':partyFormatDrift(drift)+' · paused','Both players are paused.');
+  /* A paused sync authority is authoritative for BOTH transport state and playhead.
+     Previously, a viewer that was still playing was left running here, while paused
+     viewers could remain behind until the larger drift threshold was reached. */
+  if(local.state===1){
+   if(!busy)partyApplyPlayback({...position,type:'control',control:'pause',state:2});
+   partySetReadout('Pausing to match','The sync lead is paused. Matching its paused position.');
+   return;
+  }
+  if(local.state!==2){partySetReadout('Player settling…','Waiting for your player to finish buffering before aligning the paused position.');return;}
+  if(amount>0.08&&partyAutoSyncEnabled&&!busy&&now-partyLastCorrectionSeek>900){partyHardSync(position,'auto-paused');partySetReadout(partyFormatDrift(drift)+' · paused','Aligning the paused playhead with the current sync lead.');return;}
+  partySetReadout(amount<0.08?'In sync · paused':partyFormatDrift(drift)+' · paused','Both players are paused at the same position.');
   return;
  }
  /* Let the host process a guest scrub and publish its new playhead before drift correction
