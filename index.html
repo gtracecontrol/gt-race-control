@@ -3535,6 +3535,9 @@ let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,p
 const PARTY_SEEK_DRIFT=2.0,PARTY_NUDGE_START=0.25,PARTY_NUDGE_STOP=0.08,PARTY_IN_SYNC=0.15;
 let partyNudge={target:null,rate:1,active:false,coarse:false,triedFine:false},partyLatency=0.08,partyPingSent=null,partyLastPingAt=0;
 let partySeekLead={youtube:0.6,plex:1.0},partyPendingLeadCheck=null,partyLastCorrectionSeek=0,partyOverCount=0,partyGuestPositions={},partyReadoutFlash=null,partyLastPositionSent=0;
+/* Startup gets its own settle window. Avoid corrective seeks/rate changes while either player is establishing its playback clock. */
+const PARTY_STARTUP_MIN_MS=5000,PARTY_STARTUP_MAX_MS=10000,PARTY_STARTUP_STABLE_MS=1200;
+let partyStartupState={key:'',hostPlaying:false,startedAt:0,stableSince:0};
 function partyResetCorrectionRate(){
  const nudge=partyNudge;partyNudge={target:null,rate:1,active:false,coarse:nudge.coarse,triedFine:nudge.triedFine};
  if(!nudge.target||nudge.rate===1)return;
@@ -4295,6 +4298,10 @@ function partySyncTick(){
  if(!partySameTitle(local,position)){partyResetCorrectionRate();partySetReadout('Loading host\u2019s video…','You are not on the host\u2019s video yet.');return;}
  const drift=(Number(local.time)||0)-partyHostNow(position),amount=Math.abs(drift),hostPlaying=position.state===1,localPlaying=partyLocalPlaying(local.source);
  const busy=partyApplyingRemote||partyRejoining;
+ const startupKey=local.source+':'+(local.source==='plex'?local.plexKey:local.videoId);
+ if(!hostPlaying){partyStartupState={key:startupKey,hostPlaying:false,startedAt:0,stableSince:0};}
+ else if(partyStartupState.key!==startupKey||!partyStartupState.hostPlaying){partyStartupState={key:startupKey,hostPlaying:true,startedAt:now,stableSince:0};}
+ else partyStartupState.hostPlaying=true;
  /* Learn the seek lead from where the last correction seek landed. */
  if(partyPendingLeadCheck&&localPlaying&&hostPlaying&&!busy&&now-partyPendingLeadCheck.at>1200){
   const src=partyPendingLeadCheck.source;partyPendingLeadCheck=null;
@@ -4312,8 +4319,8 @@ function partySyncTick(){
    return;
   }
   if(local.state!==2){partySetReadout('Player settling…','Waiting for your player to finish buffering before aligning the paused position.');return;}
-  if(amount>0.08&&partyAutoSyncEnabled&&!busy&&now-partyLastCorrectionSeek>900){partyHardSync(position,'auto-paused');partySetReadout(partyFormatDrift(drift)+' · paused','Aligning the paused playhead with the current sync lead.');return;}
-  partySetReadout(amount<0.08?'In sync · paused':partyFormatDrift(drift)+' · paused','Both players are paused at the same position.');
+  if(amount>PARTY_IN_SYNC&&partyAutoSyncEnabled&&!busy&&now-partyLastCorrectionSeek>900){partyHardSync(position,'auto-paused');partySetReadout(partyFormatDrift(drift)+' · paused','Aligning the paused playhead with the current sync lead.');return;}
+  partySetReadout(amount<PARTY_IN_SYNC?'In sync · paused':partyFormatDrift(drift)+' · paused',amount<PARTY_IN_SYNC?'Both players are paused and within '+PARTY_IN_SYNC+'s of each other.':'The paused playheads are not yet aligned.');
   return;
  }
  /* Let the host process a guest scrub and publish its new playhead before drift correction
@@ -4338,7 +4345,20 @@ function partySyncTick(){
   if(local.state!==3&&!partyApplyingRemote){partyApplyPlayback({...position,type:'control',control:'play'});partySetReadout('Starting playback…','The host is playing. Starting your player automatically.');return;}
   partySetReadout(local.state===2?'Paused · host playing':'Buffering…',local.state===2?'Starting playback to match the host.':'Your player is loading.');return;
  }
- const label=amount<PARTY_IN_SYNC?'In sync':partyFormatDrift(drift);
+ /* Require a minimum settle window and a continuous run of healthy playback before corrections begin.
+    The hard cap prevents a slow player from being held in startup mode forever. */
+ if(partyStartupState.startedAt){
+  if(local.state===1&&localPlaying&&!busy){if(!partyStartupState.stableSince)partyStartupState.stableSince=now;}
+  else partyStartupState.stableSince=0;
+  const startupAge=now-partyStartupState.startedAt;
+  const stable=partyStartupState.stableSince&&now-partyStartupState.stableSince>=PARTY_STARTUP_STABLE_MS;
+  if(startupAge<PARTY_STARTUP_MIN_MS||(!stable&&startupAge<PARTY_STARTUP_MAX_MS)){
+   partyResetCorrectionRate();partyOverCount=0;
+   partySetReadout('Stabilizing · '+Math.ceil(Math.max(0,PARTY_STARTUP_MIN_MS-startupAge)/1000)+'s', 'Both players are running. Letting playback settle before drift correction starts.');return;
+  }
+  partyStartupState.startedAt=0;partyStartupState.stableSince=0;
+ }
+ const label=amount<PARTY_IN_SYNC&&!partyNudge.active?'In sync':partyFormatDrift(drift);
  if(!partyAutoSyncEnabled||busy){partyResetCorrectionRate();partySetReadout(label,partyAutoSyncEnabled?'Applying the last sync…':'Auto-sync is off. Press Sync Now to line up with the host.');return;}
  /* Large drift: seek, but only after it has held for two readings, and not again until the last seek has settled. */
  if(amount>PARTY_SEEK_DRIFT){
@@ -4379,7 +4399,7 @@ function partyHostReadout(local,others){
   if(!worst||Math.abs(drift)>Math.abs(worst.drift))worst={drift,name:member.name,state:position.state};
  }
  if(!worst){partySetReadout(leadLabel,'Waiting for viewers to report their position.');return;}
- const samePlaybackState=(local.state===1)===(worst.state===1);
+ const samePlaybackState=local.state===worst.state;
  if(Math.abs(worst.drift)<PARTY_IN_SYNC&&samePlaybackState){
   const paused=local.state!==1;
   partySetReadout(paused?leadLabel+' · all in sync · paused':leadLabel+' · all in sync',paused?'Everyone is paused at the same position. Press Play when ready.':'Everyone is within '+PARTY_IN_SYNC+'s of the current sync lead.');
