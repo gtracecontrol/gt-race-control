@@ -5170,6 +5170,9 @@ function partyHandleMessage(payload){
   return;
  }
  if(payload.type==='recovery'){
+  /* One answer is enough. The 2s re-asks used to keep coming while a Plex title loaded, and each answer restarted the
+     load-and-wait, so the rejoin never finished (seen in a live log: stuck until the 15s watchdog). */
+  if(partyRejoinRetry){clearInterval(partyRejoinRetry);partyRejoinRetry=null;}
   partyLastSnapshot=payload;
   if(payload.actorId){partyAcceptAuthority(payload.actorId,payload.epoch);partyRemotePosition={...payload,_rx:performance.now()};}
   if(partyHasTitle(payload))partyRoomTitle=partyTitleOf(payload);
