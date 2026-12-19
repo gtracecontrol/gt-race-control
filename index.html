@@ -2283,6 +2283,29 @@ body.plex-mode #plexVideoPlayer{width:100%!important;height:100%!important;max-h
 .fullscreen-party-island{transform:none!important;isolation:auto!important}
 .fullscreen-island-picker{top:calc(100% + 8px)!important;bottom:auto!important;z-index:2147483001}
 
+/* Watch party sync indicators: header badge, per-viewer rows, event log, toast. */
+.party-sync-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-size:9px;font-weight:900;letter-spacing:.04em;white-space:nowrap;background:#16181d;border:1px solid #3a3d45;color:#c5cbd4;cursor:pointer;font-variant-numeric:tabular-nums}
+.party-sync-badge[hidden]{display:none!important}
+.party-sync-badge i,.party-sync-row i{width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:#6d737d}
+:is(.party-sync-badge,.party-sync-row)[data-level="green"]>i{background:#54d98b;box-shadow:0 0 7px #54d98b99}:is(.party-sync-badge,.party-sync-row)[data-level="amber"]>i{background:#f2b33d;box-shadow:0 0 7px #f2b33d99}:is(.party-sync-badge,.party-sync-row)[data-level="red"]>i{background:#ff5a4f;box-shadow:0 0 7px #ff5a4f99}
+.party-sync-badge[data-level="green"]{color:#54d98b;border-color:#2c6b47}.party-sync-badge[data-level="amber"]{color:#f2b33d;border-color:#6d5420}.party-sync-badge[data-level="red"]{color:#ff8176;border-color:#7a2e29}
+.broadcast-party-header .player-border-sync .party-sync-readout{display:none!important}
+.party-sync-details{margin:10px 0 0;padding:10px;background:#15171c;border:1px solid #2b2e36;display:grid;gap:8px}
+.party-sync-live{display:grid;gap:7px}
+.party-sync-summary{display:grid;gap:2px}.party-sync-summary strong{font-size:13px}.party-sync-summary span{font-size:9px;color:#9299a4}
+.party-sync-summary[data-level="green"] strong{color:#54d98b}.party-sync-summary[data-level="amber"] strong{color:#f2b33d}.party-sync-summary[data-level="red"] strong{color:#ff8176}.party-sync-summary[data-level="grey"] strong{color:#aeb4bd}
+.party-sync-rows{display:grid;gap:4px}
+.party-sync-row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:3px 8px;font-size:10px}
+.party-sync-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.party-sync-row b{font-variant-numeric:tabular-nums;font-size:10px}
+.party-sync-row small{grid-column:2/4;font-size:8px;color:#8a919c}
+.party-sync-row[data-level="green"] b{color:#54d98b}.party-sync-row[data-level="amber"] b{color:#f2b33d}.party-sync-row[data-level="red"] b{color:#ff8176}.party-sync-row[data-level="grey"] b{color:#9299a4}
+.party-sync-conn{font-size:8px;color:#8a919c}.party-sync-conn[data-quality="poor"],.party-sync-conn[data-quality="offline"]{color:#ff8176}.party-sync-conn[data-quality="fair"]{color:#f2b33d}
+.party-sync-log-title{font-size:8px;letter-spacing:.12em;color:#747d89;font-weight:850}
+.party-sync-log{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-height:118px;overflow:auto;font-size:9px;color:#c5cbd4}
+.party-sync-log time{color:#747d89;margin-right:7px;font-variant-numeric:tabular-nums}
+.party-sync-toast{position:fixed;z-index:2147483600;left:18px;bottom:18px;display:grid;gap:3px;max-width:min(320px,calc(100vw - 36px));padding:10px 13px;background:#171a20;border:1px solid #3a3d45;border-left:3px solid #ff5a4f;box-shadow:0 12px 36px #000b;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
+.party-sync-toast[data-level="green"]{border-left-color:#54d98b}.party-sync-toast.visible{opacity:1;transform:none}
+.party-sync-toast strong{font-size:10px;color:#f4f2ed}.party-sync-toast span{font-size:9px;color:#aeb4bd}.party-sync-toast span:empty{display:none}
 </style>
 <style>
 
@@ -2522,7 +2545,9 @@ header .header-account #partySignInButton{
    <div class="party-room-code"><div><small>ROOM CODE</small><strong id="partyRoomCode">------</strong></div><button type="button" id="partyCopyCode">COPY CODE</button></div>
    <div class="party-room-status" id="partyRoomStatus">Waiting for friends to join...</div>
    <div class="party-members" id="partyMembers"></div>
+   <section class="party-sync-details" id="partySyncDetails" aria-label="Sync details"><div class="party-sync-live"></div><small class="party-sync-log-title">RECENT SYNC EVENTS</small><ol class="party-sync-log"><li>Nothing yet.</li></ol></section>
    <div class="party-sync-tools player-border-sync" hidden>
+    <button type="button" class="party-sync-badge" id="partySyncBadge" data-level="grey" hidden><i></i><span>Unknown</span></button>
     <div class="party-sync-readout"><strong id="partyDesyncValue">Waiting for another viewer</strong><span id="partyDesyncDetail" aria-hidden="true">Position comparison updates automatically.</span></div>
     <div class="party-sync-actions"><button type="button" id="partySyncNow">SYNC NOW</button><label><input type="checkbox" id="partyAutoSync" checked> AUTO-SYNC</label></div>
    </div>
@@ -3446,6 +3471,7 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
  observeFullscreenUi('xpEarningIndicator',{attributes:true,attributeFilter:['hidden']});
  observeFullscreenUi('xpPartyBonusIndicator',{attributes:true,attributeFilter:['hidden'],childList:true,characterData:true,subtree:true});
  observeFullscreenUi('partyDesyncValue',{childList:true,characterData:true,subtree:true});
+ observeFullscreenUi('partySyncBadge',{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['data-level','hidden']});
  observeFullscreenUi('partyDesyncDetail',{childList:true,characterData:true,subtree:true});
  observeFullscreenUi('partyRoom',{attributes:true,attributeFilter:['hidden']});
  observeFullscreenUi('partyEmoteToggle',{attributes:true,attributeFilter:['disabled']});
@@ -3499,11 +3525,12 @@ document.addEventListener('fullscreenchange',syncFullscreenButton);
   if(bonus.textContent!==bonusRate)bonus.textContent=bonusRate;
   const readout=document.getElementById('partyDesyncValue'),detail=document.getElementById('partyDesyncDetail');
   const inParty=document.getElementById('partyRoom')?.hidden===false;
-  const status=inParty?(readout?.textContent?.trim()||'SYNCING'):'NOT IN A PARTY';
+  const badge=document.getElementById('partySyncBadge'),useBadge=inParty&&badge&&!badge.hidden;
+  const status=inParty?(useBadge?badge.textContent.trim():(readout?.textContent?.trim()||'SYNCING')):'NOT IN A PARTY';
   if(syncStatusLabel.textContent!==status)syncStatusLabel.textContent=status;
-  const confirmedSynced=/all in sync|^in sync(?:\s*[·-]\s*paused)?$/i.test(status);
+  const confirmedSynced=useBadge?badge.dataset.level==='green':/all in sync|^in sync(?:\s*[·-]\s*paused)?$/i.test(status);
   syncStatusLabel.classList.toggle('is-confirmed-synced',confirmedSynced);
-  const title=detail?.textContent||status;if(syncStatusLabel.title!==title)syncStatusLabel.title=title;
+  const title=(useBadge?badge.title:'')||detail?.textContent||status;if(syncStatusLabel.title!==title)syncStatusLabel.title=title;
   const syncDisabled=!inParty||document.getElementById('partySyncNow')?.disabled===true;
   if(syncButton.disabled!==syncDisabled)syncButton.disabled=syncDisabled;
   const partyText=document.getElementById('partyPillText')?.textContent||'PARTY';
@@ -4403,6 +4430,7 @@ function partyHardSync(position,reason){
    if(playing&&ytPlayer.getPlayerState()!==1)ytPlayer.playVideo();else if(!playing&&ytPlayer.getPlayerState()===1)ytPlayer.pauseVideo();
   }
  }catch(ignore){partySettleRemote();return false;}
+ try{partyIndNoteResync(target-(Number(local.time)||0),reason);}catch(ignore){}
  /* Check how the seek landed once playback has resumed, and adjust the lead for next time. */
  partyPendingLeadCheck=playing?{source:local.source,at:performance.now(),reason}:null;
  return true;
@@ -4456,7 +4484,7 @@ function partySyncTick(){
  const moving=local.state===1||local.state===3;
  if(others&&hasTitle&&!partyRejoining&&!(partyRoomTitle&&!partySameTitle(local,partyRoomTitle))&&now-partyLastPositionSent>=(isAuthority?(moving?600:2000):(moving?1100:2500))){
   partyLastPositionSent=now;
-  partyBroadcast({...local,type:'position',actorId:partyUser.id,hostId:partyHostId,epoch:partyAuthorityEpoch,lead:isAuthority,startup:!!partyStartupState.startedAt,at:Date.now()});
+  partyBroadcast({...local,type:'position',actorId:partyUser.id,hostId:partyHostId,epoch:partyAuthorityEpoch,lead:isAuthority,startup:!!partyStartupState.startedAt,phase:partyIndLocalPhase(local),hid:document.hidden,at:Date.now()});
  }
  if(isAuthority&&others&&now-partyLastPingAt>15000)partyLastPingAt=now;
  else if(!isAuthority&&others&&partySyncAuthorityId&&now-partyLastPingAt>15000){partyLastPingAt=now;partyPingSent={id:Math.random().toString(36).slice(2),at:now};partyBroadcast({type:'ping',id:partyPingSent.id,from:partyUser.id,to:partySyncAuthorityId});}
@@ -4592,9 +4620,268 @@ function partyStartPositionMonitor(){
  if(partyPositionTimer)clearInterval(partyPositionTimer);
  partyRemotePosition=null;partyGuestPositions={};if(!partySyncAuthorityId&&(partyHostId||partyIsHost))partySetAuthority(partyHostId||partyUser?.id||'',partyAuthorityEpoch);partyOverCount=0;partyLastPositionSent=0;partyLastPingAt=0;
  partySeekSample=null;partyLastSeekBroadcast=0;partyGuestSeekGraceUntil=0;
- partyPositionTimer=setInterval(partySyncTick,250);partyJoinedAt=performance.now();
+ partyIndReset();
+ /* The indicators run after the sync engine and can never break it. */
+ partyPositionTimer=setInterval(()=>{partySyncTick();try{partyIndTick();}catch(error){partyDebugLog('sync-indicator-error',{message:error?.message||String(error)});}},250);partyJoinedAt=performance.now();
 }
 function partyUpdateSyncReadout(){partySyncTick();}
+/* ---- Watch party sync indicators ----
+   Measured, not assumed. Every viewer reports its playhead (the existing position heartbeat, plus a light status
+   report when it has none to send). Clock pings to each viewer measure round trip and clock offset NTP-style, so
+   the age of every report is known and its playhead can be projected to "now" on this computer. Offsets compare
+   each viewer with the sync lead. Nothing shows green unless the data behind it is fresh and measured. */
+const PARTY_IND_GREEN=0.5,PARTY_IND_RED=2,PARTY_IND_STALE_MS=5000,PARTY_IND_LOG_MAX=40;
+let partyIndPeers=new Map(),partyIndLog=[],partyIndLastTick=0,partyIndLastStatusSent=0,partyIndLastPing=0,partyIndPingCount=0;
+let partyIndSeeded=false,partyIndLastControlAt=0,partyIndLocal={phase:'',since:0,bufferStart:0,level:'',levelSince:0,redAnnounced:false},partyIndPresent=new Map(),partyIndToastTimer=null,partyIndRenderSig='',partyIndLogSig='';
+function partyIndReset(){partyIndPeers=new Map();partyIndLog=[];partyIndPresent=new Map();partyIndLastStatusSent=0;partyIndLastPing=0;partyIndPingCount=0;partyIndSeeded=false;partyIndLastControlAt=0;partyIndLocal={phase:'',since:0,bufferStart:0,level:'',levelSince:0,redAnnounced:false};partyIndRenderSig='';partyIndLogSig='';}
+function partyIndPeer(id){let peer=partyIndPeers.get(id);if(!peer){peer={id,samples:[],pending:new Map(),sent:0,answered:0,pos:null,heardAt:0,level:'',levelSince:0,redAnnounced:false,staleLogged:false,lastToastAt:0};partyIndPeers.set(id,peer);}return peer;}
+function partyIndName(id){if(id===partyUser?.id)return 'You';return partyMembers().find(member=>member.user_id===id)?.name||'Someone';}
+function partyIndFmt(seconds){const sign=seconds>=0?'+':'\u2212',amount=Math.abs(seconds);return sign+(amount<10?amount.toFixed(1):Math.round(amount))+'s';}
+function partyIndClock(){const d=new Date();return d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});}
+function partyIndEvent(text){
+ partyIndLog.push({at:Date.now(),clock:partyIndClock(),text});if(partyIndLog.length>PARTY_IND_LOG_MAX)partyIndLog.shift();
+ partyDebugLog('sync-indicator-event',{text});
+}
+/* What this viewer's player is doing, in words the others can show. */
+function partyIndLocalPhase(local){
+ if(document.body.classList.contains('player-collapsed'))return 'collapsed';
+ if(partyRejoining)return 'rejoining';
+ if(!partyHasTitle(local))return 'idle';
+ if(local.source==='plex'&&window.bryckyPlexSettling?.())return 'loading';
+ if(local.state===3)return partyApplyingRemote?'seeking':(local.source==='plex'&&partyPlexVideo()?.seeking?'seeking':'buffering');
+ if(local.state===1)return 'playing';
+ if(local.state===2)return 'paused';
+ if(local.state===0)return 'ended';
+ return 'loading';
+}
+/* Clock offset (their clock minus ours) from the ping with the lowest round trip: the least delayed sample is the
+   most accurate one, and its error is at most half its round trip. */
+function partyIndBest(peer){let best=null;for(const sample of peer.samples)if(!best||sample.rtt<best.rtt)best=sample;return best;}
+function partyIndRtt(peer){if(!peer.samples.length)return null;const recent=peer.samples.slice(-5).map(sample=>sample.rtt).sort((a,b)=>a-b);return recent[Math.floor(recent.length/2)];}
+/* How old a report from this peer is right now, in seconds. Measured when the clock is locked, estimated otherwise. */
+function partyIndAge(peer,report){
+ const best=partyIndBest(peer);
+ if(best&&Number.isFinite(Number(report.at)))return {age:Math.max(0,Math.min(30,(Date.now()+best.offset-Number(report.at))/1000)),measured:true,error:best.rtt/2000};
+ return {age:(performance.now()-(report._rx||performance.now()))/1000+partyLatency,measured:false,error:Infinity};
+}
+function partyIndProject(peer){
+ const report=peer.pos;if(!report)return null;
+ const {age,measured,error}=partyIndAge(peer,report);
+ let time=Number(report.time)||0;if(report.state===1)time+=age*(Number(report.rate)||1);
+ return {time,age,measured,error,state:report.state,report};
+}
+function partyIndOnMessage(payload){
+ if(!partyUser)return;
+ const from=payload.actorId||payload.from;if(!from||from===partyUser.id)return;
+ const peer=partyIndPeer(from);peer.heardAt=performance.now();
+ if(payload.type==='clock-ping'){partyBroadcast({type:'clock-pong',to:from,from:partyUser.id,id:payload.id,t0:payload.t0,t1:Date.now()});return;}
+ if(payload.type==='clock-pong'){
+  const sent=peer.pending.get(payload.id);if(!sent)return;peer.pending.delete(payload.id);peer.answered++;
+  const t3=Date.now(),rtt=Math.max(0,performance.now()-sent.perf);
+  if(rtt<5000){peer.samples.push({rtt,offset:Number(payload.t1)-(Number(payload.t0)+t3)/2,at:performance.now()});if(peer.samples.length>8)peer.samples.shift();}
+  return;
+ }
+ if(payload.type==='position'||payload.type==='party-status'){
+  const previous=peer.pos;peer.pos=payload;
+  if(previous&&previous.hid!==payload.hid&&payload.hid)partyIndEvent(partyIndName(from)+' switched to another tab');
+  return;
+ }
+ if(payload.type==='sync-event'){
+  const name=partyIndName(from);
+  if(payload.kind==='resync'&&Number.isFinite(payload.jump))partyIndEvent(name+' resynced '+partyIndFmt(payload.jump)+(payload.reason==='manual'?' (Sync Now)':''));
+  else if(payload.kind==='buffer'&&Number.isFinite(payload.ms))partyIndEvent(name+' buffered '+(payload.ms/1000).toFixed(1)+'s');
+  return;
+ }
+ if(payload.type==='refreshing'){partyIndEvent(partyIndName(from)+' is refreshing');return;}
+ if(payload.type==='leaving'){partyIndEvent(partyIndName(from)+' left the party');return;}
+ if(payload.type==='control'&&payload.control){partyIndLastControlAt=performance.now();const verb={play:'pressed play',pause:'paused',seek:'seeked to '+partyIndTimecode(payload.time)}[payload.control];if(verb)partyIndEvent(partyIndName(from)+' '+verb);}
+}
+function partyIndTimecode(seconds){seconds=Math.max(0,Math.floor(Number(seconds)||0));const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0');}
+/* Called by partyHardSync: tell everyone how far this viewer jumped, so a remote viewer's correction is visible. */
+function partyIndNoteResync(jump,reason){
+ if(!partyUser||!Number.isFinite(jump)||Math.abs(jump)<0.05)return;
+ partyIndEvent('You resynced '+partyIndFmt(jump)+(reason==='manual'?' (Sync Now)':''));
+ partyBroadcast({type:'sync-event',kind:'resync',jump:Math.round(jump*100)/100,reason:reason==='manual'?'manual':'auto',from:partyUser.id,at:Date.now()});
+}
+/* Classify one viewer against the reference. Returns {level, label, offset?, detail}. level: green, amber, red, grey. */
+function partyIndClassify(id,ref,local,now){
+ const self=id===partyUser.id,peer=self?null:partyIndPeers.get(id);
+ const silentMs=self?0:(peer?.heardAt?now-peer.heardAt:Infinity);
+ if(!self&&silentMs>PARTY_IND_STALE_MS)return {level:'grey',label:peer?.heardAt?'No data for '+Math.round(silentMs/1000)+'s':'No data yet',stale:true};
+ const report=self?{...local,phase:partyIndLocalPhase(local)}:peer?.pos;
+ if(!report)return {level:'grey',label:'No data yet',stale:true};
+ const phase=report.phase||({1:'playing',2:'paused',3:'buffering'}[report.state]||'loading');
+ if(!self&&!partyIndBest(peer))return {level:'grey',label:'Measuring\u2026',phase,stale:true};
+ const reportAge=self?0:partyIndAge(peer,report).age;
+ if(!self&&reportAge>(report.state===1?4:6))return {level:'grey',label:'Report '+Math.round(reportAge)+'s old',phase,stale:true};
+ if(phase==='rejoining')return {level:'amber',label:'Rejoining',phase,waiting:true};
+ if(phase==='collapsed')return {level:'amber',label:'Player collapsed',phase,waiting:true};
+ if(phase==='idle')return {level:'amber',label:'No video loaded',phase,waiting:true};
+ if(ref&&ref.report&&!partySameTitle(report,ref.report))return {level:'red',label:'Different video',phase,mismatch:true};
+ if(phase==='loading'||phase==='buffering'||phase==='seeking')return {level:'amber',label:phase==='seeking'?'Seeking':phase==='loading'?'Loading':'Buffering',phase,waiting:true};
+ if(report.startup)return {level:'amber',label:'Stabilizing',phase,waiting:true};
+ if(!ref)return {level:'grey',label:'No reference',phase,stale:true};
+ if(id===partySyncAuthorityId)return {level:'green',label:'Sync lead',phase,lead:true};
+ const projected=self?{time:Number(local.time)||0,error:0}:partyIndProject(peer);
+ const offset=projected.time-ref.time,amount=Math.abs(offset),error=(projected.error||0)+(ref.error||0);
+ if(ref.state!==1&&ref.state!==2)return {level:'amber',label:'Waiting for the lead',phase,offset};
+ /* Right after anyone plays, pauses or seeks, the others' last reports predate it: show that as syncing, not a false red. */
+ if(amount>=PARTY_IND_GREEN&&now-Math.max(partyIndLastControlAt,partyLastSeekBroadcast||0,partyUserIntentAt||0)<3000)return {level:'amber',label:'Syncing\u2026',phase,offset,error,waiting:true};
+ const refPlaying=ref.state===1,playing=report.state===1;
+ if(refPlaying!==playing)return {level:amount>PARTY_IND_RED?'red':'amber',label:playing?'Playing (lead paused)':'Paused (lead playing)',phase,offset,error};
+ const previous=self?partyIndLocal.level:peer?.level;
+ /* Small hysteresis so a reading right on a threshold doesn't flicker. */
+ const greenLimit=previous==='green'?PARTY_IND_GREEN+0.1:PARTY_IND_GREEN,redLimit=previous==='red'?PARTY_IND_RED-0.25:PARTY_IND_RED;
+ const level=amount<greenLimit?'green':amount<redLimit?'amber':'red';
+ return {level,label:partyIndFmt(offset)+(offset<0?' behind':offset>0?' ahead':''),phase,offset,error};
+}
+/* The reference playhead: the sync lead's position projected to now on this computer. */
+function partyIndReference(local){
+ const lead=partySyncAuthorityId;if(!lead)return null;
+ if(lead===partyUser.id)return partyHasTitle(local)?{time:Number(local.time)||0,state:local.state===3?3:local.state,error:0,report:local}:null;
+ const peer=partyIndPeers.get(lead);if(!peer||!peer.pos||!partyIndBest(peer))return null;
+ if(performance.now()-peer.heardAt>PARTY_IND_STALE_MS)return null;
+ const projected=partyIndProject(peer);if(!projected||projected.age>(projected.state===1?4:6))return null;
+ return {...projected,report:peer.pos};
+}
+function partyIndConnection(){
+ const channelState=partyChannel?.state||'closed';
+ let socket=true;try{socket=partyClient?.realtime?.isConnected?.()!==false;}catch(ignore){}
+ const rtts=[],losses=[];
+ for(const member of partyMembers()){if(member.user_id===partyUser?.id)continue;const peer=partyIndPeers.get(member.user_id);if(!peer)continue;const rtt=partyIndRtt(peer);if(rtt!=null)rtts.push(rtt);if(peer.sent>=3)losses.push(1-Math.min(peer.answered,peer.sent)/peer.sent);}
+ const rtt=rtts.length?Math.max(...rtts):null,loss=losses.length?Math.max(...losses):0;
+ const joined=channelState==='joined'&&socket;
+ const quality=!joined?'offline':rtt==null?'measuring':rtt<250&&loss<0.1?'good':rtt<600&&loss<0.3?'fair':'poor';
+ return {joined,channelState:socket?channelState:'socket down',rtt,loss,quality};
+}
+/* Runs with the sync tick; does real work about once a second. Cheap: a few numbers per viewer. */
+function partyIndTick(){
+ if(!partyChannel||!partyUser){partyIndHideBadge();return;}
+ const now=performance.now(),local=partyCurrentSnapshot(),phase=partyIndLocalPhase(local);
+ /* Our own buffering, measured at the tick's 250ms resolution and shared, so the others see exactly how long it took. */
+ if(phase!==partyIndLocal.phase){
+  if(partyIndLocal.phase==='buffering'&&partyIndLocal.bufferStart){const ms=now-partyIndLocal.bufferStart;if(ms>=500){partyIndEvent('You buffered '+(ms/1000).toFixed(1)+'s');partyBroadcast({type:'sync-event',kind:'buffer',ms:Math.round(ms),from:partyUser.id,at:Date.now()});}}
+  partyIndLocal.bufferStart=phase==='buffering'?now:0;partyIndLocal.phase=phase;partyIndLocal.since=now;
+ }
+ const members=partyMembers(),others=members.filter(member=>member.user_id!==partyUser.id);
+ /* Status report when the position heartbeat has nothing to say (no video, another video, rejoining, collapsed). */
+ if(others.length&&now-partyLastPositionSent>2500&&now-partyIndLastStatusSent>2500){
+  partyIndLastStatusSent=now;
+  const {type,...rest}=local;
+  partyBroadcast({...rest,type:'party-status',phase,hid:document.hidden,actorId:partyUser.id,at:Date.now()});
+ }
+ /* Clock pings: quick lock at first (2s apart for the first 4), then every 10s. One broadcast; everyone answers. */
+ if(others.length&&now-partyIndLastPing>(partyIndPingCount<4?2000:10000)){
+  partyIndLastPing=now;partyIndPingCount++;
+  const id=Math.random().toString(36).slice(2,10);
+  for(const member of others){const peer=partyIndPeer(member.user_id);peer.pending.set(id,{perf:now});peer.sent++;if(peer.pending.size>6)peer.pending.delete(peer.pending.keys().next().value);if(peer.sent>12){peer.sent=Math.round(peer.sent/2);peer.answered=Math.round(peer.answered/2);}}
+  partyBroadcast({type:'clock-ping',id,t0:Date.now(),from:partyUser.id});
+ }
+ if(now-partyIndLastTick<1000)return;
+ partyIndLastTick=now;
+ /* Presence changes: joined, left, refreshed and rejoined. */
+ const ids=new Set(members.map(member=>member.user_id));
+ for(const member of members)if(member.user_id!==partyUser.id&&!partyIndPresent.has(member.user_id)){
+  const gone=partyIndPresent.get('gone:'+member.user_id);
+  if(partyIndSeeded)partyIndEvent(member.name+(gone&&now-gone<60000?' refreshed and rejoined':' joined'));partyIndPresent.delete('gone:'+member.user_id);
+ }
+ for(const [id] of [...partyIndPresent])if(!id.startsWith('gone:')&&!ids.has(id)){partyIndPresent.set('gone:'+id,now);partyIndPeers.delete(id);}
+ for(const id of [...partyIndPresent.keys()])if(!id.startsWith('gone:')&&!ids.has(id))partyIndPresent.delete(id);
+ for(const member of members)if(member.user_id!==partyUser.id)partyIndPresent.set(member.user_id,member.name);
+ const seeded=partyIndSeeded;partyIndSeeded=true;
+ const ref=partyIndReference(local),connection=partyIndConnection();
+ const rows=members.map(member=>{
+  const id=member.user_id,self=id===partyUser.id,result=connection.joined?partyIndClassify(id,ref,local,now):{level:'grey',label:'You are offline',stale:true};
+  const peer=self?null:partyIndPeers.get(id);
+  /* Transitions go to the log. Going red only counts (log + toast) once it has held for 2s, so a momentary blip stays quiet. */
+  const holder=self?partyIndLocal:peer,name=self?'You':member.name,verb=self?' are':' is';
+  if(holder){
+   if(holder.level!==result.level){
+    const previous=holder.level;holder.level=result.level;holder.levelSince=now;
+    if(previous&&seeded){
+     if(result.level==='green'&&holder.redAnnounced){partyIndEvent(name+verb+' back in sync');partyIndToast(name+verb+' back in sync','',holder);}
+     else if(result.level==='amber'&&previous==='green'&&Number.isFinite(result.offset)&&!result.waiting)partyIndEvent(name+' drifted to '+partyIndFmt(result.offset));
+     else if(result.stale&&!result.label.startsWith('Measuring')&&previous!=='grey'){partyIndEvent(name+': '+result.label.toLowerCase());holder.staleLogged=true;}
+     else if(previous==='grey'&&!result.stale&&holder.staleLogged){partyIndEvent(name+verb+' reporting again');holder.staleLogged=false;}
+     else if(result.mismatch)partyIndEvent(name+verb+' on a different video');
+    }
+    if(result.level!=='red'&&result.level!=='grey')holder.redAnnounced=false;
+   }else if(result.level==='red'&&!holder.redAnnounced&&now-holder.levelSince>=1900){
+    holder.redAnnounced=true;
+    if(!result.mismatch){partyIndEvent(name+verb+' out of sync ('+result.label+')');partyIndToast(name+verb+' out of sync',result.label,holder);}
+   }
+  }
+  return {id,name:self?(member.name||'You')+' (you)':member.name,self,isLead:id===partySyncAuthorityId,isHost:!!member.isHost,rtt:peer?partyIndRtt(peer):null,hidden:!!peer?.pos?.hid,source:(self?local:peer?.pos)||null,...result};
+ });
+ partyIndRender(rows,ref,connection,local);
+}
+function partyIndSummary(rows,connection){
+ if(!connection.joined)return {level:'grey',text:'Unknown',why:'Your realtime connection is '+connection.channelState+'.'};
+ const others=rows.filter(row=>!row.self);
+ if(!others.length)return {level:'grey',text:'Alone',why:'Nobody else is in the party yet.'};
+ const red=rows.filter(row=>row.level==='red'),stale=rows.filter(row=>row.stale),waiting=rows.filter(row=>row.waiting),amber=rows.filter(row=>row.level==='amber'&&!row.waiting);
+ const worst=list=>list.reduce((a,b)=>Math.abs(b.offset||0)>Math.abs(a.offset||0)?b:a,list[0]);
+ if(red.length){const row=worst(red);return {level:'red',text:Number.isFinite(row.offset)?'Out of sync '+Math.abs(row.offset).toFixed(1)+'s':'Out of sync',why:row.name+': '+row.label};}
+ if(stale.length)return {level:'grey',text:'Unknown',why:stale.map(row=>row.name+': '+row.label).join(', ')};
+ if(waiting.length)return {level:'amber',text:'Waiting for '+waiting.map(row=>row.self?'you':row.name).join(', '),why:waiting.map(row=>row.name+': '+row.label).join(', ')};
+ if(amber.length){const row=worst(amber);return {level:'amber',text:Number.isFinite(row.offset)?'Drifting '+Math.abs(row.offset).toFixed(1)+'s':'Drifting',why:row.name+': '+row.label};}
+ const max=Math.max(0,...rows.filter(row=>Number.isFinite(row.offset)).map(row=>Math.abs(row.offset)));
+ return {level:'green',text:'In sync',why:'Everyone is within '+max.toFixed(2)+'s of the sync lead.'};
+}
+function partyIndHideBadge(){const badge=partyEl('partySyncBadge');if(badge&&!badge.hidden)badge.hidden=true;const toast=partyEl('partySyncToast');if(toast)toast.classList.remove('visible');}
+function partyIndRender(rows,ref,connection,local){
+ const summary=partyIndSummary(rows,connection);
+ window.__bryckyPartySyncState={summary,rows:rows.map(({source,...row})=>row),connection,reference:ref?{time:ref.time,state:ref.state,error:ref.error}:null};
+ if(document.hidden)return;
+ const badge=partyEl('partySyncBadge');
+ if(badge){
+  if(badge.hidden)badge.hidden=false;
+  if(badge.dataset.level!==summary.level)badge.dataset.level=summary.level;
+  const text=badge.querySelector('span');if(text.textContent!==summary.text)text.textContent=summary.text;
+  const engine=partyEl('partyDesyncValue')?.textContent||'';
+  const tip=[summary.text+' \u2014 '+summary.why,...rows.map(row=>row.name+': '+row.label+(row.phase&&!row.label.toLowerCase().includes(row.phase)?' \u00b7 '+row.phase:'')+(row.rtt!=null?' \u00b7 '+Math.round(row.rtt)+'ms':'')),'Connection: '+connection.quality+(connection.rtt!=null?' ('+Math.round(connection.rtt)+'ms round trip)':''),'Auto-sync: '+engine].join('\n');
+  if(badge.title!==tip)badge.title=tip;
+ }
+ const details=partyEl('partySyncDetails');if(!details||partyEl('partyBackdrop').hidden)return;
+ const conn='Realtime '+(connection.joined?'connected':connection.channelState)+(connection.rtt!=null?' \u00b7 '+Math.round(connection.rtt)+'ms round trip':'')+' \u00b7 '+connection.quality+(connection.loss>0.05?' \u00b7 '+Math.round(connection.loss*100)+'% pings lost':'');
+ const lines=rows.map(row=>{
+  const title=row.source?.title||'';
+  const sub=[row.isLead?'sync lead':'',row.isHost?'host':'',row.phase&&!row.label.toLowerCase().includes(row.phase)?row.phase:'',row.hidden?'tab in background':'',row.rtt!=null?Math.round(row.rtt)+'ms':'',Number.isFinite(row.error)&&row.error>0&&row.error<5?'\u00b1'+row.error.toFixed(2)+'s':'',title&&row.mismatch?'on \u201c'+title+'\u201d':''].filter(Boolean).join(' \u00b7 ');
+  return {level:row.level,name:row.name,label:row.label,sub};
+ });
+ const sig=JSON.stringify([summary,conn,lines,partyEl('partyDesyncValue')?.textContent]);
+ if(sig!==partyIndRenderSig){
+  partyIndRenderSig=sig;
+  const head=document.createElement('div');head.className='party-sync-summary';head.dataset.level=summary.level;
+  const strong=document.createElement('strong');strong.textContent=summary.text;const why=document.createElement('span');why.textContent=summary.why;head.append(strong,why);
+  const connEl=document.createElement('div');connEl.className='party-sync-conn';connEl.dataset.quality=connection.quality;connEl.textContent=conn;
+  const engineEl=document.createElement('div');engineEl.className='party-sync-conn';engineEl.textContent='Your auto-sync: '+(partyEl('partyDesyncValue')?.textContent||'');
+  const list=document.createElement('div');list.className='party-sync-rows';
+  for(const line of lines){
+   const row=document.createElement('div');row.className='party-sync-row';row.dataset.level=line.level;
+   const dot=document.createElement('i');const name=document.createElement('span');name.textContent=line.name;const value=document.createElement('b');value.textContent=line.label;
+   row.append(dot,name,value);if(line.sub){const sub=document.createElement('small');sub.textContent=line.sub;row.appendChild(sub);}
+   list.appendChild(row);
+  }
+  details.querySelector('.party-sync-live').replaceChildren(head,list,connEl,engineEl);
+ }
+ const logSig=partyIndLog.length?partyIndLog[partyIndLog.length-1].at+':'+partyIndLog.length:'0';
+ if(logSig!==partyIndLogSig){
+  partyIndLogSig=logSig;
+  const items=partyIndLog.slice(-8).reverse().map(entry=>{const li=document.createElement('li');const time=document.createElement('time');time.textContent=entry.clock;li.append(time,document.createTextNode(entry.text));return li;});
+  if(!items.length){const li=document.createElement('li');li.textContent='Nothing yet.';items.push(li);}
+  details.querySelector('.party-sync-log').replaceChildren(...items);
+ }
+}
+function partyIndToast(title,detail,holder){
+ const now=performance.now();if(document.hidden||now-(holder.lastToastAt||0)<10000)return;holder.lastToastAt=now;
+ let toast=partyEl('partySyncToast');
+ if(!toast){toast=document.createElement('div');toast.id='partySyncToast';toast.className='party-sync-toast';toast.setAttribute('role','status');toast.append(document.createElement('strong'),document.createElement('span'));document.body.appendChild(toast);}
+ toast.dataset.level=/back in sync/.test(title)?'green':'red';
+ toast.children[0].textContent=title;toast.children[1].textContent=detail;
+ toast.classList.add('visible');clearTimeout(partyIndToastTimer);partyIndToastTimer=setTimeout(()=>toast.classList.remove('visible'),4000);
+}
+window.__bryckyPartySync=()=>window.__bryckyPartySyncState||null;
 function partyCurrentSnapshot(){
  /* Read only the active tab's player. A previously loaded, hidden Plex element must never
     override the GT or YouTube player after a source switch. */
@@ -4758,6 +5045,8 @@ function partyHandleMessage(payload){
  if(!payload)return;
  payload._rx=performance.now();
  if(payload.to&&payload.to!==partyUser?.id)return;
+ try{partyIndOnMessage(payload);}catch(error){partyDebugLog('sync-indicator-error',{message:error?.message||String(error)});}
+ if(payload.type==='clock-ping'||payload.type==='clock-pong'||payload.type==='party-status'||payload.type==='sync-event')return;
  if(payload.type==='refreshing'){
   partyPauseForRefresh(payload.from);return;
  }
@@ -5063,7 +5352,7 @@ function partyLeave(resetFeedback=true,internalReconnect=false){
  partyChannel=null;
  clearTimeout(partyHostMigrateTimer);partyHostMigrateTimer=null;partyRoomTitle=null;partyAuthorityEpoch=0;partyExpected=[];partyCorrectionStreak=0;{clearInterval(partySyncTimer);partySyncTimer=null;}
  if(partyPositionTimer){clearInterval(partyPositionTimer);partyPositionTimer=null;}
- partyRemotePosition=null;partyGuestPositions={};partySyncAuthorityId='';partyPendingLeadCheck=null;partyResetCorrectionRate();
+ partyRemotePosition=null;partyGuestPositions={};partySyncAuthorityId='';partyPendingLeadCheck=null;partyResetCorrectionRate();partyIndReset();partyIndHideBadge();
  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;clearTimeout(partyRoomReconnectTimer);partyRoomReconnectTimer=null;
  if(!internalReconnect)partyClearSession();
  partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;partySharedRoster=[];partyPlexApplyRun++;
@@ -5107,6 +5396,7 @@ partyEl('partyJoinButton').addEventListener('click',partyJoin);
 partyEl('partyCodeInput').addEventListener('input',event=>{event.target.value=event.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);});
 partyEl('partyCopyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(partyRoomCode);partyFeedback('Room code copied. Send it to your friends.');}catch(ignore){partyFeedback('Room code: '+partyRoomCode);}finally{await partyMenuResync();}});
 partyEl('partyLeaveButton').addEventListener('click',()=>partyLeave(true));
+partyEl('partySyncBadge').addEventListener('click',()=>partyOpen());
 partyEl('partySyncNow').addEventListener('click',async()=>{
  try{
  if(!partyChannel){partyFlashReadout('Join a party first','Join a Watch Party before syncing.');return;}
