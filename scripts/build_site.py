@@ -13,6 +13,7 @@ REQUIRED_FILES = (
     "party-config.js",
     "video-library.json",
     "dtm-video-library.json",
+    "imsa-video-library.json",
 )
 REQUIRED_DIRS = (
     "data",
