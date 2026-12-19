@@ -12,6 +12,7 @@ REQUIRED_FILES = (
     "index.html",
     "party-config.js",
     "video-library.json",
+    "dtm-video-library.json",
 )
 REQUIRED_DIRS = (
     "data",
