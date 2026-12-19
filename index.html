@@ -3580,7 +3580,10 @@ let partyPositionTimer=null,partyRemotePosition=null,partyAutoSyncEnabled=true,p
 /* Sync engine state. Drift is always measured against the host. Small drift is closed by nudging the playback
    speed (inaudible, no rebuffer); only drift over 2s seeks, and the seek aims ahead by the time this viewer's
    player needs to buffer after a seek ("lead"), which is learned from how each seek lands. */
-const PARTY_SEEK_DRIFT=2.0,PARTY_NUDGE_START=0.25,PARTY_NUDGE_STOP=0.08,PARTY_IN_SYNC=0.15;
+/* Quiet correction: gaps people can't notice are left alone, normal drift is closed by a small speed change that
+   nobody hears, and only a serious gap jumps (a jump re-buffers, which is the stutter people do notice).
+   Plex takes any speed, so it can glide a long way; YouTube only takes 0.75x/1.25x, so it jumps sooner. */
+const PARTY_SEEK_DRIFT=2.0,PARTY_SEEK_DRIFT_BY_SOURCE={plex:6,youtube:3.5,gt:3.5},PARTY_NUDGE_START=0.4,PARTY_NUDGE_STOP=0.12,PARTY_IN_SYNC=0.15;
 let partyNudge={target:null,rate:1,active:false,coarse:false,triedFine:false},partyLatency=0.08,partyPingSent=null,partyLastPingAt=0;
 let partySeekLead={youtube:0.6,plex:1.0},partyPendingLeadCheck=null,partyLastCorrectionSeek=0,partyOverCount=0,partyGuestPositions={},partyReadoutFlash=null,partyLastPositionSent=0;
 /* Startup gets its own settle window. Avoid corrective seeks/rate changes while either player is establishing its playback clock. */
@@ -4579,9 +4582,10 @@ function partySyncTick(){
  if(!partyAutoSyncEnabled||busy){partyResetCorrectionRate();partySetReadout(label,partyAutoSyncEnabled?'Applying the last sync…':'Auto-sync is off. Press Sync Now to line up with the host.');return;}
  /* Large drift: seek, but only after it has held for two readings, and not again until the last seek has settled. */
  if(amount<PARTY_IN_SYNC)partyCorrectionStreak=0;
- if(amount>PARTY_SEEK_DRIFT){
+ const seekDrift=PARTY_SEEK_DRIFT_BY_SOURCE[local.source]||PARTY_SEEK_DRIFT;
+ if(amount>seekDrift){
   partyOverCount++;
-  if((partyOverCount>=2||amount>5)&&now-partyLastCorrectionSeek>2500*2**Math.min(2,partyCorrectionStreak)){partyHardSync(position,'auto');partySetReadout(label,'Jumping to the host\u2019s position.');return;}
+  if((partyOverCount>=3||amount>seekDrift*2.5)&&now-partyLastCorrectionSeek>2500*2**Math.min(2,partyCorrectionStreak)){partyHardSync(position,'auto');partySetReadout(label,'Jumping to the host\u2019s position.');return;}
   partySetReadout(label,'Catching up with the host.');
  }else partyOverCount=0;
  /* Small drift: speed up or slow down a few percent until within 0.08s (hysteresis avoids flapping). */
@@ -4590,7 +4594,8 @@ function partySyncTick(){
  if(!partyNudge.active){partySetReadout(label,'Lined up with the host.');return;}
  const base=Number(position.rate)||1,direction=drift>0?-1:1;
  if(local.source==='plex'){
-  partySetRate('plex',base*(1+direction*Math.min(0.12,0.04+amount*0.08)));
+  /* 2.5% to 6%: browsers keep the pitch, so this is inaudible. 1s of drift closes in about 30s, 5s in about 90s. */
+  partySetRate('plex',base*(1+direction*Math.min(0.06,0.025+amount*0.012)));
  }else{
   /* The YouTube embed only takes its preset speeds (verified live: 1.05 snaps back to 1). Try a fine step once; if it
      doesn't stick, close the gap with a short 1.25x/0.75x burst (0.6s takes about 2.4s) instead of leaving it forever. */
@@ -4692,7 +4697,7 @@ function partyIndOnMessage(payload){
  }
  if(payload.type==='position'||payload.type==='party-status'){
   const previous=peer.pos;peer.pos=payload;
-  const waiting=['buffering','loading','seeking'].includes(payload.phase);if(waiting&&!peer.waitSince)peer.waitSince=performance.now();else if(!waiting)peer.waitSince=0;
+  const waiting=payload.phase==='buffering'||payload.phase==='loading';if(waiting&&!peer.waitSince)peer.waitSince=performance.now();else if(!waiting)peer.waitSince=0;
   if(previous&&previous.hid!==payload.hid&&payload.hid)partyIndEvent(partyIndName(from)+' switched to another tab');
   return;
  }
@@ -4826,7 +4831,7 @@ function partyIndTick(){
     if(!result.mismatch){partyIndEvent(name+verb+' out of sync ('+result.label+')');partyIndToast(name+verb+' out of sync',result.label,holder);}
    }
   }
-  return {id,name:self?(member.name||'You')+' (you)':member.name,self,isLead:id===partySyncAuthorityId,isHost:!!member.isHost,rtt:peer?partyIndRtt(peer):null,hidden:!!peer?.pos?.hid,waitSince:peer?.waitSince||0,source:(self?local:peer?.pos)||null,...result};
+  return {id,name:self?(member.name||'You')+' (you)':member.name,self,isLead:id===partySyncAuthorityId,isHost:!!member.isHost,rtt:peer?partyIndRtt(peer):null,hidden:!!peer?.pos?.hid,waitSince:self?((result.phase==='buffering'||result.phase==='loading')?partyIndLocal.since:0):(peer?.waitSince||0),source:(self?local:peer?.pos)||null,...result};
  });
  try{partyIndBufferHold(rows,local,now);}catch(error){partyDebugLog('sync-indicator-error',{message:error?.message||String(error)});}
  partyIndRender(rows,ref,connection,local);
@@ -4835,7 +4840,9 @@ function partyIndSummary(rows,connection){
  if(!connection.joined)return {level:'grey',text:'Unknown',why:'Your realtime connection is '+connection.channelState+'.'};
  const others=rows.filter(row=>!row.self);
  if(!others.length)return {level:'grey',text:'Alone',why:'Nobody else is in the party yet.'};
- const red=rows.filter(row=>row.level==='red'),stale=rows.filter(row=>row.stale),waiting=rows.filter(row=>row.waiting),amber=rows.filter(row=>row.level==='amber'&&!row.waiting);
+ /* A hiccup of a few seconds is caught up quietly: it isn't worth a "Waiting" alarm in the badge. */
+ const nowMs=performance.now(),brief=row=>row.waiting&&row.waitSince&&nowMs-row.waitSince<4000;
+ const red=rows.filter(row=>row.level==='red'),stale=rows.filter(row=>row.stale),waiting=rows.filter(row=>row.waiting&&!brief(row)),amber=rows.filter(row=>row.level==='amber'&&!row.waiting);
  const worst=list=>list.reduce((a,b)=>Math.abs(b.offset||0)>Math.abs(a.offset||0)?b:a,list[0]);
  if(partyIndHold&&!red.length)return {level:'amber',text:'Paused for '+partyIndHold.names.join(', '),why:'Everyone was paused automatically while '+partyIndHold.names.join(', ')+' buffers. Playback resumes when all players are ready.'};
  if(red.length){const row=worst(red);return {level:'red',text:Number.isFinite(row.offset)?'Out of sync '+Math.abs(row.offset).toFixed(1)+'s':'Out of sync',why:row.name+': '+row.label};}
@@ -4907,7 +4914,8 @@ function partyIndReady(local){
 /* Pause everyone while someone buffers. Only the sync lead does this, so viewers never fight over it. A pause from the
    lead goes out through the normal control path; once every fresh viewer is ready again, the lead presses play. */
 let partyIndHold=null,partyIndRejoinSince=0;
-const PARTY_IND_HOLD_AFTER_MS=2000;
+/* Only a serious stall pauses the room. Short hiccups are caught up quietly by the speed correction. */
+const PARTY_IND_HOLD_AFTER_MS=8000;
 function partyIndPressPlayer(play){
  const local=partyCurrentSnapshot();partyUserIntentAt=performance.now();
  try{if(local.source==='plex'){const video=partyPlexVideo();if(!video)return;if(play)video.play().catch(()=>{});else video.pause();}else if(play)ytPlayer.playVideo();else ytPlayer.pauseVideo();}catch(ignore){}
@@ -4924,7 +4932,7 @@ function partyIndBufferHold(rows,local,now){
   return;
  }
  if(!lead||local.state!==1||partyIndLocal.phase!=='playing'||now-partyIndLocal.since<3000||now-partyIndLastControlAt<4000)return;
- const stalled=rows.find(row=>!row.self&&!row.stale&&row.waitSince&&now-row.waitSince>=PARTY_IND_HOLD_AFTER_MS&&['buffering','loading','seeking'].includes(row.phase));
+ const stalled=rows.find(row=>!row.self&&!row.stale&&row.waitSince&&now-row.waitSince>=PARTY_IND_HOLD_AFTER_MS&&(row.phase==='buffering'||row.phase==='loading')&&row.source?.state===3);
  if(!stalled)return;
  partyIndEvent('Pausing everyone while '+stalled.name+' buffers');
  partyIndHold={at:now,intentAt:now,title:partyTitleOf(local),names:[stalled.name],readySince:0};
