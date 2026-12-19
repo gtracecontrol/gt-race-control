@@ -4286,7 +4286,7 @@ function partySyncTick(){
  /* The current sync authority reports frequently. Other viewers report often enough for a truthful room-wide status. */
  if(others&&hasTitle&&!partyRejoining&&now-partyLastPositionSent>=(isAuthority?600:1100)){
   partyLastPositionSent=now;
-  partyBroadcast({...local,type:'position',actorId:partyUser.id,hostId:partyHostId,at:Date.now()});
+  partyBroadcast({...local,type:'position',actorId:partyUser.id,hostId:partyHostId,startup:!!partyStartupState.startedAt,at:Date.now()});
  }
  if(isAuthority&&others&&now-partyLastPingAt>15000)partyLastPingAt=now;
  else if(!isAuthority&&others&&partySyncAuthorityId&&now-partyLastPingAt>15000){partyLastPingAt=now;partyPingSent={id:Math.random().toString(36).slice(2),at:now};partyBroadcast({type:'ping',id:partyPingSent.id,from:partyUser.id,to:partySyncAuthorityId});}
@@ -4354,7 +4354,7 @@ function partySyncTick(){
   const stable=partyStartupState.stableSince&&now-partyStartupState.stableSince>=PARTY_STARTUP_STABLE_MS;
   if(startupAge<PARTY_STARTUP_MIN_MS||(!stable&&startupAge<PARTY_STARTUP_MAX_MS)){
    partyResetCorrectionRate();partyOverCount=0;
-   partySetReadout('Stabilizing · '+Math.ceil(Math.max(0,PARTY_STARTUP_MIN_MS-startupAge)/1000)+'s', 'Both players are running. Letting playback settle before drift correction starts.');return;
+   partySetReadout('Stabilizing…','Both players are running. Letting playback settle before drift correction starts.');return;
   }
   partyStartupState.startedAt=0;partyStartupState.stableSince=0;
  }
@@ -4395,6 +4395,7 @@ function partyHostReadout(local,others){
  for(const member of viewers){
   const position=partyGuestPositions[member.user_id];
   if(!position||now-position._rx>3000||!partySameTitle(local,position)){partySetReadout(leadLabel+' · checking','Waiting for '+member.name+' to report a fresh position.');return;}
+  if(position.startup){partySetReadout(leadLabel+' · stabilizing',member.name+' is letting playback settle before alignment is confirmed.');return;}
   const drift=partyHostNow(position)-(Number(local.time)||0);
   if(!worst||Math.abs(drift)>Math.abs(worst.drift))worst={drift,name:member.name,state:position.state};
  }
