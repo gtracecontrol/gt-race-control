@@ -10,6 +10,8 @@ on:
       - "scripts/build_site.py"
       - "scripts/sync_dtm_video_library.py"
       - ".github/workflows/dtm-branch-check.yml"
+      - ".github/workflows/sync-dtm-library.yml"
+      - "README.md"
   workflow_dispatch:
 
 permissions:
