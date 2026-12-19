@@ -3491,7 +3491,7 @@ function renderVideoLibrary(){
    if(!items.length){const empty=document.createElement('div');empty.className='library-empty';empty.textContent='No '+group.label.toLowerCase()+' match the current filters.';cards.appendChild(empty);}
    items.forEach(v=>{
     const card=document.createElement('article');card.className='library-card';
-    const kind=v.type==='full'?'FULL RACE':'HIGHLIGHTS';
+    const kind=v.type==='full'?'FULL RACE':v.type==='qualifying'?'QUALIFYING / PRACTICE':'HIGHLIGHTS';
     if(v.placeholder){card.classList.add('library-missing');card.innerHTML='<div class="library-missing-mark">CONTENT NOT ADDED</div><div class="library-meta"><span class="library-tag">MISSING '+(v.type==='full'?'FULL RACES':'HIGHLIGHTS')+' · '+year+'</span><strong></strong><small class="library-missing-list"></small></div>';card.querySelector('strong').textContent=v.title;card.querySelector('.library-missing-list').textContent=v.missingItems||'No specific gaps recorded.';}
     else{card.innerHTML='<div class="library-thumb"><img loading="lazy" src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt=""><div class="library-thumb-stats"></div></div><div class="library-meta"><span class="library-tag">'+kind+' · '+year+'</span><strong></strong><small>'+v.circuit+' · '+librarySeriesLabel(v.series)+' · '+v.date+'</small><button type="button">LOAD TO PLAYER</button></div>';
     card.querySelector('strong').textContent=v.title;
