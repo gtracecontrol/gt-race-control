@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T11:35:06+00:00",
+  "generatedAt": "2026-12-19T11:35:26+00:00",
   "source": "Official IMSA YouTube channel",
   "channelId": "UC58em84jwiyM20qR-iqBDZw",
   "channelUrl": "https://www.youtube.com/@imsaofficial",
@@ -8,8 +8,8 @@
     {
       "id": "lqTyPq4pZKo",
       "title": "IMSA WeatherTech Championship Season Recap | Relive All Your Favorite Moments From 2026!",
-      "type": "full",
-      "session": "Race Replay",
+      "type": "highlights",
+      "session": "Highlights",
       "series": "imsa",
       "championship": "IMSA WeatherTech SportsCar Championship",
       "circuit": "Other IMSA",
@@ -48,7 +48,7 @@
       "date": "2026-10-04",
       "source": "official",
       "duration": 37072,
-      "view_count": 991854
+      "view_count": 991855
     },
     {
       "id": "6bxWe6crxTA",
@@ -66,44 +66,14 @@
       "view_count": 279671
     },
     {
-      "id": "YmGj5S8L4_0",
-      "title": "2026 IMSA VP Racing SportsCar Challenge at Michelin Raceway Road Atlanta | Race 2 | Atlanta, GA",
-      "type": "full",
-      "session": "Race 2",
-      "series": "imsa",
-      "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "Michelin Raceway Road Atlanta",
-      "event": "Michelin Raceway Road Atlanta",
-      "season": 2026,
-      "date": "2026-10-02",
-      "source": "official",
-      "duration": 3324,
-      "view_count": 62384
-    },
-    {
-      "id": "50aP-We7XX8",
-      "title": "2026 IMSA VP Racing SportsCar Challenge at Michelin Raceway Road Atlanta | Race 1 | Atlanta, GA",
-      "type": "full",
-      "session": "Race 1",
-      "series": "imsa",
-      "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "Michelin Raceway Road Atlanta",
-      "event": "Michelin Raceway Road Atlanta",
-      "season": 2026,
-      "date": "2026-10-01",
-      "source": "official",
-      "duration": 3399,
-      "view_count": 92450
-    },
-    {
       "id": "fZ2CoYlnw2Q",
       "title": "2026 IMSA TireRack.com Battle On The Bricks at Indy | Race Highlights | WeatherTech Championship",
       "type": "highlights",
       "session": "Highlights",
       "series": "imsa",
       "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "Other IMSA",
-      "event": "Other IMSA",
+      "circuit": "Indy",
+      "event": "Indy",
       "season": 2026,
       "date": "2026-09-21",
       "source": "official",
@@ -153,7 +123,7 @@
       "date": "2026-08-23",
       "source": "official",
       "duration": 1440,
-      "view_count": 380898
+      "view_count": 380897
     },
     {
       "id": "QbibB_RXnxM",
@@ -171,21 +141,6 @@
       "view_count": 194492
     },
     {
-      "id": "ZhdY6zu8iOY",
-      "title": "2026 IMSA VP Racing SportsCar Challenge at VIR | Race 2 | Alton, Virginia",
-      "type": "full",
-      "session": "Race 2",
-      "series": "imsa",
-      "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "VIR",
-      "event": "VIR",
-      "season": 2026,
-      "date": "2026-08-23",
-      "source": "official",
-      "duration": 3318,
-      "view_count": 20183
-    },
-    {
       "id": "xrfW10RyttU",
       "title": "2026 IMSA Michelin GT Challenge at VIR | Qualifying | WeatherTech Championship | Alton, Virginia",
       "type": "qualifying",
@@ -198,22 +153,7 @@
       "date": "2026-08-22",
       "source": "official",
       "duration": 2802,
-      "view_count": 54291
-    },
-    {
-      "id": "qVClMP3gIqw",
-      "title": "2026 IMSA VP Racing SportsCar Challenge at VIR | Race 1 | Alton, Virginia",
-      "type": "full",
-      "session": "Race 1",
-      "series": "imsa",
-      "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "VIR",
-      "event": "VIR",
-      "season": 2026,
-      "date": "2026-08-22",
-      "source": "official",
-      "duration": 3270,
-      "view_count": 28270
+      "view_count": 54292
     },
     {
       "id": "Byq_1VlBBmQ",
@@ -243,7 +183,7 @@
       "date": "2026-08-02",
       "source": "official",
       "duration": 22914,
-      "view_count": 423050
+      "view_count": 423055
     },
     {
       "id": "ssDK4w0rpD4",
@@ -258,7 +198,7 @@
       "date": "2026-08-01",
       "source": "official",
       "duration": 5329,
-      "view_count": 140997
+      "view_count": 140998
     },
     {
       "id": "YKNRESdQoKE",
@@ -267,8 +207,8 @@
       "session": "Highlights",
       "series": "imsa",
       "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "Other IMSA",
-      "event": "Other IMSA",
+      "circuit": "CTMP",
+      "event": "CTMP",
       "season": 2026,
       "date": "2026-07-12",
       "source": "official",
@@ -288,22 +228,7 @@
       "date": "2026-07-12",
       "source": "official",
       "duration": 10615,
-      "view_count": 140356
-    },
-    {
-      "id": "irGYD9w-1kE",
-      "title": "2026 IMSA VP Racing SportsCar Challenge at Canadian Tire Motorsport Park | Race 2 | Bowmanville, ON",
-      "type": "full",
-      "session": "Race 2",
-      "series": "imsa",
-      "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "Canadian Tire Motorsport Park",
-      "event": "Canadian Tire Motorsport Park",
-      "season": 2026,
-      "date": "2026-07-12",
-      "source": "official",
-      "duration": 3443,
-      "view_count": 21899
+      "view_count": 140358
     },
     {
       "id": "9STBwSZxU-Q",
@@ -312,8 +237,8 @@
       "session": "Qualifying / Practice",
       "series": "imsa",
       "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "Other IMSA",
-      "event": "Other IMSA",
+      "circuit": "CTMP",
+      "event": "CTMP",
       "season": 2026,
       "date": "2026-07-11",
       "source": "official",
@@ -334,21 +259,6 @@
       "source": "official",
       "duration": 5682,
       "view_count": 7219
-    },
-    {
-      "id": "jknlVvAjmBY",
-      "title": "2026 IMSA VP Racing SportsCar Challenge at CTMP | Race 1 | Bowmanville, ON",
-      "type": "full",
-      "session": "Race 1",
-      "series": "imsa",
-      "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "Other IMSA",
-      "event": "Other IMSA",
-      "season": 2026,
-      "date": "2026-07-11",
-      "source": "official",
-      "duration": 3455,
-      "view_count": 30469
     },
     {
       "id": "qUHtkL55h4M",
@@ -378,7 +288,7 @@
       "date": "2026-06-28",
       "source": "official",
       "duration": 22741,
-      "view_count": 328439
+      "view_count": 328459
     },
     {
       "id": "NSkYL0Oqfeg",
@@ -394,36 +304,6 @@
       "source": "official",
       "duration": 5199,
       "view_count": 72101
-    },
-    {
-      "id": "RG7lFC7bLwY",
-      "title": "2026 IMSA VP Racing SportsCar Challenge at Mid-Ohio Sports Car Course | Race 2 | Lexington, Ohio",
-      "type": "full",
-      "session": "Race 2",
-      "series": "imsa",
-      "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "Mid-Ohio Sports Car Course",
-      "event": "Mid-Ohio Sports Car Course",
-      "season": 2026,
-      "date": "2026-06-07",
-      "source": "official",
-      "duration": 3408,
-      "view_count": 25341
-    },
-    {
-      "id": "V0Q2i5Rk-q0",
-      "title": "2026 IMSA VP Racing SportsCar Challenge at Mid-Ohio Sports Car Course | Race 1 | Lexington, Ohio",
-      "type": "full",
-      "session": "Race 1",
-      "series": "imsa",
-      "championship": "IMSA WeatherTech SportsCar Championship",
-      "circuit": "Mid-Ohio Sports Car Course",
-      "event": "Mid-Ohio Sports Car Course",
-      "season": 2026,
-      "date": "2026-06-06",
-      "source": "official",
-      "duration": 3331,
-      "view_count": 64361
     },
     {
       "id": "8SMhmqcgRdc",
