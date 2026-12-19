@@ -3848,9 +3848,9 @@ function watchXpTick(){
  // Cinnamoroll eligibility is shared across GT replay, YouTube, and Plex playback.
  if(partyProfile&&partyProfile.cinnamoroll_enabled!==false&&Number(partyProfile.watch_minutes)>=20){
   xpFlybyEligibleMs+=delta;
-  if(xpFlybyEligibleMs>=3600000){
-   xpFlybyEligibleMs-=3600000;
-   if(Math.random()<0.10)maybeShowCinnamorollFlyby();
+  if(xpFlybyEligibleMs>=1800000){
+   xpFlybyEligibleMs-=1800000;
+   if(Math.random()<0.20)maybeShowCinnamorollFlyby();
   }
  }
  if(xpWatchAccumulatorMs>=60000)awardWatchXpMinute();
