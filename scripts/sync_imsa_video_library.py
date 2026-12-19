@@ -56,6 +56,10 @@ def classify(title):
         return "qualifying"
     if any(term in value for term in ("full race", "race", "re-live", "relive", "replay", "streamed")):
         return "full"
+    # Some official full-race uploads use only the event name and championship
+    # branding in the title. Duration validation below filters short editorial clips.
+    if "weathertech championship" in value:
+        return "full"
     return None
 
 
