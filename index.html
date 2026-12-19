@@ -3549,7 +3549,7 @@ function partyTitleKey(t){return t?t.source+':'+(t.source==='plex'?t.plexKey:t.v
 function partyTitleOf(t){return partyHasTitle(t)?{source:t.source,videoId:t.videoId||'',plexKey:t.plexKey||'',serverId:t.serverId||'',title:t.title||''}:null;}
 function partySetAuthority(id,epoch){
  if(partySyncAuthorityId!==id){partyGuestPositions={};partyResetCorrectionRate();partyOverCount=0;partyCorrectionStreak=0;}
- partySyncAuthorityId=id;partyAuthorityEpoch=Math.max(partyAuthorityEpoch,Number(epoch)||0);
+ partySyncAuthorityId=id;partyAuthorityEpoch=Math.max(partyAuthorityEpoch,Number(epoch)||0);partyAuthorityByDefault=false;
 }
 function partyAcceptAuthority(actorId,epoch){
  if(!actorId)return false;
@@ -3558,6 +3558,10 @@ function partyAcceptAuthority(actorId,epoch){
  if(epoch===partyAuthorityEpoch&&partySyncAuthorityId&&actorId!==partySyncAuthorityId&&actorId>partySyncAuthorityId)return false;
  partySetAuthority(actorId,epoch);return true;
 }
+/* A lead picked by fallback (nobody claimed it) goes back to the host as soon as the host is here, so a viewer who
+   fell back while the host was refreshing doesn't keep leading on its own. */
+let partyAuthorityByDefault=false;
+function partyFallbackAuthority(ids){partySetAuthority(partyDefaultAuthority(ids),partyAuthorityEpoch);partyAuthorityByDefault=true;}
 function partyClaimAuthority(){partySetAuthority(partyUser.id,partyAuthorityEpoch+1);return partyAuthorityEpoch;}
 function partyDefaultAuthority(ids){return partyHostId&&ids.includes(partyHostId)?partyHostId:(ids.slice().sort()[0]||'');}
 /* Player changes this viewer made to follow the room (sync seeks, plays, pauses). The player's own events for them
@@ -3667,7 +3671,9 @@ function partySetAccount(user){
  const previousUserId=partyUser?.id||'';
  partyUser=user||null;
  if(previousUserId!==(partyUser?.id||'')){partyProfile=null;partySocialRenderKey='';}
- const favoriteTab=user?.user_metadata?.brycky_favorite_tab;
+ /* Apply the saved favorite tab only when someone signs in, not on every token refresh or another tab's auth
+    event: re-applying it mid-session switched tabs and tore down the playing video (and a watch party with it). */
+ const favoriteTab=previousUserId!==(partyUser?.id||'')?user?.user_metadata?.brycky_favorite_tab:null;
  if(favoriteTab&&['gt','youtube','plex'].includes(favoriteTab)){try{localStorage.setItem('brycky-favorite-tab',favoriteTab);}catch(ignore){}window.bryckySetFavoriteTab?.(favoriteTab,false);window.bryckyApplyFavoriteTab?.(favoriteTab);}
  const saved=user?.user_metadata?.brycky_preferences;if(saved&&typeof saved==='object'){userPreferences={...defaultPreferences,...saved};try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(userPreferences));}catch(ignore){}}applyPreferences(userPreferences);
  partyEl('partyEmoteToggle').disabled=!partyChannel;
@@ -4187,7 +4193,7 @@ function partyReconcileHost(){
   else if(!partyIsHost&&presentHost!==partyHostId){partyHostId=presentHost;partySharedRoster=[];}
  }else if(!partyHostMigrateTimer&&!partyRejoining)partyHostMigrateTimer=setTimeout(partyMaybePromote,10000);
  const ids=local.map(member=>member.user_id);
- if(partySyncAuthorityId&&!ids.includes(partySyncAuthorityId))partySetAuthority(partyDefaultAuthority(ids),partyAuthorityEpoch);
+ if(partySyncAuthorityId&&!ids.includes(partySyncAuthorityId))partyFallbackAuthority(ids);
 }
 function partyMaybePromote(){
  partyHostMigrateTimer=null;
@@ -4240,6 +4246,18 @@ function partySend(payload){
  partyBroadcast({...payload,hostId:partyUser.id,epoch:partyAuthorityEpoch,at:Date.now()});
 }
 let partyMuteControlUntil=0,partyRemoteExpectedState=null;
+/* A Plex stream that is starting can't report its real time, so its play/pause is held until it has settled.
+   Once it has, a held Play for a different title than the room last played (the host picking a new episode) goes out
+   with the corrected time. A held Play on the same title (a subtitle/quality restart) stays local. */
+let partyPlexHeldControl=null,partyLastControlKey='';
+window.addEventListener('bryckyplexsettled',()=>{
+ const held=partyPlexHeldControl;partyPlexHeldControl=null;
+ if(!held||!partyChannel||currentAppTab()!=='plex')return;
+ const video=partyPlexVideo();if(!video)return;
+ const snapshot=partyCurrentSnapshot();if(!partyHasTitle(snapshot))return;
+ if(partyTitleKey(snapshot)===partyLastControlKey)return;
+ if(!video.paused){partyDebugLog('plex-held-play-sent',{key:snapshot.plexKey});partySendControl('play');}
+});
 /* Play/pause intent of the local player: buffering while meant to play counts as playing (Plex reports buffering as 3). */
 function partyObservedState(snapshot){
  if(snapshot.source==='plex'){const video=partyPlexVideo();return video?(video.paused?2:1):snapshot.state;}
@@ -4273,6 +4291,7 @@ function partySendControl(type){
  if(type==='pause')partyPauseIntentUntil=performance.now()+4000;
  else if(type==='play')partyPauseIntentUntil=0;
  partyDebugLog('broadcast-tx-control',{control:type,source:snapshot.source,state:snapshot.state,videoId:snapshot.videoId||null});
+ partyLastControlKey=partyTitleKey(snapshot);
  partyBroadcast({...snapshot,type:'control',control:type,actorId:partyUser.id,hostId:partyHostId,epoch,at:Date.now()});
 }
 
@@ -4380,14 +4399,15 @@ function partySyncTick(){
  const local=partyCurrentSnapshot(),members=partyMembers(),others=members.length>1;
  /* A guest must not assume it leads before it knows who the host is; and a lead who left hands over to the host. */
  if(!partySyncAuthorityId){const fallback=partyHostId||(partyIsHost?partyUser.id:'');if(fallback)partySetAuthority(fallback,partyAuthorityEpoch);}
- else if(others&&!members.some(member=>member.user_id===partySyncAuthorityId)){const ids=members.map(member=>member.user_id);partySetAuthority(partyDefaultAuthority(ids),partyAuthorityEpoch);}
+ else if(others&&!members.some(member=>member.user_id===partySyncAuthorityId)){const ids=members.map(member=>member.user_id);partyFallbackAuthority(ids);}
  /* A guest lead who wandered off to another video can't lead the room's video: hand back to the host. */
  if(partyRoomTitle&&partySyncAuthorityId&&partySyncAuthorityId!==partyHostId){
   const leadTitle=partySyncAuthorityId===partyUser.id?local:(partyRemotePosition?.actorId===partySyncAuthorityId?partyRemotePosition:null);
-  if(leadTitle&&partyHasTitle(leadTitle)&&!partySameTitle(leadTitle,partyRoomTitle))partySetAuthority(partyDefaultAuthority(members.map(member=>member.user_id)),partyAuthorityEpoch);
+  if(leadTitle&&partyHasTitle(leadTitle)&&!partySameTitle(leadTitle,partyRoomTitle))partyFallbackAuthority(members.map(member=>member.user_id));
  }
  /* A guest lead that has gone quiet (left the video, closed the player, lost its connection) hands back to the host. */
- if(partySyncAuthorityId&&partySyncAuthorityId!==partyUser.id&&partySyncAuthorityId!==partyHostId&&partyHostId&&(!partyRemotePosition||performance.now()-partyRemotePosition._rx>6000)&&performance.now()-partyJoinedAt>6000)partySetAuthority(partyDefaultAuthority(members.map(member=>member.user_id)),partyAuthorityEpoch);
+ if(partySyncAuthorityId&&partySyncAuthorityId!==partyUser.id&&partySyncAuthorityId!==partyHostId&&partyHostId&&(!partyRemotePosition||performance.now()-partyRemotePosition._rx>6000)&&performance.now()-partyJoinedAt>6000)partyFallbackAuthority(members.map(member=>member.user_id));
+ if(partyAuthorityByDefault&&partyHostId&&partySyncAuthorityId!==partyHostId&&members.some(member=>member.user_id===partyHostId))partyFallbackAuthority(members.map(member=>member.user_id));
  const isAuthority=partySyncAuthorityId===partyUser.id;
  const hasTitle=local.source==='plex'?!!local.plexKey:!!local.videoId;
  const now=performance.now();
@@ -4517,15 +4537,14 @@ function partySyncTick(){
  if(local.source==='plex'){
   partySetRate('plex',base*(1+direction*Math.min(0.12,0.04+amount*0.08)));
  }else{
-  /* YouTube may only allow its preset speeds. Try a fine step once; if it doesn't stick, use 0.75x/1.25x for
-     drift over 0.7s and let anything smaller ride (it is already under the threshold people notice). */
+  /* The YouTube embed only takes its preset speeds (verified live: 1.05 snaps back to 1). Try a fine step once; if it
+     doesn't stick, close the gap with a short 1.25x/0.75x burst (0.6s takes about 2.4s) instead of leaving it forever. */
   const fine=base*(1+direction*(amount>0.6?0.10:0.05));
   if(!partyNudge.coarse){
    partySetRate('youtube',fine);
    if(partyNudge.triedFine){let actual=1;try{actual=Number(ytPlayer.getPlaybackRate())||1;}catch(ignore){}if(Math.abs(actual-fine)>0.01)partyNudge.coarse=true;}
    partyNudge.triedFine=true;
-  }else if(amount>0.7)partySetRate('youtube',base*(direction>0?1.25:0.75));
-  else partyResetCorrectionRate();
+  }else partySetRate('youtube',base*(direction>0?1.25:0.75));
  }
  partySetReadout(label,(drift>0?'Slowing down slightly':'Speeding up slightly')+' to line up with the host.');
 }
@@ -4792,7 +4811,7 @@ function partyHandleMessage(payload){
   if(payload.lead&&Number.isFinite(payload.epoch)&&payload.epoch>partyAuthorityEpoch)partyAcceptAuthority(payload.actorId,payload.epoch);
   if(payload.actorId===partyHostId&&partyHasTitle(payload)&&!partyIsHost)partyRoomTitle=partyTitleOf(payload);
   /* Our lead says it no longer leads (it handed back, e.g. it left the room's video): follow the default lead. */
-  if(payload.actorId===partySyncAuthorityId&&payload.lead===false&&payload.actorId!==partyHostId){partySetAuthority(partyDefaultAuthority(partyMembers().map(member=>member.user_id)),partyAuthorityEpoch);return;}
+  if(payload.actorId===partySyncAuthorityId&&payload.lead===false&&payload.actorId!==partyHostId){partyFallbackAuthority(partyMembers().map(member=>member.user_id));return;}
   if(payload.actorId===partySyncAuthorityId)partyRemotePosition=payload;
   else if(partySyncAuthorityId===partyUser?.id)partyGuestPositions[payload.actorId]=payload;
   return;
@@ -4806,7 +4825,7 @@ function partyHandleMessage(payload){
   /* Only the host may change the video: a guest's control for another title is ignored. */
   if(payload.actorId!==partyHostId&&partyRoomTitle&&!partySameTitle(payload,partyRoomTitle)){partyDebugLog('control-ignored-off-title',{});return;}
   if(!partyAcceptAuthority(payload.actorId,payload.epoch)){partyDebugLog('control-ignored-superseded',{epoch:payload.epoch,mine:partyAuthorityEpoch});return;}
-  if(partyHasTitle(payload))partyRoomTitle=partyTitleOf(payload);
+  if(partyHasTitle(payload)){partyRoomTitle=partyTitleOf(payload);partyLastControlKey=partyTitleKey(payload);}
   partyRemotePosition={...payload,_rx:performance.now()};
   partyGuestSeekGraceUntil=0;
   partyApplyPlayback(payload);return;
@@ -4869,6 +4888,11 @@ function onYouTubeStateChange(event){
   ytBufferSampling(false);
  }
  savePlayerVolume();
+ /* Track which video last played on every path, including plays we applied for the party, so a guest's own
+    later Play is never mistaken for opening a new video. */
+ let ytPlayingVideoId='';if(state===1){try{ytPlayingVideoId=ytPlayer.getVideoData()?.video_id||'';}catch(ignore){}}
+ const ytNewVideo=state===1&&!!ytPlayingVideoId&&ytPlayingVideoId!==ytLastPlayedVideoId;
+ if(state===1&&ytPlayingVideoId)ytLastPlayedVideoId=ytPlayingVideoId;
  if(partyPendingYtSync&&(state===1||state===2||state===5)&&playerReady){const pending=partyPendingYtSync;partyPendingYtSync=null;partyApplyingRemote=false;partyApplyPlayback(pending);return;}
  if(partyApplyingRemote){
   if(state===1||state===2){
@@ -4882,8 +4906,7 @@ function onYouTubeStateChange(event){
  }
  if(!partyChannel)return;
  if(state===1){
-  let videoId='';try{videoId=ytPlayer.getVideoData()?.video_id||'';}catch(ignore){}
-  const newVideo=videoId&&videoId!==ytLastPlayedVideoId;ytLastPlayedVideoId=videoId||ytLastPlayedVideoId;
+  const newVideo=ytNewVideo;
   if(partyConsumeExpected('play')){ytBufferWasPaused=false;return;}
   /* A guest opening the room's video starts it from the top: that is not a room action. The sync loop seeks
      them to the room instead of everyone being pulled back to the start. */
@@ -6234,8 +6257,8 @@ applyPreferences();
   plexLastStreamOffset=0;applyPlexStreamParams(stream,0);
   plexCueBase=0;plexPtsShift=0;
   let ptsKnown=!(window.Hls&&window.Hls.isSupported());
-  plexStreamSettling=true;clearTimeout(plexSettleTimer);plexSettleTimer=setTimeout(()=>{if(isCurrent())plexStreamSettling=false;},15000);
-  const settleDone=()=>{if(!isCurrent()||!ptsKnown)return;video.removeEventListener('playing',settleDone);video.removeEventListener('canplay',settleDone);setTimeout(()=>{if(isCurrent()){plexStreamSettling=false;clearTimeout(plexSettleTimer);}},300);};
+  plexStreamSettling=true;clearTimeout(plexSettleTimer);plexSettleTimer=setTimeout(()=>{if(isCurrent()){plexStreamSettling=false;window.dispatchEvent(new Event('bryckyplexsettled'));}},15000);
+  const settleDone=()=>{if(!isCurrent()||!ptsKnown)return;video.removeEventListener('playing',settleDone);video.removeEventListener('canplay',settleDone);setTimeout(()=>{if(isCurrent()){plexStreamSettling=false;clearTimeout(plexSettleTimer);window.dispatchEvent(new Event('bryckyplexsettled'));}},300);};
   video.addEventListener('playing',settleDone);video.addEventListener('canplay',settleDone);
   if(seekTo>0)video.addEventListener('loadedmetadata',()=>{if(isCurrent()&&Math.abs(plexMediaTime(video)-seekTo)>1){try{video.currentTime=Math.max(0,seekTo-plexPtsShift);}catch(ignore){}}},{once:true});
   video.addEventListener('playing',()=>{if(!isCurrent())return;plexCueBase=offset>5&&plexMediaTime(video)<offset-3?offset:0;plexCueKey='';renderPlexCues();},{once:true});
@@ -6546,7 +6569,7 @@ applyPreferences();
    ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(eventName==='pause'&&exclusivePausedMedia.has(video)){exclusivePausedMedia.delete(video);return;}if(!partyChannel)return;
     const partyKind=eventName==='seeked'?'seek':eventName,partyTime=window.bryckyPlexMediaTime?.(video);
     /* Our own sync changes and a stream that is still starting (its clock isn't known yet) never go to the party. */
-    if(window.bryckyPlexSettling?.()){partyConsumeExpected(partyKind,partyTime);return;}
+    if(window.bryckyPlexSettling?.()){if(!partyConsumeExpected(partyKind,partyTime)&&partyKind!=='seek')partyPlexHeldControl=partyKind;return;}
     if(partyConsumeExpected(partyKind,partyTime))return;
     /* hls.js seeks on its own (start position, skipping gaps). Only a seek a person just made goes to the party,
        otherwise a guest's player still starting up would drag the host back. */
