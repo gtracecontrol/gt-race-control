@@ -3633,7 +3633,9 @@ let partyReconnectGeneration=0,partyLeaveRequested=false;
 function partyScheduleRoomReconnect(channel,status){
  if(!channel||partyChannel!==channel||partyRoomReconnectTimer||partyRoomReconnectInFlight||!partyRoomCode||!partyUser)return;
  const code=partyRoomCode,isHost=partyIsHost,userId=partyUser.id,generation=partyReconnectGeneration;
- partyRoomReconnectDelay=Math.min(15000,partyRoomReconnectDelay?partyRoomReconnectDelay*2:1000);
+ /* supabase-js rejoins a dropped channel by itself (1s, 2s, 5s, 10s). Only rebuild the room if that hasn't worked:
+    a full rebuild re-runs the refresh/rejoin flow, which pauses and resyncs everyone. */
+ partyRoomReconnectDelay=Math.min(20000,partyRoomReconnectDelay?partyRoomReconnectDelay*2:8000);
  const delay=partyRoomReconnectDelay;
  partyDebugLog('room-reconnect-scheduled',{status,delay,channelState:channel.state});
  partyFeedback('Watch Party connection lost. Reconnecting...');
@@ -4171,7 +4173,10 @@ function partySetConfigState(){
  partyEl('partyCreateButton').disabled=!configured;
  partyEl('partyJoinButton').disabled=!configured;
  if(!configured)partyFeedback('Realtime service is not configured yet. Add the Supabase project URL and public anon key to party-config.js.');
- if(configured){partyClient=window.supabase.createClient(PARTY_CONFIG.supabaseUrl,PARTY_CONFIG.supabaseAnonKey,{auth:{storage:window.localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});partyClient.auth.getSession().then(({data})=>partySetAccount(data.session?.user||null));partyClient.auth.onAuthStateChange((_event,session)=>partySetAccount(session?.user||null));}
+ if(configured){partyClient=window.supabase.createClient(PARTY_CONFIG.supabaseUrl,PARTY_CONFIG.supabaseAnonKey,{auth:{storage:window.localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},
+  /* Heartbeats from a Web Worker keep running when the browser throttles a background or covered window, which otherwise
+     times the socket out. The callback records why a connection dropped in the sync event log. */
+  realtime:{worker:true,heartbeatCallback:status=>{try{partyIndHeartbeat(status);}catch(ignore){}}}});partyClient.auth.getSession().then(({data})=>partySetAccount(data.session?.user||null));partyClient.auth.onAuthStateChange((_event,session)=>partySetAccount(session?.user||null));}
 }
 async function partySignIn(){
  if(!partyClient){partyFeedback('Supabase is not configured yet.');return;}
@@ -4624,7 +4629,7 @@ function partyStartPositionMonitor(){
  if(partyPositionTimer)clearInterval(partyPositionTimer);
  partyRemotePosition=null;partyGuestPositions={};if(!partySyncAuthorityId&&(partyHostId||partyIsHost))partySetAuthority(partyHostId||partyUser?.id||'',partyAuthorityEpoch);partyOverCount=0;partyLastPositionSent=0;partyLastPingAt=0;
  partySeekSample=null;partyLastSeekBroadcast=0;partyGuestSeekGraceUntil=0;
- partyIndReset();
+ if(partyIndRoom!==partyRoomCode){partyIndReset();partyIndRoom=partyRoomCode;}
  /* The indicators run after the sync engine and can never break it. */
  partyPositionTimer=setInterval(()=>{partySyncTick();try{partyIndTick();}catch(error){partyDebugLog('sync-indicator-error',{message:error?.message||String(error)});}},250);partyJoinedAt=performance.now();
 }
@@ -4635,9 +4640,9 @@ function partyUpdateSyncReadout(){partySyncTick();}
    the age of every report is known and its playhead can be projected to "now" on this computer. Offsets compare
    each viewer with the sync lead. Nothing shows green unless the data behind it is fresh and measured. */
 const PARTY_IND_GREEN=0.5,PARTY_IND_RED=2,PARTY_IND_STALE_MS=5000,PARTY_IND_LOG_MAX=40;
-let partyIndPeers=new Map(),partyIndLog=[],partyIndLastTick=0,partyIndLastStatusSent=0,partyIndLastPing=0,partyIndPingCount=0;
+let partyIndRoom='',partyIndPeers=new Map(),partyIndLog=[],partyIndLastTick=0,partyIndLastStatusSent=0,partyIndLastPing=0,partyIndPingCount=0;
 let partyIndSeeded=false,partyIndLastControlAt=0,partyIndLocal={phase:'',since:0,bufferStart:0,level:'',levelSince:0,redAnnounced:false},partyIndPresent=new Map(),partyIndToastTimer=null,partyIndRenderSig='',partyIndLogSig='';
-function partyIndReset(){partyIndPeers=new Map();partyIndLog=[];partyIndPresent=new Map();partyIndLastStatusSent=0;partyIndLastPing=0;partyIndPingCount=0;partyIndSeeded=false;partyIndLastControlAt=0;partyIndLocal={phase:'',since:0,bufferStart:0,level:'',levelSince:0,redAnnounced:false};partyIndRenderSig='';partyIndLogSig='';}
+function partyIndReset(){partyIndRoom='';partyIndPeers=new Map();partyIndLog=[];partyIndPresent=new Map();partyIndLastStatusSent=0;partyIndLastPing=0;partyIndPingCount=0;partyIndSeeded=false;partyIndLastControlAt=0;partyIndLocal={phase:'',since:0,bufferStart:0,level:'',levelSince:0,redAnnounced:false};partyIndRenderSig='';partyIndLogSig='';}
 function partyIndPeer(id){let peer=partyIndPeers.get(id);if(!peer){peer={id,samples:[],pending:new Map(),sent:0,answered:0,pos:null,heardAt:0,level:'',levelSince:0,redAnnounced:false,staleLogged:false,lastToastAt:0};partyIndPeers.set(id,peer);}return peer;}
 function partyIndName(id){if(id===partyUser?.id)return 'You';return partyMembers().find(member=>member.user_id===id)?.name||'Someone';}
 function partyIndFmt(seconds){const sign=seconds>=0?'+':'\u2212',amount=Math.abs(seconds);return sign+(amount<10?amount.toFixed(1):Math.round(amount))+'s';}
@@ -4884,6 +4889,17 @@ function partyIndToast(title,detail,holder){
  toast.dataset.level=/back in sync/.test(title)?'green':'red';
  toast.children[0].textContent=title;toast.children[1].textContent=detail;
  toast.classList.add('visible');clearTimeout(partyIndToastTimer);partyIndToastTimer=setTimeout(()=>toast.classList.remove('visible'),4000);
+}
+let partyIndLastHeartbeat='';
+function partyIndHeartbeat(status){
+ if(!partyChannel)return;
+ if((status==='timeout'||status==='error'||status==='disconnected')&&status!==partyIndLastHeartbeat)partyIndEvent('Connection: heartbeat '+status+(document.hidden?' (tab in background)':''));
+ else if(status==='ok'&&partyIndLastHeartbeat&&partyIndLastHeartbeat!=='ok'&&partyIndLastHeartbeat!=='sent')partyIndEvent('Connection: heartbeat ok again');
+ if(status!=='sent')partyIndLastHeartbeat=status;
+}
+function partyIndChannelStatus(status,error,wasTracked){
+ if(status==='SUBSCRIBED'){if(wasTracked)partyIndEvent('Connection restored');return;}
+ partyIndEvent('Connection dropped: '+status+(error?.message?' ('+String(error.message).slice(0,80)+')':'')+(document.hidden?' \u00b7 tab in background':'')+(navigator.onLine===false?' \u00b7 offline':''));
 }
 window.__bryckyPartySync=()=>window.__bryckyPartySyncState||null;
 function partyCurrentSnapshot(){
@@ -5287,9 +5303,10 @@ async function partyStartRoom(code,isHost,{rejoin=false,hostSince=0}={}){
   partyDebugLog('broadcast-rx',{type:payload?.type||'unknown',control:payload?.control||null,actor:payload?.actorId?String(payload.actorId).slice(-6):null,from:payload?.from?String(payload.from).slice(-6):null,to:payload?.to?String(payload.to).slice(-6):null,source:payload?.source||null});
   partyHandleMessage(payload);
  });
- partyChannel.subscribe(async status=>{
+ partyChannel.subscribe(async(status,statusError)=>{
   if(partyChannel!==roomChannel)return;
-  partyDebugLog('channel-status',{status,presence:partyDebugPresence(roomChannel)});
+  partyDebugLog('channel-status',{status,error:statusError?.message||null,presence:partyDebugPresence(roomChannel)});
+  try{partyIndChannelStatus(status,statusError,!!roomChannel.__bryckyTracked);}catch(ignore){}
   if(status!=='SUBSCRIBED'){if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')partyScheduleRoomReconnect(roomChannel,status);return;} partyRoomReconnectDelay=0; clearTimeout(partyRoomReconnectTimer);partyRoomReconnectTimer=null;
   if(roomChannel.__bryckyTracked){
    /* The socket dropped and came back: show up in the room again and, as a guest, catch up with the host. */
@@ -5356,7 +5373,7 @@ function partyLeave(resetFeedback=true,internalReconnect=false){
  partyChannel=null;
  clearTimeout(partyHostMigrateTimer);partyHostMigrateTimer=null;partyRoomTitle=null;partyAuthorityEpoch=0;partyExpected=[];partyCorrectionStreak=0;{clearInterval(partySyncTimer);partySyncTimer=null;}
  if(partyPositionTimer){clearInterval(partyPositionTimer);partyPositionTimer=null;}
- partyRemotePosition=null;partyGuestPositions={};partySyncAuthorityId='';partyPendingLeadCheck=null;partyResetCorrectionRate();partyIndReset();partyIndHideBadge();
+ partyRemotePosition=null;partyGuestPositions={};partySyncAuthorityId='';partyPendingLeadCheck=null;partyResetCorrectionRate();if(!internalReconnect){partyIndReset();partyIndHideBadge();}
  clearTimeout(partyRejoinTimer);clearInterval(partyRejoinRetry);partyRejoinTimer=null;partyRejoinRetry=null;partyRejoining=false;partyPendingYtSync=null;clearTimeout(partyRoomReconnectTimer);partyRoomReconnectTimer=null;
  if(!internalReconnect)partyClearSession();
  partyIsHost=false;partyHostId='';partyRoomCode='';partyLastSnapshot=null;partySharedRoster=[];partyPlexApplyRun++;
