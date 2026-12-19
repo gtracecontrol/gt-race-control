@@ -3479,7 +3479,7 @@ function renderVideoLibrary(){
   if(libraryOpenYears.has(year))yearSection.classList.add('is-expanded');
   yearButton.addEventListener('click',()=>{const open=yearSection.classList.toggle('is-expanded');yearButton.setAttribute('aria-expanded',String(open));if(open)libraryOpenYears.add(year);else libraryOpenYears.delete(year);});
   yearSection.append(yearButton,yearContent);
-  [{type:'full',label:'RACES'},{type:'highlights',label:'HIGHLIGHTS'}].forEach(group=>{
+  [{type:'full',label:'RACES'},{type:'qualifying',label:'QUALIFYING / PRACTICE'},{type:'highlights',label:'HIGHLIGHTS'}].forEach(group=>{
    const items=videos.filter(v=>v.date.startsWith(year)&&v.type===group.type).sort((a,b)=>{if(viewSort)return ((Number(a.view_count)||0)-(Number(b.view_count)||0))*viewDirection||(String(a.date).localeCompare(String(b.date))*-1);if(durationSort){const da=Number(a.duration)||0,db=Number(b.duration)||0;if(!da&&!db)return String(a.date).localeCompare(String(b.date))*-1;if(!da)return 1;if(!db)return -1;return (da-db)*durationDirection||String(a.date).localeCompare(String(b.date))*-1;}return (String(a.date).localeCompare(String(b.date))*dateDirection)||String(a.title).localeCompare(String(b.title))*dateDirection;});
    const categorySection=document.createElement('section');categorySection.className='library-category-group';
    const categoryKey=year+'|'+group.type;
