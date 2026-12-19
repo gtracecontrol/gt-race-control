@@ -4493,7 +4493,7 @@ function partySyncTick(){
  const moving=local.state===1||local.state===3;
  if(others&&hasTitle&&!partyRejoining&&!(partyRoomTitle&&!partySameTitle(local,partyRoomTitle))&&now-partyLastPositionSent>=(isAuthority?(moving?600:2000):(moving?1100:2500))){
   partyLastPositionSent=now;
-  partyBroadcast({...local,type:'position',actorId:partyUser.id,hostId:partyHostId,epoch:partyAuthorityEpoch,lead:isAuthority,startup:!!partyStartupState.startedAt,phase:partyIndLocalPhase(local),hid:document.hidden,at:Date.now()});
+  partyBroadcast({...local,type:'position',actorId:partyUser.id,hostId:partyHostId,epoch:partyAuthorityEpoch,lead:isAuthority,startup:!!partyStartupState.startedAt,phase:partyIndLocalPhase(local),rdy:partyIndReady(local),hid:document.hidden,at:Date.now()});
  }
  if(isAuthority&&others&&now-partyLastPingAt>15000)partyLastPingAt=now;
  else if(!isAuthority&&others&&partySyncAuthorityId&&now-partyLastPingAt>15000){partyLastPingAt=now;partyPingSent={id:Math.random().toString(36).slice(2),at:now};partyBroadcast({type:'ping',id:partyPingSent.id,from:partyUser.id,to:partySyncAuthorityId});}
@@ -4692,6 +4692,7 @@ function partyIndOnMessage(payload){
  }
  if(payload.type==='position'||payload.type==='party-status'){
   const previous=peer.pos;peer.pos=payload;
+  const waiting=['buffering','loading','seeking'].includes(payload.phase);if(waiting&&!peer.waitSince)peer.waitSince=performance.now();else if(!waiting)peer.waitSince=0;
   if(previous&&previous.hid!==payload.hid&&payload.hid)partyIndEvent(partyIndName(from)+' switched to another tab');
   return;
  }
@@ -4720,29 +4721,33 @@ function partyIndClassify(id,ref,local,now){
  const report=self?{...local,phase:partyIndLocalPhase(local)}:peer?.pos;
  if(!report)return {level:'grey',label:'No data yet',stale:true};
  const phase=report.phase||({1:'playing',2:'paused',3:'buffering'}[report.state]||'loading');
+ const phaseWord={buffering:'buffering',loading:'loading',seeking:'seeking',rejoining:'rejoining',collapsed:'player collapsed',paused:'paused',idle:'no video'}[phase]||'';
  if(!self&&!partyIndBest(peer))return {level:'grey',label:'Measuring\u2026',phase,stale:true};
  const reportAge=self?0:partyIndAge(peer,report).age;
  if(!self&&reportAge>(report.state===1?4:6))return {level:'grey',label:'Report '+Math.round(reportAge)+'s old',phase,stale:true};
- if(phase==='rejoining')return {level:'amber',label:'Rejoining',phase,waiting:true};
- if(phase==='collapsed')return {level:'amber',label:'Player collapsed',phase,waiting:true};
  if(phase==='idle')return {level:'amber',label:'No video loaded',phase,waiting:true};
  if(ref&&ref.report&&!partySameTitle(report,ref.report))return {level:'red',label:'Different video',phase,mismatch:true};
- if(phase==='loading'||phase==='buffering'||phase==='seeking')return {level:'amber',label:phase==='seeking'?'Seeking':phase==='loading'?'Loading':'Buffering',phase,waiting:true};
- if(report.startup)return {level:'amber',label:'Stabilizing',phase,waiting:true};
+ if(id===partySyncAuthorityId){
+  if(['buffering','loading','seeking','rejoining'].includes(phase))return {level:'amber',label:'Sync lead \u00b7 '+phaseWord,phase,lead:true,waiting:true};
+  return {level:'green',label:'Sync lead'+(phase==='paused'?' \u00b7 paused':''),phase,lead:true};
+ }
  if(!ref)return {level:'grey',label:'No reference',phase,stale:true};
- if(id===partySyncAuthorityId)return {level:'green',label:'Sync lead',phase,lead:true};
+ /* The measured gap always comes first: whatever a player says it is doing, the numbers decide. */
  const projected=self?{time:Number(local.time)||0,error:0}:partyIndProject(peer);
  const offset=projected.time-ref.time,amount=Math.abs(offset),error=(projected.error||0)+(ref.error||0);
- if(ref.state!==1&&ref.state!==2)return {level:'amber',label:'Waiting for the lead',phase,offset};
- /* Right after anyone plays, pauses or seeks, the others' last reports predate it: show that as syncing, not a false red. */
- if(amount>=PARTY_IND_GREEN&&now-Math.max(partyIndLastControlAt,partyLastSeekBroadcast||0,partyUserIntentAt||0)<3000)return {level:'amber',label:'Syncing\u2026',phase,offset,error,waiting:true};
- const refPlaying=ref.state===1,playing=report.state===1;
- if(refPlaying!==playing)return {level:amount>PARTY_IND_RED?'red':'amber',label:playing?'Playing (lead paused)':'Paused (lead playing)',phase,offset,error};
- const previous=self?partyIndLocal.level:peer?.level;
- /* Small hysteresis so a reading right on a threshold doesn't flicker. */
+ const gap=partyIndFmt(offset)+(offset<0?' behind':offset>0?' ahead':'');
+ const withPhase=text=>phaseWord&&phase!=='paused'?text+' \u00b7 '+phaseWord:text;
+ const previous=self?partyIndLocal.level:peer.level;
  const greenLimit=previous==='green'?PARTY_IND_GREEN+0.1:PARTY_IND_GREEN,redLimit=previous==='red'?PARTY_IND_RED-0.25:PARTY_IND_RED;
+ const recentControl=now-Math.max(partyIndLastControlAt,partyLastSeekBroadcast||0,partyUserIntentAt||0)<3000;
+ if(amount>=redLimit&&!recentControl)return {level:'red',label:withPhase(gap),phase,offset,error};
+ if(['buffering','loading','seeking','rejoining'].includes(phase))return {level:'amber',label:withPhase(Math.abs(offset)<10?gap:'catching up'),phase,offset,error,waiting:true};
+ if(ref.state!==1&&ref.state!==2)return {level:'amber',label:'Lead is buffering',phase,offset};
+ if(amount>=PARTY_IND_GREEN&&recentControl)return {level:'amber',label:'Syncing\u2026',phase,offset,error,waiting:true};
+ const refPlaying=ref.state===1,playing=report.state===1;
+ if(refPlaying!==playing)return {level:'amber',label:(playing?'Playing (lead paused)':'Paused (lead playing)')+' \u00b7 '+gap,phase,offset,error,waiting:true};
  const level=amount<greenLimit?'green':amount<redLimit?'amber':'red';
- return {level,label:partyIndFmt(offset)+(offset<0?' behind':offset>0?' ahead':''),phase,offset,error};
+ return {level,label:withPhase(gap)+(phase==='paused'?' \u00b7 paused':''),phase,offset,error};
 }
 /* The reference playhead: the sync lead's position projected to now on this computer. */
 function partyIndReference(local){
@@ -4777,7 +4782,7 @@ function partyIndTick(){
  if(others.length&&now-partyLastPositionSent>2500&&now-partyIndLastStatusSent>2500){
   partyIndLastStatusSent=now;
   const {type,...rest}=local;
-  partyBroadcast({...rest,type:'party-status',phase,hid:document.hidden,actorId:partyUser.id,at:Date.now()});
+  partyBroadcast({...rest,type:'party-status',phase,rdy:partyIndReady(local),hid:document.hidden,actorId:partyUser.id,at:Date.now()});
  }
  /* Clock pings: quick lock at first (2s apart for the first 4), then every 10s. One broadcast; everyone answers. */
  if(others.length&&now-partyIndLastPing>(partyIndPingCount<4?2000:10000)){
@@ -4786,6 +4791,7 @@ function partyIndTick(){
   for(const member of others){const peer=partyIndPeer(member.user_id);peer.pending.set(id,{perf:now});peer.sent++;if(peer.pending.size>6)peer.pending.delete(peer.pending.keys().next().value);if(peer.sent>12){peer.sent=Math.round(peer.sent/2);peer.answered=Math.round(peer.answered/2);}}
   partyBroadcast({type:'clock-ping',id,t0:Date.now(),from:partyUser.id});
  }
+ partyIndRejoinWatchdog(now);
  if(now-partyIndLastTick<1000)return;
  partyIndLastTick=now;
  /* Presence changes: joined, left, refreshed and rejoined. */
@@ -4820,8 +4826,9 @@ function partyIndTick(){
     if(!result.mismatch){partyIndEvent(name+verb+' out of sync ('+result.label+')');partyIndToast(name+verb+' out of sync',result.label,holder);}
    }
   }
-  return {id,name:self?(member.name||'You')+' (you)':member.name,self,isLead:id===partySyncAuthorityId,isHost:!!member.isHost,rtt:peer?partyIndRtt(peer):null,hidden:!!peer?.pos?.hid,source:(self?local:peer?.pos)||null,...result};
+  return {id,name:self?(member.name||'You')+' (you)':member.name,self,isLead:id===partySyncAuthorityId,isHost:!!member.isHost,rtt:peer?partyIndRtt(peer):null,hidden:!!peer?.pos?.hid,waitSince:peer?.waitSince||0,source:(self?local:peer?.pos)||null,...result};
  });
+ try{partyIndBufferHold(rows,local,now);}catch(error){partyDebugLog('sync-indicator-error',{message:error?.message||String(error)});}
  partyIndRender(rows,ref,connection,local);
 }
 function partyIndSummary(rows,connection){
@@ -4830,6 +4837,7 @@ function partyIndSummary(rows,connection){
  if(!others.length)return {level:'grey',text:'Alone',why:'Nobody else is in the party yet.'};
  const red=rows.filter(row=>row.level==='red'),stale=rows.filter(row=>row.stale),waiting=rows.filter(row=>row.waiting),amber=rows.filter(row=>row.level==='amber'&&!row.waiting);
  const worst=list=>list.reduce((a,b)=>Math.abs(b.offset||0)>Math.abs(a.offset||0)?b:a,list[0]);
+ if(partyIndHold&&!red.length)return {level:'amber',text:'Paused for '+partyIndHold.names.join(', '),why:'Everyone was paused automatically while '+partyIndHold.names.join(', ')+' buffers. Playback resumes when all players are ready.'};
  if(red.length){const row=worst(red);return {level:'red',text:Number.isFinite(row.offset)?'Out of sync '+Math.abs(row.offset).toFixed(1)+'s':'Out of sync',why:row.name+': '+row.label};}
  if(stale.length)return {level:'grey',text:'Unknown',why:stale.map(row=>row.name+': '+row.label).join(', ')};
  if(waiting.length)return {level:'amber',text:'Waiting for '+waiting.map(row=>row.self?'you':row.name).join(', '),why:waiting.map(row=>row.name+': '+row.label).join(', ')};
@@ -4889,6 +4897,44 @@ function partyIndToast(title,detail,holder){
  toast.dataset.level=/back in sync/.test(title)?'green':'red';
  toast.children[0].textContent=title;toast.children[1].textContent=detail;
  toast.classList.add('visible');clearTimeout(partyIndToastTimer);partyIndToastTimer=setTimeout(()=>toast.classList.remove('visible'),4000);
+}
+/* Ready = this player could play right now from where it is (enough data buffered). */
+function partyIndReady(local){
+ if(!partyHasTitle(local))return false;
+ if(local.source==='plex'){const video=partyPlexVideo();return !!(video&&video.readyState>=3&&!video.seeking&&!window.bryckyPlexSettling?.());}
+ return local.state===1||local.state===2;
+}
+/* Pause everyone while someone buffers. Only the sync lead does this, so viewers never fight over it. A pause from the
+   lead goes out through the normal control path; once every fresh viewer is ready again, the lead presses play. */
+let partyIndHold=null,partyIndRejoinSince=0;
+const PARTY_IND_HOLD_AFTER_MS=2000;
+function partyIndPressPlayer(play){
+ const local=partyCurrentSnapshot();partyUserIntentAt=performance.now();
+ try{if(local.source==='plex'){const video=partyPlexVideo();if(!video)return;if(play)video.play().catch(()=>{});else video.pause();}else if(play)ytPlayer.playVideo();else ytPlayer.pauseVideo();}catch(ignore){}
+}
+function partyIndBufferHold(rows,local,now){
+ const lead=partySyncAuthorityId===partyUser.id;
+ if(partyIndHold){
+  /* Anyone else pressing play/pause/seek, or this person doing it themselves, takes over from the automatic hold. */
+  if(!lead||partyIndLastControlAt>partyIndHold.at+800||partyUserIntentAt>partyIndHold.intentAt+800||!partySameTitle(local,partyIndHold.title)){partyIndHold=null;return;}
+  const blockers=rows.filter(row=>!row.stale&&(row.self?!partyIndReady(local):row.source&&row.source.rdy===false));
+  if(blockers.length){partyIndHold.readySince=0;partyIndHold.names=blockers.map(row=>row.self?'you':row.name.replace(/ \(you\)$/,''));return;}
+  if(!partyIndHold.readySince){partyIndHold.readySince=now;return;}
+  if(now-partyIndHold.readySince>=1000){partyIndEvent('Everyone is ready · resuming');partyIndHold=null;partyIndPressPlayer(true);}
+  return;
+ }
+ if(!lead||local.state!==1||partyIndLocal.phase!=='playing'||now-partyIndLocal.since<3000||now-partyIndLastControlAt<4000)return;
+ const stalled=rows.find(row=>!row.self&&!row.stale&&row.waitSince&&now-row.waitSince>=PARTY_IND_HOLD_AFTER_MS&&['buffering','loading','seeking'].includes(row.phase));
+ if(!stalled)return;
+ partyIndEvent('Pausing everyone while '+stalled.name+' buffers');
+ partyIndHold={at:now,intentAt:now,title:partyTitleOf(local),names:[stalled.name],readySince:0};
+ partyIndPressPlayer(false);partyIndHold.intentAt=partyUserIntentAt;
+}
+/* A viewer must never stay in rejoin mode (silent, not syncing) for long, whatever went wrong on the way. */
+function partyIndRejoinWatchdog(now){
+ if(!partyRejoining){partyIndRejoinSince=0;return;}
+ if(!partyIndRejoinSince){partyIndRejoinSince=now;return;}
+ if(now-partyIndRejoinSince>15000&&partyChannel?.state==='joined'){partyIndRejoinSince=0;partyIndEvent('Rejoin stalled · resuming sync');partyDebugLog('rejoin-watchdog',{});partyResumeAfterRejoin=false;if(!partyRejoinTimer&&!partyRejoinRetry){partyRejoining=false;partyRequestSync(false,true);}else partyFinishRejoin();}
 }
 let partyIndLastHeartbeat='';
 function partyIndHeartbeat(status){
@@ -5280,6 +5326,10 @@ async function partyStartRoom(code,isHost,{rejoin=false,hostSince=0}={}){
  const syncTools=partyEl('partyRoom').querySelector('.player-border-sync');if(syncTools){partyEl('broadcastPanel').querySelector('.broadcast-party-header').appendChild(syncTools);syncTools.hidden=false;}
  partyUpdateHostNote();
  partyFeedback(rejoin?'Reconnecting to your Watch Party...':isHost?'Creating your room...':'Joining room...');
+ /* supabase-js hands back the SAME channel object while the old one is still registered, and removeChannel only
+    unregisters it once the server confirms the unsubscribe, which never happens while the socket is down. Reusing that
+    stale, already-tracked channel skipped the rejoin finish and left this viewer stuck "rejoining", sending nothing. */
+ try{for(const stale of partyClient.getChannels().filter(channel=>channel.topic==='realtime:gtwc-watch-party-'+code)){try{stale.teardown?.();}catch(ignore){}try{partyClient.realtime?._remove?.(stale);}catch(ignore){}partyDebugLog('stale-channel-purged',{state:stale.state});}}catch(ignore){}
  const roomChannel=partyChannel=partyClient.channel('gtwc-watch-party-'+code,{config:{presence:{key:partyUser.id},broadcast:{self:false}}});
  partyChannel.on('presence',{event:'leave'},({key,leftPresences})=>{
   if(partyChannel!==roomChannel)return;
