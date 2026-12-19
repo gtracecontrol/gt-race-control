@@ -1,0 +1,58 @@
+name: Refresh IMSA WeatherTech archive (feature branch only)
+
+on:
+  push:
+    branches:
+      - feature/imsa-video-library
+    paths:
+      - "scripts/sync_imsa_video_library.py"
+      - ".github/workflows/sync-imsa-library.yml"
+  schedule:
+    - cron: "23 10 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: imsa-feature-archive-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/feature/imsa-video-library'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out IMSA feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/imsa-video-library
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install API client
+        run: python -m pip install requests
+      - name: Refresh official IMSA YouTube archive
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE }}
+        run: python scripts/sync_imsa_video_library.py
+      - name: Commit refreshed archive to feature branch only
+        run: |
+          if git diff --quiet -- imsa-video-library.json; then
+            echo "No IMSA archive changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add imsa-video-library.json
+          git commit -m "Refresh official IMSA WeatherTech video archive"
+          for attempt in 1 2 3; do
+            git pull --rebase origin feature/imsa-video-library
+            if git push origin HEAD:feature/imsa-video-library; then
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; retrying."
+          done
+          echo "Unable to push refreshed IMSA archive after 3 attempts."
+          exit 1
