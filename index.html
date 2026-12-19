@@ -6004,7 +6004,7 @@ applyPreferences();
     seek at the same spot (this unsticks native HLS). If it is still frozen at 8s, restart the stream at that position.
     The re-seek is marked as our own, so a watch party never forwards it to anyone else. Checks once a second, only while
     a Plex video is supposed to be playing. */
- let plexStall={video:null,time:-1,since:0,kicked:false,lastRestart:0},plexLastFragAt=0,plexSessionStartAt=0,plexFarSeekRestartAt=0;
+ let plexDisplayHold=null,plexStall={video:null,time:-1,since:0,kicked:false,lastRestart:0},plexLastFragAt=0,plexSessionStartAt=0,plexFarSeekRestartAt=0;
  /* A far seek restarts the transcode where you landed. Measured live: asking the running Plex session for a segment far
     past what it has transcoded got the headers at once and then no data for 30s+, while a fresh session started at the
     new spot delivered its first segment in ~11s (4K title) and played on normally. Plex Web restarts the same way.
@@ -6760,6 +6760,9 @@ applyPreferences();
   /* Always ask Plex for the stream from the start and seek the player to the resume point, the same way scrubbing works.
      Passing the resume point as Plex's own offset produced a stream that could not play after a refresh, and its timestamps restarted at 0. */
   const seekTo=Math.max(0,Number(offset)||0);plexSessionStartAt=seekTo;
+  /* While a restarted stream loads, its clock reads 0 until hls.js jumps to the start position: keep showing where it's
+     headed so the progress bar doesn't snap back to 0 and then forward. */
+  plexDisplayHold=seekTo>1?{time:seekTo,until:performance.now()+30000}:null;
   plexLastStreamOffset=0;applyPlexStreamParams(stream,0);
   plexCueBase=0;plexPtsShift=0;
   let ptsKnown=!(window.Hls&&window.Hls.isSupported());
@@ -7062,7 +7065,7 @@ applyPreferences();
    };
    let isScrubbing=false;
    const scrubTarget=()=>Number(scrubRange.value)/1000*video.duration;
-   const syncScrub=()=>{if(!Number.isFinite(video.duration)||!video.duration)return;const position=Math.min(video.duration,Math.max(0,Number(video.currentTime)||0));if(!isScrubbing)scrubRange.value=String(Math.round(position/video.duration*1000));const progress=Math.min(100,Math.max(0,Number(scrubRange.value)/10));scrubRange.parentElement.style.setProperty('--scrub-progress',progress+'%');scrub.querySelector('.plex-scrub-current').textContent=formatTime(isScrubbing?scrubTarget():position);scrub.querySelector('.plex-scrub-duration').textContent=formatTime(video.duration);};
+   const syncScrub=()=>{if(!Number.isFinite(video.duration)||!video.duration)return;let shown=Number(video.currentTime)||0;if(plexDisplayHold){if(performance.now()>plexDisplayHold.until||Math.abs(shown-plexDisplayHold.time)<15)plexDisplayHold=null;else shown=plexDisplayHold.time;}const position=Math.min(video.duration,Math.max(0,shown));if(!isScrubbing)scrubRange.value=String(Math.round(position/video.duration*1000));const progress=Math.min(100,Math.max(0,Number(scrubRange.value)/10));scrubRange.parentElement.style.setProperty('--scrub-progress',progress+'%');scrub.querySelector('.plex-scrub-current').textContent=formatTime(isScrubbing?scrubTarget():position);scrub.querySelector('.plex-scrub-duration').textContent=formatTime(video.duration);};
    video.addEventListener('loadedmetadata',syncScrub);video.addEventListener('timeupdate',syncScrub);video.addEventListener('durationchange',syncScrub);
    scrubRange.addEventListener('pointerdown',()=>{isScrubbing=true;});
    scrubRange.addEventListener('pointermove',event=>{if(Number.isFinite(video.duration)&&video.duration){const hostRect=scrub.getBoundingClientRect(),previewWidth=previewWrap.offsetWidth||190,halfPreview=previewWidth/2;/* Position against the overlay's own coordinate space, not the padded seek bar's percentage. */const centeredX=event.clientX-hostRect.left,clampedX=Math.max(halfPreview,Math.min(hostRect.width-halfPreview,centeredX));scrub.style.setProperty('--preview-x',clampedX+'px');showSeekPreview(scrubTarget());}});
