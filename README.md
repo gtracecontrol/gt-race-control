@@ -58,3 +58,16 @@ DTM is being added as a separate championship option inside the GT Race Control 
 
 The DTM integration is intentionally isolated on `feature/dtm-racing-library`. Do not merge it into `main` until the owner has tested and approved it. The DTM sync script is separate from the production GTWC sync workflow and does not push to `main`.
 
+
+## IMSA WeatherTech video library (feature branch)
+
+IMSA WeatherTech is being added as a separate championship option. The archive is sourced from the verified IMSA Official YouTube channel and uses the existing Brycky player, playback synchronization, and Watch Party controls. This initial integration focuses on the WeatherTech SportsCar Championship, not every IMSA-sanctioned support series or documentary.
+
+- Archive: `imsa-video-library.json`
+- Official channel: https://www.youtube.com/@imsaofficial
+- Archive refresh script: `scripts/sync_imsa_video_library.py`
+- Library grouping: season, event/circuit, and session type (races, qualifying/practice, and highlights).
+- Refresh locally with `YOUTUBE_API_KEY` set, then run `python scripts/sync_imsa_video_library.py`.
+- The static-site build copies the IMSA archive into the deployed asset directory.
+
+The IMSA integration is isolated on `feature/imsa-video-library`, which is based on the DTM feature branch. Do not merge it into `main` until DTM and IMSA have both been tested and approved. IMSA archive refreshes must remain on this feature branch and must never push to `main`.
