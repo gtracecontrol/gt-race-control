@@ -5962,21 +5962,25 @@ applyPreferences();
     seek at the same spot (this unsticks native HLS). If it is still frozen at 8s, restart the stream at that position.
     The re-seek is marked as our own, so a watch party never forwards it to anyone else. Checks once a second, only while
     a Plex video is supposed to be playing. */
- let plexStall={video:null,time:-1,since:0,kicked:false,lastRestart:0};
+ let plexStall={video:null,time:-1,since:0,kicked:false,lastRestart:0},plexLastFragAt=0;
  setInterval(()=>{
   const video=$('plexVideoPlayer');
   if(!video||video.paused||video.ended||plexStreamSettling||!video.isConnected){plexStall.since=0;plexStall.video=null;return;}
   const time=Number(video.currentTime)||0,now=performance.now();
   if(plexStall.video!==video||!plexStall.since||Math.abs(time-plexStall.time)>0.05){plexStall={video,time,since:now,kicked:false,lastRestart:plexStall.lastRestart};return;}
   const stuck=now-plexStall.since;
-  if(stuck>=3000&&!plexStall.kicked){
+  /* Data buffered right ahead but the clock isn't moving: that is a real freeze, and a re-seek in place fixes it. With
+     nothing buffered the player is just waiting for Plex, and a seek would only throw away the request in flight. */
+  let ahead=0;try{for(let i=0;i<video.buffered.length;i++)if(video.buffered.start(i)<=time+0.3&&video.buffered.end(i)>time)ahead=video.buffered.end(i)-time;}catch(ignore){}
+  if(stuck>=3000&&!plexStall.kicked&&ahead>1.5){
    plexStall.kicked=true;
    console.info('[Brycky Plex] playback frozen for 3s, re-seeking in place',{time:Math.round(time*10)/10,readyState:video.readyState});
    try{if(typeof partyExpect==='function')partyExpect('seek',window.bryckyPlexMediaTime?.(video));}catch(ignore){}
-   try{video.currentTime=Math.max(0,time+0.05);}catch(ignore){}
+   try{video.currentTime=Math.max(0,time+0.01);}catch(ignore){}
    return;
   }
-  if(stuck>=8000&&now-plexStall.lastRestart>30000){
+  /* Restart only when Plex has delivered nothing at all for 25s (a dead transcode). A slow seek still delivers. */
+  if(stuck>=25000&&now-Math.max(plexLastFragAt,plexStall.since)>=25000&&now-plexStall.lastRestart>60000){
    plexStall.lastRestart=now;plexStall.since=0;
    console.info('[Brycky Plex] still frozen after 8s, restarting the stream at this position',{time:Math.round(time*10)/10});
    setStatus('The Plex stream froze, so Brycky restarted it where you were.');
@@ -6721,11 +6725,17 @@ applyPreferences();
      Plex's generated playlist natively. Native HLS is the fallback for Safari-like
      browsers where hls.js/MSE is unavailable. */
   if(window.Hls&&window.Hls.isSupported()){
-   const hls=new Hls({enableWorker:true,lowLatencyMode:false,startPosition:seekTo>0?seekTo:-1,xhrSetup:(xhr,url)=>{
+   /* Measured live on this server (2026-12-19, 4K HEVC title): after a far seek Plex needs ~12s to start transcoding at
+      the new spot, and mid-play a segment request sometimes hangs until hls.js gives up at 10s, then the retry answers in
+      ~0.2s. So: give up on a silent request after 4s and retry right away (the transcoder keeps working meanwhile, up to
+      10 tries covers a slow seek), and keep up to 60s buffered ahead so a hiccup doesn't empty the buffer. */
+   const plexFragPolicy={default:{maxTimeToFirstByteMs:4000,maxLoadTimeMs:60000,timeoutRetry:{maxNumRetry:10,retryDelayMs:0,maxRetryDelayMs:0},errorRetry:{maxNumRetry:6,retryDelayMs:500,maxRetryDelayMs:4000}}};
+   const hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:60,maxMaxBufferLength:120,fragLoadPolicy:plexFragPolicy,startPosition:seekTo>0?seekTo:-1,xhrSetup:(xhr,url)=>{
     try{const target=new URL(url,connection.server);if(target.origin===new URL(connection.server).origin){target.searchParams.set('X-Plex-Token',connection.token);Object.entries(identity()).forEach(([name,value])=>target.searchParams.set(name,value));xhr.open('GET',target.toString(),true);}}
     catch(ignore){}
    }});
    plexHls=hls;
+   hls.on(Hls.Events.FRAG_LOADED,()=>{if(plexHls===hls)plexLastFragAt=performance.now();});
    hls.on(Hls.Events.INIT_PTS_FOUND,(event,data)=>{
     if(plexHls!==hls||data?.id!=='main'||!Number.isFinite(data.initPTS))return;
     const shift=data.initPTS/(data.timescale||90000)-PLEX_PTS_ZERO;
