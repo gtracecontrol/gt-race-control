@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T11:34:38+00:00",
+  "generatedAt": "2026-12-19T11:35:06+00:00",
   "source": "Official IMSA YouTube channel",
   "channelId": "UC58em84jwiyM20qR-iqBDZw",
   "channelUrl": "https://www.youtube.com/@imsaofficial",
@@ -111,6 +111,21 @@
       "view_count": 170827
     },
     {
+      "id": "w9rA7fJFFmg",
+      "title": "2026 IMSA TireRack.com Battle on the Bricks | WeatherTech Championship | Indianapolis Motor Speedway",
+      "type": "full",
+      "session": "Race Replay",
+      "series": "imsa",
+      "championship": "IMSA WeatherTech SportsCar Championship",
+      "circuit": "Indianapolis Motor Speedway",
+      "event": "Indianapolis Motor Speedway",
+      "season": 2026,
+      "date": "2026-09-20",
+      "source": "official",
+      "duration": 10695,
+      "view_count": 409930
+    },
+    {
       "id": "ab8X1y3VmlE",
       "title": "2026 IMSA TireRack.com Battle on the Bricks | Qualifying | WeatherTech Championship | Indianapolis",
       "type": "qualifying",
@@ -216,6 +231,21 @@
       "view_count": 170546
     },
     {
+      "id": "N1-C_G5hDk0",
+      "title": "2026 IMSA Motul SportsCar Endurance Grand Prix at Road America | WeatherTech Championship",
+      "type": "full",
+      "session": "Race Replay",
+      "series": "imsa",
+      "championship": "IMSA WeatherTech SportsCar Championship",
+      "circuit": "Road America",
+      "event": "Road America",
+      "season": 2026,
+      "date": "2026-08-02",
+      "source": "official",
+      "duration": 22914,
+      "view_count": 423050
+    },
+    {
       "id": "ssDK4w0rpD4",
       "title": "2026 IMSA Motul Sportscar Endurance Grand Prix Qualifying | WeatherTech Championship | Road America",
       "type": "qualifying",
@@ -244,6 +274,21 @@
       "source": "official",
       "duration": 1286,
       "view_count": 58588
+    },
+    {
+      "id": "K8oEQfFD8ls",
+      "title": "2026 IMSA Chevrolet Grand Prix at Canadian Tire Motorsport Park  | WeatherTech Championship | Canada",
+      "type": "full",
+      "session": "Race Replay",
+      "series": "imsa",
+      "championship": "IMSA WeatherTech SportsCar Championship",
+      "circuit": "Canadian Tire Motorsport Park",
+      "event": "Canadian Tire Motorsport Park",
+      "season": 2026,
+      "date": "2026-07-12",
+      "source": "official",
+      "duration": 10615,
+      "view_count": 140356
     },
     {
       "id": "irGYD9w-1kE",
@@ -319,6 +364,21 @@
       "source": "official",
       "duration": 2733,
       "view_count": 157740
+    },
+    {
+      "id": "qBJ3ExKcu9g",
+      "title": "2026 IMSA Sahlen's Six Hours of the Glen | WeatherTech Championship | Watkins Glen, NY",
+      "type": "full",
+      "session": "Race Replay",
+      "series": "imsa",
+      "championship": "IMSA WeatherTech SportsCar Championship",
+      "circuit": "Watkins Glen",
+      "event": "Watkins Glen",
+      "season": 2026,
+      "date": "2026-06-28",
+      "source": "official",
+      "duration": 22741,
+      "view_count": 328439
     },
     {
       "id": "NSkYL0Oqfeg",
