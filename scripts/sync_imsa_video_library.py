@@ -76,8 +76,19 @@ def acceptable_duration(video):
 
 
 def circuit_from_title(title):
+    value = title.lower()
+    aliases = {
+        "sahlen's six hours of the glen": "Watkins Glen International",
+        "six hours of the glen": "Watkins Glen International",
+        "petit le mans": "Michelin Raceway Road Atlanta",
+    }
+    for alias, circuit in sorted(aliases.items(), key=lambda item: len(item[0]), reverse=True):
+        if alias in value:
+            return circuit
+    if "season recap" in value:
+        return "Season Recap"
     for circuit in sorted(CIRCUITS, key=len, reverse=True):
-        if circuit.lower() in title.lower():
+        if circuit.lower() in value:
             return circuit
     return "Other IMSA"
 
