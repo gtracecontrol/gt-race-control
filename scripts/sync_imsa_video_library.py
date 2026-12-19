@@ -81,6 +81,21 @@ def circuit_from_title(title):
         "sahlen's six hours of the glen": "Watkins Glen International",
         "six hours of the glen": "Watkins Glen International",
         "petit le mans": "Michelin Raceway Road Atlanta",
+        "road atlanta": "Michelin Raceway Road Atlanta",
+        "laguna seca": "WeatherTech Raceway Laguna Seca",
+        "canadian tire motorsport park": "Canadian Tire Motorsport Park",
+        "ctmp": "Canadian Tire Motorsport Park",
+        "mosport": "Canadian Tire Motorsport Park",
+        "indianapolis": "Indianapolis Motor Speedway",
+        "indy": "Indianapolis Motor Speedway",
+        "virginia international raceway": "Virginia International Raceway",
+        "vir": "Virginia International Raceway",
+        "watkins glen": "Watkins Glen International",
+        "sebring": "Sebring International Raceway",
+        "daytona": "Daytona International Speedway",
+        "long beach": "Long Beach Street Circuit",
+        "detroit": "Detroit Street Circuit",
+        "mid-ohio": "Mid-Ohio Sports Car Course",
     }
     for alias, circuit in sorted(aliases.items(), key=lambda item: len(item[0]), reverse=True):
         if alias in value:
