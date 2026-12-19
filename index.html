@@ -4141,17 +4141,21 @@ function partySend(payload){
  if(partyRejoining&&payload?.type!=='kick')return;
  partyBroadcast({...payload,hostId:partyUser.id,at:Date.now()});
 }
-let partyMuteControlUntil=0;
+let partyMuteControlUntil=0,partyRemoteExpectedState=null;
 function partySendControl(type){
  if(!partyChannel||partyChannel.state!=='joined'||!partyUser||partyRejoining)return;
  /* A real local click/key action must win over the short remote-apply echo guard. Without this,
     pausing during a remote seek/playback settle window silently drops the pause for everyone. */
  const localIntent=performance.now()-partyUserIntentAt<1200;
- if((partyApplyingRemote&&!localIntent)||(Date.now()<partyMuteControlUntil&&!localIntent)){
+ const snapshot=partyCurrentSnapshot();
+ const remoteStateChanged=partyApplyingRemote&&partyRemoteExpectedState!==null&&snapshot.state!==partyRemoteExpectedState;
+ if((partyApplyingRemote&&!localIntent&&!remoteStateChanged)||(Date.now()<partyMuteControlUntil&&!localIntent)){
   partyDebugLog('control-suppressed',{control:type,reason:partyApplyingRemote?'remote-apply':'mute-window',localIntent});
   return;
  }
- const snapshot=partyCurrentSnapshot();
+ /* Ignore only the state change we explicitly asked the player to make. A different observed state is a fresh local action, even while a seek/remote settle window is active. */
+ if(partyApplyingRemote&&partyRemoteExpectedState!==null&&snapshot.state===partyRemoteExpectedState){partyDebugLog('control-suppressed',{control:type,reason:'expected-remote-state',state:snapshot.state});return;}
+ if(partyApplyingRemote&&partyRemoteExpectedState!==null&&snapshot.state!==partyRemoteExpectedState){partyApplyingRemote=false;clearTimeout(partySettleTimer);partySettleTimer=null;partyRemoteExpectedState=null;}
  /* The person making the latest playback adjustment becomes the room's timing authority. */
  partySyncAuthorityId=partyUser.id;
  partyRemotePosition={...snapshot,actorId:partyUser.id,_rx:performance.now()};
@@ -4459,6 +4463,7 @@ function partySeekThreshold(payload){
 }
 function partyApplyPlayback(payload){
  if(!partyChannel||!payload)return;partyLastSnapshot=payload;
+ if(payload.state===1||payload.state===2)partyRemoteExpectedState=payload.state;
  /* Only an explicit Play action may change the other viewer's tab or load a different source.
     Selection announcements, pauses, seeks, snapshots, and reconnect sync stay in the background. */
  const explicitPlay=payload.type==='control'&&payload.control==='play'&&payload.state===1;
@@ -4692,7 +4697,10 @@ function onYouTubeStateChange(event){
  }
  savePlayerVolume();
  if(partyPendingYtSync&&(state===1||state===2||state===5)&&playerReady){const pending=partyPendingYtSync;partyPendingYtSync=null;partyApplyingRemote=false;partyApplyPlayback(pending);return;}
- if(partyApplyingRemote){if(state===1||state===2)partySettleRemote();return;}
+ if(partyApplyingRemote){
+  if(state===1||state===2){const observed=partyCurrentSnapshot();if(partyRemoteExpectedState!==null&&observed.state!==partyRemoteExpectedState){partySendControl(state===1?'play':'pause');return;}partySettleRemote();}
+  return;
+ }
  if(!partyChannel)return;
  
  if(state===1){
@@ -6332,7 +6340,7 @@ applyPreferences();
    video.addEventListener('ended',()=>{reportPlexTimeline('stopped');stopPlexTimeline();queueNextPlexEpisode(full);});
    video.addEventListener('play',wirePlexAudio);
    video.addEventListener('seeked',()=>reportPlexTimeline(video.paused?'paused':'playing'));
-   ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(eventName==='pause'&&exclusivePausedMedia.has(video)){exclusivePausedMedia.delete(video);return;}if(!partyChannel||partyApplyingRemote)return;
+   ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(eventName==='pause'&&exclusivePausedMedia.has(video)){exclusivePausedMedia.delete(video);return;}if(!partyChannel)return;
     /* hls.js seeks on its own (start position, skipping gaps). Only a seek a person just made goes to the party,
        otherwise a guest's player still starting up would drag the host back. */
     if(eventName==='seeked'&&performance.now()-partyUserIntentAt>4000)return;
