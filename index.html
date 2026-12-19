@@ -5957,6 +5957,32 @@ applyPreferences();
   }
   return true;
  }
+ /* Stall watchdog: a Plex HLS stream can freeze after a big jump (a scrub, or a party sync jump) while the player still
+    says it is playing. Nothing moves, and pressing play does nothing. If the clock hasn't moved for 3s, re-issue the
+    seek at the same spot (this unsticks native HLS). If it is still frozen at 8s, restart the stream at that position.
+    The re-seek is marked as our own, so a watch party never forwards it to anyone else. Checks once a second, only while
+    a Plex video is supposed to be playing. */
+ let plexStall={video:null,time:-1,since:0,kicked:false,lastRestart:0};
+ setInterval(()=>{
+  const video=$('plexVideoPlayer');
+  if(!video||video.paused||video.ended||plexStreamSettling||!video.isConnected){plexStall.since=0;plexStall.video=null;return;}
+  const time=Number(video.currentTime)||0,now=performance.now();
+  if(plexStall.video!==video||!plexStall.since||Math.abs(time-plexStall.time)>0.05){plexStall={video,time,since:now,kicked:false,lastRestart:plexStall.lastRestart};return;}
+  const stuck=now-plexStall.since;
+  if(stuck>=3000&&!plexStall.kicked){
+   plexStall.kicked=true;
+   console.info('[Brycky Plex] playback frozen for 3s, re-seeking in place',{time:Math.round(time*10)/10,readyState:video.readyState});
+   try{if(typeof partyExpect==='function')partyExpect('seek',window.bryckyPlexMediaTime?.(video));}catch(ignore){}
+   try{video.currentTime=Math.max(0,time+0.05);}catch(ignore){}
+   return;
+  }
+  if(stuck>=8000&&now-plexStall.lastRestart>30000){
+   plexStall.lastRestart=now;plexStall.since=0;
+   console.info('[Brycky Plex] still frozen after 8s, restarting the stream at this position',{time:Math.round(time*10)/10});
+   setStatus('The Plex stream froze, so Brycky restarted it where you were.');
+   restartPlexWithTrackOptions(null);
+  }
+ },1000);
  /* Subtitle preference, remembered across episodes: 'off', or a language key such as 'en'. Unset means English on. */
  const plexSubtitlePrefKey='brycky-playback-plex-subtitles';
  function plexSubtitleLanguage(track){
