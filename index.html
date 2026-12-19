@@ -4246,6 +4246,18 @@ function partySend(payload){
  partyBroadcast({...payload,hostId:partyUser.id,epoch:partyAuthorityEpoch,at:Date.now()});
 }
 let partyMuteControlUntil=0,partyRemoteExpectedState=null;
+/* A Plex stream that is starting can't report its real time, so its play/pause is held until it has settled.
+   Once it has, a held Play for a different title than the room last played (the host picking a new episode) goes out
+   with the corrected time. A held Play on the same title (a subtitle/quality restart) stays local. */
+let partyPlexHeldControl=null,partyLastControlKey='';
+window.addEventListener('bryckyplexsettled',()=>{
+ const held=partyPlexHeldControl;partyPlexHeldControl=null;
+ if(!held||!partyChannel||currentAppTab()!=='plex')return;
+ const video=partyPlexVideo();if(!video)return;
+ const snapshot=partyCurrentSnapshot();if(!partyHasTitle(snapshot))return;
+ if(partyTitleKey(snapshot)===partyLastControlKey)return;
+ if(!video.paused){partyDebugLog('plex-held-play-sent',{key:snapshot.plexKey});partySendControl('play');}
+});
 /* Play/pause intent of the local player: buffering while meant to play counts as playing (Plex reports buffering as 3). */
 function partyObservedState(snapshot){
  if(snapshot.source==='plex'){const video=partyPlexVideo();return video?(video.paused?2:1):snapshot.state;}
@@ -4279,6 +4291,7 @@ function partySendControl(type){
  if(type==='pause')partyPauseIntentUntil=performance.now()+4000;
  else if(type==='play')partyPauseIntentUntil=0;
  partyDebugLog('broadcast-tx-control',{control:type,source:snapshot.source,state:snapshot.state,videoId:snapshot.videoId||null});
+ partyLastControlKey=partyTitleKey(snapshot);
  partyBroadcast({...snapshot,type:'control',control:type,actorId:partyUser.id,hostId:partyHostId,epoch,at:Date.now()});
 }
 
@@ -4812,7 +4825,7 @@ function partyHandleMessage(payload){
   /* Only the host may change the video: a guest's control for another title is ignored. */
   if(payload.actorId!==partyHostId&&partyRoomTitle&&!partySameTitle(payload,partyRoomTitle)){partyDebugLog('control-ignored-off-title',{});return;}
   if(!partyAcceptAuthority(payload.actorId,payload.epoch)){partyDebugLog('control-ignored-superseded',{epoch:payload.epoch,mine:partyAuthorityEpoch});return;}
-  if(partyHasTitle(payload))partyRoomTitle=partyTitleOf(payload);
+  if(partyHasTitle(payload)){partyRoomTitle=partyTitleOf(payload);partyLastControlKey=partyTitleKey(payload);}
   partyRemotePosition={...payload,_rx:performance.now()};
   partyGuestSeekGraceUntil=0;
   partyApplyPlayback(payload);return;
@@ -6244,8 +6257,8 @@ applyPreferences();
   plexLastStreamOffset=0;applyPlexStreamParams(stream,0);
   plexCueBase=0;plexPtsShift=0;
   let ptsKnown=!(window.Hls&&window.Hls.isSupported());
-  plexStreamSettling=true;clearTimeout(plexSettleTimer);plexSettleTimer=setTimeout(()=>{if(isCurrent())plexStreamSettling=false;},15000);
-  const settleDone=()=>{if(!isCurrent()||!ptsKnown)return;video.removeEventListener('playing',settleDone);video.removeEventListener('canplay',settleDone);setTimeout(()=>{if(isCurrent()){plexStreamSettling=false;clearTimeout(plexSettleTimer);}},300);};
+  plexStreamSettling=true;clearTimeout(plexSettleTimer);plexSettleTimer=setTimeout(()=>{if(isCurrent()){plexStreamSettling=false;window.dispatchEvent(new Event('bryckyplexsettled'));}},15000);
+  const settleDone=()=>{if(!isCurrent()||!ptsKnown)return;video.removeEventListener('playing',settleDone);video.removeEventListener('canplay',settleDone);setTimeout(()=>{if(isCurrent()){plexStreamSettling=false;clearTimeout(plexSettleTimer);window.dispatchEvent(new Event('bryckyplexsettled'));}},300);};
   video.addEventListener('playing',settleDone);video.addEventListener('canplay',settleDone);
   if(seekTo>0)video.addEventListener('loadedmetadata',()=>{if(isCurrent()&&Math.abs(plexMediaTime(video)-seekTo)>1){try{video.currentTime=Math.max(0,seekTo-plexPtsShift);}catch(ignore){}}},{once:true});
   video.addEventListener('playing',()=>{if(!isCurrent())return;plexCueBase=offset>5&&plexMediaTime(video)<offset-3?offset:0;plexCueKey='';renderPlexCues();},{once:true});
@@ -6556,7 +6569,7 @@ applyPreferences();
    ['play','pause','seeked'].forEach(eventName=>video.addEventListener(eventName,()=>{if(eventName==='pause'&&exclusivePausedMedia.has(video)){exclusivePausedMedia.delete(video);return;}if(!partyChannel)return;
     const partyKind=eventName==='seeked'?'seek':eventName,partyTime=window.bryckyPlexMediaTime?.(video);
     /* Our own sync changes and a stream that is still starting (its clock isn't known yet) never go to the party. */
-    if(window.bryckyPlexSettling?.()){partyConsumeExpected(partyKind,partyTime);return;}
+    if(window.bryckyPlexSettling?.()){if(!partyConsumeExpected(partyKind,partyTime)&&partyKind!=='seek')partyPlexHeldControl=partyKind;return;}
     if(partyConsumeExpected(partyKind,partyTime))return;
     /* hls.js seeks on its own (start position, skipping gaps). Only a seek a person just made goes to the party,
        otherwise a guest's player still starting up would drag the host back. */
