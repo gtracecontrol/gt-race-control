@@ -5501,6 +5501,14 @@ async function partyStartRoom(code,isHost,{rejoin=false,hostSince=0}={}){
 async function partyCreate(){
  if(!partyUser){partyFeedback('Sign in using the account button in the top-right corner first.');return;}
  await partyStartRoom(partyCode(),true);
+ // Creating a room should perform the same presence/profile refresh as the
+ // Friends refresh button, so invite availability is current immediately.
+ if(partyChannel&&partyUser){
+  if(!partySocialHealthy()){partySocialRetryDelay=0;await partyConnectSocial();}
+  partySocialRenderKey='';
+  await partyRefreshSocial();
+  if(partyChannel)partyRenderMembers();
+ }
 }
 async function partyJoin(){
  const code=partyEl('partyCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
