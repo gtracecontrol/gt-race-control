@@ -3638,7 +3638,8 @@ function partyScheduleRoomReconnect(channel,status){
  const code=partyRoomCode,isHost=partyIsHost,userId=partyUser.id,generation=partyReconnectGeneration;
  /* supabase-js rejoins a dropped channel by itself (1s, 2s, 5s, 10s). Only rebuild the room if that hasn't worked:
     a full rebuild re-runs the refresh/rejoin flow, which pauses and resyncs everyone. */
- partyRoomReconnectDelay=Math.min(20000,partyRoomReconnectDelay?partyRoomReconnectDelay*2:8000);
+ /* CLOSED is final: supabase-js won't rejoin a closed channel on its own, so rebuild right away (1s). */
+ partyRoomReconnectDelay=Math.min(20000,partyRoomReconnectDelay?partyRoomReconnectDelay*2:(status==='CLOSED'?1000:8000));
  const delay=partyRoomReconnectDelay;
  partyDebugLog('room-reconnect-scheduled',{status,delay,channelState:channel.state});
  partyFeedback('Watch Party connection lost. Reconnecting...');
@@ -5962,7 +5963,23 @@ applyPreferences();
     seek at the same spot (this unsticks native HLS). If it is still frozen at 8s, restart the stream at that position.
     The re-seek is marked as our own, so a watch party never forwards it to anyone else. Checks once a second, only while
     a Plex video is supposed to be playing. */
- let plexStall={video:null,time:-1,since:0,kicked:false,lastRestart:0},plexLastFragAt=0;
+ let plexStall={video:null,time:-1,since:0,kicked:false,lastRestart:0},plexLastFragAt=0,plexSessionStartAt=0,plexFarSeekRestartAt=0;
+ /* A far seek restarts the transcode where you landed. Measured live: asking the running Plex session for a segment far
+    past what it has transcoded got the headers at once and then no data for 30s+, while a fresh session started at the
+    new spot delivered its first segment in ~11s (4K title) and played on normally. Plex Web restarts the same way.
+    A watch party scrub is sent to the room first, because the restarted stream's own events are held while it settles. */
+ document.addEventListener('seeking',event=>{
+  const video=event.target;if(!video||video.id!=='plexVideoPlayer'||video!==$('plexVideoPlayer')||plexStreamSettling||!plexHls)return;
+  const target=Number(video.currentTime)||0;let bufferedEnd=-1,inBuffer=false;
+  try{for(let i=0;i<video.buffered.length;i++){const start=video.buffered.start(i),end=video.buffered.end(i);bufferedEnd=Math.max(bufferedEnd,end);if(target>=start-0.5&&target<=end+0.5)inBuffer=true;}}catch(ignore){}
+  if(inBuffer)return;
+  const far=target>Math.max(bufferedEnd,plexSessionStartAt)+20||target<plexSessionStartAt-1;
+  const now=performance.now();if(!far||now-plexFarSeekRestartAt<1500)return;
+  plexFarSeekRestartAt=now;
+  try{if(typeof partySendControl==='function'&&typeof partyChannel!=='undefined'&&partyChannel&&performance.now()-partyUserIntentAt<4000){partySendControl('seek');partyExpect('seek',window.bryckyPlexMediaTime?.(video));}}catch(ignore){}
+  console.info('[Brycky Plex] far seek, restarting the transcode at the new position',{target:Math.round(target),bufferedEnd:Math.round(bufferedEnd),sessionStart:Math.round(plexSessionStartAt)});
+  restartPlexWithTrackOptions(null);
+ },true);
  setInterval(()=>{
   const video=$('plexVideoPlayer');
   if(!video||video.paused||video.ended||plexStreamSettling||!video.isConnected){plexStall.since=0;plexStall.video=null;return;}
@@ -6701,7 +6718,7 @@ applyPreferences();
   try{sessionStorage.setItem(plexLiveSessionKey,JSON.stringify({session:plexTranscodeSession,server:connection.server,token:connection.token}));}catch(ignore){}
   /* Always ask Plex for the stream from the start and seek the player to the resume point, the same way scrubbing works.
      Passing the resume point as Plex's own offset produced a stream that could not play after a refresh, and its timestamps restarted at 0. */
-  const seekTo=Math.max(0,Number(offset)||0);
+  const seekTo=Math.max(0,Number(offset)||0);plexSessionStartAt=seekTo;
   plexLastStreamOffset=0;applyPlexStreamParams(stream,0);
   plexCueBase=0;plexPtsShift=0;
   let ptsKnown=!(window.Hls&&window.Hls.isSupported());
@@ -6729,7 +6746,7 @@ applyPreferences();
       the new spot, and mid-play a segment request sometimes hangs until hls.js gives up at 10s, then the retry answers in
       ~0.2s. So: give up on a silent request after 4s and retry right away (the transcoder keeps working meanwhile, up to
       10 tries covers a slow seek), and keep up to 60s buffered ahead so a hiccup doesn't empty the buffer. */
-   const plexFragPolicy={default:{maxTimeToFirstByteMs:4000,maxLoadTimeMs:60000,timeoutRetry:{maxNumRetry:10,retryDelayMs:0,maxRetryDelayMs:0},errorRetry:{maxNumRetry:6,retryDelayMs:500,maxRetryDelayMs:4000}}};
+   const plexFragPolicy={default:{maxTimeToFirstByteMs:4000,maxLoadTimeMs:20000,timeoutRetry:{maxNumRetry:10,retryDelayMs:0,maxRetryDelayMs:0},errorRetry:{maxNumRetry:6,retryDelayMs:500,maxRetryDelayMs:4000}}};
    const hls=new Hls({enableWorker:true,lowLatencyMode:false,maxBufferLength:60,maxMaxBufferLength:120,fragLoadPolicy:plexFragPolicy,startPosition:seekTo>0?seekTo:-1,xhrSetup:(xhr,url)=>{
     try{const target=new URL(url,connection.server);if(target.origin===new URL(connection.server).origin){target.searchParams.set('X-Plex-Token',connection.token);Object.entries(identity()).forEach(([name,value])=>target.searchParams.set(name,value));xhr.open('GET',target.toString(),true);}}
     catch(ignore){}
