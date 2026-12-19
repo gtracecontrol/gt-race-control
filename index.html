@@ -3541,10 +3541,11 @@ function renderEventBriefing(e){
  const classCounts=entries.reduce((acc,car)=>(acc[car.entryClass]=(acc[car.entryClass]||0)+1,acc),{});
  const classSummary=Object.entries(classCounts).map(([name,count])=>name+' '+count).join(' · ');
  const replayVideo=VIDEO_LIBRARY.find(item=>item.id===pendingVideoId);
+ const isDtmVideo=replayVideo?.series==='dtm';
  const formatRuntime=seconds=>{const n=Math.max(0,Number(seconds)||0),h=Math.floor(n/3600),m=Math.floor((n%3600)/60);return h?(h+'H '+String(m).padStart(2,'0')+'M'):(m+' MIN');};
  const replayDuration=replayVideo?.duration?formatRuntime(replayVideo.duration):'';
  const duration=replayDuration||e.raceDuration||(String(e.format||'').match(/\b\d+\s*hour/i)||[])[0]||'NOT LISTED';
- put('briefRace',isMonza2025?'Endurance Cup Main Race':(e.raceName||e.session||e.format||'GT race'));
+ put('briefRace',isMonza2025?'Endurance Cup Main Race':(isDtmVideo?(replayVideo.session||'DTM session'):(e.raceName||e.session||e.format||'GT race')));
  put('briefRaceSub',e.series||'GT World Challenge');
  put('briefDuration',isMonza2025?'3 HOURS':duration.toUpperCase());
  put('briefDurationSub',isMonza2025?'Scheduled race distance is time-based':'Official race duration where published');
@@ -3558,12 +3559,12 @@ function renderEventBriefing(e){
  put('briefEntriesSub',entries.length?(classSummary||'Official event entry list connected'):'Entry list not connected');
  put('briefRefuel',isMonza2025?'44 SECONDS':(e.minimumRefuelTime||'NOT LISTED'));
  put('briefRefuelSub',isMonza2025?'Minimum fuel nozzle connection time':'Set by event bulletin');
- put('briefFormat',isMonza2025?'FORMAT B':(e.format||(replayVideo?(replayVideo.type==='full'?'FULL RACE REPLAY':'HIGHLIGHTS REPLAY'):'NOT LISTED')));
+ put('briefFormat',isMonza2025?'FORMAT B':(e.format||(replayVideo?(replayVideo.type==='full'?'FULL RACE REPLAY':replayVideo.type==='qualifying'?'QUALIFYING SESSION':'HIGHLIGHTS REPLAY'):'NOT LISTED')));
  put('briefFormatSub',isMonza2025?'Three-hour endurance race · rolling start':'Official event format');
  put('briefPitNote',isMonza2025?'PIT STOP RULES: Three mandatory stops. Two stops require refuelling, all four tyres changed and a driver change. The third requires refuelling, but no driver change. Extra non-mandatory stops are permitted.':'PIT STOP RULES: The exact number and required work for mandatory stops are event-specific. They will be shown here when the official event bulletin is available.');
  put('briefStintNote',isMonza2025?'DRIVER STINTS: Maximum driving stint is 52 minutes. The extended limit is 57 minutes when the race conditions qualify. Each driver must complete at least 45 minutes. Refuelling takes at least 44 seconds.':'DRIVER STINTS: Maximum driving time, minimum drive time and refuelling limits are confirmed in the event-specific regulations. Avoid assuming the same rules apply at every circuit.');
  put('briefingStatus',isMonza2025?'OFFICIAL 2025 EVENT BULLETINS':(e.format?'EVENT FORMAT FOUND · EVENT RULES NOT YET VERIFIED':'EVENT DETAILS PARTIALLY AVAILABLE'));
-  put('topRaceFormat',isMonza2025?'3H ENDURANCE':(e.format||e.raceName||(replayVideo?(replayVideo.type==='full'?'FULL RACE REPLAY':'HIGHLIGHTS REPLAY'):'NOT LISTED')));
+  put('topRaceFormat',isMonza2025?'3H ENDURANCE':(e.format||e.raceName||(replayVideo?(replayVideo.type==='full'?'FULL RACE REPLAY':replayVideo.type==='qualifying'?'QUALIFYING SESSION':'HIGHLIGHTS REPLAY'):'NOT LISTED')));
   put('topRaceDuration',isMonza2025?'3 HOURS':duration.toUpperCase());
   put('topRaceStops',isMonza2025?'3 MANDATORY':(e.mandatoryPitStops!=null?String(e.mandatoryPitStops):'NOT LISTED'));
   put('topRaceStint',isMonza2025?'52 MIN':(e.maxDrivingStint||'NOT LISTED'));
